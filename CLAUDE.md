@@ -72,7 +72,8 @@ src/
 │   │   ├── endpoints.ts        # API_ENDPOINTS: type-safe constants/builders
 │   │   ├── query-keys.ts       # queryKeys: React Query key factory
 │   │   └── generated/          # api-types.ts from openapi-typescript (never edit by hand)
-│   ├── contracts/              # Zod API contracts per module + api-envelope.ts; the only shared code the backend imports
+│   ├── contracts/              # Zod API contracts per module + api-envelope.ts
+│   ├── vocabulary/             # Plain words both sides use (permission keys). With contracts, the only shared code the backend imports
 │   ├── components/
 │   │   ├── ui/                 # shadcn/ui components, added only with `pnpm dlx shadcn add …` (Button, Input, Dialog…)
 │   │   └── common/             # Wrappers (DataTable, FormPage, FormCard, FormSection, ConfirmDialog,
@@ -104,7 +105,7 @@ Frontend: features import from other features only through their `index.ts`. `sh
 Backend: dependencies point inward (`http`, `infrastructure` → `application` → `domain`). Only `infrastructure/` imports Prisma. Modules call each other only through `modules/[module]/index.ts`.
 Frontend code never imports from `src/server/` except **server components in `src/pages/`** calling read use cases through `@/server/composition/composition-root` (it imports `server-only`, so pulling it into a client component fails the build).
 
-These rules are **enforced by ESLint** (`eslint-plugin-boundaries` in `eslint.config.mjs`): `pnpm lint` fails on an import that crosses a layer the wrong way, a feature importing another feature, or backend code importing anything from `shared/` other than `shared/contracts`.
+These rules are **enforced by ESLint** (`eslint-plugin-boundaries` in `eslint.config.mjs`): `pnpm lint` fails on an import that crosses a layer the wrong way, a feature importing another feature, or backend code importing anything from `shared/` other than `shared/contracts` and `shared/vocabulary`.
 
 ---
 

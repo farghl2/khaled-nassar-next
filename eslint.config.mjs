@@ -9,7 +9,7 @@ import boundaries from "eslint-plugin-boundaries";
  * Frontend layers import downwards only: routes → app → pages → features → shared.
  * A page or feature never imports another page or feature.
  * Backend dependencies point inwards: http / infrastructure → application → domain.
- * Frontend code never imports server code, and server code imports only `shared/contracts` from shared.
+ * Frontend code never imports server code, and server code imports only `shared/contracts` and `shared/vocabulary` from shared.
  */
 const sameModule = { module: "{{ from.element.captured.module }}" };
 
@@ -25,9 +25,12 @@ const architecture = {
       { type: "page", pattern: "src/pages/*", capture: ["slice"] },
       { type: "feature", pattern: "src/features/*", capture: ["slice"] },
       { type: "contracts", pattern: "src/shared/contracts/**", partialMatch: false },
+      // Plain words shared by the frontend and every server layer (permission keys…). Imports nothing.
+      { type: "vocabulary", pattern: "src/shared/vocabulary/**", partialMatch: false },
       { type: "shared", pattern: "src/shared/**", partialMatch: false },
       { type: "composition", pattern: "src/server/composition", partialMatch: false },
       { type: "worker", pattern: "src/server/worker/**", partialMatch: false },
+      { type: "script", pattern: "src/server/scripts/**", partialMatch: false },
       { type: "platform", pattern: "src/server/platform/**", partialMatch: false },
       { type: "domain", pattern: "src/server/modules/*/domain", capture: ["module"] },
       { type: "application", pattern: "src/server/modules/*/application", capture: ["module"] },
@@ -44,6 +47,7 @@ const architecture = {
         default: "disallow",
         message: "{{ from.element.type }} must not import {{ to.element.type }} (see ADR 011 / 012)",
         policies: [
+          { from: { element: { types: ["route", "app", "page", "feature", "shared", "contracts", "domain", "application", "infrastructure", "http", "module-index", "platform", "composition", "worker", "script"] } }, allow: { to: { element: { type: "vocabulary" } } } },
           { from: { element: { type: "route" } }, allow: { to: { element: { types: ["app", "page", "shared", "contracts", "composition", "module-index", "platform"] } } } },
           { from: { element: { type: "app" } }, allow: { to: { element: { types: ["app", "page", "feature", "shared", "contracts"] } } } },
           { from: { element: { type: "page" } }, allow: { to: { element: { types: ["feature", "shared", "contracts"] } } } },
@@ -67,6 +71,8 @@ const architecture = {
           { from: { element: { type: "platform" } }, allow: { to: { element: { types: ["platform", "contracts"] } } } },
           { from: { element: { type: "composition" } }, allow: { to: { element: { types: ["module-index", "application", "infrastructure", "platform"] } } } },
           { from: { element: { type: "worker" } }, allow: { to: { element: { types: ["worker", "composition", "module-index", "platform"] } } } },
+          // Command-line scripts run outside Next.js (no "server-only"), so they wire their own adapters like a small composition root.
+          { from: { element: { type: "script" } }, allow: { to: { element: { types: ["platform", "application", "infrastructure", "module-index"] } } } },
         ],
       },
     ],

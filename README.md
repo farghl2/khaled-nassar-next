@@ -56,6 +56,7 @@ Local services: PostgreSQL on port **5442**, MinIO on **9100** (console on 9101)
 | `pnpm test:coverage` | Unit tests with coverage (90% on domain and application) |
 | `pnpm test:integration` | Integration tests against the Docker PostgreSQL |
 | `pnpm test:e2e` | Builds, starts and runs Playwright (first run: `pnpm exec playwright install chromium webkit`) |
+| `pnpm test:perf` | Lighthouse web vitals budgets on the production build (run `pnpm build` first; locally set `CHROME_PATH`) |
 | `pnpm api:generate` | Regenerates client types from `/api/openapi.json` (server must be running) |
 | `pnpm db:migrate` | Creates and applies a migration in development |
 | `pnpm worker` | Starts the background worker |
@@ -79,4 +80,4 @@ The first slice, **system health**, runs through every layer and is the example 
 - **Now:** Vercel (normal Next.js build).
 - **Later:** a VPS with Docker: `Dockerfile` (web, standalone build) and `Dockerfile.worker` (worker with ffmpeg).
 
-CI (`.github/workflows/ci.yml`) runs lint, types, unit tests with coverage, integration tests, the API contract check, end-to-end tests and both Docker builds on every pull request.
+CI (`.github/workflows/ci.yml`) runs lint, types, unit tests with coverage, integration tests, the API contract check, end-to-end tests, web vitals budgets and both Docker builds on every pull request.

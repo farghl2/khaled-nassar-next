@@ -5,6 +5,7 @@ import "@/app/styles/index.css";
 import { fontVariables } from "@/app/fonts";
 import { LANGUAGES, directionOf, isLanguage } from "@/shared/config/languages";
 import { createI18n } from "@/shared/i18n/create-i18n";
+import { publicEnv } from "@/shared/config/env";
 
 export function generateStaticParams() {
   return LANGUAGES.map((language) => ({ language }));
@@ -17,7 +18,9 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: { default: t("site.name"), template: `%s · ${t("site.name")}` },
     description: t("home.intro"),
-    alternates: { languages: { ar: "/ar", en: "/en", "x-default": "/ar" } },
+    // Absolute URLs: search engines ignore relative hreflang and canonical links.
+    metadataBase: new URL(publicEnv.NEXT_PUBLIC_SITE_URL),
+    alternates: { canonical: `/${language}`, languages: { ar: "/ar", en: "/en", "x-default": "/ar" } },
   };
 }
 

@@ -1,0 +1,52 @@
+import type { PrismaClient } from "@/server/platform/database/prisma-client";
+import { Session } from "../domain/session";
+import type { SessionRepository } from "../application/ports/session-repository.port";
+
+export class PrismaSessionRepository implements SessionRepository {
+  constructor(private readonly prisma: PrismaClient) {}
+
+  async create(session: Session): Promise<void> {
+    const p = session.props;
+    await this.prisma.userSession.create({
+      data: {
+        id: p.id,
+        userId: p.userId,
+        tokenHash: p.tokenHash,
+        level: p.level,
+        device: p.device,
+        country: p.country,
+        createdAt: p.createdAt,
+        expiresAt: p.expiresAt,
+        lastSeenAt: p.lastSeenAt,
+        revokedAt: p.revokedAt,
+        failedCodeCount: p.failedCodeCount,
+      },
+    });
+  }
+
+  async findByTokenHash(tokenHash: string): Promise<Session | null> {
+    const row = await this.prisma.userSession.findUnique({ where: { tokenHash } });
+    if (!row) return null;
+    return new Session({
+      id: row.id,
+      userId: row.userId,
+      tokenHash: row.tokenHash,
+      level: row.level,
+      device: row.device,
+      country: row.country,
+      createdAt: row.createdAt,
+      expiresAt: row.expiresAt,
+      lastSeenAt: row.lastSeenAt,
+      revokedAt: row.revokedAt,
+      failedCodeCount: row.failedCodeCount,
+    });
+  }
+
+  async save(session: Session): Promise<void> {
+    const p = session.props;
+    await this.prisma.userSession.update({
+      where: { id: p.id },
+      data: { level: p.level, expiresAt: p.expiresAt, lastSeenAt: p.lastSeenAt, revokedAt: p.revokedAt, failedCodeCount: p.failedCodeCount },
+    });
+  }
+}

@@ -6,6 +6,7 @@ const actor = (overrides: Partial<Actor> = {}): Actor => ({
   name: "Sara",
   email: "sara@example.com",
   roleKey: "writer",
+  roleName: { ar: "كاتب", en: "Writer" },
   isOwner: false,
   permissions: new Set(["draft", "editOwn", "media"]),
   dashboardLanguage: "ar",

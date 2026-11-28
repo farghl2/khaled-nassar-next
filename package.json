@@ -16,10 +16,11 @@
     "api:generate": "openapi-typescript \"${OPENAPI_SOURCE:-http://localhost:3000/api/openapi.json}\" --output src/shared/api/generated/api-types.ts",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
-    "db:deploy": "prisma migrate deploy",
+    "db:deploy": "prisma migrate deploy && pnpm db:sync-catalog",
     "worker": "tsx --tsconfig tsconfig.json src/server/worker/worker.ts",
     "postinstall": "prisma generate",
-    "test:perf": "lhci autorun"
+    "test:perf": "lhci autorun",
+    "db:sync-catalog": "tsx --tsconfig tsconfig.json src/server/scripts/sync-access-catalog.ts"
   },
   "dependencies": {
     "@asteasolutions/zod-to-openapi": "^9.1.0",
@@ -48,6 +49,7 @@
     "server-only": "^0.0.1",
     "sonner": "^2.0.8",
     "tailwind-merge": "^3.7.1",
+    "uuid": "11.1.0",
     "vaul": "^1.1.2",
     "zod": "^4.6.7",
     "zustand": "^5.1.0"

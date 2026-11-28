@@ -1,8 +1,16 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 import { handleRoute } from "../handle-route";
 import { jsonOk } from "../api-responses";
-import { NotFoundError, PermissionDeniedError, ConflictError } from "@/server/platform/errors/application-errors";
+import {
+  ConflictError,
+  ForbiddenError,
+  LockedError,
+  NotFoundError,
+  PermissionDeniedError,
+  RateLimitedError,
+  UnauthenticatedError,
+} from "@/server/platform/errors/application-errors";
 
 describe("handleRoute", () => {
   it("returns the handler's response when nothing fails", async () => {
@@ -45,5 +53,79 @@ describe("handleRoute", () => {
     const body = await response.json();
     expect(body.error.code).toBe("INTERNAL_ERROR");
     expect(body.error.message).not.toContain("password");
+  });
+});
+
+describe("handleRoute: sign-in and abuse errors", () => {
+  it("maps UnauthenticatedError to 401", async () => {
+    const response = await handleRoute(async () => {
+      throw new UnauthenticatedError();
+    });
+    expect(response.status).toBe(401);
+    expect((await response.json()).error.code).toBe("UNAUTHENTICATED");
+  });
+
+  it("maps LockedError to 423 with Retry-After in seconds", async () => {
+    const response = await handleRoute(async () => {
+      throw new LockedError("ACCOUNT_LOCKED", "Locked", 900);
+    });
+    expect(response.status).toBe(423);
+    expect(response.headers.get("Retry-After")).toBe("900");
+  });
+
+  it("maps RateLimitedError to 429 with Retry-After", async () => {
+    const response = await handleRoute(async () => {
+      throw new RateLimitedError(42);
+    });
+    expect(response.status).toBe(429);
+    expect(response.headers.get("Retry-After")).toBe("42");
+    expect((await response.json()).error.code).toBe("RATE_LIMITED");
+  });
+
+  it("maps ForbiddenError to 403 with its own code", async () => {
+    const response = await handleRoute(async () => {
+      throw new ForbiddenError("OWNER_ONLY", "Only the owner can do this");
+    });
+    expect(response.status).toBe(403);
+    expect((await response.json()).error.code).toBe("OWNER_ONLY");
+  });
+});
+
+describe("handleRoute: Origin check on writes (CSRF, ADR 007)", () => {
+  const ok = async () => jsonOk({ done: true });
+  const request = (method: string, origin?: string) =>
+    new Request("https://khaled.example/api/staff", { method, headers: origin ? { Origin: origin } : {} });
+
+  it("lets a write from the same origin through", async () => {
+    const response = await handleRoute(ok, request("POST", "https://khaled.example"));
+    expect(response.status).toBe(200);
+  });
+
+  it.each(["POST", "PATCH", "PUT", "DELETE"])("refuses a %s from another origin", async (method) => {
+    const response = await handleRoute(ok, request(method, "https://evil.example"));
+    expect(response.status).toBe(403);
+    expect((await response.json()).error.code).toBe("BAD_ORIGIN");
+  });
+
+  it("refuses a write without an Origin header", async () => {
+    const response = await handleRoute(ok, request("POST"));
+    expect(response.status).toBe(403);
+  });
+
+  it("lets reads through without an Origin header", async () => {
+    const response = await handleRoute(ok, request("GET"));
+    expect(response.status).toBe(200);
+  });
+
+  it("accepts the public site origin when the app runs behind a proxy", async () => {
+    const behindProxy = new Request("http://0.0.0.0:3000/api/staff", { method: "POST", headers: { Origin: "https://khaled.example" } });
+    const response = await handleRoute(ok, behindProxy, { allowedOrigins: ["https://khaled.example"] });
+    expect(response.status).toBe(200);
+  });
+
+  it("doesn't run the handler when the origin is wrong", async () => {
+    const handler = vi.fn(ok);
+    await handleRoute(handler, request("POST", "https://evil.example"));
+    expect(handler).not.toHaveBeenCalled();
   });
 });

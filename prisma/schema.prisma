@@ -9,3 +9,208 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
+
+// ─── Area 1 · People and access (spec 05-specs/01-team-and-access.md) ───────────────
+
+enum UserStatus {
+  active
+  suspended
+  expired
+
+  @@map("user_status")
+}
+
+enum SessionLevel {
+  partial
+  full
+
+  @@map("session_level")
+}
+
+enum PermissionGroup {
+  content
+  audience
+  works
+  analytics
+  site
+  ads
+  people
+
+  @@map("permission_group")
+}
+
+enum Language {
+  ar
+  en
+
+  @@map("language")
+}
+
+/// A set of permissions given to staff. The owner role is fixed; every other role can be edited.
+model Role {
+  id            String           @id @db.Uuid
+  key           String           @unique
+  nameAr        String           @map("name_ar")
+  nameEn        String           @map("name_en")
+  descriptionAr String?          @map("description_ar")
+  descriptionEn String?          @map("description_en")
+  /// Seeded as a ready-made role (A-USER-03); still editable unless fixed.
+  isSystem      Boolean          @default(false) @map("is_system")
+  /// Only the owner role: can't be edited, copied or deleted.
+  isFixed       Boolean          @default(false) @map("is_fixed")
+  createdAt     DateTime         @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt     DateTime         @updatedAt @map("updated_at") @db.Timestamptz
+  permissions   RolePermission[]
+  users         AppUser[]
+
+  @@map("role")
+}
+
+/// One permission key from the catalog in code; synced on every deploy.
+model Permission {
+  key           String                  @id
+  group         PermissionGroup         @map("group_key")
+  nameAr        String                  @map("name_ar")
+  nameEn        String                  @map("name_en")
+  descriptionAr String                  @map("description_ar")
+  descriptionEn String                  @map("description_en")
+  isSensitive   Boolean                 @default(false) @map("is_sensitive")
+  position      Int
+  createdAt     DateTime                @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt     DateTime                @updatedAt @map("updated_at") @db.Timestamptz
+  roles         RolePermission[]
+  requires      PermissionRequirement[] @relation("requirement_of")
+  requiredBy    PermissionRequirement[] @relation("requirement_target")
+
+  @@map("permission")
+}
+
+model RolePermission {
+  roleId        String     @map("role_id") @db.Uuid
+  permissionKey String     @map("permission_key")
+  role          Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission    Permission @relation(fields: [permissionKey], references: [key], onDelete: Cascade)
+
+  @@id([roleId, permissionKey])
+  @@map("role_permission")
+}
+
+/// "publish needs editOwn": turning one permission on turns on what it needs.
+model PermissionRequirement {
+  permissionKey String     @map("permission_key")
+  requiresKey   String     @map("requires_key")
+  permission    Permission @relation("requirement_of", fields: [permissionKey], references: [key], onDelete: Cascade)
+  requires      Permission @relation("requirement_target", fields: [requiresKey], references: [key], onDelete: Cascade)
+
+  @@id([permissionKey, requiresKey])
+  @@map("permission_requirement")
+}
+
+/// A staff account, created by the owner (A-USER-01). Never deleted: removing sets removed_at.
+model AppUser {
+  id                     String        @id @db.Uuid
+  name                   String
+  /// Stored lowercased; unique case-insensitively (index in the migration).
+  email                  String
+  passwordHash           String        @map("password_hash")
+  mustChangePassword     Boolean       @default(true) @map("must_change_password")
+  twoFactorEnabled       Boolean       @default(false) @map("two_factor_enabled")
+  /// AES-256-GCM sealed; never leaves the server.
+  twoFactorSecret        Bytes?        @map("two_factor_secret")
+  twoFactorPendingSecret Bytes?        @map("two_factor_pending_secret")
+  /// Last TOTP time step used, so a code can't be used twice.
+  twoFactorLastStep      BigInt?       @map("two_factor_last_step")
+  roleId                 String        @map("role_id") @db.Uuid
+  status                 UserStatus    @default(active)
+  accessEndsAt           DateTime?     @map("access_ends_at") @db.Timestamptz
+  lastSignInAt           DateTime?     @map("last_sign_in_at") @db.Timestamptz
+  dashboardLanguage      Language      @default(ar) @map("dashboard_language")
+  failedSignInCount      Int           @default(0) @map("failed_sign_in_count")
+  lockedUntil            DateTime?     @map("locked_until") @db.Timestamptz
+  lockCount              Int           @default(0) @map("lock_count")
+  removedAt              DateTime?     @map("removed_at") @db.Timestamptz
+  createdById            String?       @map("created_by") @db.Uuid
+  createdAt              DateTime      @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt              DateTime      @updatedAt @map("updated_at") @db.Timestamptz
+  role                   Role          @relation(fields: [roleId], references: [id], onDelete: Restrict)
+  createdBy              AppUser?      @relation("created_staff", fields: [createdById], references: [id], onDelete: Restrict)
+  created                AppUser[]     @relation("created_staff")
+  sessions               UserSession[]
+  backupCodes            BackupCode[]
+  auditEntries           AuditLog[]
+
+  @@index([roleId])
+  @@map("app_user")
+}
+
+/// A signed-in device. Only the SHA-256 hash of the cookie token is stored.
+model UserSession {
+  id              String       @id @db.Uuid
+  userId          String       @map("user_id") @db.Uuid
+  tokenHash       String       @unique @map("token_hash")
+  level           SessionLevel
+  /// Browser and operating system, from the user agent.
+  device          String?
+  /// Country code from the hosting provider's header; the IP address is never stored.
+  country         String?
+  expiresAt       DateTime     @map("expires_at") @db.Timestamptz
+  lastSeenAt      DateTime     @map("last_seen_at") @db.Timestamptz
+  revokedAt       DateTime?    @map("revoked_at") @db.Timestamptz
+  failedCodeCount Int          @default(0) @map("failed_code_count")
+  createdAt       DateTime     @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt       DateTime     @updatedAt @map("updated_at") @db.Timestamptz
+  user            AppUser      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@map("user_session")
+}
+
+model BackupCode {
+  id        String    @id @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  codeHash  String    @map("code_hash")
+  usedAt    DateTime? @map("used_at") @db.Timestamptz
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz
+  user      AppUser   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("backup_code")
+}
+
+/// Append-only record of who did what (T-OPS-02). A trigger refuses UPDATE and DELETE.
+model AuditLog {
+  id         String   @id @db.Uuid
+  /// Null for system jobs.
+  userId     String?  @map("user_id") @db.Uuid
+  action     String
+  entityType String   @map("entity_type")
+  entityId   String?  @map("entity_id") @db.Uuid
+  revisionId String?  @map("revision_id") @db.Uuid
+  details    Json?
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz
+  user       AppUser? @relation(fields: [userId], references: [id], onDelete: NoAction)
+
+  @@index([userId, createdAt])
+  @@index([entityType, entityId, createdAt])
+  @@map("audit_log")
+}
+
+/// Fixed-window request counters (sign-in attempts per IP). Works on serverless, where memory isn't shared.
+model RateLimitHit {
+  key         String
+  windowStart DateTime @map("window_start") @db.Timestamptz
+  count       Int
+
+  @@id([key, windowStart])
+  @@index([windowStart])
+  @@map("rate_limit_hit")
+}
+
+/// Ready-made roles that were seeded once, so a role the owner deleted isn't created again on the next deploy.
+model SeededRole {
+  key      String   @id
+  seededAt DateTime @default(now()) @map("seeded_at") @db.Timestamptz
+
+  @@map("seeded_role")
+}

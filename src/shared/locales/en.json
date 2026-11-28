@@ -1,0 +1,33 @@
+{
+  "site": {
+    "name": "Latest News with Khaled Nassar",
+    "shortName": "Latest News",
+    "by": "with Khaled Nassar",
+    "statement": "A personal platform expressing the views of its owner"
+  },
+  "home": {
+    "comingSoon": "Coming soon",
+    "intro": "News and analysis from Kuwait by Khaled Nassar: the daily brief, story files and investigations.",
+    "switchLanguage": "عربي"
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "welcome": "Welcome, Khaled. This is the start of the dashboard."
+  },
+  "health": {
+    "title": "System status",
+    "ok": "Everything is working",
+    "degraded": "Something needs attention",
+    "database": "Database",
+    "up": "Up",
+    "down": "Down"
+  },
+  "placeholders": {
+    "enter": "Enter {{field}}",
+    "select": "Select {{field}}",
+    "search": "Search {{field}}"
+  },
+  "errors": {
+    "generic": "Something went wrong, please try again"
+  }
+}

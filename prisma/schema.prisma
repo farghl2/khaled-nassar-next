@@ -1,0 +1,11 @@
+// Database schema. Tables are added module by module, following the logical ERD in
+// khaled-nassar-docs/04-data-model. Prisma is used only inside infrastructure/ (ADR 012).
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/server/platform/database/generated"
+}
+
+datasource db {
+  provider = "postgresql"
+}

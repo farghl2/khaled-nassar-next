@@ -1,0 +1,115 @@
+/*
+  Design tokens. Every colour in the UI comes from here (CLAUDE.md Rule 1).
+  Values come from the prototype (khaled-nassar-docs/02-ux-and-prototype).
+  The public site supports light (default) and dark; the dashboard is light only.
+  Token names follow shadcn/ui, so components from `pnpm dlx shadcn add …` work unchanged.
+  Like the team's other dashboards, `accent` is the brand's second colour (sand), not a hover grey;
+  review hover classes of newly added shadcn components (use bg-muted for neutral hovers).
+*/
+@import "tailwindcss";
+
+:root {
+  --background: #f5f7f6;
+  --card: #ffffff;
+  --card-foreground: #13212b;
+  --popover: #ffffff;
+  --popover-foreground: #13212b;
+  --secondary: #eef2f1;
+  --secondary-foreground: #13212b;
+  --muted: #eef2f1;
+  --foreground: #13212b;
+  --muted-foreground: #56656f;
+  --border: #dae1e3;
+  --input: #dae1e3;
+  --ring: #0e6b5c;
+  --primary: #0e6b5c;
+  --primary-foreground: #ffffff;
+  --primary-soft: #e2f0ec;
+  --accent: #9a6a22;
+  --accent-foreground: #ffffff;
+  --accent-strong: #7d5418;
+  --accent-soft: #f5ecdd;
+  --success: #1f7a3a;
+  --success-soft: #e3f3e8;
+  --warning: #a86200;
+  --warning-soft: #fbefdc;
+  --destructive: #c8102e;
+  --destructive-foreground: #ffffff;
+  --destructive-soft: #fbe7ea;
+  --breaking: #b3122e;
+  --radius: 0.75rem;
+}
+
+[data-theme="dark"] {
+  --background: #0e161b;
+  --card: #152129;
+  --card-foreground: #e6eef0;
+  --popover: #152129;
+  --popover-foreground: #e6eef0;
+  --secondary: #1b2a33;
+  --secondary-foreground: #e6eef0;
+  --muted: #1b2a33;
+  --foreground: #e6eef0;
+  --muted-foreground: #9aabb4;
+  --border: #273842;
+  --input: #273842;
+  --ring: #4fbfa8;
+  --primary: #4fbfa8;
+  --primary-foreground: #08211c;
+  --primary-soft: #12302a;
+  --accent: #e2b064;
+  --accent-foreground: #2a1e08;
+  --accent-strong: #e2b064;
+  --accent-soft: #33291a;
+  --success: #5ccb7e;
+  --success-soft: #16301f;
+  --warning: #f0a848;
+  --warning-soft: #33280f;
+  --destructive: #ff6b80;
+  --destructive-foreground: #2a0a10;
+  --destructive-soft: #3a1a21;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-foreground: var(--foreground);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-soft: var(--primary-soft);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent-strong: var(--accent-strong);
+  --color-accent-soft: var(--accent-soft);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-destructive-soft: var(--destructive-soft);
+  --color-breaking: var(--breaking);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --font-display: var(--font-readex-pro);
+  --font-sans: var(--font-ibm-plex-arabic);
+  --font-body-ar: var(--font-noto-naskh-arabic);
+  --font-body-en: var(--font-source-serif);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+}

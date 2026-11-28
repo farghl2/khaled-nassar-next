@@ -1,0 +1,33 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { language as rootLanguage } from "next/root-params";
+import "@/app/styles/index.css";
+import { fontVariables } from "@/app/fonts";
+import { LANGUAGES, directionOf, isLanguage } from "@/shared/config/languages";
+import { createI18n } from "@/shared/i18n/create-i18n";
+
+export function generateStaticParams() {
+  return LANGUAGES.map((language) => ({ language }));
+}
+
+export async function generateMetadata(): Promise<Metadata> {
+  const language = (await rootLanguage()) ?? "";
+  if (!isLanguage(language)) return {};
+  const { t } = createI18n(language);
+  return {
+    title: { default: t("site.name"), template: `%s · ${t("site.name")}` },
+    description: t("home.intro"),
+    alternates: { languages: { ar: "/ar", en: "/en", "x-default": "/ar" } },
+  };
+}
+
+/** Root layout of the public site: language and direction come from the /ar or /en segment. */
+export default async function SiteLayout({ children }: LayoutProps<"/[language]">) {
+  const language = (await rootLanguage()) ?? "";
+  if (!isLanguage(language)) notFound();
+  return (
+    <html lang={language} dir={directionOf(language)} className={fontVariables} data-theme="light">
+      <body className="min-h-dvh font-sans antialiased">{children}</body>
+    </html>
+  );
+}

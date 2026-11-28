@@ -1,0 +1,15 @@
+# The background worker: pg-boss jobs and ffmpeg for audio. ADR 008.
+FROM node:22-alpine
+# pnpm is prepared once in a shared folder so the non-root user can use it without downloading it again.
+ENV COREPACK_HOME=/usr/local/share/corepack
+RUN apk add --no-cache ffmpeg && corepack enable && corepack prepare pnpm@10.34.9 --activate \
+    && addgroup -S app && adduser -S app -G app && mkdir /app && chown app:app /app
+WORKDIR /app
+USER app
+COPY --chown=app:app package.json pnpm-lock.yaml prisma.config.ts ./
+COPY --chown=app:app prisma ./prisma
+RUN pnpm install --frozen-lockfile
+COPY --chown=app:app tsconfig.json ./
+COPY --chown=app:app src ./src
+ENV NODE_ENV=production
+CMD ["pnpm", "worker"]

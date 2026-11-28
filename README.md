@@ -38,8 +38,14 @@ pnpm db:deploy
 ```
 
 ```bash
+pnpm owner:create
+```
+
+```bash
 pnpm dev
 ```
+
+`db:deploy` applies migrations and syncs the permission catalog. `owner:create` makes the one owner account (there is no public sign-up); 2FA is set up at the first sign-in.
 
 Open http://localhost:3000 (redirects to `/ar`), http://localhost:3000/en, http://localhost:3000/dashboard and http://localhost:3000/api/health.
 
@@ -58,7 +64,9 @@ Local services: PostgreSQL on port **5442**, MinIO on **9100** (console on 9101)
 | `pnpm test:e2e` | Builds, starts and runs Playwright (first run: `pnpm exec playwright install chromium webkit`) |
 | `pnpm test:perf` | Lighthouse web vitals budgets on the production build (run `pnpm build` first; locally set `CHROME_PATH`) |
 | `pnpm api:generate` | Regenerates client types from `/api/openapi.json` (server must be running) |
-| `pnpm db:migrate` | Creates and applies a migration in development |
+| `pnpm db:migrate` | Creates and applies a migration in development (then run `pnpm db:generate`) |
+| `pnpm db:deploy` | Applies migrations and syncs the permission catalog (every deploy) |
+| `pnpm owner:create` | Creates the first owner account from the terminal |
 | `pnpm worker` | Starts the background worker |
 
 ## Where things go

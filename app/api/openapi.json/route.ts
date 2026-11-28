@@ -1,4 +1,5 @@
 import "@/server/modules/health";
+import "@/server/modules/access";
 import { buildOpenApiDocument } from "@/server/platform/openapi/openapi-registry";
 
 /** The API contract, generated from the registered routes (ADR 002). */

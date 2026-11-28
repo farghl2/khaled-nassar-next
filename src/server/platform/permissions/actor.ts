@@ -10,6 +10,7 @@ export type Actor = {
   name: string;
   email: string;
   roleKey: string;
+  roleName: { ar: string; en: string };
   isOwner: boolean;
   permissions: ReadonlySet<Permission>;
   dashboardLanguage: "ar" | "en";

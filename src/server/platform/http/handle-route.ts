@@ -37,11 +37,17 @@ export async function handleRoute(
   options: HandleRouteOptions = {},
 ): Promise<Response> {
   try {
-    if (request) assertSameOrigin(request, options.allowedOrigins ?? []);
+    if (request) assertSameOrigin(request, options.allowedOrigins ?? siteOrigins());
     return await run();
   } catch (error: unknown) {
     return errorResponse(error);
   }
+}
+
+/** The public site URL, for when the app runs behind a proxy and sees an internal host. */
+function siteOrigins(): string[] {
+  const site = process.env.NEXT_PUBLIC_SITE_URL;
+  return site ? [site] : [];
 }
 
 function assertSameOrigin(request: Request, allowedOrigins: readonly string[]): void {

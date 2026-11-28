@@ -1,0 +1,27 @@
+import { Session } from "../../../domain/session";
+import type { SessionRepository } from "../../ports/session-repository.port";
+
+export class InMemorySessionRepository implements SessionRepository {
+  sessions = new Map<string, Session>();
+  saves = 0;
+
+  async create(session: Session): Promise<void> {
+    this.sessions.set(session.id, new Session({ ...session.props }));
+  }
+
+  async findByTokenHash(tokenHash: string): Promise<Session | null> {
+    const found = [...this.sessions.values()].find((session) => session.props.tokenHash === tokenHash);
+    return found ? new Session({ ...found.props }) : null;
+  }
+
+  async save(session: Session): Promise<void> {
+    this.saves += 1;
+    this.sessions.set(session.id, new Session({ ...session.props }));
+  }
+
+  only(): Session {
+    const all = [...this.sessions.values()];
+    if (all.length !== 1) throw new Error(`Expected one session, found ${all.length}`);
+    return all[0]!;
+  }
+}

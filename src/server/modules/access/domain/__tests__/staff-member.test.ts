@@ -13,6 +13,9 @@ const member = (overrides: Partial<StaffMemberProps> = {}) =>
     status: "active",
     mustChangePassword: false,
     twoFactorEnabled: true,
+    twoFactorSecret: null,
+    twoFactorPendingSecret: null,
+    twoFactorLastStep: null,
     accessEndsAt: null,
     lastSignInAt: null,
     dashboardLanguage: "ar",
@@ -95,5 +98,39 @@ describe("StaffMember: next sign-in step", () => {
 
   it("otherwise asks for the code", () => {
     expect(member().nextSignInStep()).toBe("verify_two_factor");
+  });
+});
+
+describe("StaffMember: two-step verification", () => {
+  const pending = new Uint8Array([1, 2, 3]);
+
+  it("keeps a new secret pending until a code confirms it", () => {
+    const sara = member({ twoFactorEnabled: false });
+    sara.startTwoFactorSetup(pending);
+    expect(sara.props.twoFactorPendingSecret).toEqual(pending);
+    expect(sara.props.twoFactorEnabled).toBe(false);
+  });
+
+  it("turns 2FA on with the confirmed secret and remembers the code's time step", () => {
+    const sara = member({ twoFactorEnabled: false });
+    sara.startTwoFactorSetup(pending);
+    sara.confirmTwoFactor(58810800);
+    expect(sara.props).toMatchObject({ twoFactorEnabled: true, twoFactorSecret: pending, twoFactorPendingSecret: null, twoFactorLastStep: 58810800 });
+  });
+
+  it("refuses to confirm without a pending secret", () => {
+    expect(() => member({ twoFactorEnabled: false }).confirmTwoFactor(1)).toThrow(/pending/);
+  });
+
+  it("remembers the last code used so it can't be used twice", () => {
+    const sara = member();
+    sara.recordTwoFactorStep(58810801);
+    expect(sara.props.twoFactorLastStep).toBe(58810801);
+  });
+
+  it("clears must-change-password when the password changes", () => {
+    const sara = member({ mustChangePassword: true });
+    sara.changePassword("new-hash");
+    expect(sara.props).toMatchObject({ passwordHash: "new-hash", mustChangePassword: false });
   });
 });

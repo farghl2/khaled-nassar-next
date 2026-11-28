@@ -46,3 +46,20 @@ describe("Session rules (spec 01 §3.3, decided §2.2)", () => {
     expect(SESSION_RULES.partialLifetimeMs).toBe(10 * MINUTE);
   });
 });
+
+describe("Session: wrong 2FA codes", () => {
+  const start = () => Session.startPartial({ id: "s1", userId: "u1", tokenHash: "h", device: null, country: null }, NOW);
+
+  it("allows four wrong codes", () => {
+    const session = start();
+    for (let i = 0; i < 4; i++) expect(session.recordWrongCode(NOW)).toEqual({ revoked: false });
+    expect(session.isActive(NOW)).toBe(true);
+  });
+
+  it("ends the session on the fifth", () => {
+    const session = start();
+    for (let i = 0; i < 4; i++) session.recordWrongCode(NOW);
+    expect(session.recordWrongCode(NOW)).toEqual({ revoked: true });
+    expect(session.isActive(NOW)).toBe(false);
+  });
+});

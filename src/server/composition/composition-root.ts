@@ -11,11 +11,21 @@ import { PrismaDatabaseHealth } from "@/server/modules/health/infrastructure/pri
 import { GetCurrentActor } from "@/server/modules/access/application/get-current-actor.use-case";
 import { SignIn } from "@/server/modules/access/application/sign-in.use-case";
 import { SignOut } from "@/server/modules/access/application/sign-out.use-case";
+import { SessionLoader } from "@/server/modules/access/application/session-loader";
 import { Argon2PasswordHasher } from "@/server/modules/access/infrastructure/argon2-password-hasher";
 import { NodeTokenGenerator } from "@/server/modules/access/infrastructure/node-token-generator";
 import { PrismaSessionRepository } from "@/server/modules/access/infrastructure/prisma-session-repository";
 import { PrismaStaffRepository } from "@/server/modules/access/infrastructure/prisma-staff-repository";
 import { CookieActorResolver } from "@/server/modules/access";
+import { ChangePassword } from "@/server/modules/access/application/change-password.use-case";
+import { ConfirmTwoFactorSetup } from "@/server/modules/access/application/confirm-two-factor-setup.use-case";
+import { StartTwoFactorSetup } from "@/server/modules/access/application/start-two-factor-setup.use-case";
+import { VerifyTwoFactor } from "@/server/modules/access/application/verify-two-factor.use-case";
+import { AesGcmSecretBox } from "@/server/modules/access/infrastructure/aes-gcm-secret-box";
+import { deriveAuthKey } from "@/server/modules/access/infrastructure/auth-keys";
+import { HmacKeyedHasher } from "@/server/modules/access/infrastructure/hmac-keyed-hasher";
+import { OtplibTotpService } from "@/server/modules/access/infrastructure/otplib-totp-service";
+import { PrismaBackupCodeRepository } from "@/server/modules/access/infrastructure/prisma-backup-code-repository";
 
 /**
  * Builds use cases with their real adapters (manual dependency injection, ADR 012).
@@ -35,13 +45,25 @@ const hasher = new Argon2PasswordHasher();
 
 const staff = () => new PrismaStaffRepository(database());
 const sessions = () => new PrismaSessionRepository(database());
+const sessionLoader = () => new SessionLoader(staff(), sessions(), tokens, clock);
+const audit = () => new PrismaAuditLog(database(), ids);
+const totp = new OtplibTotpService();
+const secretBox = () => new AesGcmSecretBox(deriveAuthKey(serverEnv().AUTH_ENCRYPTION_KEY, "totp-secret-encryption"));
+const codeHasher = () => new HmacKeyedHasher(deriveAuthKey(serverEnv().AUTH_ENCRYPTION_KEY, "backup-code-hashing"));
+const backupCodes = () => new PrismaBackupCodeRepository(database(), ids);
 
 export const useCases = {
   checkHealth: (): CheckHealth => new CheckHealth(new PrismaDatabaseHealth(database()), clock, serverEnv().APP_VERSION),
   signIn: (): SignIn =>
-    new SignIn(staff(), sessions(), hasher, tokens, new PostgresRateLimiter(database(), clock), new PrismaAuditLog(database(), ids), ids, clock),
+    new SignIn(staff(), sessions(), hasher, tokens, new PostgresRateLimiter(database(), clock), audit(), ids, clock),
   signOut: (): SignOut => new SignOut(sessions(), tokens, clock),
-  getCurrentActor: (): GetCurrentActor => new GetCurrentActor(staff(), sessions(), tokens, clock),
+  getCurrentActor: (): GetCurrentActor => new GetCurrentActor(sessionLoader(), sessions()),
+  changePassword: (): ChangePassword => new ChangePassword(sessionLoader(), staff(), sessions(), hasher, audit(), clock),
+  startTwoFactorSetup: (): StartTwoFactorSetup => new StartTwoFactorSetup(sessionLoader(), staff(), totp, secretBox()),
+  confirmTwoFactorSetup: (): ConfirmTwoFactorSetup =>
+    new ConfirmTwoFactorSetup(sessionLoader(), staff(), sessions(), totp, secretBox(), backupCodes(), codeHasher(), audit(), clock),
+  verifyTwoFactor: (): VerifyTwoFactor =>
+    new VerifyTwoFactor(sessionLoader(), staff(), sessions(), totp, secretBox(), backupCodes(), codeHasher(), audit(), clock),
 };
 
 /** Every module's routes use this to find the signed-in staff member. */

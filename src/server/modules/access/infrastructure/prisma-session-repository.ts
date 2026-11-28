@@ -42,6 +42,13 @@ export class PrismaSessionRepository implements SessionRepository {
     });
   }
 
+  async revokeAllForUser(userId: string, now: Date, exceptSessionId?: string): Promise<void> {
+    await this.prisma.userSession.updateMany({
+      where: { userId, revokedAt: null, ...(exceptSessionId ? { id: { not: exceptSessionId } } : {}) },
+      data: { revokedAt: now },
+    });
+  }
+
   async save(session: Session): Promise<void> {
     const p = session.props;
     await this.prisma.userSession.update({

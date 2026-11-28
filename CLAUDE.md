@@ -151,6 +151,7 @@ A toggle that reports in its own `onError` sets `meta: { silent: true }` to avoi
 - Outside React Query call `reportError(error, { source })`.
 - Forms read `fieldErrors` from the store and show them under each field.
 - Backend: use cases throw typed domain/application errors; `server/platform/http` maps them to the error envelope and status code in one place. Route handlers never build error responses by hand.
+- Every route runs inside `handleRoute(run, request)`. Pass the request on any route that changes data: it refuses writes from another site (`Origin` check, ADR 007). `handleRoute` hands Next.js its own control errors back (`unstable_rethrow`), so prerender bail-outs, `redirect()` and `notFound()` keep working.
 
 ### Rule 6: Shared utilities
 - Use `@/shared/utils/*` instead of inline helpers.

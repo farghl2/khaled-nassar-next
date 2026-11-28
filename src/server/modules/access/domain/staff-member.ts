@@ -14,6 +14,11 @@ export type StaffMemberProps = {
   status: StaffStatus;
   mustChangePassword: boolean;
   twoFactorEnabled: boolean;
+  /** Sealed (encrypted) TOTP secrets: the domain never sees them in plain text. */
+  twoFactorSecret: Uint8Array | null;
+  twoFactorPendingSecret: Uint8Array | null;
+  /** Time step of the last accepted code, so the same code can't be used twice. */
+  twoFactorLastStep: number | null;
   accessEndsAt: Date | null;
   lastSignInAt: Date | null;
   dashboardLanguage: "ar" | "en";
@@ -65,6 +70,32 @@ export class StaffMember {
     this.props.failedSignInCount = 0;
     this.props.lockCount = 0;
     this.props.lockedUntil = null;
+  }
+
+  changePassword(passwordHash: string): void {
+    this.props.passwordHash = passwordHash;
+    this.props.mustChangePassword = false;
+  }
+
+  /** A new secret waits here until the person proves their app works by entering a code. */
+  startTwoFactorSetup(sealedSecret: Uint8Array): void {
+    this.props.twoFactorPendingSecret = sealedSecret;
+  }
+
+  confirmTwoFactor(timeStep: number): void {
+    if (!this.props.twoFactorPendingSecret) throw new Error("No pending two-step secret to confirm");
+    this.props.twoFactorSecret = this.props.twoFactorPendingSecret;
+    this.props.twoFactorPendingSecret = null;
+    this.props.twoFactorEnabled = true;
+    this.props.twoFactorLastStep = timeStep;
+  }
+
+  recordTwoFactorStep(timeStep: number): void {
+    this.props.twoFactorLastStep = timeStep;
+  }
+
+  recordSignInFinished(now: Date): void {
+    this.props.lastSignInAt = now;
   }
 
   nextSignInStep(): SignInStep {

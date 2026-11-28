@@ -129,3 +129,10 @@ describe("handleRoute: Origin check on writes (CSRF, ADR 007)", () => {
     expect(handler).not.toHaveBeenCalled();
   });
 });
+
+describe("handleRoute: Next.js internal errors", () => {
+  it("hands Next.js its own control errors (prerender bail-out, redirect, notFound) instead of answering 500", async () => {
+    const { notFound } = await import("next/navigation");
+    await expect(handleRoute(async () => notFound())).rejects.toMatchObject({ digest: expect.stringContaining("NEXT_HTTP_ERROR_FALLBACK") });
+  });
+});

@@ -1,6 +1,7 @@
 import { InMemoryRateLimiter, MovableClock, RecordingAuditLog, SequentialIds } from "@/server/platform/testing/fakes";
 import { Session } from "../../domain/session";
 import { GetCurrentActor } from "../../application/get-current-actor.use-case";
+import { SessionLoader } from "../../application/session-loader";
 import { SignIn } from "../../application/sign-in.use-case";
 import { SignOut } from "../../application/sign-out.use-case";
 import { FakePasswordHasher } from "../../application/__tests__/fakes/fake-password-hasher";
@@ -20,7 +21,7 @@ function setUp() {
   const sessions = new InMemorySessionRepository();
   const tokens = new SequentialTokens();
   const signIn = new SignIn(staff, sessions, new FakePasswordHasher(), tokens, new InMemoryRateLimiter(clock), new RecordingAuditLog(), new SequentialIds(), clock);
-  const resolver = new CookieActorResolver(() => new GetCurrentActor(staff, sessions, tokens, clock));
+  const resolver = new CookieActorResolver(() => new GetCurrentActor(new SessionLoader(staff, sessions, tokens, clock), sessions));
   return {
     sessions,
     signInRoute: createSignInHandler(() => signIn),

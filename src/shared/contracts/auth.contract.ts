@@ -30,3 +30,29 @@ export const currentActorResponseContract = z.object({ data: currentActorContrac
 export type SignInRequestDto = z.infer<typeof signInRequestContract>;
 export type SignInStepDto = z.infer<typeof signInStepContract>;
 export type CurrentActorDto = z.infer<typeof currentActorContract>;
+
+export const changePasswordRequestContract = z
+  .object({ currentPassword: z.string().max(256).optional(), newPassword: z.string().min(1).max(256) })
+  .meta({ id: "ChangePasswordRequest" });
+
+export const twoFactorSetupContract = z
+  .object({
+    otpauthUrl: z.string(),
+    /** QR code of otpauthUrl as an SVG document, for the set-up screen. */
+    qrSvg: z.string(),
+    /** For typing into the app by hand when the camera can't scan. */
+    secret: z.string(),
+  })
+  .meta({ id: "TwoFactorSetup" });
+
+export const twoFactorSetupResponseContract = z.object({ data: twoFactorSetupContract });
+
+export const twoFactorConfirmRequestContract = z.object({ code: z.string().trim().regex(/^\d{6}$/) }).meta({ id: "TwoFactorConfirmRequest" });
+
+export const backupCodesResponseContract = z.object({ data: z.object({ backupCodes: z.array(z.string()) }) });
+
+/** Either a 6-digit code from the app, or one backup code. */
+export const twoFactorVerifyRequestContract = z
+  .object({ code: z.string().trim().regex(/^\d{6}$/).optional(), backupCode: z.string().trim().min(8).max(20).optional() })
+  .refine((body) => Boolean(body.code) !== Boolean(body.backupCode), { message: "Send a code or a backup code", path: ["code"] })
+  .meta({ id: "TwoFactorVerifyRequest" });

@@ -1,3 +1,4 @@
+import { unstable_rethrow } from "next/navigation";
 import { ZodError, z } from "zod";
 import {
   ApplicationError,
@@ -40,6 +41,8 @@ export async function handleRoute(
     if (request) assertSameOrigin(request, options.allowedOrigins ?? siteOrigins());
     return await run();
   } catch (error: unknown) {
+    // Next.js signals prerender bail-outs, redirects and notFound by throwing; those must reach Next.js.
+    unstable_rethrow(error);
     return errorResponse(error);
   }
 }

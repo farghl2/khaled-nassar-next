@@ -29,7 +29,7 @@ describe("sign-in adapters (PostgreSQL)", () => {
     const id = ids.newId();
     return new StaffMember({
       id, name: "Test writer", email: `writer-${id}@example.com`, passwordHash: "x", roleId: writerRoleId, status: "active",
-      mustChangePassword: true, twoFactorEnabled: false, accessEndsAt: null, lastSignInAt: null, dashboardLanguage: "ar",
+      mustChangePassword: true, twoFactorEnabled: false, twoFactorSecret: null, twoFactorPendingSecret: null, twoFactorLastStep: null, accessEndsAt: null, lastSignInAt: null, dashboardLanguage: "ar",
       failedSignInCount: 0, lockedUntil: null, lockCount: 0, removedAt: null,
     });
   };

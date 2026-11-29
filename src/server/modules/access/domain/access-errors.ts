@@ -1,4 +1,11 @@
-import { ApplicationError, ForbiddenError, LockedError } from "@/server/platform/errors/application-errors";
+import {
+  ApplicationError,
+  ConflictError,
+  ForbiddenError,
+  InvalidInputError,
+  LockedError,
+  NotFoundError,
+} from "@/server/platform/errors/application-errors";
 
 /** The same answer for an unknown email and a wrong password, so accounts can't be discovered. */
 export class InvalidCredentialsError extends ApplicationError {
@@ -60,5 +67,35 @@ export class WrongSignInStepError extends ApplicationError {
 
   constructor(message: string) {
     super("WRONG_SIGN_IN_STEP", message);
+  }
+}
+
+export class EmailTakenError extends ConflictError {
+  constructor() {
+    super("EMAIL_TAKEN", "This email address is already in use.", { email: ["taken"] });
+  }
+}
+
+export class OwnerProtectedError extends ConflictError {
+  constructor() {
+    super("OWNER_PROTECTED", "The owner account cannot be modified this way.");
+  }
+}
+
+export class StaffNotFoundError extends NotFoundError {
+  constructor() {
+    super("NOT_FOUND", "Staff member not found.");
+  }
+}
+
+export class RoleNotFoundError extends InvalidInputError {
+  constructor() {
+    super("ROLE_NOT_FOUND", "Selected role does not exist.", { roleId: ["invalid"] });
+  }
+}
+
+export class StaffRemovedError extends ConflictError {
+  constructor() {
+    super("STAFF_REMOVED", "Removed staff accounts cannot be reactivated.");
   }
 }

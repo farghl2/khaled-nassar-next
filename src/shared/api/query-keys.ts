@@ -9,4 +9,12 @@ export const queryKeys = {
     me: () => [...queryKeys.auth.all, "me"] as const,
     sessions: () => [...queryKeys.auth.all, "sessions"] as const,
   },
+  staff: {
+    all: ["staff"] as const,
+    list: (filters: Record<string, unknown>) => [...queryKeys.staff.all, "list", filters] as const,
+    roles: () => [...queryKeys.staff.all, "roles"] as const,
+    detail: (id: string) => [...queryKeys.staff.all, "detail", id] as const,
+    activity: (id: string, page: number) => [...queryKeys.staff.all, "activity", id, page] as const,
+    signIns: (id: string, page: number) => [...queryKeys.staff.all, "sign-ins", id, page] as const,
+  },
 } as const;

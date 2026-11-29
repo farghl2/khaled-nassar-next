@@ -26,6 +26,17 @@ export class InMemorySessionRepository implements SessionRepository {
       .map((s) => new Session({ ...s.props }));
   }
 
+  async listAllForUser(userId: string, page: number, pageSize: number): Promise<{ items: Session[]; total: number }> {
+    const matching = [...this.sessions.values()]
+      .filter((s) => s.props.userId === userId)
+      .sort((a, b) => b.props.createdAt.getTime() - a.props.createdAt.getTime());
+    const offset = (page - 1) * pageSize;
+    return {
+      items: matching.slice(offset, offset + pageSize).map((s) => new Session({ ...s.props })),
+      total: matching.length,
+    };
+  }
+
   async save(session: Session): Promise<void> {
     this.saves += 1;
     this.sessions.set(session.id, new Session({ ...session.props }));

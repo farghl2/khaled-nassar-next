@@ -14,4 +14,15 @@ export const API_ENDPOINTS = {
     revokeOtherSessions: "/auth/sessions/revoke-others",
     backupCodes: "/auth/backup-codes",
   },
+  staff: {
+    list: "/staff",
+    roles: "/staff/roles",
+    detail: (id: string) => `/staff/${id}`,
+    resetPassword: (id: string) => `/staff/${id}/reset-password`,
+    resetTwoFactor: (id: string) => `/staff/${id}/reset-two-factor`,
+    suspend: (id: string) => `/staff/${id}/suspend`,
+    reactivate: (id: string) => `/staff/${id}/reactivate`,
+    activity: (id: string) => `/staff/${id}/activity`,
+    signIns: (id: string) => `/staff/${id}/sign-ins`,
+  },
 } as const;

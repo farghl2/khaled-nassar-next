@@ -16,3 +16,17 @@ export {
   createStartTwoFactorHandler,
   createVerifyTwoFactorHandler,
 } from "./http/two-factor.routes";
+export {
+  createCreateStaffHandler,
+  createGetStaffActivityHandler,
+  createGetStaffHandler,
+  createGetStaffSignInsHandler,
+  createListStaffHandler,
+  createListStaffRolesHandler,
+  createReactivateStaffHandler,
+  createRemoveStaffHandler,
+  createResetStaffPasswordHandler,
+  createResetStaffTwoFactorHandler,
+  createSuspendStaffHandler,
+  createUpdateStaffHandler,
+} from "./http/staff.routes";

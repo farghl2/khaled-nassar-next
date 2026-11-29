@@ -5,6 +5,7 @@ export interface SessionRepository {
   findByTokenHash(tokenHash: string): Promise<Session | null>;
   findById(id: string): Promise<Session | null>;
   listActiveForUser(userId: string, now: Date): Promise<Session[]>;
+  listAllForUser(userId: string, page: number, pageSize: number): Promise<{ items: Session[]; total: number }>;
   save(session: Session): Promise<void>;
   /** Ends every active session of a person, except one (the device making the change). */
   revokeAllForUser(userId: string, now: Date, exceptSessionId?: string): Promise<void>;

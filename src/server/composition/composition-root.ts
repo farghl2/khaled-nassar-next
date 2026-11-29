@@ -31,6 +31,18 @@ import { RegenerateBackupCodes } from "@/server/modules/access/application/regen
 import { RevokeOtherSessions } from "@/server/modules/access/application/revoke-other-sessions.use-case";
 import { RevokeSession } from "@/server/modules/access/application/revoke-session.use-case";
 import { UpdateMyPreferences } from "@/server/modules/access/application/update-my-preferences.use-case";
+import { CreateStaffMember } from "@/server/modules/access/application/create-staff-member.use-case";
+import { GetStaffActivity } from "@/server/modules/access/application/get-staff-activity.use-case";
+import { GetStaffMember } from "@/server/modules/access/application/get-staff-member.use-case";
+import { GetStaffSignIns } from "@/server/modules/access/application/get-staff-sign-ins.use-case";
+import { ListStaffRoles } from "@/server/modules/access/application/list-staff-roles.use-case";
+import { ListStaff } from "@/server/modules/access/application/list-staff.use-case";
+import { ReactivateStaffMember } from "@/server/modules/access/application/reactivate-staff-member.use-case";
+import { RemoveStaffMember } from "@/server/modules/access/application/remove-staff-member.use-case";
+import { ResetStaffPassword } from "@/server/modules/access/application/reset-staff-password.use-case";
+import { ResetStaffTwoFactor } from "@/server/modules/access/application/reset-staff-two-factor.use-case";
+import { SuspendStaffMember } from "@/server/modules/access/application/suspend-staff-member.use-case";
+import { UpdateStaffMember } from "@/server/modules/access/application/update-staff-member.use-case";
 
 /**
  * Builds use cases with their real adapters (manual dependency injection, ADR 012).
@@ -75,6 +87,18 @@ export const useCases = {
   revokeOtherSessions: (): RevokeOtherSessions => new RevokeOtherSessions(sessionLoader(), sessions()),
   regenerateBackupCodes: (): RegenerateBackupCodes =>
     new RegenerateBackupCodes(sessionLoader(), staff(), totp, secretBox(), backupCodes(), codeHasher(), audit()),
+  listStaff: (): ListStaff => new ListStaff(staff()),
+  listStaffRoles: (): ListStaffRoles => new ListStaffRoles(staff()),
+  createStaffMember: (): CreateStaffMember => new CreateStaffMember(staff(), hasher, audit(), ids, clock),
+  getStaffMember: (): GetStaffMember => new GetStaffMember(staff()),
+  updateStaffMember: (): UpdateStaffMember => new UpdateStaffMember(staff(), audit(), clock),
+  resetStaffPassword: (): ResetStaffPassword => new ResetStaffPassword(staff(), sessions(), hasher, audit(), clock),
+  resetStaffTwoFactor: (): ResetStaffTwoFactor => new ResetStaffTwoFactor(staff(), sessions(), backupCodes(), audit(), clock),
+  suspendStaffMember: (): SuspendStaffMember => new SuspendStaffMember(staff(), sessions(), audit(), clock),
+  reactivateStaffMember: (): ReactivateStaffMember => new ReactivateStaffMember(staff(), audit()),
+  removeStaffMember: (): RemoveStaffMember => new RemoveStaffMember(staff(), sessions(), audit(), clock),
+  getStaffActivity: (): GetStaffActivity => new GetStaffActivity(staff()),
+  getStaffSignIns: (): GetStaffSignIns => new GetStaffSignIns(staff(), sessions()),
 };
 
 /** Every module's routes use this to find the signed-in staff member. */

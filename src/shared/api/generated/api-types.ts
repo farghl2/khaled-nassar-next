@@ -4,6 +4,123 @@
  */
 
 export interface paths {
+    "/api/auth/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The signed-in staff member and their permissions */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Signed in */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["CurrentActor"];
+                        };
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description SIGN_IN_NOT_FINISHED */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Choose a new password (first sign-in, or with the current password) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["ChangePasswordRequest"];
+                };
+            };
+            responses: {
+                /** @description Password changed; other devices signed out */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                next: components["schemas"]["SignInStep"];
+                            };
+                        };
+                    };
+                };
+                /** @description UNAUTHENTICATED or INVALID_CREDENTIALS (wrong current password) */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description WRONG_SIGN_IN_STEP */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description WEAK_PASSWORD or VALIDATION_FAILED */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/auth/sign-in": {
         parameters: {
             query?: never;
@@ -124,59 +241,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/auth/me": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** The signed-in staff member and their permissions */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Signed in */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            data: components["schemas"]["CurrentActor"];
-                        };
-                    };
-                };
-                /** @description UNAUTHENTICATED */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
-                /** @description SIGN_IN_NOT_FINISHED */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/auth/password": {
+    "/api/auth/two-factor/confirm": {
         parameters: {
             query?: never;
             header?: never;
@@ -185,7 +250,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Choose a new password (first sign-in, or with the current password) */
+        /** Confirm two-step verification with a code; returns backup codes once */
         post: {
             parameters: {
                 query?: never;
@@ -195,11 +260,11 @@ export interface paths {
             };
             requestBody?: {
                 content: {
-                    "application/json": components["schemas"]["ChangePasswordRequest"];
+                    "application/json": components["schemas"]["TwoFactorConfirmRequest"];
                 };
             };
             responses: {
-                /** @description Password changed; other devices signed out */
+                /** @description 2FA on; a sign-in in progress is finished */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -207,12 +272,12 @@ export interface paths {
                     content: {
                         "application/json": {
                             data: {
-                                next: components["schemas"]["SignInStep"];
+                                backupCodes: string[];
                             };
                         };
                     };
                 };
-                /** @description UNAUTHENTICATED or INVALID_CREDENTIALS (wrong current password) */
+                /** @description UNAUTHENTICATED or TOO_MANY_CODES */
                 401: {
                     headers: {
                         [name: string]: unknown;
@@ -226,7 +291,7 @@ export interface paths {
                     };
                     content?: never;
                 };
-                /** @description WEAK_PASSWORD or VALIDATION_FAILED */
+                /** @description INVALID_TWO_FACTOR_CODE */
                 422: {
                     headers: {
                         [name: string]: unknown;
@@ -280,71 +345,6 @@ export interface paths {
                 };
                 /** @description WRONG_SIGN_IN_STEP */
                 409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/auth/two-factor/confirm": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Confirm two-step verification with a code; returns backup codes once */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": components["schemas"]["TwoFactorConfirmRequest"];
-                };
-            };
-            responses: {
-                /** @description 2FA on; a sign-in in progress is finished */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": {
-                            data: {
-                                backupCodes: string[];
-                            };
-                        };
-                    };
-                };
-                /** @description UNAUTHENTICATED or TOO_MANY_CODES */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
-                /** @description WRONG_SIGN_IN_STEP */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
-                /** @description INVALID_TWO_FACTOR_CODE */
-                422: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -476,11 +476,9 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
-        /** @enum {string} */
-        SignInStep: "change_password" | "setup_two_factor" | "verify_two_factor" | "done";
-        SignInRequest: {
-            email: string;
-            password: string;
+        ChangePasswordRequest: {
+            currentPassword?: string;
+            newPassword: string;
         };
         CurrentActor: {
             /** Format: uuid */
@@ -497,22 +495,6 @@ export interface components {
             /** @enum {string} */
             dashboardLanguage: "ar" | "en";
         };
-        ChangePasswordRequest: {
-            currentPassword?: string;
-            newPassword: string;
-        };
-        TwoFactorSetup: {
-            otpauthUrl: string;
-            qrSvg: string;
-            secret: string;
-        };
-        TwoFactorConfirmRequest: {
-            code: string;
-        };
-        TwoFactorVerifyRequest: {
-            code?: string;
-            backupCode?: string;
-        };
         HealthReport: {
             /** @enum {string} */
             status: "ok" | "degraded";
@@ -523,6 +505,24 @@ export interface components {
             version: string;
             /** Format: date-time */
             checkedAt: string;
+        };
+        SignInRequest: {
+            email: string;
+            password: string;
+        };
+        /** @enum {string} */
+        SignInStep: "change_password" | "setup_two_factor" | "verify_two_factor" | "done";
+        TwoFactorConfirmRequest: {
+            code: string;
+        };
+        TwoFactorSetup: {
+            otpauthUrl: string;
+            qrSvg: string;
+            secret: string;
+        };
+        TwoFactorVerifyRequest: {
+            code?: string;
+            backupCode?: string;
         };
     };
     responses: never;

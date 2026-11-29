@@ -1,22 +1,45 @@
 import "dotenv/config";
 import { PgBoss } from "pg-boss";
+import { createWorkerUseCases } from "@/server/composition/worker-root";
 import { serverEnv } from "@/server/platform/config/server-env";
+
+const KUWAIT_TIMEZONE = "Asia/Kuwait";
 
 /**
  * Background worker (ADR 008): a separate process that runs pg-boss jobs such as
- * audio transcoding with ffmpeg and media clean-up. Queues are registered here as
- * modules add them; for now it only connects, so deployment and shutdown can be tested.
+ * nightly access expiry, session clean-up, and media processing.
  */
 async function main(): Promise<void> {
-  const boss = new PgBoss(serverEnv().DATABASE_URL);
+  const env = serverEnv();
+  const jobs = createWorkerUseCases(env.DATABASE_URL);
+
+  const boss = new PgBoss(env.DATABASE_URL);
   boss.on("error", (error) => console.error("[worker] pg-boss error", error));
 
   await boss.start();
+
+  await boss.createQueue("expire-staff-access");
+  await boss.createQueue("clean-expired-sessions");
+
+  await boss.schedule("expire-staff-access", "5 0 * * *", null, { tz: KUWAIT_TIMEZONE, retryLimit: 2 });
+  await boss.schedule("clean-expired-sessions", "30 3 * * *", null, { tz: KUWAIT_TIMEZONE, retryLimit: 2 });
+
+  await boss.work("expire-staff-access", async () => {
+    const result = await jobs.expireStaffAccess.execute();
+    console.info("[worker] expire-staff-access finished", result);
+  });
+
+  await boss.work("clean-expired-sessions", async () => {
+    const result = await jobs.cleanExpiredSessions.execute();
+    console.info("[worker] clean-expired-sessions finished", result);
+  });
+
   console.info("[worker] started");
 
   const shutdown = async (signal: string) => {
     console.info(`[worker] ${signal} received, finishing running jobs`);
     await boss.stop({ graceful: true });
+    await jobs.disconnect();
     process.exit(0);
   };
   process.once("SIGTERM", () => void shutdown("SIGTERM"));

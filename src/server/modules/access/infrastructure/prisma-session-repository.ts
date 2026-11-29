@@ -66,6 +66,18 @@ export class PrismaSessionRepository implements SessionRepository {
     });
   }
 
+  async cleanExpiredSessions({ partialBefore, fullBefore }: { partialBefore: Date; fullBefore: Date }): Promise<number> {
+    const { count } = await this.prisma.userSession.deleteMany({
+      where: {
+        OR: [
+          { level: "partial", createdAt: { lt: partialBefore } },
+          { level: "full", OR: [{ revokedAt: { lt: fullBefore } }, { expiresAt: { lt: fullBefore } }] },
+        ],
+      },
+    });
+    return count;
+  }
+
   async save(session: Session): Promise<void> {
     const p = session.props;
     await this.prisma.userSession.update({

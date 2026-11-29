@@ -26,16 +26,27 @@ export class SequentialIds implements IdGenerator {
 }
 
 export class InMemoryRateLimiter implements RateLimiter {
-  private counts = new Map<string, number>();
+  private counts = new Map<string, { windowStart: Date; count: number }>();
 
   constructor(private readonly clock: ClockPort) {}
 
   async hit(key: string, rule: RateLimitRule): Promise<RateLimitResult> {
     const { windowStart, retryAfterSeconds } = fixedWindow(this.clock.now(), rule.windowSeconds);
     const bucket = `${key}@${windowStart.toISOString()}`;
-    const count = (this.counts.get(bucket) ?? 0) + 1;
-    this.counts.set(bucket, count);
+    const count = (this.counts.get(bucket)?.count ?? 0) + 1;
+    this.counts.set(bucket, { windowStart, count });
     return { allowed: count <= rule.limit, retryAfterSeconds };
+  }
+
+  async cleanOldRateLimits(before: Date): Promise<number> {
+    let deleted = 0;
+    for (const [bucket, entry] of this.counts.entries()) {
+      if (entry.windowStart < before) {
+        this.counts.delete(bucket);
+        deleted += 1;
+      }
+    }
+    return deleted;
   }
 }
 

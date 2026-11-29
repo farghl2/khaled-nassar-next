@@ -31,6 +31,8 @@ import { RegenerateBackupCodes } from "@/server/modules/access/application/regen
 import { RevokeOtherSessions } from "@/server/modules/access/application/revoke-other-sessions.use-case";
 import { RevokeSession } from "@/server/modules/access/application/revoke-session.use-case";
 import { UpdateMyPreferences } from "@/server/modules/access/application/update-my-preferences.use-case";
+import { ExpireStaffAccess } from "@/server/modules/access/application/expire-staff-access.use-case";
+import { CleanExpiredSessions } from "@/server/modules/access/application/clean-expired-sessions.use-case";
 
 /**
  * Builds use cases with their real adapters (manual dependency injection, ADR 012).
@@ -75,6 +77,8 @@ export const useCases = {
   revokeOtherSessions: (): RevokeOtherSessions => new RevokeOtherSessions(sessionLoader(), sessions()),
   regenerateBackupCodes: (): RegenerateBackupCodes =>
     new RegenerateBackupCodes(sessionLoader(), staff(), totp, secretBox(), backupCodes(), codeHasher(), audit()),
+  expireStaffAccess: (): ExpireStaffAccess => new ExpireStaffAccess(staff(), sessions(), audit(), clock),
+  cleanExpiredSessions: (): CleanExpiredSessions => new CleanExpiredSessions(sessions(), new PostgresRateLimiter(database(), clock), clock),
 };
 
 /** Every module's routes use this to find the signed-in staff member. */

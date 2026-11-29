@@ -333,7 +333,7 @@ describe("Staff management use cases", () => {
       await expect(getActivity.execute(managerActor, "missing-id", 1)).rejects.toBeInstanceOf(StaffNotFoundError);
       await expect(getSignIns.execute(managerActor, "missing-id", 1)).rejects.toBeInstanceOf(StaffNotFoundError);
       await expect(new GetStaffMember(staff).execute(managerActor, "missing-id")).rejects.toBeInstanceOf(StaffNotFoundError);
-      await expect(new ResetStaffPassword(staff, sessions, hasher, audit, clock).execute(ownerActor, "missing-id", { password: "ValidPassword123!" })).rejects.toBeInstanceOf(StaffNotFoundError);
+      await expect(new ResetStaffPassword(staff, sessions, hasher, audit, clock).execute(ownerActor, "missing-id", "ValidPassword123!")).rejects.toBeInstanceOf(StaffNotFoundError);
       await expect(new ResetStaffTwoFactor(staff, sessions, backupCodes, audit, clock).execute(managerActor, "missing-id")).rejects.toBeInstanceOf(StaffNotFoundError);
       await expect(new SuspendStaffMember(staff, sessions, audit, clock).execute(managerActor, "missing-id")).rejects.toBeInstanceOf(StaffNotFoundError);
       await expect(new ReactivateStaffMember(staff, audit).execute(managerActor, "missing-id")).rejects.toBeInstanceOf(StaffNotFoundError);

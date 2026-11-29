@@ -80,15 +80,15 @@ test.describe("F-J01 · Dashboard sign-in flow", () => {
     await expectAccessibleAndNoOverflow(page);
 
     await page.getByLabel("البريد الإلكتروني").fill("sara@example.com");
-    await page.getByLabel("كلمة المرور").fill("Temp-Pass-1234");
+    await page.getByLabel("كلمة المرور", { exact: true }).fill("Temp-Pass-1234");
     await page.getByRole("button", { name: "دخول" }).click();
 
     // Step 2: Change password
     await expect(page).toHaveURL(/\/dashboard\/sign-in\/password/);
     await expectAccessibleAndNoOverflow(page);
 
-    await page.getByLabel("كلمة المرور الجديدة").fill("Bahar-Gulf-2026!");
-    await page.getByLabel("تأكيد كلمة المرور الجديدة").fill("Bahar-Gulf-2026!");
+    await page.getByLabel("كلمة المرور الجديدة", { exact: true }).fill("Bahar-Gulf-2026!");
+    await page.getByLabel("تأكيد كلمة المرور الجديدة", { exact: true }).fill("Bahar-Gulf-2026!");
     await page.getByRole("button", { name: "حفظ كلمة المرور" }).click();
 
     // Step 3: Set up 2FA
@@ -175,14 +175,16 @@ test.describe("F-J01 · Dashboard sign-in flow", () => {
     await page.goto("/dashboard/sign-in");
     await page.getByLabel("البريد الإلكتروني").fill("sara@example.com");
 
+    const alert = page.locator('[role="alert"]:not(#__next-route-announcer__)');
+
     for (let i = 1; i <= 4; i++) {
-      await page.getByLabel("كلمة المرور").fill(`wrong-pass-${i}`);
+      await page.getByLabel("كلمة المرور", { exact: true }).fill(`wrong-pass-${i}`);
       await page.getByRole("button", { name: "دخول" }).click();
-      await expect(page.getByRole("alert")).toContainText("البريد الإلكتروني أو كلمة المرور غير صحيحة");
+      await expect(alert).toContainText("البريد الإلكتروني أو كلمة المرور غير صحيحة");
     }
 
-    await page.getByLabel("كلمة المرور").fill("wrong-pass-5");
+    await page.getByLabel("كلمة المرور", { exact: true }).fill("wrong-pass-5");
     await page.getByRole("button", { name: "دخول" }).click();
-    await expect(page.getByRole("alert")).toContainText("15 دقيقة");
+    await expect(alert).toContainText("15 دقيقة");
   });
 });

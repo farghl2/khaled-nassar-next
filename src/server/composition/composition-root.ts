@@ -31,7 +31,6 @@ import { RegenerateBackupCodes } from "@/server/modules/access/application/regen
 import { RevokeOtherSessions } from "@/server/modules/access/application/revoke-other-sessions.use-case";
 import { RevokeSession } from "@/server/modules/access/application/revoke-session.use-case";
 import { UpdateMyPreferences } from "@/server/modules/access/application/update-my-preferences.use-case";
-<<<<<<< HEAD
 import { CreateStaffMember } from "@/server/modules/access/application/create-staff-member.use-case";
 import { GetStaffActivity } from "@/server/modules/access/application/get-staff-activity.use-case";
 import { GetStaffMember } from "@/server/modules/access/application/get-staff-member.use-case";

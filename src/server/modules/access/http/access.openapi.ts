@@ -26,13 +26,15 @@ import {
   updateStaffRequestContract,
 } from "@/shared/contracts/staff.contract";
 
-const error = (description: string) => ({ description });
+import {
   createRoleRequestContract,
   permissionsCatalogResponseContract,
   roleResponseContract,
   rolesListResponseContract,
   updateRoleRequestContract,
 } from "@/shared/contracts/roles.contract";
+
+const error = (description: string) => ({ description });
 
 
 openApiRegistry.registerPath({
@@ -112,8 +114,6 @@ openApiRegistry.registerPath({
 });
 
 openApiRegistry.registerPath({
-  method: "patch",
-
   method: "post",
   path: "/api/auth/two-factor/verify",
   summary: "Finish signing in with a code or a backup code",
@@ -374,9 +374,6 @@ openApiRegistry.registerPath({
 });
 
 openApiRegistry.registerPath({
-
-
-openApiRegistry.registerPath({
   method: "get",
   path: "/api/permissions",
   summary: "List the grouped permission catalog",
@@ -461,3 +458,5 @@ openApiRegistry.registerPath({
     403: error("PERMISSION_DENIED or SIGN_IN_NOT_FINISHED or BAD_ORIGIN"),
     404: error("ROLE_NOT_FOUND"),
     409: error("OWNER_PROTECTED or ROLE_IN_USE"),
+  },
+});

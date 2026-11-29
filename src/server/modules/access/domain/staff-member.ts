@@ -77,6 +77,10 @@ export class StaffMember {
     this.props.mustChangePassword = false;
   }
 
+  changeDashboardLanguage(language: "ar" | "en"): void {
+    this.props.dashboardLanguage = language;
+  }
+
   /** A new secret waits here until the person proves their app works by entering a code. */
   startTwoFactorSetup(sealedSecret: Uint8Array): void {
     this.props.twoFactorPendingSecret = sealedSecret;

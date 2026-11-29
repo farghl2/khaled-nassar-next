@@ -13,7 +13,47 @@
   "dashboard": {
     "title": "Dashboard",
     "welcome": "Welcome, {{name}}. This is the start of the dashboard.",
-    "signOut": "Sign out"
+    "signOut": "Sign out",
+    "myAccount": "My account",
+    "backToDashboard": "Back to dashboard"
+  },
+  "account": {
+    "title": "My account",
+    "subtitle": "Manage your profile, dashboard language, and connected devices.",
+    "profile": {
+      "title": "Profile",
+      "name": "Name",
+      "email": "Email",
+      "role": "Role"
+    },
+    "language": {
+      "title": "Dashboard language",
+      "description": "Choose your preferred language for the dashboard interface.",
+      "ar": "العربية",
+      "en": "English",
+      "saved": "Dashboard language updated"
+    },
+    "sessions": {
+      "title": "Connected devices",
+      "description": "Active sessions currently signed in to your account.",
+      "thisDevice": "This device",
+      "lastSeen": "Last active: {{date}}",
+      "signOutDevice": "Sign out",
+      "signOutOthers": "Sign out everywhere else",
+      "revoked": "Session ended",
+      "revokedOthers": "Signed out from all other devices",
+      "empty": "No other active sessions."
+    },
+    "security": {
+      "title": "Security",
+      "changePassword": "Change password",
+      "regenerateTitle": "Regenerate backup codes",
+      "regenerateDescription": "Enter a current 6-digit code from your authenticator app to issue 10 fresh backup codes.",
+      "codeLabel": "Verification code (6 digits)",
+      "regenerateSubmit": "Issue new codes",
+      "regenerated": "New backup codes issued",
+      "invalidCode": "Invalid verification code."
+    }
   },
   "auth": {
     "brand": {

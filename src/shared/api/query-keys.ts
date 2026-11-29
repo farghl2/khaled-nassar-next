@@ -7,5 +7,6 @@ export const queryKeys = {
   auth: {
     all: ["auth"] as const,
     me: () => [...queryKeys.auth.all, "me"] as const,
+    sessions: () => [...queryKeys.auth.all, "sessions"] as const,
   },
 } as const;

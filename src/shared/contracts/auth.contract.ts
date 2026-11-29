@@ -56,3 +56,27 @@ export const twoFactorVerifyRequestContract = z
   .object({ code: z.string().trim().regex(/^\d{6}$/).optional(), backupCode: z.string().trim().min(8).max(20).optional() })
   .refine((body) => Boolean(body.code) !== Boolean(body.backupCode), { message: "Send a code or a backup code", path: ["code"] })
   .meta({ id: "TwoFactorVerifyRequest" });
+
+export const updateMyPreferencesRequestContract = z
+  .object({ dashboardLanguage: z.enum(["ar", "en"]) })
+  .meta({ id: "UpdateMyPreferencesRequest" });
+
+export const mySessionContract = z
+  .object({
+    id: z.uuid(),
+    device: z.string().nullable(),
+    country: z.string().nullable(),
+    createdAt: z.iso.datetime(),
+    lastSeenAt: z.iso.datetime(),
+    current: z.boolean(),
+  })
+  .meta({ id: "MySession" });
+
+export const mySessionsResponseContract = z.object({ data: z.array(mySessionContract) });
+
+export const regenerateBackupCodesRequestContract = z
+  .object({ code: z.string().trim().regex(/^\d{6}$/) })
+  .meta({ id: "RegenerateBackupCodesRequest" });
+
+export type MySessionDto = z.infer<typeof mySessionContract>;
+export type UpdateMyPreferencesRequestDto = z.infer<typeof updateMyPreferencesRequestContract>;

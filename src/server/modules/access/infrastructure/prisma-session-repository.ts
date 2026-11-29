@@ -1,6 +1,23 @@
 import type { PrismaClient } from "@/server/platform/database/prisma-client";
+import type { UserSession } from "@/server/platform/database/generated/client";
 import { Session } from "../domain/session";
 import type { SessionRepository } from "../application/ports/session-repository.port";
+
+function toDomain(row: UserSession): Session {
+  return new Session({
+    id: row.id,
+    userId: row.userId,
+    tokenHash: row.tokenHash,
+    level: row.level,
+    device: row.device,
+    country: row.country,
+    createdAt: row.createdAt,
+    expiresAt: row.expiresAt,
+    lastSeenAt: row.lastSeenAt,
+    revokedAt: row.revokedAt,
+    failedCodeCount: row.failedCodeCount,
+  });
+}
 
 export class PrismaSessionRepository implements SessionRepository {
   constructor(private readonly prisma: PrismaClient) {}
@@ -26,20 +43,20 @@ export class PrismaSessionRepository implements SessionRepository {
 
   async findByTokenHash(tokenHash: string): Promise<Session | null> {
     const row = await this.prisma.userSession.findUnique({ where: { tokenHash } });
-    if (!row) return null;
-    return new Session({
-      id: row.id,
-      userId: row.userId,
-      tokenHash: row.tokenHash,
-      level: row.level,
-      device: row.device,
-      country: row.country,
-      createdAt: row.createdAt,
-      expiresAt: row.expiresAt,
-      lastSeenAt: row.lastSeenAt,
-      revokedAt: row.revokedAt,
-      failedCodeCount: row.failedCodeCount,
+    return row ? toDomain(row) : null;
+  }
+
+  async findById(id: string): Promise<Session | null> {
+    const row = await this.prisma.userSession.findUnique({ where: { id } });
+    return row ? toDomain(row) : null;
+  }
+
+  async listActiveForUser(userId: string, now: Date): Promise<Session[]> {
+    const rows = await this.prisma.userSession.findMany({
+      where: { userId, revokedAt: null, expiresAt: { gt: now }, level: "full" },
+      orderBy: { lastSeenAt: "desc" },
     });
+    return rows.map(toDomain);
   }
 
   async revokeAllForUser(userId: string, now: Date, exceptSessionId?: string): Promise<void> {

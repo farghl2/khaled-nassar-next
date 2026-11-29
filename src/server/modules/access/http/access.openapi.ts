@@ -1,13 +1,17 @@
+import { z } from "zod";
 import { openApiRegistry } from "@/server/platform/openapi/openapi-registry";
 import {
   backupCodesResponseContract,
   changePasswordRequestContract,
   currentActorResponseContract,
+  mySessionsResponseContract,
+  regenerateBackupCodesRequestContract,
   signInRequestContract,
   signInResponseContract,
   twoFactorConfirmRequestContract,
   twoFactorSetupResponseContract,
   twoFactorVerifyRequestContract,
+  updateMyPreferencesRequestContract,
 } from "@/shared/contracts/auth.contract";
 
 const error = (description: string) => ({ description });
@@ -89,6 +93,72 @@ openApiRegistry.registerPath({
 });
 
 openApiRegistry.registerPath({
+  method: "patch",
+  path: "/api/auth/me",
+  summary: "Update the signed-in staff member's dashboard language",
+  tags: ["auth"],
+  request: { body: { content: { "application/json": { schema: updateMyPreferencesRequestContract } } } },
+  responses: {
+    200: { description: "Updated", content: { "application/json": { schema: currentActorResponseContract } } },
+    401: error("UNAUTHENTICATED"),
+    403: error("SIGN_IN_NOT_FINISHED or BAD_ORIGIN"),
+    422: error("VALIDATION_FAILED"),
+  },
+});
+
+openApiRegistry.registerPath({
+  method: "get",
+  path: "/api/auth/sessions",
+  summary: "List active sessions (devices) for the signed-in staff member",
+  tags: ["auth"],
+  responses: {
+    200: { description: "Active sessions", content: { "application/json": { schema: mySessionsResponseContract } } },
+    401: error("UNAUTHENTICATED"),
+    403: error("SIGN_IN_NOT_FINISHED"),
+  },
+});
+
+openApiRegistry.registerPath({
+  method: "delete",
+  path: "/api/auth/sessions/{id}",
+  summary: "Revoke one active session",
+  tags: ["auth"],
+  request: { params: z.object({ id: z.uuid() }) },
+  responses: {
+    204: { description: "Session revoked" },
+    401: error("UNAUTHENTICATED"),
+    403: error("SIGN_IN_NOT_FINISHED or BAD_ORIGIN"),
+    404: error("NOT_FOUND"),
+  },
+});
+
+openApiRegistry.registerPath({
+  method: "post",
+  path: "/api/auth/sessions/revoke-others",
+  summary: "Sign out every other device",
+  tags: ["auth"],
+  responses: {
+    204: { description: "Other sessions revoked" },
+    401: error("UNAUTHENTICATED"),
+    403: error("SIGN_IN_NOT_FINISHED or BAD_ORIGIN"),
+  },
+});
+
+openApiRegistry.registerPath({
+  method: "post",
+  path: "/api/auth/backup-codes",
+  summary: "Regenerate 10 backup codes after verifying a TOTP code",
+  tags: ["auth"],
+  request: { body: { content: { "application/json": { schema: regenerateBackupCodesRequestContract } } } },
+  responses: {
+    200: { description: "New backup codes (shown once)", content: { "application/json": { schema: backupCodesResponseContract } } },
+    401: error("UNAUTHENTICATED"),
+    403: error("SIGN_IN_NOT_FINISHED or BAD_ORIGIN"),
+    422: error("INVALID_TWO_FACTOR_CODE"),
+  },
+});
+
+openApiRegistry.registerPath({
   method: "post",
   path: "/api/auth/two-factor/verify",
   summary: "Finish signing in with a code or a backup code",
@@ -98,6 +168,72 @@ openApiRegistry.registerPath({
     200: { description: "Signed in; the cookie now lasts 30 days", content: { "application/json": { schema: signInResponseContract } } },
     401: error("UNAUTHENTICATED or TOO_MANY_CODES"),
     409: error("WRONG_SIGN_IN_STEP"),
+    422: error("INVALID_TWO_FACTOR_CODE"),
+  },
+});
+
+openApiRegistry.registerPath({
+  method: "patch",
+  path: "/api/auth/me",
+  summary: "Update the signed-in staff member's dashboard language",
+  tags: ["auth"],
+  request: { body: { content: { "application/json": { schema: updateMyPreferencesRequestContract } } } },
+  responses: {
+    200: { description: "Updated", content: { "application/json": { schema: currentActorResponseContract } } },
+    401: error("UNAUTHENTICATED"),
+    403: error("SIGN_IN_NOT_FINISHED or BAD_ORIGIN"),
+    422: error("VALIDATION_FAILED"),
+  },
+});
+
+openApiRegistry.registerPath({
+  method: "get",
+  path: "/api/auth/sessions",
+  summary: "List active sessions (devices) for the signed-in staff member",
+  tags: ["auth"],
+  responses: {
+    200: { description: "Active sessions", content: { "application/json": { schema: mySessionsResponseContract } } },
+    401: error("UNAUTHENTICATED"),
+    403: error("SIGN_IN_NOT_FINISHED"),
+  },
+});
+
+openApiRegistry.registerPath({
+  method: "delete",
+  path: "/api/auth/sessions/{id}",
+  summary: "Revoke one active session",
+  tags: ["auth"],
+  request: { params: z.object({ id: z.uuid() }) },
+  responses: {
+    204: { description: "Session revoked" },
+    401: error("UNAUTHENTICATED"),
+    403: error("SIGN_IN_NOT_FINISHED or BAD_ORIGIN"),
+    404: error("NOT_FOUND"),
+  },
+});
+
+openApiRegistry.registerPath({
+  method: "post",
+  path: "/api/auth/sessions/revoke-others",
+  summary: "Sign out every other device",
+  tags: ["auth"],
+  responses: {
+    204: { description: "Other sessions revoked" },
+    401: error("UNAUTHENTICATED"),
+    403: error("SIGN_IN_NOT_FINISHED or BAD_ORIGIN"),
+  },
+});
+
+openApiRegistry.registerPath({
+  method: "post",
+  path: "/api/auth/backup-codes",
+  summary: "Regenerate 10 backup codes after verifying a TOTP code",
+  tags: ["auth"],
+  request: { body: { content: { "application/json": { schema: regenerateBackupCodesRequestContract } } } },
+  responses: {
+    200: { description: "New backup codes (shown once)", content: { "application/json": { schema: backupCodesResponseContract } } },
+    401: error("UNAUTHENTICATED"),
+    403: error("SIGN_IN_NOT_FINISHED or BAD_ORIGIN"),
     422: error("INVALID_TWO_FACTOR_CODE"),
   },
 });

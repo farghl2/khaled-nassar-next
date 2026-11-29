@@ -1,4 +1,4 @@
-import axios from "axios";
+import axios, { isAxiosError } from "axios";
 
 /**
  * Axios instance for the dashboard. Sends the page language and an Idempotency-Key on writes,
@@ -17,3 +17,20 @@ httpClient.interceptors.request.use((config) => {
   }
   return config;
 });
+
+httpClient.interceptors.response.use(
+  (response) => response,
+  (error: unknown) => {
+    if (
+      typeof window !== "undefined" &&
+      isAxiosError(error) &&
+      error.response?.status === 401 &&
+      !window.location.pathname.startsWith("/dashboard/sign-in")
+    ) {
+      const next = window.location.pathname + window.location.search;
+      const target = next && next !== "/dashboard" ? `/dashboard/sign-in?next=${encodeURIComponent(next)}` : "/dashboard/sign-in";
+      window.location.assign(target);
+    }
+    return Promise.reject(error);
+  },
+);

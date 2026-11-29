@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { LayoutDashboard, LogOut, UserCog } from "lucide-react";
+import { LayoutDashboard, LogOut, UserCog, Users } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { useCurrentActor, useSignOut } from "@/features/current-actor";
+import { Can, useCurrentActor, useSignOut } from "@/features/current-actor";
 import { SystemHealthCard } from "@/features/system-health";
 import { Badge } from "@/shared/components/ui/badge";
 import { Button } from "@/shared/components/ui/button";
@@ -26,6 +26,14 @@ export function DashboardHomePage() {
           {roleName ? <Badge variant="secondary">{roleName}</Badge> : null}
         </div>
         <div className="flex items-center gap-2">
+          <Can permission="people">
+            <Button asChild variant="outline" size="sm">
+              <Link href="/dashboard/team">
+                <Users className="size-4" aria-hidden />
+                {t("dashboard.team")}
+              </Link>
+            </Button>
+          </Can>
           <Button asChild variant="outline" size="sm">
             <Link href="/dashboard/account">
               <UserCog className="size-4" aria-hidden />

@@ -59,6 +59,20 @@ export class PrismaSessionRepository implements SessionRepository {
     return rows.map(toDomain);
   }
 
+  async listAllForUser(userId: string, page: number, pageSize: number): Promise<{ items: Session[]; total: number }> {
+    const where = { userId };
+    const [rows, total] = await Promise.all([
+      this.prisma.userSession.findMany({
+        where,
+        orderBy: { createdAt: "desc" },
+        skip: (page - 1) * pageSize,
+        take: pageSize,
+      }),
+      this.prisma.userSession.count({ where }),
+    ]);
+    return { items: rows.map(toDomain), total };
+  }
+
   async revokeAllForUser(userId: string, now: Date, exceptSessionId?: string): Promise<void> {
     await this.prisma.userSession.updateMany({
       where: { userId, revokedAt: null, ...(exceptSessionId ? { id: { not: exceptSessionId } } : {}) },

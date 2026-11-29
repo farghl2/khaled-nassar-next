@@ -1,7 +1,7 @@
 import type { PrismaClient } from "@/server/platform/database/prisma-client";
 import { isPermission } from "@/shared/vocabulary/permissions";
 import { StaffMember } from "../domain/staff-member";
-import type { StaffRepository, StaffRole } from "../application/ports/staff-repository.port";
+import type { StaffActivityRecord, StaffListFilter, StaffRepository, StaffRole } from "../application/ports/staff-repository.port";
 
 type AppUserRow = NonNullable<Awaited<ReturnType<PrismaClient["appUser"]["findUnique"]>>>;
 
@@ -19,12 +19,73 @@ export class PrismaStaffRepository implements StaffRepository {
     return row ? toDomain(row) : null;
   }
 
+  async list(filter: StaffListFilter): Promise<{ items: StaffMember[]; total: number }> {
+    const q = filter.q?.trim();
+    const where = {
+      ...(filter.status ? { status: filter.status } : {}),
+      ...(filter.roleId ? { roleId: filter.roleId } : {}),
+      ...(q
+        ? {
+            OR: [
+              { name: { contains: q, mode: "insensitive" as const } },
+              { email: { contains: q, mode: "insensitive" as const } },
+            ],
+          }
+        : {}),
+    };
+    const [rows, total] = await Promise.all([
+      this.prisma.appUser.findMany({
+        where,
+        orderBy: { createdAt: "desc" },
+        skip: (filter.page - 1) * filter.pageSize,
+        take: filter.pageSize,
+      }),
+      this.prisma.appUser.count({ where }),
+    ]);
+    return { items: rows.map(toDomain), total };
+  }
+
   async findRole(roleId: string): Promise<StaffRole | null> {
     return this.findRoleWhere({ id: roleId });
   }
 
   async findRoleByKey(key: string): Promise<StaffRole | null> {
     return this.findRoleWhere({ key });
+  }
+
+  async listRoles(): Promise<StaffRole[]> {
+    const roles = await this.prisma.role.findMany({ include: { permissions: true }, orderBy: { createdAt: "asc" } });
+    return roles.map((role) => ({
+      id: role.id,
+      key: role.key,
+      nameAr: role.nameAr,
+      nameEn: role.nameEn,
+      permissions: role.permissions.map((row) => row.permissionKey).filter(isPermission),
+    }));
+  }
+
+  async listActivity(userId: string, page: number, pageSize: number): Promise<{ items: StaffActivityRecord[]; total: number }> {
+    const where = { userId };
+    const [rows, total] = await Promise.all([
+      this.prisma.auditLog.findMany({
+        where,
+        orderBy: { createdAt: "desc" },
+        skip: (page - 1) * pageSize,
+        take: pageSize,
+      }),
+      this.prisma.auditLog.count({ where }),
+    ]);
+    return {
+      items: rows.map((row) => ({
+        id: row.id,
+        action: row.action,
+        entityType: row.entityType,
+        entityId: row.entityId,
+        details: row.details && typeof row.details === "object" && !Array.isArray(row.details) ? (row.details as Record<string, unknown>) : null,
+        createdAt: row.createdAt,
+      })),
+      total,
+    };
   }
 
   async ownerExists(): Promise<boolean> {
@@ -72,6 +133,7 @@ function toDomain(row: AppUserRow): StaffMember {
     lockedUntil: row.lockedUntil,
     lockCount: row.lockCount,
     removedAt: row.removedAt,
+    createdAt: row.createdAt,
   });
 }
 

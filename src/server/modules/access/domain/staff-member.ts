@@ -26,6 +26,7 @@ export type StaffMemberProps = {
   lockedUntil: Date | null;
   lockCount: number;
   removedAt: Date | null;
+  createdAt?: Date;
 };
 
 export const LOCK_RULES = {
@@ -106,5 +107,44 @@ export class StaffMember {
     if (this.props.mustChangePassword) return "change_password";
     if (!this.props.twoFactorEnabled) return "setup_two_factor";
     return "verify_two_factor";
+  }
+
+  updateDetails(input: { name?: string; roleId?: string; accessEndsAt?: Date | null }, now: Date): void {
+    if (input.name !== undefined) this.props.name = input.name;
+    if (input.roleId !== undefined) this.props.roleId = input.roleId;
+    if (input.accessEndsAt !== undefined) {
+      this.props.accessEndsAt = input.accessEndsAt;
+      if (this.props.status === "expired" && (input.accessEndsAt === null || input.accessEndsAt > now)) {
+        this.props.status = "active";
+      }
+    }
+  }
+
+  resetPassword(passwordHash: string): void {
+    this.props.passwordHash = passwordHash;
+    this.props.mustChangePassword = true;
+    this.props.failedSignInCount = 0;
+    this.props.lockCount = 0;
+    this.props.lockedUntil = null;
+  }
+
+  resetTwoFactor(): void {
+    this.props.twoFactorEnabled = false;
+    this.props.twoFactorSecret = null;
+    this.props.twoFactorPendingSecret = null;
+    this.props.twoFactorLastStep = null;
+  }
+
+  suspend(): void {
+    this.props.status = "suspended";
+  }
+
+  reactivate(): void {
+    this.props.status = "active";
+  }
+
+  remove(now: Date): void {
+    this.props.status = "suspended";
+    this.props.removedAt = now;
   }
 }

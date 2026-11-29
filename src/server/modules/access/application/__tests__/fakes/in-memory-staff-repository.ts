@@ -80,6 +80,17 @@ export class InMemoryStaffRepository implements StaffRepository {
   async save(member: StaffMember): Promise<void> {
     this.members.set(member.id, new StaffMember({ ...member.props }));
   }
+
+  async expireAccessBefore(now: Date): Promise<string[]> {
+    const expiredIds: string[] = [];
+    for (const member of this.members.values()) {
+      if (member.props.status === "active" && member.props.removedAt === null && member.props.accessEndsAt !== null && member.props.accessEndsAt < now) {
+        member.props.status = "expired";
+        expiredIds.push(member.id);
+      }
+    }
+    return expiredIds;
+  }
 }
 
 /** Use cases get a copy, as from a database, so a test sees only what was saved. */

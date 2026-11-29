@@ -100,6 +100,22 @@ export class PrismaStaffRepository implements StaffRepository {
     await this.prisma.appUser.update({ where: { id: member.id }, data: toRow(member) });
   }
 
+  async expireAccessBefore(now: Date): Promise<string[]> {
+    return this.prisma.$transaction(async (tx) => {
+      const due = await tx.appUser.findMany({
+        where: { status: "active", removedAt: null, accessEndsAt: { lt: now } },
+        select: { id: true },
+      });
+      if (due.length === 0) return [];
+      const ids = due.map((row) => row.id);
+      await tx.appUser.updateMany({
+        where: { id: { in: ids }, status: "active" },
+        data: { status: "expired" },
+      });
+      return ids;
+    });
+  }
+
   private async findRoleWhere(where: { id: string } | { key: string }): Promise<StaffRole | null> {
     const role = await this.prisma.role.findUnique({ where: where as { id: string }, include: { permissions: true } });
     if (!role) return null;

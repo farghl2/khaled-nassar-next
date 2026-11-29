@@ -31,6 +31,7 @@ import { RegenerateBackupCodes } from "@/server/modules/access/application/regen
 import { RevokeOtherSessions } from "@/server/modules/access/application/revoke-other-sessions.use-case";
 import { RevokeSession } from "@/server/modules/access/application/revoke-session.use-case";
 import { UpdateMyPreferences } from "@/server/modules/access/application/update-my-preferences.use-case";
+<<<<<<< HEAD
 import { CreateStaffMember } from "@/server/modules/access/application/create-staff-member.use-case";
 import { GetStaffActivity } from "@/server/modules/access/application/get-staff-activity.use-case";
 import { GetStaffMember } from "@/server/modules/access/application/get-staff-member.use-case";
@@ -50,6 +51,8 @@ import { ListPermissions } from "@/server/modules/access/application/list-permis
 import { ListRoles } from "@/server/modules/access/application/list-roles.use-case";
 import { UpdateRole } from "@/server/modules/access/application/update-role.use-case";
 import { PrismaRoleRepository } from "@/server/modules/access/infrastructure/prisma-role-repository";
+import { ExpireStaffAccess } from "@/server/modules/access/application/expire-staff-access.use-case";
+import { CleanExpiredSessions } from "@/server/modules/access/application/clean-expired-sessions.use-case";
 
 /**
  * Builds use cases with their real adapters (manual dependency injection, ADR 012).
@@ -113,6 +116,8 @@ export const useCases = {
   createRole: (): CreateRole => new CreateRole(roles(), ids, audit()),
   updateRole: (): UpdateRole => new UpdateRole(roles(), audit()),
   deleteRole: (): DeleteRole => new DeleteRole(roles(), audit()),
+  expireStaffAccess: (): ExpireStaffAccess => new ExpireStaffAccess(staff(), sessions(), audit(), clock),
+  cleanExpiredSessions: (): CleanExpiredSessions => new CleanExpiredSessions(sessions(), new PostgresRateLimiter(database(), clock), clock),
 };
 
 /** Every module's routes use this to find the signed-in staff member. */

@@ -23,6 +23,11 @@ export class PostgresRateLimiter implements RateLimiter {
   }
 
   /** Used by the nightly clean-up job. */
+  async cleanOldRateLimits(before: Date): Promise<number> {
+    return this.removeWindowsBefore(before);
+  }
+
+  /** Used by the nightly clean-up job. */
   async removeWindowsBefore(cutoff: Date): Promise<number> {
     const { count } = await this.prisma.rateLimitHit.deleteMany({ where: { windowStart: { lt: cutoff } } });
     return count;

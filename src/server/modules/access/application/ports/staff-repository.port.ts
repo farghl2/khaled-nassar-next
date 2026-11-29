@@ -32,4 +32,6 @@ export interface StaffRepository {
   ownerExists(): Promise<boolean>;
   create(member: StaffMember, createdById: string | null): Promise<void>;
   save(member: StaffMember): Promise<void>;
+  /** Marks active staff whose accessEndsAt < now as expired and returns their IDs. */
+  expireAccessBefore(now: Date): Promise<string[]>;
 }

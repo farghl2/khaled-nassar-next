@@ -48,6 +48,20 @@ export class InMemorySessionRepository implements SessionRepository {
     }
   }
 
+  async cleanExpiredSessions({ partialBefore, fullBefore }: { partialBefore: Date; fullBefore: Date }): Promise<number> {
+    let deleted = 0;
+    for (const [id, session] of this.sessions.entries()) {
+      const p = session.props;
+      const stalePartial = p.level === "partial" && p.createdAt < partialBefore;
+      const staleFull = p.level === "full" && ((p.revokedAt !== null && p.revokedAt < fullBefore) || p.expiresAt < fullBefore);
+      if (stalePartial || staleFull) {
+        this.sessions.delete(id);
+        deleted += 1;
+      }
+    }
+    return deleted;
+  }
+
   only(): Session {
     const all = [...this.sessions.values()];
     if (all.length !== 1) throw new Error(`Expected one session, found ${all.length}`);

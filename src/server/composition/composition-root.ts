@@ -26,6 +26,11 @@ import { deriveAuthKey } from "@/server/modules/access/infrastructure/auth-keys"
 import { HmacKeyedHasher } from "@/server/modules/access/infrastructure/hmac-keyed-hasher";
 import { OtplibTotpService } from "@/server/modules/access/infrastructure/otplib-totp-service";
 import { PrismaBackupCodeRepository } from "@/server/modules/access/infrastructure/prisma-backup-code-repository";
+import { ListMySessions } from "@/server/modules/access/application/list-my-sessions.use-case";
+import { RegenerateBackupCodes } from "@/server/modules/access/application/regenerate-backup-codes.use-case";
+import { RevokeOtherSessions } from "@/server/modules/access/application/revoke-other-sessions.use-case";
+import { RevokeSession } from "@/server/modules/access/application/revoke-session.use-case";
+import { UpdateMyPreferences } from "@/server/modules/access/application/update-my-preferences.use-case";
 
 /**
  * Builds use cases with their real adapters (manual dependency injection, ADR 012).
@@ -64,6 +69,12 @@ export const useCases = {
     new ConfirmTwoFactorSetup(sessionLoader(), staff(), sessions(), totp, secretBox(), backupCodes(), codeHasher(), audit(), clock),
   verifyTwoFactor: (): VerifyTwoFactor =>
     new VerifyTwoFactor(sessionLoader(), staff(), sessions(), totp, secretBox(), backupCodes(), codeHasher(), audit(), clock),
+  updateMyPreferences: (): UpdateMyPreferences => new UpdateMyPreferences(sessionLoader(), staff()),
+  listMySessions: (): ListMySessions => new ListMySessions(sessionLoader(), sessions()),
+  revokeSession: (): RevokeSession => new RevokeSession(sessionLoader(), sessions()),
+  revokeOtherSessions: (): RevokeOtherSessions => new RevokeOtherSessions(sessionLoader(), sessions()),
+  regenerateBackupCodes: (): RegenerateBackupCodes =>
+    new RegenerateBackupCodes(sessionLoader(), staff(), totp, secretBox(), backupCodes(), codeHasher(), audit()),
 };
 
 /** Every module's routes use this to find the signed-in staff member. */

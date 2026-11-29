@@ -14,6 +14,18 @@ export class InMemorySessionRepository implements SessionRepository {
     return found ? new Session({ ...found.props }) : null;
   }
 
+  async findById(id: string): Promise<Session | null> {
+    const found = this.sessions.get(id);
+    return found ? new Session({ ...found.props }) : null;
+  }
+
+  async listActiveForUser(userId: string, now: Date): Promise<Session[]> {
+    return [...this.sessions.values()]
+      .filter((s) => s.props.userId === userId && s.props.level === "full" && s.isActive(now))
+      .sort((a, b) => b.props.lastSeenAt.getTime() - a.props.lastSeenAt.getTime())
+      .map((s) => new Session({ ...s.props }));
+  }
+
   async save(session: Session): Promise<void> {
     this.saves += 1;
     this.sessions.set(session.id, new Session({ ...session.props }));

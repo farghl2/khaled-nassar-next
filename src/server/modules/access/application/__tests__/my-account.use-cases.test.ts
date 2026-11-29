@@ -81,5 +81,9 @@ describe("My account use cases", () => {
     expect(audit.entries.at(-1)?.action).toBe("backup_codes_regenerated");
 
     await expect(useCase.execute({ token: "the-token", code })).rejects.toBeInstanceOf(InvalidTwoFactorCodeError);
+
+    const sara = await (await import("./two-factor-setup")).twoFactorWorld({ level: "full", member: { twoFactorEnabled: false } });
+    const noTwoFactorUseCase = new RegenerateBackupCodes(sara.loader, sara.staff, sara.totp, sara.secretBox, sara.backupCodes, codeHasher, sara.audit);
+    await expect(noTwoFactorUseCase.execute({ token: "the-token", code })).rejects.toBeInstanceOf(InvalidTwoFactorCodeError);
   });
 });

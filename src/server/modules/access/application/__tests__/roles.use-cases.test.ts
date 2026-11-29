@@ -153,6 +153,16 @@ describe("Role use cases", () => {
 
     await expect(
       w.createRole.execute(w.ownerActor, {
+        copyFromRoleId: "01950000-0000-7000-8000-000000000999",
+        nameAr: "غير موجود",
+        nameEn: "Missing Source",
+        permissions: [],
+      }),
+    ).rejects.toThrow(RoleNotFoundError);
+    await expect(w.deleteRole.execute(w.ownerActor, "01950000-0000-7000-8000-000000000999")).rejects.toThrow(RoleNotFoundError);
+
+    await expect(
+      w.createRole.execute(w.ownerActor, {
         copyFromRoleId: w.ownerRole.id,
         nameAr: "نسخة",
         nameEn: "Copy",

@@ -12,7 +12,70 @@
   },
   "dashboard": {
     "title": "Dashboard",
-    "welcome": "Welcome, Khaled. This is the start of the dashboard."
+    "welcome": "Welcome, {{name}}. This is the start of the dashboard.",
+    "signOut": "Sign out"
+  },
+  "auth": {
+    "brand": {
+      "badge": "Newsroom",
+      "securityNote": "Protected with two-step verification and a full audit trail."
+    },
+    "signIn": {
+      "title": "Sign in",
+      "subtitle": "Enter your email and password to access the dashboard.",
+      "email": "Email",
+      "password": "Password",
+      "submit": "Sign in",
+      "submitting": "Signing in...",
+      "showPassword": "Show password",
+      "hidePassword": "Hide password",
+      "invalidCredentials": "Incorrect email or password.",
+      "accountLocked": "Account temporarily locked after repeated failures. Try again in {{minutes}} minutes.",
+      "accountNotActive": "This account is currently suspended. Contact the platform owner.",
+      "rateLimited": "Too many attempts. Please wait a moment and try again."
+    },
+    "changePassword": {
+      "title": "Change password",
+      "subtitle": "Choose a strong new password of at least 10 characters.",
+      "currentPassword": "Current password",
+      "newPassword": "New password",
+      "confirmPassword": "Confirm new password",
+      "mismatch": "Passwords do not match.",
+      "minLength": "Password must be at least 10 characters.",
+      "submit": "Save password",
+      "submitting": "Saving..."
+    },
+    "twoFactorSetup": {
+      "title": "Set up two-step verification",
+      "subtitle": "Scan the QR code with your authenticator app, then enter the 6-digit code.",
+      "manualKeyLabel": "Or enter this key manually:",
+      "copyKey": "Copy key",
+      "keyCopied": "Key copied",
+      "code": "Verification code (6 digits)",
+      "submit": "Enable verification",
+      "submitting": "Enabling...",
+      "invalidCode": "Invalid code. Check your device clock and try again.",
+      "backupTitle": "Save your backup codes",
+      "backupSubtitle": "These codes are shown once. Keep them somewhere safe in case you lose your phone.",
+      "copyBackupCodes": "Copy all",
+      "backupCopied": "Codes copied",
+      "downloadBackupCodes": "Download .txt",
+      "savedCheckbox": "I saved these backup codes in a safe place",
+      "continue": "Continue to dashboard"
+    },
+    "twoFactorVerify": {
+      "title": "Two-step verification",
+      "subtitle": "Enter the 6-digit code from your authenticator app.",
+      "backupSubtitle": "Enter one of your saved backup codes.",
+      "code": "Verification code",
+      "backupCode": "Backup code",
+      "submit": "Verify",
+      "submitting": "Verifying...",
+      "useBackupCode": "Use a backup code",
+      "useAuthenticator": "Use authenticator app",
+      "invalidCode": "Invalid or expired code.",
+      "sessionExpired": "Too many failed attempts. Please sign in again."
+    }
   },
   "health": {
     "title": "System status",

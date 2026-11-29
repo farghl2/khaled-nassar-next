@@ -11,11 +11,13 @@ export {
 export { createGetMeHandler, createSignInHandler, createSignOutHandler } from "./http/auth.routes";
 export { CookieActorResolver } from "./http/cookie-actor-resolver";
 export {
-  createChangePasswordHandler,
-  createConfirmTwoFactorHandler,
-  createStartTwoFactorHandler,
-  createVerifyTwoFactorHandler,
-} from "./http/two-factor.routes";
+  createCreateRoleHandler,
+  createDeleteRoleHandler,
+  createGetRoleHandler,
+  createListPermissionsHandler,
+  createListRolesHandler,
+  createUpdateRoleHandler,
+} from "./http/roles.routes";
 export {
   createCreateStaffHandler,
   createGetStaffActivityHandler,
@@ -30,3 +32,9 @@ export {
   createSuspendStaffHandler,
   createUpdateStaffHandler,
 } from "./http/staff.routes";
+export {
+  createChangePasswordHandler,
+  createConfirmTwoFactorHandler,
+  createStartTwoFactorHandler,
+  createVerifyTwoFactorHandler,
+} from "./http/two-factor.routes";

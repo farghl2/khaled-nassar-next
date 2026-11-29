@@ -16,7 +16,90 @@
     "signOut": "Sign out",
     "myAccount": "My account",
     "team": "Team",
-    "backToDashboard": "Back to dashboard"
+    "backToDashboard": "Back to dashboard",
+    "nav": {
+      "home": "Home",
+      "articles": "Articles",
+      "brief": "Daily brief",
+      "audience": "Audience",
+      "analytics": "Analytics",
+      "team": "Team",
+      "roles": "Roles & permissions",
+      "settings": "Site settings",
+      "account": "My account"
+    },
+    "noAccess": {
+      "title": "You don't have access to this",
+      "description": "You don't have access to this. Ask the owner.",
+      "backHome": "Back to dashboard"
+    }
+  },
+  "roles": {
+    "title": "Roles & permissions",
+    "subtitle": "Manage staff roles and what each role can do in the dashboard.",
+    "newRole": "New role",
+    "backToRoles": "Back to roles",
+    "membersCount": "{{count}} members",
+    "membersCountOne": "1 member",
+    "membersCountZero": "No members",
+    "fixedBadge": "Fixed",
+    "systemBadge": "Ready-made",
+    "customBadge": "Custom",
+    "ownerReadOnlyNote": "The owner role has every permission and cannot be edited or deleted.",
+    "startFrom": "Start from",
+    "startEmpty": "Empty role (no permissions)",
+    "copyFrom": "Copy from {{name}}",
+    "fields": {
+      "nameAr": "Arabic name",
+      "nameEn": "English name",
+      "descriptionAr": "Arabic description (optional)",
+      "descriptionEn": "English description (optional)"
+    },
+    "actions": {
+      "create": "Create role",
+      "creating": "Creating...",
+      "save": "Save changes",
+      "saving": "Saving...",
+      "delete": "Delete role",
+      "deleting": "Deleting...",
+      "edit": "Edit",
+      "view": "View",
+      "cancel": "Cancel"
+    },
+    "deleteConfirm": {
+      "title": "Delete role?",
+      "description": "This will permanently delete \"{{name}}\". This action cannot be undone.",
+      "confirm": "Delete role"
+    },
+    "messages": {
+      "created": "Role created",
+      "updated": "Role updated",
+      "deleted": "Role deleted",
+      "noChanges": "No changes to save"
+    },
+    "empty": "No roles found."
+  },
+  "permissions": {
+    "matrixTitle": "Permissions",
+    "matrixSubtitle": "Turning a permission on automatically enables what it requires.",
+    "autoEnabledNote": "Enabled automatically with its requirements: {{items}}",
+    "autoRemovedNote": "Removed dependent permissions: {{items}}",
+    "requiresLabel": "Requires: {{items}}",
+    "sensitiveBadge": "Sensitive",
+    "sensitiveConfirm": {
+      "title": "Grant sensitive permission?",
+      "description": "\"{{name}}\" is a sensitive permission ({{detail}}). Are you sure you want to grant it?",
+      "confirm": "Grant permission"
+    },
+    "groups": {
+      "content": "Content",
+      "audience": "Audience",
+      "works": "Works & reviews",
+      "analytics": "Analytics",
+      "site": "Site settings",
+      "ads": "Advertising",
+      "people": "Team & roles"
+    }
   },
   "account": {
     "title": "My account",

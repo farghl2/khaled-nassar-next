@@ -25,4 +25,9 @@ export const API_ENDPOINTS = {
     activity: (id: string) => `/staff/${id}/activity`,
     signIns: (id: string) => `/staff/${id}/sign-ins`,
   },
+  permissions: "/permissions",
+  roles: {
+    list: "/roles",
+    detail: (id: string) => `/roles/${id}`,
+  },
 } as const;

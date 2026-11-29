@@ -2,7 +2,6 @@ import {
   ApplicationError,
   ConflictError,
   ForbiddenError,
-  InvalidInputError,
   LockedError,
   NotFoundError,
 } from "@/server/platform/errors/application-errors";
@@ -77,8 +76,8 @@ export class EmailTakenError extends ConflictError {
 }
 
 export class OwnerProtectedError extends ConflictError {
-  constructor() {
-    super("OWNER_PROTECTED", "The owner account cannot be modified this way.");
+  constructor(message = "The owner account or role cannot be modified this way.") {
+    super("OWNER_PROTECTED", message);
   }
 }
 
@@ -88,9 +87,15 @@ export class StaffNotFoundError extends NotFoundError {
   }
 }
 
-export class RoleNotFoundError extends InvalidInputError {
+export class RoleInUseError extends ConflictError {
   constructor() {
-    super("ROLE_NOT_FOUND", "Selected role does not exist.", { roleId: ["invalid"] });
+    super("ROLE_IN_USE", "This role is still assigned to staff members");
+  }
+}
+
+export class RoleNotFoundError extends NotFoundError {
+  constructor() {
+    super("ROLE_NOT_FOUND", "Role not found.", { roleId: ["invalid"] });
   }
 }
 

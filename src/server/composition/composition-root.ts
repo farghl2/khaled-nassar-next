@@ -43,6 +43,13 @@ import { ResetStaffPassword } from "@/server/modules/access/application/reset-st
 import { ResetStaffTwoFactor } from "@/server/modules/access/application/reset-staff-two-factor.use-case";
 import { SuspendStaffMember } from "@/server/modules/access/application/suspend-staff-member.use-case";
 import { UpdateStaffMember } from "@/server/modules/access/application/update-staff-member.use-case";
+import { CreateRole } from "@/server/modules/access/application/create-role.use-case";
+import { DeleteRole } from "@/server/modules/access/application/delete-role.use-case";
+import { GetRole } from "@/server/modules/access/application/get-role.use-case";
+import { ListPermissions } from "@/server/modules/access/application/list-permissions.use-case";
+import { ListRoles } from "@/server/modules/access/application/list-roles.use-case";
+import { UpdateRole } from "@/server/modules/access/application/update-role.use-case";
+import { PrismaRoleRepository } from "@/server/modules/access/infrastructure/prisma-role-repository";
 
 /**
  * Builds use cases with their real adapters (manual dependency injection, ADR 012).
@@ -61,6 +68,7 @@ const tokens = new NodeTokenGenerator();
 const hasher = new Argon2PasswordHasher();
 
 const staff = () => new PrismaStaffRepository(database());
+const roles = () => new PrismaRoleRepository(database());
 const sessions = () => new PrismaSessionRepository(database());
 const sessionLoader = () => new SessionLoader(staff(), sessions(), tokens, clock);
 const audit = () => new PrismaAuditLog(database(), ids);
@@ -99,6 +107,12 @@ export const useCases = {
   removeStaffMember: (): RemoveStaffMember => new RemoveStaffMember(staff(), sessions(), audit(), clock),
   getStaffActivity: (): GetStaffActivity => new GetStaffActivity(staff()),
   getStaffSignIns: (): GetStaffSignIns => new GetStaffSignIns(staff(), sessions()),
+  listPermissions: (): ListPermissions => new ListPermissions(),
+  listRoles: (): ListRoles => new ListRoles(roles()),
+  getRole: (): GetRole => new GetRole(roles()),
+  createRole: (): CreateRole => new CreateRole(roles(), ids, audit()),
+  updateRole: (): UpdateRole => new UpdateRole(roles(), audit()),
+  deleteRole: (): DeleteRole => new DeleteRole(roles(), audit()),
 };
 
 /** Every module's routes use this to find the signed-in staff member. */

@@ -17,4 +17,10 @@ export const queryKeys = {
     activity: (id: string, page: number) => [...queryKeys.staff.all, "activity", id, page] as const,
     signIns: (id: string, page: number) => [...queryKeys.staff.all, "sign-ins", id, page] as const,
   },
+  roles: {
+    all: ["roles"] as const,
+    list: () => [...queryKeys.roles.all, "list"] as const,
+    detail: (id: string) => [...queryKeys.roles.all, "detail", id] as const,
+    permissions: () => [...queryKeys.roles.all, "permissions"] as const,
+  },
 } as const;

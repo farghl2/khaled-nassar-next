@@ -26,6 +26,7 @@ export const SESSION_RULES = {
   fullLifetimeMs: 30 * DAY,
   idleLimitMs: 7 * DAY,
   touchEveryMs: 5 * MINUTE,
+  wrongCodesBeforeRevoke: 5,
 } as const;
 
 export class Session {
@@ -67,6 +68,14 @@ export class Session {
     if (now.getTime() - this.props.lastSeenAt.getTime() < SESSION_RULES.touchEveryMs) return false;
     this.props.lastSeenAt = now;
     return true;
+  }
+
+  /** A wrong 2FA code. The fifth ends the session, so the person must enter the password again. */
+  recordWrongCode(now: Date): { revoked: boolean } {
+    this.props.failedCodeCount += 1;
+    if (this.props.failedCodeCount < SESSION_RULES.wrongCodesBeforeRevoke) return { revoked: false };
+    this.revoke(now);
+    return { revoked: true };
   }
 
   revoke(now: Date): void {

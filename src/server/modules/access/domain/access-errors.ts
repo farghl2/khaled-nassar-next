@@ -28,3 +28,37 @@ export class SignInNotFinishedError extends ForbiddenError {
     super("SIGN_IN_NOT_FINISHED", "Finish signing in first");
   }
 }
+
+export class InvalidTwoFactorCodeError extends ApplicationError {
+  readonly kind = "invalid";
+
+  constructor() {
+    super("INVALID_TWO_FACTOR_CODE", "That code isn't right. Check the app and try again.", { code: ["invalid"] });
+  }
+}
+
+/** Five wrong codes: the partial session ends and sign-in starts again from the password. */
+export class TooManyCodesError extends ApplicationError {
+  readonly kind = "unauthenticated";
+
+  constructor() {
+    super("TOO_MANY_CODES", "Too many wrong codes. Sign in again.");
+  }
+}
+
+export class WeakPasswordError extends ApplicationError {
+  readonly kind = "invalid";
+
+  constructor(field: string, problems: string[]) {
+    super("WEAK_PASSWORD", "Choose a stronger password", { [field]: problems });
+  }
+}
+
+/** The request doesn't fit where the person is in sign-in, e.g. setting up 2FA twice. */
+export class WrongSignInStepError extends ApplicationError {
+  readonly kind = "conflict";
+
+  constructor(message: string) {
+    super("WRONG_SIGN_IN_STEP", message);
+  }
+}

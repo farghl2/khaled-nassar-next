@@ -19,6 +19,12 @@ export class InMemorySessionRepository implements SessionRepository {
     this.sessions.set(session.id, new Session({ ...session.props }));
   }
 
+  async revokeAllForUser(userId: string, now: Date, exceptSessionId?: string): Promise<void> {
+    for (const session of this.sessions.values()) {
+      if (session.props.userId === userId && session.id !== exceptSessionId) session.revoke(now);
+    }
+  }
+
   only(): Session {
     const all = [...this.sessions.values()];
     if (all.length !== 1) throw new Error(`Expected one session, found ${all.length}`);

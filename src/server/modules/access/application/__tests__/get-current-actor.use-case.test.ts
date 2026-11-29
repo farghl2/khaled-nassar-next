@@ -3,6 +3,7 @@ import { UnauthenticatedError } from "@/server/platform/errors/application-error
 import { Session } from "../../domain/session";
 import { SignInNotFinishedError } from "../../domain/access-errors";
 import { GetCurrentActor } from "../get-current-actor.use-case";
+import { SessionLoader } from "../session-loader";
 import { InMemorySessionRepository } from "./fakes/in-memory-session-repository";
 import { InMemoryStaffRepository } from "./fakes/in-memory-staff-repository";
 import { SequentialTokens } from "./fakes/sequential-tokens";
@@ -17,7 +18,7 @@ async function setUp({ level = "full" as "full" | "partial", member = staffMembe
   const session = Session.startPartial({ id: "session-1", userId: member.id, tokenHash: "sha256(the-token)", device: null, country: null }, NOW);
   if (level === "full") session.upgradeToFull(NOW);
   await sessions.create(session);
-  return { getActor: new GetCurrentActor(staff, sessions, new SequentialTokens(), clock), staff, sessions, clock };
+  return { getActor: new GetCurrentActor(new SessionLoader(staff, sessions, new SequentialTokens(), clock), sessions), staff, sessions, clock };
 }
 
 describe("GetCurrentActor", () => {

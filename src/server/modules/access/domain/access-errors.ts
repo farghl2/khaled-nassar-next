@@ -1,4 +1,4 @@
-import { ApplicationError, ForbiddenError, LockedError } from "@/server/platform/errors/application-errors";
+import { ApplicationError, ConflictError, ForbiddenError, LockedError, NotFoundError } from "@/server/platform/errors/application-errors";
 
 /** The same answer for an unknown email and a wrong password, so accounts can't be discovered. */
 export class InvalidCredentialsError extends ApplicationError {
@@ -60,5 +60,23 @@ export class WrongSignInStepError extends ApplicationError {
 
   constructor(message: string) {
     super("WRONG_SIGN_IN_STEP", message);
+  }
+}
+
+export class OwnerProtectedError extends ConflictError {
+  constructor(message = "The owner role cannot be edited, copied, or deleted") {
+    super("OWNER_PROTECTED", message);
+  }
+}
+
+export class RoleInUseError extends ConflictError {
+  constructor() {
+    super("ROLE_IN_USE", "This role is still assigned to staff members");
+  }
+}
+
+export class RoleNotFoundError extends NotFoundError {
+  constructor() {
+    super("ROLE_NOT_FOUND", "Role not found");
   }
 }

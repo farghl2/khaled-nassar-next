@@ -16,3 +16,11 @@ export {
   createStartTwoFactorHandler,
   createVerifyTwoFactorHandler,
 } from "./http/two-factor.routes";
+export {
+  createCreateRoleHandler,
+  createDeleteRoleHandler,
+  createGetRoleHandler,
+  createListPermissionsHandler,
+  createListRolesHandler,
+  createUpdateRoleHandler,
+} from "./http/roles.routes";

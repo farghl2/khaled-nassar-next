@@ -14,4 +14,9 @@ export const API_ENDPOINTS = {
     revokeOtherSessions: "/auth/sessions/revoke-others",
     backupCodes: "/auth/backup-codes",
   },
+  permissions: "/permissions",
+  roles: {
+    list: "/roles",
+    detail: (id: string) => `/roles/${id}`,
+  },
 } as const;

@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { LayoutDashboard, LogOut, UserCog } from "lucide-react";
+import { LayoutDashboard, LogOut } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { useCurrentActor, useSignOut } from "@/features/current-actor";
+import { filterNavByPermissions, useCurrentActor, useSignOut } from "@/features/current-actor";
 import { SystemHealthCard } from "@/features/system-health";
 import { Badge } from "@/shared/components/ui/badge";
 import { Button } from "@/shared/components/ui/button";
@@ -16,6 +16,7 @@ export function DashboardHomePage() {
   const signOut = useSignOut();
 
   const roleName = actor ? (i18n.language === "en" ? actor.role.nameEn : actor.role.nameAr) : "";
+  const navItems = filterNavByPermissions(actor).filter((item) => item.key !== "home");
 
   return (
     <main className="mx-auto flex min-h-dvh max-w-4xl flex-col gap-6 px-4 py-10">
@@ -25,13 +26,18 @@ export function DashboardHomePage() {
           <h1 className="font-display text-3xl font-bold">{t("dashboard.title")}</h1>
           {roleName ? <Badge variant="secondary">{roleName}</Badge> : null}
         </div>
-        <div className="flex items-center gap-2">
-          <Button asChild variant="outline" size="sm">
-            <Link href="/dashboard/account">
-              <UserCog className="size-4" aria-hidden />
-              {t("dashboard.myAccount")}
-            </Link>
-          </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          {navItems.map((item) => {
+            const Icon = item.icon;
+            return (
+              <Button key={item.key} asChild variant="outline" size="sm">
+                <Link href={item.href}>
+                  <Icon className="size-4" aria-hidden />
+                  {t(item.labelKey)}
+                </Link>
+              </Button>
+            );
+          })}
           <Button type="button" variant="outline" size="sm" disabled={signOut.isPending} onClick={() => signOut.mutate()}>
             <LogOut className="size-4" aria-hidden />
             {t("dashboard.signOut")}

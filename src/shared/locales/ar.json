@@ -15,7 +15,90 @@
     "welcome": "هلا {{name}}، هذي بداية لوحة التحكم.",
     "signOut": "تسجيل الخروج",
     "myAccount": "حسابي",
-    "backToDashboard": "العودة للوحة التحكم"
+    "backToDashboard": "العودة للوحة التحكم",
+    "nav": {
+      "home": "الرئيسية",
+      "articles": "المقالات",
+      "brief": "الموجز اليومي",
+      "audience": "الجمهور",
+      "analytics": "التحليلات",
+      "team": "الفريق",
+      "roles": "الأدوار والصلاحيات",
+      "settings": "إعدادات الموقع",
+      "account": "حسابي"
+    },
+    "noAccess": {
+      "title": "ما عندك صلاحية لهذا القسم",
+      "description": "ما عندك صلاحية تدخل هنا. اسأل السوبر أدمن.",
+      "backHome": "العودة للوحة التحكم"
+    }
+  },
+  "roles": {
+    "title": "الأدوار والصلاحيات",
+    "subtitle": "إدارة أدوار الفريق واللي يقدر يسويه كل دور في لوحة التحكم.",
+    "newRole": "دور جديد",
+    "backToRoles": "الرجوع للأدوار",
+    "membersCount": "{{count}} أعضاء",
+    "membersCountOne": "عضو واحد",
+    "membersCountZero": "ما فيه أعضاء",
+    "fixedBadge": "ثابت",
+    "systemBadge": "جاهز",
+    "customBadge": "مخصّص",
+    "ownerReadOnlyNote": "دور السوبر أدمن عنده كل الصلاحيات وما ينفع يتعدّل أو ينحذف.",
+    "startFrom": "ابدأ من",
+    "startEmpty": "دور فاضي (بدون صلاحيات)",
+    "copyFrom": "نسخ من {{name}}",
+    "fields": {
+      "nameAr": "الاسم بالعربي",
+      "nameEn": "الاسم بالإنجليزي",
+      "descriptionAr": "الوصف بالعربي (اختياري)",
+      "descriptionEn": "الوصف بالإنجليزي (اختياري)"
+    },
+    "actions": {
+      "create": "إنشاء الدور",
+      "creating": "جاري الإنشاء...",
+      "save": "حفظ التغييرات",
+      "saving": "جاري الحفظ...",
+      "delete": "حذف الدور",
+      "deleting": "جاري الحذف...",
+      "edit": "تعديل",
+      "view": "عرض",
+      "cancel": "إلغاء"
+    },
+    "deleteConfirm": {
+      "title": "حذف الدور؟",
+      "description": "راح ينحذف دور «{{name}}» نهائياً وما تقدر تتراجع.",
+      "confirm": "حذف الدور"
+    },
+    "messages": {
+      "created": "تم إنشاء الدور",
+      "updated": "تم تحديث الدور",
+      "deleted": "تم حذف الدور",
+      "noChanges": "ما فيه تغييرات للحفظ"
+    },
+    "empty": "ما فيه أدوار."
+  },
+  "permissions": {
+    "matrixTitle": "الصلاحيات",
+    "matrixSubtitle": "تفعيل أي صلاحية يشغّل الصلاحيات اللي تحتاجها تلقائياً.",
+    "autoEnabledNote": "تم تفعيل الصلاحيات المطلوبة تلقائياً: {{items}}",
+    "autoRemovedNote": "تم إيقاف الصلاحيات المعتمدة عليها: {{items}}",
+    "requiresLabel": "يتطلب: {{items}}",
+    "sensitiveBadge": "حساسة",
+    "sensitiveConfirm": {
+      "title": "منح صلاحية حساسة؟",
+      "description": "صلاحية «{{name}}» حساسة ({{detail}}). متأكد تبي تمنحها؟",
+      "confirm": "منح الصلاحية"
+    },
+    "groups": {
+      "content": "المحتوى",
+      "audience": "الجمهور",
+      "works": "الأعمال والآراء",
+      "analytics": "التحليلات",
+      "site": "إعدادات الموقع",
+      "ads": "الإعلانات",
+      "people": "الفريق والأدوار"
+    }
   },
   "account": {
     "title": "حسابي",

@@ -13,6 +13,13 @@ import {
   twoFactorVerifyRequestContract,
   updateMyPreferencesRequestContract,
 } from "@/shared/contracts/auth.contract";
+import {
+  createRoleRequestContract,
+  permissionsCatalogResponseContract,
+  roleResponseContract,
+  rolesListResponseContract,
+  updateRoleRequestContract,
+} from "@/shared/contracts/roles.contract";
 
 const error = (description: string) => ({ description });
 
@@ -93,6 +100,94 @@ openApiRegistry.registerPath({
 });
 
 openApiRegistry.registerPath({
+  method: "get",
+  path: "/api/permissions",
+  summary: "List the grouped permission catalog",
+  tags: ["roles"],
+  responses: {
+    200: { description: "Grouped permission catalog", content: { "application/json": { schema: permissionsCatalogResponseContract } } },
+    401: error("UNAUTHENTICATED"),
+    403: error("PERMISSION_DENIED or SIGN_IN_NOT_FINISHED"),
+  },
+});
+
+openApiRegistry.registerPath({
+  method: "get",
+  path: "/api/roles",
+  summary: "List all roles with member counts",
+  tags: ["roles"],
+  responses: {
+    200: { description: "All roles", content: { "application/json": { schema: rolesListResponseContract } } },
+    401: error("UNAUTHENTICATED"),
+    403: error("PERMISSION_DENIED or SIGN_IN_NOT_FINISHED"),
+  },
+});
+
+openApiRegistry.registerPath({
+  method: "post",
+  path: "/api/roles",
+  summary: "Create a custom role (empty or copied from a non-owner role)",
+  tags: ["roles"],
+  request: { body: { content: { "application/json": { schema: createRoleRequestContract } } } },
+  responses: {
+    201: { description: "Role created", content: { "application/json": { schema: roleResponseContract } } },
+    401: error("UNAUTHENTICATED"),
+    403: error("PERMISSION_DENIED or SIGN_IN_NOT_FINISHED or BAD_ORIGIN"),
+    404: error("ROLE_NOT_FOUND"),
+    409: error("OWNER_PROTECTED"),
+    422: error("VALIDATION_FAILED"),
+  },
+});
+
+openApiRegistry.registerPath({
+  method: "get",
+  path: "/api/roles/{id}",
+  summary: "Get one role with its member count",
+  tags: ["roles"],
+  request: { params: z.object({ id: z.uuid() }) },
+  responses: {
+    200: { description: "Role details", content: { "application/json": { schema: roleResponseContract } } },
+    401: error("UNAUTHENTICATED"),
+    403: error("PERMISSION_DENIED or SIGN_IN_NOT_FINISHED"),
+    404: error("ROLE_NOT_FOUND"),
+  },
+});
+
+openApiRegistry.registerPath({
+  method: "patch",
+  path: "/api/roles/{id}",
+  summary: "Update a non-owner role's names, descriptions, or permissions",
+  tags: ["roles"],
+  request: {
+    params: z.object({ id: z.uuid() }),
+    body: { content: { "application/json": { schema: updateRoleRequestContract } } },
+  },
+  responses: {
+    200: { description: "Role updated", content: { "application/json": { schema: roleResponseContract } } },
+    401: error("UNAUTHENTICATED"),
+    403: error("PERMISSION_DENIED or SIGN_IN_NOT_FINISHED or BAD_ORIGIN"),
+    404: error("ROLE_NOT_FOUND"),
+    409: error("OWNER_PROTECTED"),
+    422: error("VALIDATION_FAILED"),
+  },
+});
+
+openApiRegistry.registerPath({
+  method: "delete",
+  path: "/api/roles/{id}",
+  summary: "Delete an unused non-owner role",
+  tags: ["roles"],
+  request: { params: z.object({ id: z.uuid() }) },
+  responses: {
+    204: { description: "Role deleted" },
+    401: error("UNAUTHENTICATED"),
+    403: error("PERMISSION_DENIED or SIGN_IN_NOT_FINISHED or BAD_ORIGIN"),
+    404: error("ROLE_NOT_FOUND"),
+    409: error("OWNER_PROTECTED or ROLE_IN_USE"),
+  },
+});
+
+openApiRegistry.registerPath({
   method: "patch",
   path: "/api/auth/me",
   summary: "Update the signed-in staff member's dashboard language",
@@ -155,6 +250,94 @@ openApiRegistry.registerPath({
     401: error("UNAUTHENTICATED"),
     403: error("SIGN_IN_NOT_FINISHED or BAD_ORIGIN"),
     422: error("INVALID_TWO_FACTOR_CODE"),
+  },
+});
+
+openApiRegistry.registerPath({
+  method: "get",
+  path: "/api/permissions",
+  summary: "List the grouped permission catalog",
+  tags: ["roles"],
+  responses: {
+    200: { description: "Grouped permission catalog", content: { "application/json": { schema: permissionsCatalogResponseContract } } },
+    401: error("UNAUTHENTICATED"),
+    403: error("PERMISSION_DENIED or SIGN_IN_NOT_FINISHED"),
+  },
+});
+
+openApiRegistry.registerPath({
+  method: "get",
+  path: "/api/roles",
+  summary: "List all roles with member counts",
+  tags: ["roles"],
+  responses: {
+    200: { description: "All roles", content: { "application/json": { schema: rolesListResponseContract } } },
+    401: error("UNAUTHENTICATED"),
+    403: error("PERMISSION_DENIED or SIGN_IN_NOT_FINISHED"),
+  },
+});
+
+openApiRegistry.registerPath({
+  method: "post",
+  path: "/api/roles",
+  summary: "Create a custom role (empty or copied from a non-owner role)",
+  tags: ["roles"],
+  request: { body: { content: { "application/json": { schema: createRoleRequestContract } } } },
+  responses: {
+    201: { description: "Role created", content: { "application/json": { schema: roleResponseContract } } },
+    401: error("UNAUTHENTICATED"),
+    403: error("PERMISSION_DENIED or SIGN_IN_NOT_FINISHED or BAD_ORIGIN"),
+    404: error("ROLE_NOT_FOUND"),
+    409: error("OWNER_PROTECTED"),
+    422: error("VALIDATION_FAILED"),
+  },
+});
+
+openApiRegistry.registerPath({
+  method: "get",
+  path: "/api/roles/{id}",
+  summary: "Get one role with its member count",
+  tags: ["roles"],
+  request: { params: z.object({ id: z.uuid() }) },
+  responses: {
+    200: { description: "Role details", content: { "application/json": { schema: roleResponseContract } } },
+    401: error("UNAUTHENTICATED"),
+    403: error("PERMISSION_DENIED or SIGN_IN_NOT_FINISHED"),
+    404: error("ROLE_NOT_FOUND"),
+  },
+});
+
+openApiRegistry.registerPath({
+  method: "patch",
+  path: "/api/roles/{id}",
+  summary: "Update a non-owner role's names, descriptions, or permissions",
+  tags: ["roles"],
+  request: {
+    params: z.object({ id: z.uuid() }),
+    body: { content: { "application/json": { schema: updateRoleRequestContract } } },
+  },
+  responses: {
+    200: { description: "Role updated", content: { "application/json": { schema: roleResponseContract } } },
+    401: error("UNAUTHENTICATED"),
+    403: error("PERMISSION_DENIED or SIGN_IN_NOT_FINISHED or BAD_ORIGIN"),
+    404: error("ROLE_NOT_FOUND"),
+    409: error("OWNER_PROTECTED"),
+    422: error("VALIDATION_FAILED"),
+  },
+});
+
+openApiRegistry.registerPath({
+  method: "delete",
+  path: "/api/roles/{id}",
+  summary: "Delete an unused non-owner role",
+  tags: ["roles"],
+  request: { params: z.object({ id: z.uuid() }) },
+  responses: {
+    204: { description: "Role deleted" },
+    401: error("UNAUTHENTICATED"),
+    403: error("PERMISSION_DENIED or SIGN_IN_NOT_FINISHED or BAD_ORIGIN"),
+    404: error("ROLE_NOT_FOUND"),
+    409: error("OWNER_PROTECTED or ROLE_IN_USE"),
   },
 });
 
@@ -173,6 +356,94 @@ openApiRegistry.registerPath({
 });
 
 openApiRegistry.registerPath({
+  method: "get",
+  path: "/api/permissions",
+  summary: "List the grouped permission catalog",
+  tags: ["roles"],
+  responses: {
+    200: { description: "Grouped permission catalog", content: { "application/json": { schema: permissionsCatalogResponseContract } } },
+    401: error("UNAUTHENTICATED"),
+    403: error("PERMISSION_DENIED or SIGN_IN_NOT_FINISHED"),
+  },
+});
+
+openApiRegistry.registerPath({
+  method: "get",
+  path: "/api/roles",
+  summary: "List all roles with member counts",
+  tags: ["roles"],
+  responses: {
+    200: { description: "All roles", content: { "application/json": { schema: rolesListResponseContract } } },
+    401: error("UNAUTHENTICATED"),
+    403: error("PERMISSION_DENIED or SIGN_IN_NOT_FINISHED"),
+  },
+});
+
+openApiRegistry.registerPath({
+  method: "post",
+  path: "/api/roles",
+  summary: "Create a custom role (empty or copied from a non-owner role)",
+  tags: ["roles"],
+  request: { body: { content: { "application/json": { schema: createRoleRequestContract } } } },
+  responses: {
+    201: { description: "Role created", content: { "application/json": { schema: roleResponseContract } } },
+    401: error("UNAUTHENTICATED"),
+    403: error("PERMISSION_DENIED or SIGN_IN_NOT_FINISHED or BAD_ORIGIN"),
+    404: error("ROLE_NOT_FOUND"),
+    409: error("OWNER_PROTECTED"),
+    422: error("VALIDATION_FAILED"),
+  },
+});
+
+openApiRegistry.registerPath({
+  method: "get",
+  path: "/api/roles/{id}",
+  summary: "Get one role with its member count",
+  tags: ["roles"],
+  request: { params: z.object({ id: z.uuid() }) },
+  responses: {
+    200: { description: "Role details", content: { "application/json": { schema: roleResponseContract } } },
+    401: error("UNAUTHENTICATED"),
+    403: error("PERMISSION_DENIED or SIGN_IN_NOT_FINISHED"),
+    404: error("ROLE_NOT_FOUND"),
+  },
+});
+
+openApiRegistry.registerPath({
+  method: "patch",
+  path: "/api/roles/{id}",
+  summary: "Update a non-owner role's names, descriptions, or permissions",
+  tags: ["roles"],
+  request: {
+    params: z.object({ id: z.uuid() }),
+    body: { content: { "application/json": { schema: updateRoleRequestContract } } },
+  },
+  responses: {
+    200: { description: "Role updated", content: { "application/json": { schema: roleResponseContract } } },
+    401: error("UNAUTHENTICATED"),
+    403: error("PERMISSION_DENIED or SIGN_IN_NOT_FINISHED or BAD_ORIGIN"),
+    404: error("ROLE_NOT_FOUND"),
+    409: error("OWNER_PROTECTED"),
+    422: error("VALIDATION_FAILED"),
+  },
+});
+
+openApiRegistry.registerPath({
+  method: "delete",
+  path: "/api/roles/{id}",
+  summary: "Delete an unused non-owner role",
+  tags: ["roles"],
+  request: { params: z.object({ id: z.uuid() }) },
+  responses: {
+    204: { description: "Role deleted" },
+    401: error("UNAUTHENTICATED"),
+    403: error("PERMISSION_DENIED or SIGN_IN_NOT_FINISHED or BAD_ORIGIN"),
+    404: error("ROLE_NOT_FOUND"),
+    409: error("OWNER_PROTECTED or ROLE_IN_USE"),
+  },
+});
+
+openApiRegistry.registerPath({
   method: "patch",
   path: "/api/auth/me",
   summary: "Update the signed-in staff member's dashboard language",
@@ -235,5 +506,93 @@ openApiRegistry.registerPath({
     401: error("UNAUTHENTICATED"),
     403: error("SIGN_IN_NOT_FINISHED or BAD_ORIGIN"),
     422: error("INVALID_TWO_FACTOR_CODE"),
+  },
+});
+
+openApiRegistry.registerPath({
+  method: "get",
+  path: "/api/permissions",
+  summary: "List the grouped permission catalog",
+  tags: ["roles"],
+  responses: {
+    200: { description: "Grouped permission catalog", content: { "application/json": { schema: permissionsCatalogResponseContract } } },
+    401: error("UNAUTHENTICATED"),
+    403: error("PERMISSION_DENIED or SIGN_IN_NOT_FINISHED"),
+  },
+});
+
+openApiRegistry.registerPath({
+  method: "get",
+  path: "/api/roles",
+  summary: "List all roles with member counts",
+  tags: ["roles"],
+  responses: {
+    200: { description: "All roles", content: { "application/json": { schema: rolesListResponseContract } } },
+    401: error("UNAUTHENTICATED"),
+    403: error("PERMISSION_DENIED or SIGN_IN_NOT_FINISHED"),
+  },
+});
+
+openApiRegistry.registerPath({
+  method: "post",
+  path: "/api/roles",
+  summary: "Create a custom role (empty or copied from a non-owner role)",
+  tags: ["roles"],
+  request: { body: { content: { "application/json": { schema: createRoleRequestContract } } } },
+  responses: {
+    201: { description: "Role created", content: { "application/json": { schema: roleResponseContract } } },
+    401: error("UNAUTHENTICATED"),
+    403: error("PERMISSION_DENIED or SIGN_IN_NOT_FINISHED or BAD_ORIGIN"),
+    404: error("ROLE_NOT_FOUND"),
+    409: error("OWNER_PROTECTED"),
+    422: error("VALIDATION_FAILED"),
+  },
+});
+
+openApiRegistry.registerPath({
+  method: "get",
+  path: "/api/roles/{id}",
+  summary: "Get one role with its member count",
+  tags: ["roles"],
+  request: { params: z.object({ id: z.uuid() }) },
+  responses: {
+    200: { description: "Role details", content: { "application/json": { schema: roleResponseContract } } },
+    401: error("UNAUTHENTICATED"),
+    403: error("PERMISSION_DENIED or SIGN_IN_NOT_FINISHED"),
+    404: error("ROLE_NOT_FOUND"),
+  },
+});
+
+openApiRegistry.registerPath({
+  method: "patch",
+  path: "/api/roles/{id}",
+  summary: "Update a non-owner role's names, descriptions, or permissions",
+  tags: ["roles"],
+  request: {
+    params: z.object({ id: z.uuid() }),
+    body: { content: { "application/json": { schema: updateRoleRequestContract } } },
+  },
+  responses: {
+    200: { description: "Role updated", content: { "application/json": { schema: roleResponseContract } } },
+    401: error("UNAUTHENTICATED"),
+    403: error("PERMISSION_DENIED or SIGN_IN_NOT_FINISHED or BAD_ORIGIN"),
+    404: error("ROLE_NOT_FOUND"),
+    409: error("OWNER_PROTECTED"),
+    422: error("VALIDATION_FAILED"),
+  },
+});
+
+openApiRegistry.registerPath({
+  method: "delete",
+  path: "/api/roles/{id}",
+  summary: "Delete an unused non-owner role",
+  tags: ["roles"],
+  request: { params: z.object({ id: z.uuid() }) },
+  responses: {
+    204: { description: "Role deleted" },
+    401: error("UNAUTHENTICATED"),
+    403: error("PERMISSION_DENIED or SIGN_IN_NOT_FINISHED or BAD_ORIGIN"),
+    404: error("ROLE_NOT_FOUND"),
+    409: error("OWNER_PROTECTED or ROLE_IN_USE"),
   },
 });

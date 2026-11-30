@@ -2,10 +2,12 @@ import { CleanExpiredSessions } from "@/server/modules/access/application/clean-
 import { ExpireStaffAccess } from "@/server/modules/access/application/expire-staff-access.use-case";
 import { PrismaSessionRepository } from "@/server/modules/access/infrastructure/prisma-session-repository";
 import { PrismaStaffRepository } from "@/server/modules/access/infrastructure/prisma-staff-repository";
+import { CleanAbandonedUploads } from "@/server/modules/media/application/clean-abandoned-uploads.use-case";
 import { ProcessMedia } from "@/server/modules/media/application/process-media.use-case";
 import { FfmpegAudioProcessor } from "@/server/modules/media/infrastructure/ffmpeg-audio-processor";
 import { PopplerDocumentInspector } from "@/server/modules/media/infrastructure/poppler-document-inspector";
 import { PrismaMediaRepository } from "@/server/modules/media/infrastructure/prisma-media-repository";
+import { PrismaMediaUploadRepository } from "@/server/modules/media/infrastructure/prisma-media-upload-repository";
 import { R2FileStorage } from "@/server/modules/media/infrastructure/r2-file-storage";
 import { SharpImageInspector } from "@/server/modules/media/infrastructure/sharp-image-inspector";
 import { PrismaAuditLog } from "@/server/platform/audit/prisma-audit-log";
@@ -29,6 +31,7 @@ export function createWorkerUseCases(databaseUrl: string) {
   const rateLimiter = new PostgresRateLimiter(prisma, clock);
 
   const mediaRepo = new PrismaMediaRepository(prisma);
+  const mediaUploadRepo = new PrismaMediaUploadRepository(prisma);
   const storage = new R2FileStorage(() => requireR2Config());
   const imageInspector = new SharpImageInspector();
   const audioProcessor = new FfmpegAudioProcessor();
@@ -37,6 +40,7 @@ export function createWorkerUseCases(databaseUrl: string) {
   return {
     expireStaffAccess: new ExpireStaffAccess(staff, sessions, audit, clock),
     cleanExpiredSessions: new CleanExpiredSessions(sessions, rateLimiter, clock),
+    cleanAbandonedUploads: new CleanAbandonedUploads(mediaUploadRepo, storage, clock),
     processMedia: new ProcessMedia(
       mediaRepo,
       storage,

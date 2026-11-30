@@ -22,6 +22,7 @@ async function main(): Promise<void> {
 
   await boss.createQueue("expire-staff-access");
   await boss.createQueue("clean-expired-sessions");
+  await boss.createQueue("clean-abandoned-uploads");
   await boss.createQueue(PROCESS_MEDIA_JOB, {
     retryLimit: PROCESS_MEDIA_RETRY_LIMIT,
     retryDelay: 30,
@@ -30,6 +31,7 @@ async function main(): Promise<void> {
 
   await boss.schedule("expire-staff-access", "5 0 * * *", null, { tz: KUWAIT_TIMEZONE, retryLimit: 2 });
   await boss.schedule("clean-expired-sessions", "30 3 * * *", null, { tz: KUWAIT_TIMEZONE, retryLimit: 2 });
+  await boss.schedule("clean-abandoned-uploads", "0 3 * * *", null, { tz: KUWAIT_TIMEZONE, retryLimit: 2 });
 
   await boss.work("expire-staff-access", async () => {
     const result = await jobs.expireStaffAccess.execute();
@@ -39,6 +41,11 @@ async function main(): Promise<void> {
   await boss.work("clean-expired-sessions", async () => {
     const result = await jobs.cleanExpiredSessions.execute();
     console.info("[worker] clean-expired-sessions finished", result);
+  });
+
+  await boss.work("clean-abandoned-uploads", async () => {
+    const result = await jobs.cleanAbandonedUploads.execute();
+    console.info("[worker] clean-abandoned-uploads finished", result);
   });
 
   await boss.work<{ mediaId: string }>(PROCESS_MEDIA_JOB, async (batch) => {

@@ -259,4 +259,80 @@ describe("ProcessMedia use case", () => {
     expect(saved?.props.status).toBe("failed");
     expect(saved?.props.processingError).toBe("ffmpeg crashed on corrupt stream");
   });
+
+  it("recognizes PNG, GIF, WebP, and AVIF magic bytes and rejects when inspector returns null", async () => {
+    const { mediaRepo, storage, imageInspector, useCase } = setup();
+    const samples: Array<{ id: string; bytes: Uint8Array; mime: string }> = [
+      { id: "img-png", bytes: new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), mime: "image/png" },
+      { id: "img-gif", bytes: new TextEncoder().encode("GIF89a\x00\x00"), mime: "image/gif" },
+      { id: "img-webp", bytes: new TextEncoder().encode("RIFF\x00\x00\x00\x00WEBP"), mime: "image/webp" },
+      { id: "img-avif", bytes: new TextEncoder().encode("\x00\x00\x00\x18ftypavif"), mime: "image/avif" },
+    ];
+    for (const s of samples) {
+      await seedMedia(mediaRepo, storage, { id: s.id, kind: "image", bytes: s.bytes, mimeType: s.mime });
+      await useCase.execute({ mediaId: s.id });
+      expect((await mediaRepo.findById(s.id))?.props.status).toBe("ready");
+    }
+
+    imageInspector.result = null;
+    await seedMedia(mediaRepo, storage, { id: "img-null", kind: "image", bytes: samples[0]!.bytes, mimeType: "image/png" });
+    await useCase.execute({ mediaId: "img-null" });
+    expect((await mediaRepo.findById("img-null"))?.props.status).toBe("failed");
+  });
+
+  it("recognizes MP4, WAV, Ogg, WebM, and MPEG sync audio headers, legacy DOC, and non-PDF failure", async () => {
+    const { mediaRepo, storage, documentInspector, useCase } = setup();
+    const audioSamples = [
+      { id: "aud-sync", bytes: new Uint8Array([0xff, 0xfb, 0x90, 0x00]), mime: "audio/mpeg" },
+      { id: "aud-mp4", bytes: new TextEncoder().encode("\x00\x00\x00\x18ftypM4A "), mime: "audio/mp4" },
+      { id: "aud-wav", bytes: new TextEncoder().encode("RIFF\x00\x00\x00\x00WAVE"), mime: "audio/wav" },
+      { id: "aud-ogg", bytes: new TextEncoder().encode("OggS\x00\x02"), mime: "audio/ogg" },
+      { id: "aud-webm", bytes: new Uint8Array([0x1a, 0x45, 0xdf, 0xa3]), mime: "audio/webm" },
+    ];
+    for (const s of audioSamples) {
+      await seedMedia(mediaRepo, storage, { id: s.id, kind: "audio", bytes: s.bytes, mimeType: s.mime });
+      await useCase.execute({ mediaId: s.id });
+      expect((await mediaRepo.findById(s.id))?.props.status).toBe("ready");
+    }
+
+    await seedMedia(mediaRepo, storage, {
+      id: "doc-old",
+      kind: "document",
+      bucket: "private",
+      bytes: new Uint8Array([0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1]),
+      mimeType: "application/msword",
+    });
+    await useCase.execute({ mediaId: "doc-old" });
+    expect((await mediaRepo.findById("doc-old"))?.props.status).toBe("ready");
+
+    documentInspector.result = { isPdf: false, pages: 0, previewPng: null };
+    await seedMedia(mediaRepo, storage, {
+      id: "doc-bad-pdf",
+      kind: "document",
+      bucket: "public",
+      bytes: PDF_HEADER,
+      mimeType: "application/pdf",
+    });
+    await useCase.execute({ mediaId: "doc-bad-pdf" });
+    expect((await mediaRepo.findById("doc-bad-pdf"))?.props.status).toBe("failed");
+
+    await seedMedia(mediaRepo, storage, {
+      id: "aud-bad",
+      kind: "audio",
+      bytes: new TextEncoder().encode("NOTAUDIO"),
+      mimeType: "audio/mpeg",
+    });
+    await useCase.execute({ mediaId: "aud-bad" });
+    expect((await mediaRepo.findById("aud-bad"))?.props.status).toBe("failed");
+
+    await seedMedia(mediaRepo, storage, {
+      id: "doc-bad-priv",
+      kind: "document",
+      bucket: "private",
+      bytes: new TextEncoder().encode("NOTADOC"),
+      mimeType: "application/pdf",
+    });
+    await useCase.execute({ mediaId: "doc-bad-priv" });
+    expect((await mediaRepo.findById("doc-bad-priv"))?.props.status).toBe("failed");
+  });
 });

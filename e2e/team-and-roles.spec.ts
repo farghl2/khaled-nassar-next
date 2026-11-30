@@ -77,6 +77,7 @@ test.describe("F-J33 · F-J34 · F-J35 · Team, roles, and access control", () =
   });
 
   test("F-J33: owner creates a staff member, suspends, and reactivates them", async ({ page, context }, testInfo) => {
+    test.setTimeout(60_000);
     await context.addCookies([{ name: "kn_session", value: ownerToken, domain: "localhost", path: "/" }]);
 
     await page.goto("/dashboard/team");

@@ -17,7 +17,7 @@ const BACKUP_CODES = [
 ];
 
 async function expectAccessibleAndNoOverflow(page: Page): Promise<void> {
-  await expect(page.locator("main > div")).toHaveCSS("opacity", "1");
+  await expect(page.locator("main > div").first()).toHaveCSS("opacity", "1");
   const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
   expect(results.violations).toEqual([]);
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);

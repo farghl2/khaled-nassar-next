@@ -30,4 +30,11 @@ export const API_ENDPOINTS = {
     list: "/roles",
     detail: (id: string) => `/roles/${id}`,
   },
+  media: {
+    list: "/media",
+    detail: (id: string) => `/media/${id}`,
+    privateLink: (id: string) => `/media/${id}/private-link`,
+    uploads: "/media/uploads",
+    uploadComplete: (uploadId: string) => `/media/uploads/${uploadId}/complete`,
+  },
 } as const;

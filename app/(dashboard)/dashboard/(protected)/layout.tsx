@@ -1,12 +1,14 @@
 import { Suspense, type ReactNode } from "react";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { useCases } from "@/server/composition/composition-root";
 import { Skeleton } from "@/shared/components/ui/skeleton";
 
 const SESSION_COOKIE = "kn_session";
 
 async function ProtectedSessionCheck({ children }: { children: ReactNode }) {
+  await connection();
   const cookieStore = await cookies();
   const token = cookieStore.get(SESSION_COOKIE)?.value;
   if (!token) redirect("/dashboard/sign-in");

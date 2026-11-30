@@ -138,6 +138,8 @@ model AppUser {
   sessions               UserSession[]
   backupCodes            BackupCode[]
   auditEntries           AuditLog[]
+  uploadedMedia          Media[]
+  startedMediaUploads    MediaUpload[]
 
   @@index([roleId])
   @@map("app_user")
@@ -213,4 +215,95 @@ model SeededRole {
   seededAt DateTime @default(now()) @map("seeded_at") @db.Timestamptz
 
   @@map("seeded_role")
+}
+
+enum MediaKind {
+  image
+  audio
+  document
+
+  @@map("media_kind")
+}
+
+enum MediaBucket {
+  public
+  private
+
+  @@map("media_bucket")
+}
+
+enum MediaStatus {
+  processing
+  ready
+  failed
+
+  @@map("media_status")
+}
+
+/// Metadata and R2 object keys for uploaded media (Spec 02, ERD Area 5).
+model Media {
+  id               String       @id @db.Uuid
+  kind             MediaKind
+  bucket           MediaBucket
+  status           MediaStatus  @default(processing)
+  originalKey      String       @map("original_key")
+  processedKey     String?      @map("processed_key")
+  peaksKey         String?      @map("peaks_key")
+  originalFileName String       @map("original_file_name")
+  mimeType         String       @map("mime_type")
+  bytes            BigInt
+  checksumSha256   String?      @map("checksum_sha256")
+  width            Int?
+  height           Int?
+  dominantColor    String?      @map("dominant_color")
+  durationSeconds  Int?         @map("duration_seconds")
+  pages            Int?
+  altAr            String?      @map("alt_ar")
+  altEn            String?      @map("alt_en")
+  captionAr        String?      @map("caption_ar")
+  captionEn        String?      @map("caption_en")
+  credit           String?
+  sourceUrl        String?      @map("source_url")
+  license          String?
+  processingError  String?      @map("processing_error")
+  uploadedBy       String       @map("uploaded_by") @db.Uuid
+  createdAt        DateTime     @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt        DateTime     @updatedAt @map("updated_at") @db.Timestamptz
+  uploader         AppUser      @relation(fields: [uploadedBy], references: [id], onDelete: Restrict)
+  usages           MediaUsage[]
+
+  @@index([createdAt(sort: Desc)])
+  @@index([kind, status])
+  @@map("media")
+}
+
+/// Pending presigned upload session (15-minute TTL). Deleted on completion or nightly cleanup.
+model MediaUpload {
+  id               String      @id @db.Uuid
+  kind             MediaKind
+  bucket           MediaBucket
+  objectKey        String      @map("object_key")
+  declaredMimeType String      @map("declared_mime_type")
+  declaredBytes    BigInt      @map("declared_bytes")
+  expiresAt        DateTime    @map("expires_at") @db.Timestamptz
+  startedBy        String      @map("started_by") @db.Uuid
+  createdAt        DateTime    @default(now()) @map("created_at") @db.Timestamptz
+  starter          AppUser     @relation(fields: [startedBy], references: [id], onDelete: Restrict)
+
+  @@index([expiresAt])
+  @@map("media_upload")
+}
+
+/// Tracks which module entities reference each media row; prevents deleting in-use files.
+model MediaUsage {
+  mediaId   String   @map("media_id") @db.Uuid
+  ownerType String   @map("owner_type")
+  ownerId   String   @map("owner_id") @db.Uuid
+  role      String
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  media     Media    @relation(fields: [mediaId], references: [id], onDelete: Restrict)
+
+  @@id([mediaId, ownerType, ownerId, role])
+  @@index([ownerType, ownerId])
+  @@map("media_usage")
 }

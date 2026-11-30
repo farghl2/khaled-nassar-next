@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { ServiceUnavailableError } from "@/server/platform/errors/application-errors";
 
 /** Server-only settings, validated once on first use. Never import this from client code. */
 const serverEnvSchema = z.object({
@@ -6,9 +7,25 @@ const serverEnvSchema = z.object({
   APP_VERSION: z.string().default("0.1.0"),
   /** 32 random bytes, base64. Encrypts 2FA secrets and keys backup-code hashes (ADR 007). */
   AUTH_ENCRYPTION_KEY: z.string().optional(),
+  /** Cloudflare R2 / S3-compatible object storage (optional at startup; required when media storage is used). */
+  R2_ENDPOINT: z.string().optional(),
+  R2_ACCESS_KEY_ID: z.string().optional(),
+  R2_SECRET_ACCESS_KEY: z.string().optional(),
+  R2_PUBLIC_BUCKET: z.string().optional(),
+  R2_PRIVATE_BUCKET: z.string().optional(),
+  NEXT_PUBLIC_MEDIA_URL: z.string().optional(),
 });
 
 export type ServerEnv = z.infer<typeof serverEnvSchema>;
+
+export interface R2StorageConfig {
+  endpoint: string;
+  accessKeyId: string;
+  secretAccessKey: string;
+  publicBucket: string;
+  privateBucket: string;
+  publicMediaUrl?: string;
+}
 
 let cached: ServerEnv | undefined;
 
@@ -17,6 +34,28 @@ export function serverEnv(): ServerEnv {
     DATABASE_URL: process.env.DATABASE_URL,
     APP_VERSION: process.env.APP_VERSION ?? process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7),
     AUTH_ENCRYPTION_KEY: process.env.AUTH_ENCRYPTION_KEY,
+    R2_ENDPOINT: process.env.R2_ENDPOINT,
+    R2_ACCESS_KEY_ID: process.env.R2_ACCESS_KEY_ID,
+    R2_SECRET_ACCESS_KEY: process.env.R2_SECRET_ACCESS_KEY,
+    R2_PUBLIC_BUCKET: process.env.R2_PUBLIC_BUCKET,
+    R2_PRIVATE_BUCKET: process.env.R2_PRIVATE_BUCKET,
+    NEXT_PUBLIC_MEDIA_URL: process.env.NEXT_PUBLIC_MEDIA_URL,
   });
   return cached;
+}
+
+/** Validates that R2 object storage env vars are present; throws 503 ServiceUnavailableError otherwise. */
+export function requireR2Config(env: ServerEnv = serverEnv()): R2StorageConfig {
+  const { R2_ENDPOINT, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_PUBLIC_BUCKET, R2_PRIVATE_BUCKET, NEXT_PUBLIC_MEDIA_URL } = env;
+  if (!R2_ENDPOINT || !R2_ACCESS_KEY_ID || !R2_SECRET_ACCESS_KEY || !R2_PUBLIC_BUCKET || !R2_PRIVATE_BUCKET) {
+    throw new ServiceUnavailableError("SERVICE_UNAVAILABLE", "Media storage is not configured");
+  }
+  return {
+    endpoint: R2_ENDPOINT,
+    accessKeyId: R2_ACCESS_KEY_ID,
+    secretAccessKey: R2_SECRET_ACCESS_KEY,
+    publicBucket: R2_PUBLIC_BUCKET,
+    privateBucket: R2_PRIVATE_BUCKET,
+    publicMediaUrl: NEXT_PUBLIC_MEDIA_URL,
+  };
 }

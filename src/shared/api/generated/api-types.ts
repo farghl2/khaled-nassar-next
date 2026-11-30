@@ -741,6 +741,508 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/media": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List media library items with optional kind, status, and search filters */
+        get: {
+            parameters: {
+                query?: {
+                    kind?: components["schemas"]["MediaKind"];
+                    status?: components["schemas"]["MediaStatus"];
+                    q?: string;
+                    page?: number;
+                    pageSize?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Paginated media library items */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["Media"][];
+                            meta: components["schemas"]["MediaPaginationMeta"];
+                        };
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description VALIDATION_FAILED */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/media/uploads": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Start a direct-to-R2 media upload and return a presigned PUT URL */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["StartUploadRequest"];
+                };
+            };
+            responses: {
+                /** @description Upload session created; client PUTs the file to uploadUrl with the required headers */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["StartUploadData"];
+                        };
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description VALIDATION_FAILED, MEDIA_TYPE_NOT_ALLOWED, or MEDIA_TOO_LARGE */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description SERVICE_UNAVAILABLE */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/media/uploads/{uploadId}/complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Complete a direct-to-R2 upload, create the media row, and enqueue processing */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    uploadId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["CompleteUploadRequest"];
+                };
+            };
+            responses: {
+                /** @description Media row created with status processing */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["Media"];
+                        };
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED, UPLOAD_OWNER_ONLY, or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description MEDIA_UPLOAD_NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description MEDIA_UPLOAD_EXPIRED */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description VALIDATION_FAILED, MEDIA_FILE_MISMATCH, or MEDIA_CREDIT_REQUIRED */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/media/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get media item details and where it is used */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Media item with usages */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                /** Format: uuid */
+                                id: string;
+                                kind: components["schemas"]["MediaKind"];
+                                bucket: components["schemas"]["MediaBucket"];
+                                status: components["schemas"]["MediaStatus"];
+                                fileName: string;
+                                mimeType: string;
+                                bytes: number;
+                                width: number | null;
+                                height: number | null;
+                                dominantColor: string | null;
+                                durationSeconds: number | null;
+                                pages: number | null;
+                                altAr: string | null;
+                                altEn: string | null;
+                                captionAr: string | null;
+                                captionEn: string | null;
+                                credit: string | null;
+                                sourceUrl: string | null;
+                                license: string | null;
+                                processingError: string | null;
+                                urls: components["schemas"]["MediaUrls"];
+                                usageCount: number;
+                                /** Format: date-time */
+                                createdAt: string;
+                                /** Format: date-time */
+                                updatedAt: string;
+                                usages: components["schemas"]["MediaUsageItem"][];
+                            };
+                        };
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description MEDIA_NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description VALIDATION_FAILED */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        /** Delete an unused media item */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Media item deleted */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description MEDIA_NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description MEDIA_IN_USE (includes meta.usages) */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description VALIDATION_FAILED */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        /** Update editable metadata fields on a media item */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["UpdateMediaDetailsRequest"];
+                };
+            };
+            responses: {
+                /** @description Updated media item */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["Media"];
+                        };
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description MEDIA_NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description VALIDATION_FAILED or MEDIA_CREDIT_REQUIRED */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/api/media/{id}/private-link": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Create a 5-minute presigned GET URL for a private media file */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Presigned private download URL */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                url: string;
+                                /** Format: date-time */
+                                expiresAt: string;
+                            };
+                        };
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description MEDIA_NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description MEDIA_NOT_PRIVATE */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description VALIDATION_FAILED */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/permissions": {
         parameters: {
             query?: never;
@@ -1818,6 +2320,15 @@ export interface components {
             currentPassword?: string;
             newPassword: string;
         };
+        CompleteUploadRequest: {
+            altAr?: string | null;
+            altEn?: string | null;
+            captionAr?: string | null;
+            captionEn?: string | null;
+            credit?: string | null;
+            sourceUrl?: string | null;
+            license?: string | null;
+        };
         CreateRoleRequest: {
             /** Format: uuid */
             copyFromRoleId?: string;
@@ -1864,6 +2375,59 @@ export interface components {
             version: string;
             /** Format: date-time */
             checkedAt: string;
+        };
+        Media: {
+            /** Format: uuid */
+            id: string;
+            kind: components["schemas"]["MediaKind"];
+            bucket: components["schemas"]["MediaBucket"];
+            status: components["schemas"]["MediaStatus"];
+            fileName: string;
+            mimeType: string;
+            bytes: number;
+            width: number | null;
+            height: number | null;
+            dominantColor: string | null;
+            durationSeconds: number | null;
+            pages: number | null;
+            altAr: string | null;
+            altEn: string | null;
+            captionAr: string | null;
+            captionEn: string | null;
+            credit: string | null;
+            sourceUrl: string | null;
+            license: string | null;
+            processingError: string | null;
+            urls: components["schemas"]["MediaUrls"];
+            usageCount: number;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        /** @enum {string} */
+        MediaBucket: "public" | "private";
+        /** @enum {string} */
+        MediaKind: "image" | "audio" | "document";
+        MediaPaginationMeta: {
+            page: number;
+            pageSize: number;
+            total: number;
+        };
+        /** @enum {string} */
+        MediaStatus: "processing" | "ready" | "failed";
+        MediaUrls: {
+            original?: string;
+            audio?: string;
+            peaks?: string;
+            preview?: string;
+        };
+        MediaUsageItem: {
+            ownerType: string;
+            ownerId: string;
+            role: string;
+            title?: string;
+            href?: string;
         };
         MySession: {
             /** Format: uuid */
@@ -1981,6 +2545,24 @@ export interface components {
         };
         /** @enum {string} */
         StaffStatus: "active" | "suspended" | "expired";
+        StartUploadData: {
+            /** Format: uuid */
+            uploadId: string;
+            uploadUrl: string;
+            headers: {
+                [key: string]: string;
+            };
+            /** Format: date-time */
+            expiresAt: string;
+        };
+        StartUploadRequest: {
+            kind: components["schemas"]["MediaKind"];
+            /** @default false */
+            private: boolean;
+            fileName: string;
+            contentType: string;
+            bytes: number;
+        };
         TwoFactorConfirmRequest: {
             code: string;
         };
@@ -1992,6 +2574,15 @@ export interface components {
         TwoFactorVerifyRequest: {
             code?: string;
             backupCode?: string;
+        };
+        UpdateMediaDetailsRequest: {
+            altAr?: string | null;
+            altEn?: string | null;
+            captionAr?: string | null;
+            captionEn?: string | null;
+            credit?: string | null;
+            sourceUrl?: string | null;
+            license?: string | null;
         };
         UpdateMyPreferencesRequest: {
             /** @enum {string} */

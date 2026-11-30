@@ -25,6 +25,7 @@
       "analytics": "التحليلات",
       "team": "الفريق",
       "roles": "الأدوار والصلاحيات",
+      "media": "مكتبة الوسائط",
       "settings": "إعدادات الموقع",
       "account": "حسابي"
     },
@@ -330,6 +331,138 @@
       "lastSeenAt": "آخر ظهور",
       "revokedAt": "انتهت في",
       "activeSession": "نشطة"
+    }
+  },
+  "media": {
+    "title": "مكتبة الوسائط",
+    "subtitle": "الصور والتسجيلات الصوتية وملفات PDF المستخدمة في المنصة.",
+    "uploadTitle": "رفع ملفات",
+    "uploadSubtitle": "اسحب الملفات أو اخترها من جهازك، وبعدها ضيف التفاصيل والمصدر.",
+    "detailsTitle": "تفاصيل الملف",
+    "backToLibrary": "الرجوع لمكتبة الوسائط",
+    "actions": {
+      "upload": "رفع ملفات",
+      "chooseFiles": "اختيار ملفات",
+      "save": "حفظ التعديلات",
+      "saving": "جاري الحفظ...",
+      "saveAll": "حفظ الكل",
+      "savingAll": "جاري الحفظ...",
+      "uploadAgain": "ارفع مرة ثانية",
+      "delete": "حذف الملف",
+      "deleting": "جاري الحذف...",
+      "confirmDelete": "تأكيد الحذف",
+      "cancel": "إلغاء",
+      "retry": "حاول مرة ثانية",
+      "clearFilters": "مسح الفلاتر",
+      "openPrivateLink": "فتح الرابط الخاص",
+      "select": "اختيار",
+      "close": "إغلاق",
+      "previousPage": "السابق",
+      "nextPage": "التالي"
+    },
+    "filters": {
+      "searchPlaceholder": "ابحث باسم الملف أو النص البديل أو الوصف...",
+      "allKinds": "كل الأنواع",
+      "allStatuses": "كل الحالات"
+    },
+    "kinds": {
+      "image": "صورة",
+      "audio": "صوت",
+      "document": "مستند"
+    },
+    "statuses": {
+      "processing": "يتجهّز",
+      "ready": "جاهز",
+      "failed": "فشل"
+    },
+    "upload": {
+      "dropzoneTitle": "اسحب الملفات وحطها هنا",
+      "dropzoneHint": "الصور (حد أقصى 15 MB)، الصوت (200 MB)، ملفات PDF (20 MB). بدون SVG.",
+      "uploading": "جاري الرفع {{percent}}%",
+      "processing": "جاري تجهيز الملف...",
+      "completed": "انرفع وانحط في طابور المعالجة",
+      "failed": "فشل الرفع",
+      "privateLabel": "ملف خاص (يحتاج رابط مؤقت للفريق)",
+      "unsupportedType": "نوع الملف {{type}} غير مدعوم"
+    },
+    "fields": {
+      "altAr": "النص البديل بالعربي (اختياري)",
+      "altEn": "النص البديل بالإنجليزي (اختياري)",
+      "captionAr": "التعليق بالعربي (اختياري)",
+      "captionEn": "التعليق بالإنجليزي (اختياري)",
+      "credit": "المصدر / الحقوق",
+      "creditOptional": "المصدر / الحقوق (اختياري)",
+      "sourceUrl": "رابط المصدر (اختياري)",
+      "license": "الرخصة (اختياري)",
+      "placeholders": {
+        "altAr": "أدخل النص البديل بالعربي",
+        "altEn": "أدخل النص البديل بالإنجليزي",
+        "captionAr": "أدخل التعليق بالعربي",
+        "captionEn": "أدخل التعليق بالإنجليزي",
+        "credit": "أدخل اسم المصور أو المصدر",
+        "sourceUrl": "https://example.com/source",
+        "license": "أدخل نوع الرخصة"
+      },
+      "altWarning": "يفضّل إضافة نص بديل بلغة واحدة على الأقل لسهولة الوصول.",
+      "creditRequiredError": "لازم تكتب المصدر للصور العامة."
+    },
+    "details": {
+      "metadata": "معلومات الملف",
+      "fileName": "اسم الملف",
+      "mimeType": "نوع الملف",
+      "size": "الحجم",
+      "dimensions": "الأبعاد",
+      "duration": "المدة",
+      "pages": "الصفحات",
+      "bucket": "الخصوصية",
+      "bucketPublic": "عام",
+      "bucketPrivate": "خاص",
+      "processingBanner": "الملف قاعد يتجهّز، المعاينة بتطلع تلقائيًا أول ما يجهز.",
+      "failedBanner": "فشلت المعالجة: {{reason}}",
+      "privateNotice": "هذا ملف خاص. سوّ رابط مؤقت عشان تفتحه أو تنزّله."
+    },
+    "usage": {
+      "title": "مستخدم في",
+      "empty": "مو مستخدم بأي مكان للحين.",
+      "role": "الدور: {{role}}",
+      "countOne": "استخدام واحد",
+      "countMany": "{{count}} استخدامات"
+    },
+    "danger": {
+      "title": "حذف الملف",
+      "description": "حذف الملف نهائيًا من مكتبة الوسائط والتخزين.",
+      "confirmText": "متأكد تبي تحذف هذا الملف؟ ما تقدر تتراجع عن الحذف.",
+      "inUseBlocked": "ما ينفع تحذف الملف لأنه مستخدم في العناصر المذكورة فوق."
+    },
+    "empty": {
+      "title": "ما فيه ملفات للحين",
+      "description": "ارفع أول صورة أو تسجيل صوتي أو ملف PDF.",
+      "noResultsTitle": "ما فيه شي يطابق بحثك",
+      "noResultsDescription": "جرّب تمسح البحث أو تغيّر الفلاتر."
+    },
+    "picker": {
+      "title": "اختر من مكتبة الوسائط",
+      "subtitle": "اختر ملف جاهز من المكتبة."
+    },
+    "messages": {
+      "updated": "تم حفظ تفاصيل الملف",
+      "deleted": "تم حذف الملف",
+      "uploadedAll": "انرفعت كل الملفات",
+      "loadError": "ما قدرنا نحمّل الملفات"
+    },
+    "errors": {
+      "MEDIA_TYPE_NOT_ALLOWED": "نوع هذا الملف غير مسموح.",
+      "MEDIA_TOO_LARGE": "حجم الملف أكبر من المسموح.",
+      "MEDIA_CREDIT_REQUIRED": "لازم تكتب المصدر للصور العامة.",
+      "MEDIA_UPLOAD_EXPIRED": "انتهت مهلة الرفع، ارفع الملف مرة ثانية.",
+      "MEDIA_FILE_MISMATCH": "الملف المرفوع ما يطابق الحجم أو النوع المطلوب.",
+      "MEDIA_IN_USE": "هذا الملف مستخدم حاليًا وما ينفع ينحذف.",
+      "MEDIA_NOT_FOUND": "الملف غير موجود.",
+      "MEDIA_UPLOAD_NOT_FOUND": "جلسة الرفع غير موجودة.",
+      "MEDIA_NOT_READY": "الملف ما جهز للحين."
+    },
+    "pagination": {
+      "summary": "صفحة {{page}} من {{totalPages}} ({{total}} ملف)"
     }
   },
   "errors": {

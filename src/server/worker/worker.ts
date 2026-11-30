@@ -4,6 +4,8 @@ import { createWorkerUseCases } from "@/server/composition/worker-root";
 import { serverEnv } from "@/server/platform/config/server-env";
 
 const KUWAIT_TIMEZONE = "Asia/Kuwait";
+const PROCESS_MEDIA_JOB = "process-media";
+const PROCESS_MEDIA_RETRY_LIMIT = 3;
 
 /**
  * Background worker (ADR 008): a separate process that runs pg-boss jobs such as
@@ -20,6 +22,11 @@ async function main(): Promise<void> {
 
   await boss.createQueue("expire-staff-access");
   await boss.createQueue("clean-expired-sessions");
+  await boss.createQueue(PROCESS_MEDIA_JOB, {
+    retryLimit: PROCESS_MEDIA_RETRY_LIMIT,
+    retryDelay: 30,
+    retryBackoff: true,
+  });
 
   await boss.schedule("expire-staff-access", "5 0 * * *", null, { tz: KUWAIT_TIMEZONE, retryLimit: 2 });
   await boss.schedule("clean-expired-sessions", "30 3 * * *", null, { tz: KUWAIT_TIMEZONE, retryLimit: 2 });
@@ -32,6 +39,14 @@ async function main(): Promise<void> {
   await boss.work("clean-expired-sessions", async () => {
     const result = await jobs.cleanExpiredSessions.execute();
     console.info("[worker] clean-expired-sessions finished", result);
+  });
+
+  await boss.work<{ mediaId: string }>(PROCESS_MEDIA_JOB, async (batch) => {
+    for (const job of batch) {
+      const isFinalAttempt = job.retryCount >= PROCESS_MEDIA_RETRY_LIMIT;
+      await jobs.processMedia.execute({ mediaId: job.data.mediaId, isFinalAttempt });
+      console.info("[worker] process-media finished", { jobId: job.id, mediaId: job.data.mediaId });
+    }
   });
 
   console.info("[worker] started");

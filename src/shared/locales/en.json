@@ -25,6 +25,7 @@
       "analytics": "Analytics",
       "team": "Team",
       "roles": "Roles & permissions",
+      "media": "Media library",
       "settings": "Site settings",
       "account": "My account"
     },
@@ -330,6 +331,138 @@
       "lastSeenAt": "Last active",
       "revokedAt": "Ended",
       "activeSession": "Active"
+    }
+  },
+  "media": {
+    "title": "Media library",
+    "subtitle": "Images, audio recordings, and PDF documents used across the platform.",
+    "uploadTitle": "Upload media",
+    "uploadSubtitle": "Drop files or choose them from your device, then add details and credit.",
+    "detailsTitle": "Media details",
+    "backToLibrary": "Back to media library",
+    "actions": {
+      "upload": "Upload files",
+      "chooseFiles": "Choose files",
+      "save": "Save changes",
+      "saving": "Saving...",
+      "saveAll": "Save all",
+      "savingAll": "Saving...",
+      "uploadAgain": "Upload again",
+      "delete": "Delete file",
+      "deleting": "Deleting...",
+      "confirmDelete": "Confirm delete",
+      "cancel": "Cancel",
+      "retry": "Retry",
+      "clearFilters": "Clear filters",
+      "openPrivateLink": "Open private link",
+      "select": "Select",
+      "close": "Close",
+      "previousPage": "Previous",
+      "nextPage": "Next"
+    },
+    "filters": {
+      "searchPlaceholder": "Search by file name, alt text, or caption...",
+      "allKinds": "All types",
+      "allStatuses": "All statuses"
+    },
+    "kinds": {
+      "image": "Image",
+      "audio": "Audio",
+      "document": "Document"
+    },
+    "statuses": {
+      "processing": "Processing",
+      "ready": "Ready",
+      "failed": "Failed"
+    },
+    "upload": {
+      "dropzoneTitle": "Drag and drop files here",
+      "dropzoneHint": "Images (up to 15 MB), audio (up to 200 MB), PDFs (up to 20 MB). No SVG.",
+      "uploading": "Uploading {{percent}}%",
+      "processing": "Processing file...",
+      "completed": "Uploaded and queued for processing",
+      "failed": "Upload failed",
+      "privateLabel": "Private file (requires signed staff link)",
+      "unsupportedType": "File type {{type}} is not supported"
+    },
+    "fields": {
+      "altAr": "Arabic alt text (optional)",
+      "altEn": "English alt text (optional)",
+      "captionAr": "Arabic caption (optional)",
+      "captionEn": "English caption (optional)",
+      "credit": "Credit / source",
+      "creditOptional": "Credit / source (optional)",
+      "sourceUrl": "Source URL (optional)",
+      "license": "License (optional)",
+      "placeholders": {
+        "altAr": "Enter Arabic alt text",
+        "altEn": "Enter English alt text",
+        "captionAr": "Enter Arabic caption",
+        "captionEn": "Enter English caption",
+        "credit": "Enter photographer or source credit",
+        "sourceUrl": "https://example.com/source",
+        "license": "Enter license (e.g. CC BY 4.0)"
+      },
+      "altWarning": "Adding alt text in at least one language is recommended for accessibility.",
+      "creditRequiredError": "Credit is required for public images."
+    },
+    "details": {
+      "metadata": "File information",
+      "fileName": "File name",
+      "mimeType": "MIME type",
+      "size": "Size",
+      "dimensions": "Dimensions",
+      "duration": "Duration",
+      "pages": "Pages",
+      "bucket": "Visibility",
+      "bucketPublic": "Public",
+      "bucketPrivate": "Private",
+      "processingBanner": "This file is still processing. Preview will appear automatically once ready.",
+      "failedBanner": "Processing failed: {{reason}}",
+      "privateNotice": "This is a private file. Generate a short-lived link to view or download it."
+    },
+    "usage": {
+      "title": "Used in",
+      "empty": "Not used anywhere yet.",
+      "role": "Role: {{role}}",
+      "countOne": "1 usage",
+      "countMany": "{{count}} usages"
+    },
+    "danger": {
+      "title": "Delete file",
+      "description": "Permanently delete this file from the media library and storage.",
+      "confirmText": "Are you sure you want to delete this file? This cannot be undone.",
+      "inUseBlocked": "Cannot delete while this file is used in the items listed above."
+    },
+    "empty": {
+      "title": "No files yet",
+      "description": "Upload your first image, audio recording, or PDF document.",
+      "noResultsTitle": "Nothing matches your filters",
+      "noResultsDescription": "Try clearing your search or changing the filters."
+    },
+    "picker": {
+      "title": "Choose from media library",
+      "subtitle": "Select an existing ready file."
+    },
+    "messages": {
+      "updated": "Media details saved",
+      "deleted": "Media file deleted",
+      "uploadedAll": "All files uploaded",
+      "loadError": "Could not load media files"
+    },
+    "errors": {
+      "MEDIA_TYPE_NOT_ALLOWED": "This file type is not allowed.",
+      "MEDIA_TOO_LARGE": "This file exceeds the maximum allowed size.",
+      "MEDIA_CREDIT_REQUIRED": "Credit is required for public images.",
+      "MEDIA_UPLOAD_EXPIRED": "Upload session expired. Please upload again.",
+      "MEDIA_FILE_MISMATCH": "Uploaded file did not match the expected size or type.",
+      "MEDIA_IN_USE": "This file is currently in use and cannot be deleted.",
+      "MEDIA_NOT_FOUND": "Media file not found.",
+      "MEDIA_UPLOAD_NOT_FOUND": "Upload session not found.",
+      "MEDIA_NOT_READY": "Media file is not ready yet."
+    },
+    "pagination": {
+      "summary": "Page {{page}} of {{totalPages}} ({{total}} files)"
     }
   },
   "errors": {

@@ -1,8 +1,10 @@
 import "server-only";
 import { createPrismaClient, type PrismaClient } from "@/server/platform/database/prisma-client";
-import { serverEnv } from "@/server/platform/config/server-env";
+import { PrismaTransactionRunner } from "@/server/platform/database/prisma-transaction-runner";
+import { requireR2Config, serverEnv } from "@/server/platform/config/server-env";
 import { SystemClock } from "@/server/platform/clock/system-clock";
 import { UuidV7Generator } from "@/server/platform/ids/uuid-v7-generator";
+import { PgBossJobQueue } from "@/server/platform/job-queue/pg-boss-job-queue";
 import { PrismaAuditLog } from "@/server/platform/audit/prisma-audit-log";
 import { PostgresRateLimiter } from "@/server/platform/rate-limit/postgres-rate-limiter";
 import type { ActorResolver } from "@/server/platform/permissions/actor-resolver.port";
@@ -52,6 +54,19 @@ import { UpdateRole } from "@/server/modules/access/application/update-role.use-
 import { PrismaRoleRepository } from "@/server/modules/access/infrastructure/prisma-role-repository";
 import { ExpireStaffAccess } from "@/server/modules/access/application/expire-staff-access.use-case";
 import { CleanExpiredSessions } from "@/server/modules/access/application/clean-expired-sessions.use-case";
+import { AssertMediaUsable } from "@/server/modules/media/application/assert-media-usable.use-case";
+import { CompleteUpload } from "@/server/modules/media/application/complete-upload.use-case";
+import { CreatePrivateLink } from "@/server/modules/media/application/create-private-link.use-case";
+import { DeleteMedia } from "@/server/modules/media/application/delete-media.use-case";
+import { GetMedia } from "@/server/modules/media/application/get-media.use-case";
+import { ListMedia } from "@/server/modules/media/application/list-media.use-case";
+import { NullOwnerLabels } from "@/server/modules/media/application/ports/owner-labels.port";
+import { RecordMediaUsage } from "@/server/modules/media/application/record-media-usage.use-case";
+import { StartUpload } from "@/server/modules/media/application/start-upload.use-case";
+import { UpdateMediaDetails } from "@/server/modules/media/application/update-media-details.use-case";
+import { PrismaMediaRepository } from "@/server/modules/media/infrastructure/prisma-media-repository";
+import { PrismaMediaUploadRepository } from "@/server/modules/media/infrastructure/prisma-media-upload-repository";
+import { R2FileStorage } from "@/server/modules/media/infrastructure/r2-file-storage";
 
 /**
  * Builds use cases with their real adapters (manual dependency injection, ADR 012).
@@ -78,6 +93,16 @@ const totp = new OtplibTotpService();
 const secretBox = () => new AesGcmSecretBox(deriveAuthKey(serverEnv().AUTH_ENCRYPTION_KEY, "totp-secret-encryption"));
 const codeHasher = () => new HmacKeyedHasher(deriveAuthKey(serverEnv().AUTH_ENCRYPTION_KEY, "backup-code-hashing"));
 const backupCodes = () => new PrismaBackupCodeRepository(database(), ids);
+const mediaRepo = () => new PrismaMediaRepository(database());
+const mediaUploadRepo = () => new PrismaMediaUploadRepository(database());
+const ownerLabels = new NullOwnerLabels();
+const fileStorage = new R2FileStorage(() => requireR2Config());
+const txRunner = () => new PrismaTransactionRunner(database());
+let jobQueueInstance: PgBossJobQueue | undefined;
+const jobQueue = (): PgBossJobQueue => {
+  jobQueueInstance ??= new PgBossJobQueue(serverEnv().DATABASE_URL);
+  return jobQueueInstance;
+};
 
 export const useCases = {
   checkHealth: (): CheckHealth => new CheckHealth(new PrismaDatabaseHealth(database()), clock, serverEnv().APP_VERSION),
@@ -117,6 +142,25 @@ export const useCases = {
   deleteRole: (): DeleteRole => new DeleteRole(roles(), audit()),
   expireStaffAccess: (): ExpireStaffAccess => new ExpireStaffAccess(staff(), sessions(), audit(), clock),
   cleanExpiredSessions: (): CleanExpiredSessions => new CleanExpiredSessions(sessions(), new PostgresRateLimiter(database(), clock), clock),
+  startUpload: (): StartUpload => new StartUpload(mediaUploadRepo(), fileStorage, ids, clock),
+  completeUpload: (): CompleteUpload =>
+    new CompleteUpload(
+      mediaRepo(),
+      mediaUploadRepo(),
+      fileStorage,
+      jobQueue(),
+      txRunner(),
+      clock,
+      serverEnv().NEXT_PUBLIC_MEDIA_URL,
+    ),
+  listMedia: (): ListMedia => new ListMedia(mediaRepo(), serverEnv().NEXT_PUBLIC_MEDIA_URL),
+  getMedia: (): GetMedia => new GetMedia(mediaRepo(), ownerLabels, serverEnv().NEXT_PUBLIC_MEDIA_URL),
+  updateMediaDetails: (): UpdateMediaDetails =>
+    new UpdateMediaDetails(mediaRepo(), clock, serverEnv().NEXT_PUBLIC_MEDIA_URL),
+  deleteMedia: (): DeleteMedia => new DeleteMedia(mediaRepo(), fileStorage),
+  recordMediaUsage: (): RecordMediaUsage => new RecordMediaUsage(mediaRepo(), txRunner()),
+  assertMediaUsable: (): AssertMediaUsable => new AssertMediaUsable(mediaRepo()),
+  createPrivateLink: (): CreatePrivateLink => new CreatePrivateLink(mediaRepo(), fileStorage, clock),
 };
 
 /** Every module's routes use this to find the signed-in staff member. */

@@ -1,4 +1,5 @@
 import type { PrismaClient } from "@/server/platform/database/prisma-client";
+import { activePrismaClient } from "@/server/platform/database/prisma-transaction-runner";
 import type { Media as MediaRow } from "@/server/platform/database/generated/client";
 import { Media } from "../domain/media";
 import type { MediaUsageRef } from "../domain/media-errors";
@@ -70,7 +71,7 @@ export class PrismaMediaRepository implements MediaRepository {
       updatedAt: p.updatedAt,
     };
 
-    await this.prisma.media.upsert({
+    await activePrismaClient(this.prisma).media.upsert({
       where: { id: p.id },
       create: { id: p.id, ...data },
       update: data,
@@ -78,7 +79,7 @@ export class PrismaMediaRepository implements MediaRepository {
   }
 
   async findById(id: string): Promise<Media | null> {
-    const row = await this.prisma.media.findUnique({ where: { id } });
+    const row = await activePrismaClient(this.prisma).media.findUnique({ where: { id } });
     return row ? toDomain(row) : null;
   }
 

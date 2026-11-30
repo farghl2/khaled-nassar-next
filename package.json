@@ -25,6 +25,8 @@
   },
   "dependencies": {
     "@asteasolutions/zod-to-openapi": "^9.1.0",
+    "@aws-sdk/client-s3": "^3.1181.0",
+    "@aws-sdk/s3-request-presigner": "^3.1181.0",
     "@hookform/resolvers": "^7.0.9",
     "@node-rs/argon2": "2.0.2",
     "@prisma/adapter-pg": "7.10.1",
@@ -51,6 +53,7 @@
     "react-hook-form": "^7.92.0",
     "react-i18next": "^18.0.3",
     "server-only": "^0.0.1",
+    "sharp": "^0.35.6",
     "sonner": "^2.0.8",
     "tailwind-merge": "^3.7.1",
     "uuid": "11.1.0",

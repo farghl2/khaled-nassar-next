@@ -3,6 +3,8 @@ import type { IdGenerator } from "@/server/platform/ids/id-generator.port";
 import { fixedWindow } from "@/server/platform/rate-limit/fixed-window";
 import type { RateLimitResult, RateLimitRule, RateLimiter } from "@/server/platform/rate-limit/rate-limiter.port";
 import type { ClockPort } from "@/server/platform/clock/clock.port";
+import type { TransactionRunner } from "@/server/platform/database/transaction-runner.port";
+import type { EnqueueOptions, JobQueue } from "@/server/platform/job-queue/job-queue.port";
 
 /** Fakes of platform ports, shared by every module's unit tests. Never used in production code. */
 export class RecordingAuditLog implements AuditLog {
@@ -60,5 +62,28 @@ export class MovableClock implements ClockPort {
 
   advance(ms: number): void {
     this.current = new Date(this.current.getTime() + ms);
+  }
+}
+
+export interface RecordedJob {
+  name: string;
+  payload: Record<string, unknown>;
+  options?: EnqueueOptions;
+}
+
+export class RecordingJobQueue implements JobQueue {
+  jobs: RecordedJob[] = [];
+  failWith: Error | null = null;
+
+  async enqueue(name: string, payload: Record<string, unknown>, options?: EnqueueOptions): Promise<string | null> {
+    if (this.failWith) throw this.failWith;
+    this.jobs.push({ name, payload, options });
+    return `job-${this.jobs.length}`;
+  }
+}
+
+export class PassThroughTransactionRunner implements TransactionRunner {
+  async run<T>(work: () => Promise<T>): Promise<T> {
+    return work();
   }
 }

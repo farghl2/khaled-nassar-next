@@ -2,7 +2,7 @@
 FROM node:22-alpine
 # pnpm is prepared once in a shared folder so the non-root user can use it without downloading it again.
 ENV COREPACK_HOME=/usr/local/share/corepack
-RUN apk add --no-cache ffmpeg && corepack enable && corepack prepare pnpm@10.34.9 --activate \
+RUN apk add --no-cache ffmpeg poppler-utils && corepack enable && corepack prepare pnpm@10.34.9 --activate \
     && addgroup -S app && adduser -S app -G app && mkdir /app && chown app:app /app
 WORKDIR /app
 USER app

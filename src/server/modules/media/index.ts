@@ -1,0 +1,13 @@
+// Public surface of the media module. Importing it also registers its routes in the OpenAPI document.
+import "./http/media.openapi";
+
+export { createCompleteUploadHandler, createStartUploadHandler } from "./http/media-uploads.routes";
+export {
+  createDeleteMediaHandler,
+  createGetMediaHandler,
+  createListMediaHandler,
+  createPrivateLinkHandler,
+  createUpdateMediaDetailsHandler,
+} from "./http/media-library.routes";
+export { AssertMediaUsable, type AssertMediaUsableInput, type AssertMediaUsableResult } from "./application/assert-media-usable.use-case";
+export { RecordMediaUsage, type RecordMediaUsageInput } from "./application/record-media-usage.use-case";

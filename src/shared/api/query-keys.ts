@@ -23,4 +23,9 @@ export const queryKeys = {
     detail: (id: string) => [...queryKeys.roles.all, "detail", id] as const,
     permissions: () => [...queryKeys.roles.all, "permissions"] as const,
   },
+  media: {
+    all: ["media"] as const,
+    list: (filters: Record<string, unknown>) => [...queryKeys.media.all, "list", filters] as const,
+    detail: (id: string) => [...queryKeys.media.all, "detail", id] as const,
+  },
 } as const;

@@ -1,4 +1,5 @@
 import type { PrismaClient } from "@/server/platform/database/prisma-client";
+import { activePrismaClient } from "@/server/platform/database/prisma-transaction-runner";
 import type { MediaUpload as MediaUploadRow } from "@/server/platform/database/generated/client";
 import { MediaUpload } from "../domain/media-upload";
 import type { MediaUploadRepository } from "../application/ports/media-upload-repository.port";
@@ -22,7 +23,7 @@ export class PrismaMediaUploadRepository implements MediaUploadRepository {
 
   async save(upload: MediaUpload): Promise<void> {
     const p = upload.props;
-    await this.prisma.mediaUpload.upsert({
+    await activePrismaClient(this.prisma).mediaUpload.upsert({
       where: { id: p.id },
       create: {
         id: p.id,
@@ -42,12 +43,12 @@ export class PrismaMediaUploadRepository implements MediaUploadRepository {
   }
 
   async findById(id: string): Promise<MediaUpload | null> {
-    const row = await this.prisma.mediaUpload.findUnique({ where: { id } });
+    const row = await activePrismaClient(this.prisma).mediaUpload.findUnique({ where: { id } });
     return row ? toDomain(row) : null;
   }
 
   async delete(id: string): Promise<void> {
-    await this.prisma.mediaUpload.delete({ where: { id } });
+    await activePrismaClient(this.prisma).mediaUpload.delete({ where: { id } });
   }
 
   async findExpired(now: Date): Promise<MediaUpload[]> {

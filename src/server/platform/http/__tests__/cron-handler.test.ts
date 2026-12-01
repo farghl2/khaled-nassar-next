@@ -54,3 +54,24 @@ describe("createCronHandler (Vercel Cron: nightly jobs without a worker)", () =>
     expect(job).not.toHaveBeenCalled();
   });
 });
+
+describe("createCronHandler at build time", () => {
+  it("reads the request before any setting, so Next.js never prerenders it into a fixed answer", async () => {
+    const order: string[] = [];
+    const request = new Request("https://khaled.example/api/cron/nightly");
+    const headers = request.headers;
+    Object.defineProperty(request, "headers", {
+      get: () => {
+        order.push("request headers");
+        return headers;
+      },
+    });
+
+    await createCronHandler({}, () => {
+      order.push("settings");
+      return "s3cret";
+    })(request);
+
+    expect(order[0]).toBe("request headers");
+  });
+});

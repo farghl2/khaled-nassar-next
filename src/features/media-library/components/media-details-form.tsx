@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { AlertTriangle, Save } from "lucide-react";
 import { useForm, useWatch } from "react-hook-form";
@@ -56,10 +56,20 @@ export function MediaDetailsForm({
     },
   });
 
+  const onChangeRef = useRef(onChange);
+  useEffect(() => {
+    onChangeRef.current = onChange;
+  }, [onChange]);
+
+  const isFirstRender = useRef(true);
   const watched = useWatch({ control });
   useEffect(() => {
-    onChange?.(watched);
-  }, [onChange, watched]);
+    if (isFirstRender.current) {
+      isFirstRender.current = false;
+      return;
+    }
+    onChangeRef.current?.(watched);
+  }, [watched]);
 
   const missingBothAlt = kind === "image" && !watched.altAr?.trim() && !watched.altEn?.trim();
   const creditError =

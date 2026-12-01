@@ -1,4 +1,5 @@
 import "dotenv/config";
+import { AsyncLocalStorage } from "node:async_hooks";
 import { PDFDocument } from "pdf-lib";
 import sharp from "sharp";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -35,7 +36,8 @@ describe("media without a worker (PostgreSQL)", () => {
   const processMedia = new ProcessMedia(media, storage, new SharpImageInspector(), new MusicMetadataAudioReader(), new PdfLibDocumentInspector(), clock);
   const queue = new AfterResponseJobQueue(
     { [PROCESS_MEDIA_JOB]: (payload, info) => processMedia.execute({ mediaId: String(payload.mediaId), ...info }) },
-    (work) => void pending.push(work),
+    // Like Next.js after(): the job keeps the context it was queued from (here, inside the upload's transaction).
+    (work) => void pending.push(AsyncLocalStorage.bind(work)),
     async () => {},
   );
   const start = new StartUpload(uploads, storage, ids, clock);

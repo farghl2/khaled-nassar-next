@@ -72,3 +72,24 @@ describe("AfterResponseJobQueue (jobs on Vercel, without a worker)", () => {
     await expect(queue.enqueue("proccess-media", {})).rejects.toThrow(/No handler/);
   });
 });
+
+describe("AfterResponseJobQueue inside a database transaction", () => {
+  it("runs the job outside the transaction that queued it, even though Next.js keeps the caller's context", async () => {
+    const { AsyncLocalStorage } = await import("node:async_hooks");
+    const { PrismaTransactionRunner, activePrismaClient } = await import("@/server/platform/database/prisma-transaction-runner");
+    const base = { name: "base client" } as never;
+    const closedTransaction = { name: "closed transaction" };
+    const runner = new PrismaTransactionRunner({ $transaction: async (work: (tx: unknown) => Promise<unknown>) => work(closedTransaction) } as never);
+
+    const seen: unknown[] = [];
+    const pending: (() => Promise<void>)[] = [];
+    // Next.js after() runs the callback in the context it was called from: AsyncLocalStorage.bind does the same.
+    const likeNextAfter = (work: () => Promise<void>) => void pending.push(AsyncLocalStorage.bind(work));
+    const queue = new AfterResponseJobQueue({ job: async () => void seen.push(activePrismaClient(base)) }, likeNextAfter, noWait);
+
+    await runner.run(() => queue.enqueue("job", {}));
+    await pending.shift()!();
+
+    expect(seen).toEqual([base]);
+  });
+});

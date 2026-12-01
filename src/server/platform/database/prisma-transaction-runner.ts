@@ -12,6 +12,14 @@ export function activePrismaClient(base: PrismaClient): PrismaQueryable {
   return txStorage.getStore() ?? base;
 }
 
+/**
+ * Runs work with no active transaction, even when called from inside one. For jobs that run later:
+ * by then the transaction that queued them has finished, and its client can't be used anymore.
+ */
+export function outsideTransaction<T>(work: () => T): T {
+  return txStorage.exit(work);
+}
+
 export class PrismaTransactionRunner implements TransactionRunner {
   constructor(private readonly prisma: PrismaClient) {}
 

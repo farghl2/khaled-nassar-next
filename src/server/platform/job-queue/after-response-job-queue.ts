@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { outsideTransaction } from "@/server/platform/database/prisma-transaction-runner";
 import type { EnqueueOptions, JobQueue } from "./job-queue.port";
 
 export type JobHandler = (payload: Record<string, unknown>, info: { isFinalAttempt: boolean }) => Promise<void>;
@@ -33,7 +34,9 @@ export class AfterResponseJobQueue implements JobQueue {
   private async run(name: string, handler: JobHandler, payload: Record<string, unknown>, attempts: number): Promise<void> {
     for (let attempt = 1; attempt <= attempts; attempt++) {
       try {
-        await handler(payload, { isFinalAttempt: attempt === attempts });
+        // Next.js runs after() callbacks in the caller's context, which can include the transaction that
+        // queued the job (CompleteUpload enqueues inside one). That transaction has ended by now.
+        await outsideTransaction(() => handler(payload, { isFinalAttempt: attempt === attempts }));
         return;
       } catch (error) {
         if (attempt === attempts) {

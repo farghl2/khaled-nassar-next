@@ -13,6 +13,8 @@ export interface MediaListFilter {
 export interface MediaRepository {
   save(media: Media): Promise<void>;
   findById(id: string): Promise<Media | null>;
+  /** Media still in processing whose last change is older than the cutoff. */
+  findProcessingUpdatedBefore(cutoff: Date): Promise<Media[]>;
   list(filter: MediaListFilter): Promise<{ items: Media[]; total: number; usageCounts: Map<string, number> }>;
   delete(id: string): Promise<void>;
   usageOf(mediaId: string): Promise<MediaUsageRef[]>;

@@ -6,6 +6,7 @@ import { MediaNotFoundError } from "../../domain/media-errors";
 import { GetMedia } from "../get-media.use-case";
 import { ownerLabelKey, type OwnerLabels } from "../ports/owner-labels.port";
 import { InMemoryMediaRepository } from "./fakes/in-memory-media-repository";
+import { MovableClock } from "@/server/platform/testing/fakes";
 
 function makeActor(permissions: string[] = ["media"]): Actor {
   return {
@@ -120,5 +121,40 @@ describe("GetMedia", () => {
 
     expect(result.urls).toEqual({});
     expect(result.usages).toEqual([{ ownerType: "request", ownerId: "req-1", role: "attachment" }]);
+  });
+});
+
+
+describe("GetMedia: a file whose processing never finished", () => {
+  const started = new Date("2026-12-01T10:00:00Z");
+  async function stuckRepo() {
+    const repo = new InMemoryMediaRepository();
+    await repo.save(
+      Media.create({
+        id: "stuck-1", kind: "image", bucket: "public", originalKey: "originals/stuck-1/a.jpg", originalFileName: "a.jpg",
+        mimeType: "image/jpeg", bytes: 10, uploadedBy: "user-1", details: { credit: "Khaled" }, now: started,
+      }),
+    );
+    return repo;
+  }
+  const at = (minutes: number) => new MovableClock(new Date(started.getTime() + minutes * 60_000));
+
+  it("shows it as failed once the time limit has passed, so nobody waits for the nightly check", async () => {
+    const repo = await stuckRepo();
+    const item = await new GetMedia(repo, undefined, undefined, { clock: at(6), timeoutMs: 5 * 60_000 }).execute(makeActor(), "stuck-1");
+    expect(item.status).toBe("failed");
+    expect((await repo.findById("stuck-1"))?.props.status).toBe("failed");
+  });
+
+  it("leaves it processing inside the time limit", async () => {
+    const repo = await stuckRepo();
+    const item = await new GetMedia(repo, undefined, undefined, { clock: at(2), timeoutMs: 5 * 60_000 }).execute(makeActor(), "stuck-1");
+    expect(item.status).toBe("processing");
+  });
+
+  it("never fails it when no time limit is set (a worker retries on its own)", async () => {
+    const repo = await stuckRepo();
+    const item = await new GetMedia(repo).execute(makeActor(), "stuck-1");
+    expect(item.status).toBe("processing");
   });
 });

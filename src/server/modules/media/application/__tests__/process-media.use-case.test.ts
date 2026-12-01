@@ -3,7 +3,7 @@ import { MovableClock } from "@/server/platform/testing/fakes";
 import { Media } from "../../domain/media";
 import type { MediaBucket, MediaKind } from "../../domain/media-kind";
 import { documentPreviewKey, peaksKey, processedAudioKey } from "../../domain/object-keys";
-import { ProcessMedia } from "../process-media.use-case";
+import { AUDIO_HEAD_BYTES, ProcessMedia } from "../process-media.use-case";
 import { FakeAudioProcessor, FakeDocumentInspector, FakeImageInspector } from "./fakes/fake-media-processors";
 import { InMemoryFileStorage } from "./fakes/in-memory-file-storage";
 import { InMemoryMediaRepository } from "./fakes/in-memory-media-repository";
@@ -156,7 +156,7 @@ describe("ProcessMedia use case", () => {
   it("processes audio: writes normalised mp3 and peaks JSON, and marks ready with duration", async () => {
     const { mediaRepo, storage, audioProcessor, useCase } = setup();
     audioProcessor.result = {
-      mp3: new Uint8Array([0x49, 0x44, 0x33, 0x04]),
+      transcoded: { bytes: new Uint8Array([0x49, 0x44, 0x33, 0x04]), contentType: "audio/mpeg" },
       durationSeconds: 42.7,
       peaks: [0.2, 0.8, 0.4],
     };
@@ -177,10 +177,26 @@ describe("ProcessMedia use case", () => {
     expect(saved?.props.peaksKey).toBe(peaksKey("aud-1"));
 
     const mp3Obj = await storage.get("public", processedAudioKey("aud-1"));
-    expect(mp3Obj).toEqual(audioProcessor.result.mp3);
+    expect(mp3Obj).toEqual(audioProcessor.result.transcoded?.bytes);
 
     const peaksObj = await storage.get("public", peaksKey("aud-1"));
     expect(JSON.parse(new TextDecoder().decode(peaksObj))).toEqual([0.2, 0.8, 0.4]);
+  });
+
+  it("keeps the original audio and reads at most 25 MB when the processor reads the first part (Vercel, no ffmpeg)", async () => {
+    const { mediaRepo, storage, audioProcessor, useCase } = setup();
+    audioProcessor.reads = "head";
+    audioProcessor.result = { transcoded: null, durationSeconds: 95.2, peaks: null };
+    const bigRecording = new Uint8Array(26 * 1024 * 1024);
+    bigRecording.set(MP3_HEADER);
+
+    await seedMedia(mediaRepo, storage, { id: "aud-head", kind: "audio", bytes: bigRecording, mimeType: "audio/mpeg" });
+    await useCase.execute({ mediaId: "aud-head" });
+
+    expect(audioProcessor.received).toEqual({ byteLength: AUDIO_HEAD_BYTES, totalBytes: bigRecording.byteLength, mimeType: "audio/mpeg" });
+    const saved = await mediaRepo.findById("aud-head");
+    expect(saved?.props).toMatchObject({ status: "ready", durationSeconds: 95.2, processedKey: null, peaksKey: null });
+    expect(await storage.head("public", processedAudioKey("aud-head"))).toBeNull();
   });
 
   it("processes public PDF document: inspects pages and stores first-page preview", async () => {

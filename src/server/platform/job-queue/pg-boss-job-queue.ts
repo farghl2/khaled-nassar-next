@@ -18,10 +18,12 @@ export class PgBossJobQueue implements JobQueue {
     return this.boss;
   }
 
-  private async ensureQueue(boss: PgBoss, name: string): Promise<void> {
+  /** pg-boss needs a queue before sending; create it with the job's retry settings (never without them). */
+  private async ensureQueue(boss: PgBoss, name: string, options?: EnqueueOptions): Promise<void> {
     let pending = this.ensuredQueues.get(name);
     if (!pending) {
-      pending = boss.createQueue(name).catch((error: unknown) => {
+      const { retryLimit, retryDelay, retryBackoff } = options ?? {};
+      pending = boss.createQueue(name, { retryLimit, retryDelay, retryBackoff }).catch((error: unknown) => {
         this.ensuredQueues.delete(name);
         throw error;
       });
@@ -32,7 +34,7 @@ export class PgBossJobQueue implements JobQueue {
 
   async enqueue(name: string, payload: Record<string, unknown>, options?: EnqueueOptions): Promise<string | null> {
     const boss = await this.ensureStarted();
-    await this.ensureQueue(boss, name);
+    await this.ensureQueue(boss, name, options);
     return boss.send(name, payload, options);
   }
 }

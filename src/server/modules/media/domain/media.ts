@@ -152,6 +152,14 @@ export class Media {
     this.props.updatedAt = now;
   }
 
+  /**
+   * Processing started but never finished, e.g. the serverless function running it was stopped.
+   * Without a worker nothing would retry it, so after the time limit it is shown as failed.
+   */
+  isStuckProcessing(now: Date, timeoutMs: number): boolean {
+    return this.props.status === "processing" && now.getTime() - this.props.updatedAt.getTime() >= timeoutMs;
+  }
+
   markFailed(reason: string, now: Date): void {
     if (this.props.status !== "processing") {
       throw new MediaNotReadyError("Media can only fail from processing");

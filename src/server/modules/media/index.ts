@@ -11,3 +11,4 @@ export {
 } from "./http/media-library.routes";
 export { AssertMediaUsable, type AssertMediaUsableInput, type AssertMediaUsableResult } from "./application/assert-media-usable.use-case";
 export { RecordMediaUsage, type RecordMediaUsageInput } from "./application/record-media-usage.use-case";
+export { PROCESS_MEDIA_JOB, PROCESS_MEDIA_JOB_OPTIONS } from "./application/media-jobs";

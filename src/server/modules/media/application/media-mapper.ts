@@ -14,7 +14,8 @@ export function buildMediaUrls(media: Media, publicMediaUrl?: string): MediaUrls
     original: joinUrl(publicMediaUrl, p.originalKey),
   };
   if (p.kind === "audio") {
-    if (p.processedKey) urls.audio = joinUrl(publicMediaUrl, p.processedKey);
+    // Without the worker, audio isn't transcoded and readers get the file as uploaded.
+    urls.audio = joinUrl(publicMediaUrl, p.processedKey ?? p.originalKey);
     if (p.peaksKey) urls.peaks = joinUrl(publicMediaUrl, p.peaksKey);
   }
   if (p.kind === "document" && p.processedKey) {

@@ -14,6 +14,13 @@ const serverEnvSchema = z.object({
   R2_PUBLIC_BUCKET: z.string().optional(),
   R2_PRIVATE_BUCKET: z.string().optional(),
   NEXT_PUBLIC_MEDIA_URL: z.string().optional(),
+  /**
+   * Where background jobs run (ADR 008): "after-response" runs them in the same serverless function
+   * right after the response (Vercel, no worker); "pg-boss" queues them for the worker (VPS).
+   */
+  JOB_RUNNER: z.enum(["after-response", "pg-boss"]).default("after-response"),
+  /** Bearer token Vercel Cron sends to /api/cron/nightly. */
+  CRON_SECRET: z.string().optional(),
 });
 
 export type ServerEnv = z.infer<typeof serverEnvSchema>;
@@ -40,6 +47,8 @@ export function serverEnv(): ServerEnv {
     R2_PUBLIC_BUCKET: process.env.R2_PUBLIC_BUCKET,
     R2_PRIVATE_BUCKET: process.env.R2_PRIVATE_BUCKET,
     NEXT_PUBLIC_MEDIA_URL: process.env.NEXT_PUBLIC_MEDIA_URL,
+    JOB_RUNNER: process.env.JOB_RUNNER || undefined,
+    CRON_SECRET: process.env.CRON_SECRET,
   });
   return cached;
 }

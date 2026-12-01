@@ -10,6 +10,12 @@ import type { MediaRepository } from "./ports/media-repository.port";
 
 const INVALID_CONTENT_REASON = "File content does not match declared type";
 
+/**
+ * How much of an audio file a "head" processor gets: the whole file for practically every recording
+ * (25 MB is about 50 minutes at 64 kbps), without pulling a 200 MB upload into a serverless function.
+ */
+export const AUDIO_HEAD_BYTES = 25 * 1024 * 1024;
+
 function asciiAt(bytes: Uint8Array, offset: number, length: number): string {
   if (bytes.byteLength < offset + length) return "";
   return String.fromCharCode(...bytes.subarray(offset, offset + length));
@@ -82,7 +88,10 @@ export interface ProcessMediaInput {
   isFinalAttempt?: boolean;
 }
 
-/** Background worker use case (spec 02 §4): validates magic bytes, processes media, and marks ready or failed. */
+/**
+ * Checks an upload's real type and prepares it for readers, then marks it ready or failed (spec 02 §4).
+ * Runs on the worker (pg-boss) or right after the upload response on Vercel, depending on JOB_RUNNER.
+ */
 export class ProcessMedia {
   constructor(
     private readonly media: MediaRepository,
@@ -160,34 +169,31 @@ export class ProcessMedia {
   }
 
   private async processAudio(entity: Media): Promise<void> {
-    const { bucket, originalKey } = entity.props;
-    const raw = await this.storage.get(bucket, originalKey);
-    const result = await this.audioProcessor.process(raw);
+    const { bucket, originalKey, bytes: totalBytes, mimeType } = entity.props;
+    const bytes =
+      this.audioProcessor.reads === "head"
+        ? await this.storage.readRange(bucket, originalKey, 0, AUDIO_HEAD_BYTES - 1)
+        : await this.storage.get(bucket, originalKey);
+    const result = await this.audioProcessor.process({ bytes, totalBytes, mimeType });
 
-    const audioKey = processedAudioKey(entity.id);
-    const pkKey = peaksKey(entity.id);
+    let processedKey: string | null = null;
+    if (result.transcoded) {
+      processedKey = processedAudioKey(entity.id);
+      await this.storage.put({ bucket, key: processedKey, body: result.transcoded.bytes, contentType: result.transcoded.contentType });
+    }
 
-    await this.storage.put({
-      bucket,
-      key: audioKey,
-      body: result.mp3,
-      contentType: "audio/mpeg",
-    });
-    await this.storage.put({
-      bucket,
-      key: pkKey,
-      body: new TextEncoder().encode(JSON.stringify(result.peaks)),
-      contentType: "application/json",
-    });
+    let pkKey: string | null = null;
+    if (result.peaks) {
+      pkKey = peaksKey(entity.id);
+      await this.storage.put({
+        bucket,
+        key: pkKey,
+        body: new TextEncoder().encode(JSON.stringify(result.peaks)),
+        contentType: "application/json",
+      });
+    }
 
-    entity.markReady(
-      {
-        durationSeconds: result.durationSeconds,
-        processedKey: audioKey,
-        peaksKey: pkKey,
-      },
-      this.clock.now(),
-    );
+    entity.markReady({ durationSeconds: result.durationSeconds, processedKey, peaksKey: pkKey }, this.clock.now());
     await this.media.save(entity);
   }
 

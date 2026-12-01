@@ -1,9 +1,14 @@
 import { requirePermission, type Actor } from "@/server/platform/permissions/actor";
 import type { MediaDto, MediaUsageItemDto } from "@/shared/contracts/media.contract";
 import { MediaNotFoundError } from "../domain/media-errors";
+import type { ClockPort } from "@/server/platform/clock/clock.port";
+import { STUCK_PROCESSING_REASON } from "./fail-stuck-media.use-case";
 import { toMediaDto } from "./media-mapper";
 import type { MediaRepository } from "./ports/media-repository.port";
 import { NullOwnerLabels, ownerLabelKey, type OwnerLabels } from "./ports/owner-labels.port";
+
+/** When set (no worker), a file stuck in processing past the limit is shown as failed when opened. */
+export type ProcessingTimeout = { clock: ClockPort; timeoutMs: number };
 
 export type MediaDetailsDto = MediaDto & {
   usages: MediaUsageItemDto[];
@@ -15,6 +20,7 @@ export class GetMedia {
     private readonly media: MediaRepository,
     private readonly ownerLabels: OwnerLabels = new NullOwnerLabels(),
     private readonly publicMediaUrl?: string,
+    private readonly processingTimeout?: ProcessingTimeout,
   ) {}
 
   async execute(actor: Actor, id: string): Promise<MediaDetailsDto> {
@@ -22,6 +28,14 @@ export class GetMedia {
 
     const item = await this.media.findById(id);
     if (!item) throw new MediaNotFoundError();
+
+    if (this.processingTimeout) {
+      const now = this.processingTimeout.clock.now();
+      if (item.isStuckProcessing(now, this.processingTimeout.timeoutMs)) {
+        item.markFailed(STUCK_PROCESSING_REASON, now);
+        await this.media.save(item);
+      }
+    }
 
     const rawUsages = await this.media.usageOf(id);
     const labels =

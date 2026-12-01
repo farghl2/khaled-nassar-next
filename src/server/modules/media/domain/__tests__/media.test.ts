@@ -98,3 +98,24 @@ describe("Media entity", () => {
     expect(() => media.markFailed("oops", NOW)).toThrow(MediaNotReadyError);
   });
 });
+
+describe("Media: processing that never finished", () => {
+  const started = new Date("2026-12-01T10:00:00Z");
+  const processing = () =>
+    Media.create({
+      id: "m-stuck", kind: "audio", bucket: "public", originalKey: "originals/m-stuck/a.mp3", originalFileName: "a.mp3",
+      mimeType: "audio/mpeg", bytes: 10, uploadedBy: "user-1", details: {}, now: started,
+    });
+  const after = (minutes: number) => new Date(started.getTime() + minutes * 60_000);
+
+  it("is stuck once processing has run longer than the time limit", () => {
+    expect(processing().isStuckProcessing(after(4), 5 * 60_000)).toBe(false);
+    expect(processing().isStuckProcessing(after(5), 5 * 60_000)).toBe(true);
+  });
+
+  it("is never stuck when it is ready or failed", () => {
+    const ready = processing();
+    ready.markReady({}, after(1));
+    expect(ready.isStuckProcessing(after(60), 5 * 60_000)).toBe(false);
+  });
+});

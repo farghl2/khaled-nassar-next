@@ -1,4 +1,14 @@
 import "server-only";
+import { after } from "next/server";
+import type { JobQueue } from "@/server/platform/job-queue/job-queue.port";
+import { AfterResponseJobQueue } from "@/server/platform/job-queue/after-response-job-queue";
+import { PROCESS_MEDIA_JOB } from "@/server/modules/media/application/media-jobs";
+import { ProcessMedia } from "@/server/modules/media/application/process-media.use-case";
+import { CleanAbandonedUploads } from "@/server/modules/media/application/clean-abandoned-uploads.use-case";
+import { FailStuckMedia, INLINE_PROCESSING_TIMEOUT_MS } from "@/server/modules/media/application/fail-stuck-media.use-case";
+import { SharpImageInspector } from "@/server/modules/media/infrastructure/sharp-image-inspector";
+import { MusicMetadataAudioReader } from "@/server/modules/media/infrastructure/music-metadata-audio-reader";
+import { PdfLibDocumentInspector } from "@/server/modules/media/infrastructure/pdf-lib-document-inspector";
 import { createPrismaClient, type PrismaClient } from "@/server/platform/database/prisma-client";
 import { PrismaTransactionRunner } from "@/server/platform/database/prisma-transaction-runner";
 import { requireR2Config, serverEnv } from "@/server/platform/config/server-env";
@@ -98,10 +108,28 @@ const mediaUploadRepo = () => new PrismaMediaUploadRepository(database());
 const ownerLabels = new NullOwnerLabels();
 const fileStorage = new R2FileStorage(() => requireR2Config());
 const txRunner = () => new PrismaTransactionRunner(database());
-let jobQueueInstance: PgBossJobQueue | undefined;
-const jobQueue = (): PgBossJobQueue => {
-  jobQueueInstance ??= new PgBossJobQueue(serverEnv().DATABASE_URL);
-  return jobQueueInstance;
+const usesWorker = () => serverEnv().JOB_RUNNER === "pg-boss";
+
+/** Media processing in this process (no worker): sharp for images, JavaScript readers for audio and PDFs. */
+const processMediaHere = (): ProcessMedia =>
+  new ProcessMedia(mediaRepo(), fileStorage, new SharpImageInspector(), new MusicMetadataAudioReader(), new PdfLibDocumentInspector(), clock);
+
+/** Without a worker, a file still processing after this long was stopped and is shown as failed. */
+const processingTimeout = () => (usesWorker() ? undefined : { clock, timeoutMs: INLINE_PROCESSING_TIMEOUT_MS });
+
+let pgBossQueue: PgBossJobQueue | undefined;
+const jobQueue = (): JobQueue => {
+  if (usesWorker()) {
+    pgBossQueue ??= new PgBossJobQueue(serverEnv().DATABASE_URL);
+    return pgBossQueue;
+  }
+  return new AfterResponseJobQueue(
+    {
+      [PROCESS_MEDIA_JOB]: (payload, { isFinalAttempt }) =>
+        processMediaHere().execute({ mediaId: String(payload.mediaId), isFinalAttempt }),
+    },
+    after,
+  );
 };
 
 export const useCases = {
@@ -154,7 +182,7 @@ export const useCases = {
       serverEnv().NEXT_PUBLIC_MEDIA_URL,
     ),
   listMedia: (): ListMedia => new ListMedia(mediaRepo(), serverEnv().NEXT_PUBLIC_MEDIA_URL),
-  getMedia: (): GetMedia => new GetMedia(mediaRepo(), ownerLabels, serverEnv().NEXT_PUBLIC_MEDIA_URL),
+  getMedia: (): GetMedia => new GetMedia(mediaRepo(), ownerLabels, serverEnv().NEXT_PUBLIC_MEDIA_URL, processingTimeout()),
   updateMediaDetails: (): UpdateMediaDetails =>
     new UpdateMediaDetails(mediaRepo(), clock, serverEnv().NEXT_PUBLIC_MEDIA_URL),
   deleteMedia: (): DeleteMedia => new DeleteMedia(mediaRepo(), fileStorage),
@@ -162,6 +190,19 @@ export const useCases = {
   assertMediaUsable: (): AssertMediaUsable => new AssertMediaUsable(mediaRepo()),
   createPrivateLink: (): CreatePrivateLink => new CreatePrivateLink(mediaRepo(), fileStorage, clock),
 };
+
+/**
+ * Jobs Vercel Cron runs once a night (GET /api/cron/nightly), in place of the worker's schedules.
+ * On the VPS the worker schedules the same jobs itself.
+ */
+export const nightlyJobs = {
+  expireStaffAccess: () => useCases.expireStaffAccess().execute(),
+  cleanExpiredSessions: () => useCases.cleanExpiredSessions().execute(),
+  cleanAbandonedUploads: () => new CleanAbandonedUploads(mediaUploadRepo(), fileStorage, clock).execute(),
+  failStuckMedia: () => new FailStuckMedia(mediaRepo(), clock, INLINE_PROCESSING_TIMEOUT_MS).execute(),
+};
+
+export const cronSecret = (): string | undefined => serverEnv().CRON_SECRET;
 
 /** Every module's routes use this to find the signed-in staff member. */
 export const actorResolver = (): ActorResolver => new CookieActorResolver(useCases.getCurrentActor);

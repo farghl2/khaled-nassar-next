@@ -10,8 +10,8 @@ import { toMediaDto } from "./media-mapper";
 import type { FileStorage } from "./ports/file-storage.port";
 import type { MediaRepository } from "./ports/media-repository.port";
 import type { MediaUploadRepository } from "./ports/media-upload-repository.port";
+import { PROCESS_MEDIA_JOB, PROCESS_MEDIA_JOB_OPTIONS } from "./media-jobs";
 
-export const PROCESS_MEDIA_JOB = "process-media";
 
 export class CompleteUpload {
   constructor(
@@ -64,11 +64,7 @@ export class CompleteUpload {
     await this.tx.run(async () => {
       await this.media.save(entity);
       await this.uploads.delete(upload.id);
-      await this.jobQueue.enqueue(
-        PROCESS_MEDIA_JOB,
-        { mediaId: entity.id },
-        { retryLimit: 3, retryDelay: 30, retryBackoff: true },
-      );
+      await this.jobQueue.enqueue(PROCESS_MEDIA_JOB, { mediaId: entity.id }, PROCESS_MEDIA_JOB_OPTIONS);
     });
 
     return toMediaDto(entity, 0, this.publicMediaUrl);

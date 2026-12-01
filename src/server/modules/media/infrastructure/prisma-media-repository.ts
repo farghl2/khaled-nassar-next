@@ -83,6 +83,11 @@ export class PrismaMediaRepository implements MediaRepository {
     return row ? toDomain(row) : null;
   }
 
+  async findProcessingUpdatedBefore(cutoff: Date): Promise<Media[]> {
+    const rows = await activePrismaClient(this.prisma).media.findMany({ where: { status: "processing", updatedAt: { lt: cutoff } }, take: 500 });
+    return rows.map(toDomain);
+  }
+
   async list(filter: MediaListFilter): Promise<{ items: Media[]; total: number; usageCounts: Map<string, number> }> {
     const q = filter.q?.trim();
     const where = {

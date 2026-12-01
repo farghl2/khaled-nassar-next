@@ -26,15 +26,18 @@ export class FakeImageInspector implements ImageInspector {
 }
 
 export class FakeAudioProcessor implements AudioProcessor {
+  reads: "whole-file" | "head" = "whole-file";
   result: AudioProcessingResult = {
-    mp3: new Uint8Array([0x49, 0x44, 0x33, 0x03]),
+    transcoded: { bytes: new Uint8Array([0x49, 0x44, 0x33, 0x03]), contentType: "audio/mpeg" },
     durationSeconds: 12.5,
     peaks: [0.1, 0.5, 0.9, 0.3],
   };
   failWith: Error | null = null;
+  received: { byteLength: number; totalBytes: number; mimeType: string } | null = null;
 
-  async process(): Promise<AudioProcessingResult> {
+  async process(input: { bytes: Uint8Array; totalBytes: number; mimeType: string }): Promise<AudioProcessingResult> {
     if (this.failWith) throw this.failWith;
+    this.received = { byteLength: input.bytes.byteLength, totalBytes: input.totalBytes, mimeType: input.mimeType };
     return this.result;
   }
 }

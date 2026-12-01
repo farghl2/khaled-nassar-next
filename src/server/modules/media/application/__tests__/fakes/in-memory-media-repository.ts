@@ -15,6 +15,11 @@ export class InMemoryMediaRepository implements MediaRepository {
     return found ? new Media({ ...found.props }) : null;
   }
 
+  async findProcessingUpdatedBefore(cutoff: Date): Promise<Media[]> {
+    const all = await Promise.all([...this.items.keys()].map((id) => this.findById(id)));
+    return all.filter((m): m is Media => m !== null && m.props.status === "processing" && m.props.updatedAt < cutoff);
+  }
+
   async list(filter: MediaListFilter): Promise<{ items: Media[]; total: number; usageCounts: Map<string, number> }> {
     const q = filter.q?.trim().toLowerCase();
     const filtered = [...this.items.values()]

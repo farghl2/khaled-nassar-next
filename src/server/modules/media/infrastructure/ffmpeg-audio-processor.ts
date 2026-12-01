@@ -3,7 +3,7 @@ import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { promisify } from "node:util";
-import type { AudioProcessingResult, AudioProcessor } from "../application/ports/audio-processor.port";
+import type { AudioProcessingResult, AudioProcessor, AudioProcessorInput } from "../application/ports/audio-processor.port";
 
 const execFile = promisify(execFileCb);
 const PEAK_BUCKETS = 64;
@@ -34,12 +34,14 @@ function computePeaks(pcmBytes: Uint8Array, buckets: number): number[] {
 
 /** ffmpeg/ffprobe AudioProcessor: normalises audio to mono 64 kbps MP3 and extracts duration + waveform peaks. */
 export class FfmpegAudioProcessor implements AudioProcessor {
+  readonly reads = "whole-file";
+
   constructor(
     private readonly ffmpegBin = "ffmpeg",
     private readonly ffprobeBin = "ffprobe",
   ) {}
 
-  async process(input: Uint8Array): Promise<AudioProcessingResult> {
+  async process({ bytes: input }: AudioProcessorInput): Promise<AudioProcessingResult> {
     const dir = await mkdtemp(path.join(os.tmpdir(), "media-audio-"));
     const inputPath = path.join(dir, "input");
     const outputPath = path.join(dir, "output.mp3");
@@ -92,7 +94,7 @@ export class FfmpegAudioProcessor implements AudioProcessor {
       const peaks = computePeaks(new Uint8Array(pcmBuf.buffer, pcmBuf.byteOffset, pcmBuf.byteLength), PEAK_BUCKETS);
 
       return {
-        mp3: new Uint8Array(mp3Buf.buffer, mp3Buf.byteOffset, mp3Buf.byteLength),
+        transcoded: { bytes: new Uint8Array(mp3Buf.buffer, mp3Buf.byteOffset, mp3Buf.byteLength), contentType: "audio/mpeg" },
         durationSeconds,
         peaks,
       };

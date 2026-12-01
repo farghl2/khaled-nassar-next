@@ -31,6 +31,8 @@ export default defineConfig({
           name: "integration",
           environment: "node",
           include: ["src/**/*.integration.test.ts"],
+          // Refuses to run against a cloud database (they write test data that can't all be removed).
+          globalSetup: ["src/server/platform/testing/integration-global-setup.ts"],
           testTimeout: 30_000,
         },
       },

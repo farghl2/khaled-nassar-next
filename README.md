@@ -60,7 +60,7 @@ Local services: PostgreSQL on port **5442**, MinIO on **9100** (console on 9101)
 | `pnpm typecheck` | Route types + TypeScript |
 | `pnpm test` / `pnpm test:run` | Unit tests (watch / once) |
 | `pnpm test:coverage` | Unit tests with coverage (90% on domain and application) |
-| `pnpm test:integration` | Integration tests against the Docker PostgreSQL |
+| `pnpm test:integration` | Integration tests against the Docker PostgreSQL. They refuse to run against any non-local database, because they write test data; if `.env` points at Neon, run `DATABASE_URL=postgresql://postgres:postgres@localhost:5442/khaled_nassar pnpm test:integration` |
 | `pnpm test:e2e` | Builds, starts and runs Playwright (first run: `pnpm exec playwright install chromium webkit`) |
 | `pnpm test:perf` | Lighthouse web vitals budgets on the production build (run `pnpm build` first; locally set `CHROME_PATH`) |
 | `pnpm api:generate` | Regenerates client types from `/api/openapi.json` (server must be running) |
@@ -85,7 +85,11 @@ The first slice, **system health**, runs through every layer and is the example 
 
 ## Deploy
 
-- **Now:** Vercel (normal Next.js build).
-- **Later:** a VPS with Docker: `Dockerfile` (web, standalone build) and `Dockerfile.worker` (worker with ffmpeg).
+- **Now:** Vercel Hobby, without a worker (ADR 008, amendment 1). Background jobs run right after the response (`JOB_RUNNER=after-response`, the default), and the nightly jobs run from Vercel Cron (`vercel.json` → `GET /api/cron/nightly`). Set these in Vercel:
+  - `DATABASE_URL`, `AUTH_ENCRYPTION_KEY`, the `R2_*` settings and `NEXT_PUBLIC_*`;
+  - `CRON_SECRET`: a long random string. Vercel sends it to the Cron route automatically.
+
+  Until the worker runs, audio is kept as uploaded (no loudness normalisation or waveform) and PDFs have no first-page preview.
+- **Later:** a VPS with Docker: `Dockerfile` (web, standalone build) and `Dockerfile.worker` (worker with ffmpeg and poppler). Set `JOB_RUNNER=pg-boss` so uploads are queued for the worker.
 
 CI (`.github/workflows/ci.yml`) runs lint, types, unit tests with coverage, integration tests, the API contract check, end-to-end tests, web vitals budgets and both Docker builds on every pull request.

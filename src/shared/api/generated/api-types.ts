@@ -2337,7 +2337,7 @@ export interface components {
             descriptionAr?: string | null;
             descriptionEn?: string | null;
             /** @default [] */
-            permissions: ("draft" | "editOwn" | "editOthers" | "publish" | "breaking" | "delete" | "corrections" | "translate" | "longreads" | "files" | "brief" | "live" | "media" | "viewContent" | "shareCards" | "messages" | "questions" | "requests" | "worksEdit" | "reviewsEdit" | "reviewsShow" | "analytics" | "export" | "followers" | "siteIdentity" | "siteAbout" | "siteNav" | "sitePages" | "siteSeo" | "siteSocial" | "siteAi" | "siteIntegrations" | "adsManage" | "adsApprove" | "adsReports" | "adsMoney" | "people")[];
+            permissions: ("draft" | "editOwn" | "editOthers" | "publish" | "breaking" | "delete" | "corrections" | "translate" | "longreads" | "files" | "taxonomy" | "brief" | "live" | "media" | "viewContent" | "shareCards" | "messages" | "questions" | "requests" | "worksEdit" | "reviewsEdit" | "reviewsShow" | "analytics" | "export" | "followers" | "siteIdentity" | "siteAbout" | "siteNav" | "sitePages" | "siteSeo" | "siteSocial" | "siteAi" | "siteIntegrations" | "adsManage" | "adsApprove" | "adsReports" | "adsMoney" | "people")[];
         };
         CreateStaffRequest: {
             name: string;
@@ -2361,7 +2361,7 @@ export interface components {
                 nameEn: string;
             };
             isOwner: boolean;
-            permissions: ("draft" | "editOwn" | "editOthers" | "publish" | "breaking" | "delete" | "corrections" | "translate" | "longreads" | "files" | "brief" | "live" | "media" | "viewContent" | "shareCards" | "messages" | "questions" | "requests" | "worksEdit" | "reviewsEdit" | "reviewsShow" | "analytics" | "export" | "followers" | "siteIdentity" | "siteAbout" | "siteNav" | "sitePages" | "siteSeo" | "siteSocial" | "siteAi" | "siteIntegrations" | "adsManage" | "adsApprove" | "adsReports" | "adsMoney" | "people")[];
+            permissions: ("draft" | "editOwn" | "editOthers" | "publish" | "breaking" | "delete" | "corrections" | "translate" | "longreads" | "files" | "taxonomy" | "brief" | "live" | "media" | "viewContent" | "shareCards" | "messages" | "questions" | "requests" | "worksEdit" | "reviewsEdit" | "reviewsShow" | "analytics" | "export" | "followers" | "siteIdentity" | "siteAbout" | "siteNav" | "sitePages" | "siteSeo" | "siteSocial" | "siteAi" | "siteIntegrations" | "adsManage" | "adsApprove" | "adsReports" | "adsMoney" | "people")[];
             /** @enum {string} */
             dashboardLanguage: "ar" | "en";
         };
@@ -2442,7 +2442,7 @@ export interface components {
         };
         PermissionCatalogItem: {
             /** @enum {string} */
-            key: "draft" | "editOwn" | "editOthers" | "publish" | "breaking" | "delete" | "corrections" | "translate" | "longreads" | "files" | "brief" | "live" | "media" | "viewContent" | "shareCards" | "messages" | "questions" | "requests" | "worksEdit" | "reviewsEdit" | "reviewsShow" | "analytics" | "export" | "followers" | "siteIdentity" | "siteAbout" | "siteNav" | "sitePages" | "siteSeo" | "siteSocial" | "siteAi" | "siteIntegrations" | "adsManage" | "adsApprove" | "adsReports" | "adsMoney" | "people";
+            key: "draft" | "editOwn" | "editOthers" | "publish" | "breaking" | "delete" | "corrections" | "translate" | "longreads" | "files" | "taxonomy" | "brief" | "live" | "media" | "viewContent" | "shareCards" | "messages" | "questions" | "requests" | "worksEdit" | "reviewsEdit" | "reviewsShow" | "analytics" | "export" | "followers" | "siteIdentity" | "siteAbout" | "siteNav" | "sitePages" | "siteSeo" | "siteSocial" | "siteAi" | "siteIntegrations" | "adsManage" | "adsApprove" | "adsReports" | "adsMoney" | "people";
             /** @enum {string} */
             group: "content" | "audience" | "works" | "analytics" | "site" | "ads" | "people";
             nameAr: string;
@@ -2450,7 +2450,7 @@ export interface components {
             descriptionAr: string;
             descriptionEn: string;
             sensitive: boolean;
-            requires: ("draft" | "editOwn" | "editOthers" | "publish" | "breaking" | "delete" | "corrections" | "translate" | "longreads" | "files" | "brief" | "live" | "media" | "viewContent" | "shareCards" | "messages" | "questions" | "requests" | "worksEdit" | "reviewsEdit" | "reviewsShow" | "analytics" | "export" | "followers" | "siteIdentity" | "siteAbout" | "siteNav" | "sitePages" | "siteSeo" | "siteSocial" | "siteAi" | "siteIntegrations" | "adsManage" | "adsApprove" | "adsReports" | "adsMoney" | "people")[];
+            requires: ("draft" | "editOwn" | "editOthers" | "publish" | "breaking" | "delete" | "corrections" | "translate" | "longreads" | "files" | "taxonomy" | "brief" | "live" | "media" | "viewContent" | "shareCards" | "messages" | "questions" | "requests" | "worksEdit" | "reviewsEdit" | "reviewsShow" | "analytics" | "export" | "followers" | "siteIdentity" | "siteAbout" | "siteNav" | "sitePages" | "siteSeo" | "siteSocial" | "siteAi" | "siteIntegrations" | "adsManage" | "adsApprove" | "adsReports" | "adsMoney" | "people")[];
             position: number;
         };
         PermissionGroupCatalog: {
@@ -2475,7 +2475,7 @@ export interface components {
             isSystem: boolean;
             isFixed: boolean;
             memberCount: number;
-            permissions: ("draft" | "editOwn" | "editOthers" | "publish" | "breaking" | "delete" | "corrections" | "translate" | "longreads" | "files" | "brief" | "live" | "media" | "viewContent" | "shareCards" | "messages" | "questions" | "requests" | "worksEdit" | "reviewsEdit" | "reviewsShow" | "analytics" | "export" | "followers" | "siteIdentity" | "siteAbout" | "siteNav" | "sitePages" | "siteSeo" | "siteSocial" | "siteAi" | "siteIntegrations" | "adsManage" | "adsApprove" | "adsReports" | "adsMoney" | "people")[];
+            permissions: ("draft" | "editOwn" | "editOthers" | "publish" | "breaking" | "delete" | "corrections" | "translate" | "longreads" | "files" | "taxonomy" | "brief" | "live" | "media" | "viewContent" | "shareCards" | "messages" | "questions" | "requests" | "worksEdit" | "reviewsEdit" | "reviewsShow" | "analytics" | "export" | "followers" | "siteIdentity" | "siteAbout" | "siteNav" | "sitePages" | "siteSeo" | "siteSocial" | "siteAi" | "siteIntegrations" | "adsManage" | "adsApprove" | "adsReports" | "adsMoney" | "people")[];
         };
         SignInRequest: {
             email: string;
@@ -2593,7 +2593,7 @@ export interface components {
             nameEn?: string;
             descriptionAr?: string | null;
             descriptionEn?: string | null;
-            permissions?: ("draft" | "editOwn" | "editOthers" | "publish" | "breaking" | "delete" | "corrections" | "translate" | "longreads" | "files" | "brief" | "live" | "media" | "viewContent" | "shareCards" | "messages" | "questions" | "requests" | "worksEdit" | "reviewsEdit" | "reviewsShow" | "analytics" | "export" | "followers" | "siteIdentity" | "siteAbout" | "siteNav" | "sitePages" | "siteSeo" | "siteSocial" | "siteAi" | "siteIntegrations" | "adsManage" | "adsApprove" | "adsReports" | "adsMoney" | "people")[];
+            permissions?: ("draft" | "editOwn" | "editOthers" | "publish" | "breaking" | "delete" | "corrections" | "translate" | "longreads" | "files" | "taxonomy" | "brief" | "live" | "media" | "viewContent" | "shareCards" | "messages" | "questions" | "requests" | "worksEdit" | "reviewsEdit" | "reviewsShow" | "analytics" | "export" | "followers" | "siteIdentity" | "siteAbout" | "siteNav" | "sitePages" | "siteSeo" | "siteSocial" | "siteAi" | "siteIntegrations" | "adsManage" | "adsApprove" | "adsReports" | "adsMoney" | "people")[];
         };
         UpdateStaffRequest: {
             name?: string;

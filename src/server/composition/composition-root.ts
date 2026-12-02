@@ -78,6 +78,18 @@ import { PrismaMediaRepository } from "@/server/modules/media/infrastructure/pri
 import { PrismaMediaUploadRepository } from "@/server/modules/media/infrastructure/prisma-media-upload-repository";
 import { R2FileStorage } from "@/server/modules/media/infrastructure/r2-file-storage";
 
+import {
+  AssertSectionExists,
+  GetSectionBySlug,
+  GetTagBySlug,
+  ListPublicSections,
+  NullArticleTaxonomyUsage,
+  ResolveTags,
+  type ArticleTaxonomyUsage,
+} from "@/server/modules/taxonomy";
+import { PrismaSectionRepository } from "@/server/modules/taxonomy/infrastructure/prisma-section-repository";
+import { PrismaTagRepository } from "@/server/modules/taxonomy/infrastructure/prisma-tag-repository";
+
 /**
  * Builds use cases with their real adapters (manual dependency injection, ADR 012).
  * Everything is created lazily on first use, so importing a route never needs the database.
@@ -108,6 +120,10 @@ const mediaUploadRepo = () => new PrismaMediaUploadRepository(database());
 const ownerLabels = new NullOwnerLabels();
 const fileStorage = new R2FileStorage(() => requireR2Config());
 const txRunner = () => new PrismaTransactionRunner(database());
+const sectionRepo = () => new PrismaSectionRepository(database());
+const tagRepo = () => new PrismaTagRepository(database());
+// Spec 04 §2.3: replaced by the articles module's adapter when spec 03 ships it.
+const articleTaxonomyUsage: ArticleTaxonomyUsage = new NullArticleTaxonomyUsage();
 const usesWorker = () => serverEnv().JOB_RUNNER === "pg-boss";
 
 /** Media processing in this process (no worker): sharp for images, JavaScript readers for audio and PDFs. */
@@ -189,6 +205,11 @@ export const useCases = {
   recordMediaUsage: (): RecordMediaUsage => new RecordMediaUsage(mediaRepo(), txRunner()),
   assertMediaUsable: (): AssertMediaUsable => new AssertMediaUsable(mediaRepo()),
   createPrivateLink: (): CreatePrivateLink => new CreatePrivateLink(mediaRepo(), fileStorage, clock),
+  assertSectionExists: (): AssertSectionExists => new AssertSectionExists(sectionRepo()),
+  resolveTags: (): ResolveTags => new ResolveTags(tagRepo()),
+  getSectionBySlug: (): GetSectionBySlug => new GetSectionBySlug(sectionRepo()),
+  getTagBySlug: (): GetTagBySlug => new GetTagBySlug(tagRepo()),
+  listPublicSections: (): ListPublicSections => new ListPublicSections(sectionRepo(), articleTaxonomyUsage),
 };
 
 /**

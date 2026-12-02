@@ -35,6 +35,7 @@ const DESCRIPTIONS: Record<Permission, Description> = {
   translate: { nameAr: "الترجمة", nameEn: "Translations", descriptionAr: "يكتب ويعدّل النسخة الإنجليزية أو العربية.", descriptionEn: "Write and edit the English or Arabic version." },
   longreads: { nameAr: "القراءات الطويلة والسلاسل", nameEn: "Long reads and series", descriptionAr: "يدير التحقيقات الطويلة وأجزاء السلاسل.", descriptionEn: "Manage long-read investigations and series parts." },
   files: { nameAr: "الملفات", nameEn: "Story files", descriptionAr: "يفتح ملفات القضايا ويحدّثها.", descriptionEn: "Open and update story files." },
+  taxonomy: { nameAr: "الأقسام والوسوم", nameEn: "Sections and tags", descriptionAr: "يضيف ويرتّب الأقسام، ويعدّل ويدمج الوسوم.", descriptionEn: "Add and order sections; edit and merge tags." },
   brief: { nameAr: "الموجز اليومي", nameEn: "Daily brief", descriptionAr: "يجهّز الموجز اليومي وينشره.", descriptionEn: "Prepare and publish the daily brief." },
   live: { nameAr: "التغطية الحية", nameEn: "Live coverage", descriptionAr: "يضيف تحديثات للتغطية الحية.", descriptionEn: "Post updates to live coverage." },
   media: { nameAr: "مكتبة الوسائط", nameEn: "Media library", descriptionAr: "يرفع الصور والصوت والملفات ويعدّل بياناتها.", descriptionEn: "Upload images, audio and documents and edit their details." },

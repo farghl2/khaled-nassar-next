@@ -21,7 +21,8 @@
     "postinstall": "prisma generate",
     "test:perf": "lhci autorun",
     "db:sync-catalog": "tsx --tsconfig tsconfig.json src/server/scripts/sync-access-catalog.ts",
-    "owner:create": "tsx --tsconfig tsconfig.json src/server/scripts/create-owner.ts"
+    "owner:create": "tsx --tsconfig tsconfig.json src/server/scripts/create-owner.ts",
+    "db:seed": "tsx --tsconfig tsconfig.json src/server/scripts/seed-development.ts"
   },
   "dependencies": {
     "@asteasolutions/zod-to-openapi": "^9.1.0",

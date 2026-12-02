@@ -80,3 +80,20 @@ export const READY_MADE_ROLES: readonly RoleDefinition[] = [
     permissions: ["adsManage", "adsReports"],
   },
 ];
+
+/**
+ * A permission added to a ready-made role after that role was first seeded. Ready-made roles are seeded
+ * once and then belong to the owner, so a new permission reaches an existing database only through a
+ * one-time grant, and only when the role still looks like the original (it holds `onlyIfRoleHas`).
+ */
+export type OneTimeGrant = {
+  key: string;
+  roleKey: string;
+  permission: Permission;
+  onlyIfRoleHas: Permission;
+};
+
+export const ONE_TIME_GRANTS: readonly OneTimeGrant[] = [
+  // Spec 04 §2.1: sections and tags belong to the Editor, like the rest of Content.
+  { key: "taxonomy-to-editor", roleKey: "editor", permission: "taxonomy", onlyIfRoleHas: "editOthers" },
+];

@@ -1,7 +1,7 @@
 import type { PrismaClient } from "@/server/platform/database/prisma-client";
 import type { IdGenerator } from "@/server/platform/ids/id-generator.port";
 import type { PermissionCatalogEntry } from "../domain/permission-catalog";
-import type { RoleDefinition } from "../domain/ready-made-roles";
+import type { OneTimeGrant, RoleDefinition } from "../domain/ready-made-roles";
 import type { AccessCatalogStore, PermissionRequirementPair } from "../application/ports/access-catalog.port";
 
 /** Stores the permission catalog and seeded roles in PostgreSQL. Each method runs in one transaction. */
@@ -68,6 +68,20 @@ export class PrismaAccessCatalog implements AccessCatalogStore {
           permissions: { create: role.permissions.map((permissionKey) => ({ permissionKey })) },
         },
       });
+      return true;
+    });
+  }
+
+  /** The grant's marker shares `seeded_role` with the ready-made roles, prefixed `grant:`. */
+  async applyGrantOnce(grant: OneTimeGrant): Promise<boolean> {
+    return this.prisma.$transaction(async (tx) => {
+      const marked = await tx.seededRole.createMany({ data: [{ key: `grant:${grant.key}` }], skipDuplicates: true });
+      if (marked.count === 0) return false;
+      const role = await tx.role.findUnique({ where: { key: grant.roleKey }, include: { permissions: true } });
+      if (!role) return false;
+      const held = new Set(role.permissions.map((row) => row.permissionKey));
+      if (!held.has(grant.onlyIfRoleHas) || held.has(grant.permission)) return false;
+      await tx.rolePermission.create({ data: { roleId: role.id, permissionKey: grant.permission } });
       return true;
     });
   }

@@ -307,3 +307,56 @@ model MediaUsage {
   @@index([ownerType, ownerId])
   @@map("media_usage")
 }
+
+// ─── Area 3 · Organising content: sections and tags (spec 05-specs/04-sections-and-tags.md) ───
+// Partial unique indexes and CHECK constraints are in the migration SQL (Prisma can't express them).
+
+enum TagKind {
+  person
+  organisation
+  place
+  topic
+
+  @@map("tag_kind")
+}
+
+/// A section of the site (A-TAX-01). Deleting sets deleted_at; the row stays so its slug stays reserved.
+model Section {
+  id            String    @id @db.Uuid
+  slug          String    @unique
+  nameAr        String    @map("name_ar")
+  nameEn        String    @map("name_en")
+  nameArKey     String    @map("name_ar_key")
+  nameEnKey     String    @map("name_en_key")
+  descriptionAr String?   @map("description_ar")
+  descriptionEn String?   @map("description_en")
+  menuPosition  Int       @map("menu_position")
+  deletedAt     DateTime? @map("deleted_at") @db.Timestamptz
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt     DateTime  @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@map("section")
+}
+
+/// A person, organisation, place or topic (A-TAX-02). Merged and deleted rows stay so their slugs stay reserved.
+model Tag {
+  id           String    @id @db.Uuid
+  slug         String    @unique
+  kind         TagKind   @default(topic)
+  nameAr       String    @map("name_ar")
+  nameEn       String    @map("name_en")
+  nameArKey    String    @map("name_ar_key")
+  nameEnKey    String    @map("name_en_key")
+  searchText   String    @map("search_text")
+  wikidataId   String?   @map("wikidata_id")
+  mergedIntoId String?   @map("merged_into_id") @db.Uuid
+  mergedAt     DateTime? @map("merged_at") @db.Timestamptz
+  deletedAt    DateTime? @map("deleted_at") @db.Timestamptz
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt    DateTime  @updatedAt @map("updated_at") @db.Timestamptz
+  mergedInto   Tag?      @relation("TagMerge", fields: [mergedIntoId], references: [id], onDelete: Restrict)
+  mergedFrom   Tag[]     @relation("TagMerge")
+
+  @@index([mergedIntoId])
+  @@map("tag")
+}

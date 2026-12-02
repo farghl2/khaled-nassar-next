@@ -103,7 +103,8 @@ export function validateBody(blocks: readonly BodyBlock[]): void {
         }
         break;
       case "video":
-        if (!isAllowedVideoUrl(block.url)) throw new VideoUrlNotAllowedError(`${field}.url`);
+        // An empty link is a block still being written; the page skips it.
+        if (block.url !== "" && !isAllowedVideoUrl(block.url)) throw new VideoUrlNotAllowedError(`${field}.url`);
         break;
       case "table": {
         const columns = block.head.length;

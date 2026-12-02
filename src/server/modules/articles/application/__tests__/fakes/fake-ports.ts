@@ -1,0 +1,68 @@
+import type { Actor } from "@/server/platform/permissions/actor";
+import type { Permission } from "@/shared/vocabulary/permissions";
+import type { ArticleTaxonomy, MediaCheck, MediaGateway, SectionRef, TagRef } from "../../ports/article-ports";
+
+export class FakeTaxonomy implements ArticleTaxonomy {
+  sections = new Map<string, SectionRef>([["s-1", { id: "s-1", slug: "local-politics", nameAr: "سياسة محلية", nameEn: "Local politics" }]]);
+  tags = new Map<string, TagRef>([
+    ["t-1", { id: "t-1", slug: "national-assembly", kind: "organisation", nameAr: "مجلس الأمة", nameEn: "National Assembly", wikidataId: null }],
+    ["t-2", { id: "t-2", slug: "housing", kind: "topic", nameAr: "الإسكان", nameEn: "Housing", wikidataId: null }],
+  ]);
+  merged = new Map<string, string>();
+
+  async findSection(sectionId: string) {
+    return this.sections.get(sectionId) ?? null;
+  }
+  async listSections() {
+    return [...this.sections.values()];
+  }
+  async resolveTags(tagIds: readonly string[]) {
+    const tags: TagRef[] = [];
+    const missingIds: string[] = [];
+    for (const id of tagIds) {
+      const tag = this.tags.get(this.merged.get(id) ?? id);
+      if (tag) {
+        if (!tags.some((t) => t.id === tag.id)) tags.push(tag);
+      } else missingIds.push(id);
+    }
+    return { tags, missingIds };
+  }
+}
+
+export class FakeMedia implements MediaGateway {
+  status = new Map<string, MediaCheck>([
+    ["m-ready", { ok: true, warnings: [] }],
+    ["m-narrow", { ok: true, warnings: ["FEATURED_IMAGE_TOO_NARROW"] }],
+    ["m-processing", { ok: false, reason: "not_ready" }],
+    ["m-audio", { ok: false, reason: "wrong_kind" }],
+  ]);
+  usage: { ownerType: string; ownerId: string; role: string; mediaIds: string[] }[] = [];
+
+  async check(mediaId: string): Promise<MediaCheck> {
+    return this.status.get(mediaId) ?? { ok: false, reason: "not_found" };
+  }
+  async recordUsage(ownerType: string, ownerId: string, role: string, mediaIds: readonly string[]) {
+    this.usage.push({ ownerType, ownerId, role, mediaIds: [...mediaIds] });
+  }
+}
+
+const ROLE_PERMISSIONS: Record<string, Permission[]> = {
+  owner: ["viewContent", "draft", "editOwn", "editOthers", "publish", "breaking", "delete", "corrections", "translate", "media", "shareCards"],
+  editor: ["viewContent", "draft", "editOwn", "editOthers", "publish", "corrections", "translate", "media"],
+  writer: ["draft", "editOwn", "media"],
+  social: ["viewContent", "shareCards"],
+  analyst: ["analytics"],
+};
+
+export function actorFor(role: keyof typeof ROLE_PERMISSIONS, id = `u-${role}`): Actor {
+  return {
+    id,
+    name: role,
+    email: `${role}@example.com`,
+    roleKey: role,
+    roleName: { ar: role, en: role },
+    isOwner: role === "owner",
+    permissions: new Set(ROLE_PERMISSIONS[role]),
+    dashboardLanguage: "ar",
+  };
+}

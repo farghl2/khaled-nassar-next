@@ -1,0 +1,73 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { API_ENDPOINTS } from "@/shared/api/endpoints";
+import { httpClient } from "@/shared/api/http-client";
+import { articleEditorService } from "../services/article-editor.service";
+
+vi.mock("@/shared/api/http-client", () => ({
+  httpClient: { get: vi.fn(), post: vi.fn(), patch: vi.fn(), put: vi.fn(), delete: vi.fn() },
+}));
+
+const ok = (data: unknown) => ({ data: { data } });
+
+describe("Service Unit Test: articleEditorService", () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  it("get GETs the article detail", async () => {
+    vi.mocked(httpClient.get).mockResolvedValueOnce(ok({ id: "a-1" }));
+    expect(await articleEditorService.get("a-1")).toEqual({ id: "a-1" });
+    expect(httpClient.get).toHaveBeenCalledWith(API_ENDPOINTS.articles.detail("a-1"));
+  });
+
+  it("updateSettings PATCHes only the changed shared fields", async () => {
+    vi.mocked(httpClient.patch).mockResolvedValueOnce(ok({ id: "a-1", type: "news" }));
+    await articleEditorService.updateSettings("a-1", { type: "news" });
+    expect(httpClient.patch).toHaveBeenCalledWith(API_ENDPOINTS.articles.detail("a-1"), { type: "news" });
+  });
+
+  it("saveCopy PATCHes the translation with the base version and lock token", async () => {
+    vi.mocked(httpClient.patch).mockResolvedValueOnce(ok({ workingVersion: 2 }));
+    const result = await articleEditorService.saveCopy("a-1", "ar", { baseVersion: 1, lockToken: "tab-token-1", title: "x" });
+    expect(httpClient.patch).toHaveBeenCalledWith(API_ENDPOINTS.articles.translation("a-1", "ar"), { baseVersion: 1, lockToken: "tab-token-1", title: "x" });
+    expect(result).toEqual({ workingVersion: 2 });
+  });
+
+  it("changeSlug PUTs the slug, with the confirmation only when given", async () => {
+    vi.mocked(httpClient.put).mockResolvedValue(ok({ slug: "media-law" }));
+    await articleEditorService.changeSlug("a-1", "media-law");
+    expect(httpClient.put).toHaveBeenLastCalledWith(API_ENDPOINTS.articles.slug("a-1"), { slug: "media-law" });
+    await articleEditorService.changeSlug("a-1", "media-law-2", true);
+    expect(httpClient.put).toHaveBeenLastCalledWith(API_ENDPOINTS.articles.slug("a-1"), { slug: "media-law-2", confirmRedirect: true });
+  });
+
+  it("checkSlug GETs the check with the article id when known", async () => {
+    vi.mocked(httpClient.get).mockResolvedValue(ok({ slug: "x", available: true }));
+    await articleEditorService.checkSlug("x");
+    expect(httpClient.get).toHaveBeenLastCalledWith(API_ENDPOINTS.articles.slugCheck, { params: { slug: "x" } });
+    await articleEditorService.checkSlug("x", "a-1");
+    expect(httpClient.get).toHaveBeenLastCalledWith(API_ENDPOINTS.articles.slugCheck, { params: { slug: "x", articleId: "a-1" } });
+  });
+
+  it("holdLock POSTs and releaseLock DELETEs the tab's token", async () => {
+    vi.mocked(httpClient.post).mockResolvedValueOnce(ok({ lockedUntil: "2026-12-03T08:02:00.000Z" }));
+    expect(await articleEditorService.holdLock("a-1", "en", "tab-token-1")).toEqual({ lockedUntil: "2026-12-03T08:02:00.000Z" });
+    expect(httpClient.post).toHaveBeenCalledWith(API_ENDPOINTS.articles.lock("a-1", "en"), { lockToken: "tab-token-1" });
+    vi.mocked(httpClient.delete).mockResolvedValueOnce({ data: undefined });
+    await articleEditorService.releaseLock("a-1", "en", "tab-token-1");
+    expect(httpClient.delete).toHaveBeenCalledWith(API_ENDPOINTS.articles.lock("a-1", "en"), { data: { lockToken: "tab-token-1" } });
+  });
+
+  it("saveVersion POSTs the note when there is one", async () => {
+    vi.mocked(httpClient.post).mockResolvedValue(ok({ version: 1 }));
+    await articleEditorService.saveVersion("a-1", "ar", "before edits");
+    expect(httpClient.post).toHaveBeenLastCalledWith(API_ENDPOINTS.articles.versions("a-1", "ar"), { note: "before edits" });
+    await articleEditorService.saveVersion("a-1", "ar");
+    expect(httpClient.post).toHaveBeenLastCalledWith(API_ENDPOINTS.articles.versions("a-1", "ar"), {});
+  });
+
+  it("propagates errors (409 conflict, 423 opened elsewhere)", async () => {
+    vi.mocked(httpClient.patch).mockRejectedValueOnce(new Error("409"));
+    await expect(articleEditorService.saveCopy("a-1", "ar", { baseVersion: 0, lockToken: "tab-token-1" })).rejects.toThrow("409");
+    vi.mocked(httpClient.post).mockRejectedValueOnce(new Error("423"));
+    await expect(articleEditorService.holdLock("a-1", "ar", "tab-token-1")).rejects.toThrow("423");
+  });
+});

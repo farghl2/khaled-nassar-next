@@ -65,6 +65,7 @@ describe("body blocks (spec 03 §2.1, §3.5)", () => {
     expect(isAllowedVideoUrl("http://youtube.com/x")).toBe(false);
     expect(isAllowedVideoUrl("https://vimeo.com/1")).toBe(false);
     expect(isAllowedVideoUrl("not a url")).toBe(false);
+    expect(() => validateBody([{ type: "video", url: "" }])).not.toThrow();
     expect(() => validateBody([{ type: "video", url: "https://vimeo.com/1" }])).toThrow(
       expect.objectContaining({ code: "ARTICLE_VIDEO_URL_NOT_ALLOWED" }),
     );

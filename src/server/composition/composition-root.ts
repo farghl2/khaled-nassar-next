@@ -84,12 +84,34 @@ import {
   GetTagBySlug,
   ListPublicSections,
   ResolveTags,
+  SectionNotFoundError,
+  TagsNotFoundError,
   type ArticleTaxonomyUsage,
 } from "@/server/modules/taxonomy";
 import { PrismaSectionRepository } from "@/server/modules/taxonomy/infrastructure/prisma-section-repository";
 import { PrismaTagRepository } from "@/server/modules/taxonomy/infrastructure/prisma-tag-repository";
 import { ArticlesTaxonomyUsage } from "@/server/modules/articles";
 import { PrismaArticleRepository } from "@/server/modules/articles/infrastructure/prisma-article-repository";
+import { PrismaRevisionRepository } from "@/server/modules/articles/infrastructure/prisma-revision-repositories";
+import { ArticleEditorAssembler } from "@/server/modules/articles/application/article-editor-view";
+import { ArticleSlugAvailability } from "@/server/modules/articles/application/slug-availability";
+import { ChangeSlug } from "@/server/modules/articles/application/change-slug.use-case";
+import { CheckSlug } from "@/server/modules/articles/application/check-slug.use-case";
+import { CreateArticle } from "@/server/modules/articles/application/create-article.use-case";
+import { GetArticleForEditing } from "@/server/modules/articles/application/get-article-for-editing.use-case";
+import { HoldEditLock } from "@/server/modules/articles/application/hold-edit-lock.use-case";
+import { ListArticles } from "@/server/modules/articles/application/list-articles.use-case";
+import { ReleaseEditLock } from "@/server/modules/articles/application/release-edit-lock.use-case";
+import { SaveVersion } from "@/server/modules/articles/application/save-version.use-case";
+import { SaveWorkingCopy } from "@/server/modules/articles/application/save-working-copy.use-case";
+import { UpdateArticleSettings } from "@/server/modules/articles/application/update-article-settings.use-case";
+import {
+  NoArticleViews,
+  type ArticleTaxonomy,
+  type MediaCheck,
+  type MediaGateway,
+} from "@/server/modules/articles/application/ports/article-ports";
+import { ApplicationError } from "@/server/platform/errors/application-errors";
 
 /**
  * Builds use cases with their real adapters (manual dependency injection, ADR 012).
@@ -126,6 +148,54 @@ const tagRepo = () => new PrismaTagRepository(database());
 const articleRepo = () => new PrismaArticleRepository(database());
 // Spec 04 §2.3: the articles module answers the taxonomy module's questions about articles.
 const articleTaxonomyUsage = (): ArticleTaxonomyUsage => new ArticlesTaxonomyUsage(articleRepo(), audit());
+const revisionRepo = () => new PrismaRevisionRepository(database());
+
+/** Articles ask the taxonomy module through its public use cases (spec 03 §4, spec 04 §2.12). */
+const articleTaxonomy = (): ArticleTaxonomy => ({
+  async findSection(sectionId) {
+    try {
+      return await new AssertSectionExists(sectionRepo()).execute({ sectionId });
+    } catch (error) {
+      if (error instanceof SectionNotFoundError) return null;
+      throw error;
+    }
+  },
+  async listSections() {
+    return new ListPublicSections(sectionRepo(), articleTaxonomyUsage()).execute({ language: "ar" });
+  },
+  async resolveTags(tagIds) {
+    try {
+      return { tags: await new ResolveTags(tagRepo()).execute({ tagIds }), missingIds: [] };
+    } catch (error) {
+      if (error instanceof TagsNotFoundError) return { tags: [], missingIds: [...error.missingIds] };
+      throw error;
+    }
+  },
+});
+
+const MEDIA_REASONS: Record<string, Exclude<MediaCheck, { ok: true }>["reason"]> = {
+  MEDIA_NOT_FOUND: "not_found",
+  MEDIA_NOT_READY: "not_ready",
+  MEDIA_TYPE_NOT_ALLOWED: "wrong_kind",
+};
+
+/** Articles ask the media module through AssertMediaUsable and RecordMediaUsage (spec 02 §4). */
+const articleMedia = (): MediaGateway => ({
+  async check(mediaId, kind, use) {
+    try {
+      return { ok: true, ...(await new AssertMediaUsable(mediaRepo()).execute({ mediaId, kind, use })) };
+    } catch (error) {
+      const reason = error instanceof ApplicationError ? MEDIA_REASONS[error.code] : undefined;
+      if (reason) return { ok: false, reason };
+      throw error;
+    }
+  },
+  async recordUsage(ownerType, ownerId, role, mediaIds) {
+    await new RecordMediaUsage(mediaRepo(), txRunner()).execute({ ownerType, ownerId, role, mediaIds });
+  },
+});
+const articleEditor = () => new ArticleEditorAssembler(articleTaxonomy(), articleMedia());
+const articleSlugs = () => new ArticleSlugAvailability(articleRepo());
 const usesWorker = () => serverEnv().JOB_RUNNER === "pg-boss";
 
 /** Media processing in this process (no worker): sharp for images, JavaScript readers for audio and PDFs. */
@@ -212,6 +282,17 @@ export const useCases = {
   getSectionBySlug: (): GetSectionBySlug => new GetSectionBySlug(sectionRepo()),
   getTagBySlug: (): GetTagBySlug => new GetTagBySlug(tagRepo()),
   listPublicSections: (): ListPublicSections => new ListPublicSections(sectionRepo(), articleTaxonomyUsage()),
+  listArticles: (): ListArticles => new ListArticles(articleRepo(), new NoArticleViews()),
+  createArticle: (): CreateArticle => new CreateArticle(articleRepo(), articleTaxonomy(), articleEditor(), audit(), txRunner(), ids, clock),
+  getArticleForEditing: (): GetArticleForEditing => new GetArticleForEditing(articleRepo(), articleEditor()),
+  updateArticleSettings: (): UpdateArticleSettings =>
+    new UpdateArticleSettings(articleRepo(), articleTaxonomy(), articleMedia(), articleEditor(), audit(), txRunner(), clock),
+  saveWorkingCopy: (): SaveWorkingCopy => new SaveWorkingCopy(articleRepo(), articleMedia(), articleEditor(), txRunner(), clock),
+  holdEditLock: (): HoldEditLock => new HoldEditLock(articleRepo(), clock),
+  releaseEditLock: (): ReleaseEditLock => new ReleaseEditLock(articleRepo()),
+  saveVersion: (): SaveVersion => new SaveVersion(articleRepo(), revisionRepo(), audit(), txRunner(), ids, clock),
+  changeSlug: (): ChangeSlug => new ChangeSlug(articleRepo(), articleSlugs(), articleEditor(), audit(), txRunner(), clock),
+  checkSlug: (): CheckSlug => new CheckSlug(articleRepo(), articleSlugs()),
 };
 
 /**

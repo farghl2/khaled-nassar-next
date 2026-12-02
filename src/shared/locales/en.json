@@ -467,5 +467,221 @@
   },
   "errors": {
     "generic": "Something went wrong, please try again"
+  },
+  "articles": {
+    "title": "Articles",
+    "subtitle": "Every article in both languages, with its status.",
+    "newTitle": "New article",
+    "newSubtitle": "Choose the language first. You can add the other language later.",
+    "untitled": "Untitled",
+    "optional": "(optional)",
+    "views7d": "Platform views, last 7 days",
+    "missingOther": "{{language}} —",
+    "waitingForReview": "{{count}} waiting for review",
+    "pagination": "Pages",
+    "previous": "Previous page",
+    "next": "Next page",
+    "pageOf": "Page {{page}} of {{pages}}",
+    "statuses": {
+      "draft": "Draft",
+      "ready_for_review": "Waiting for review",
+      "rejected": "Rejected",
+      "scheduled": "Scheduled",
+      "published": "Published",
+      "unpublished": "Unpublished",
+      "archived": "Archived"
+    },
+    "languages": {
+      "ar": "Arabic",
+      "en": "English"
+    },
+    "fields": {
+      "language": "Language",
+      "type": "Type"
+    },
+    "filters": {
+      "search": "Search by headline…",
+      "all": "All",
+      "status": "Status",
+      "missingTranslation": "Missing translation"
+    },
+    "states": {
+      "empty": "No articles yet",
+      "noResults": "No articles match these filters",
+      "error": "Couldn't load the articles."
+    },
+    "actions": {
+      "new": "New article",
+      "edit": "Edit",
+      "retry": "Try again",
+      "clearFilters": "Clear filters",
+      "startWriting": "Start writing",
+      "starting": "Opening…"
+    }
+  },
+  "editor": {
+    "optional": "(optional)",
+    "words": "{{count}} words",
+    "noTranslation": "This article has no version in this language yet.",
+    "tabs": {
+      "write": "Write",
+      "settings": "Settings",
+      "seo": "SEO"
+    },
+    "cards": {
+      "classification": "Classification",
+      "featuredImage": "Featured image",
+      "seo": "URL and search"
+    },
+    "fields": {
+      "title": "Headline",
+      "subheadline": "Subheadline",
+      "whatHappened": "What happened",
+      "body": "Article body",
+      "sources": "How we know",
+      "sourceDescription": "Source description",
+      "sourceLink": "Link",
+      "type": "Type",
+      "section": "Section",
+      "tags": "Tags",
+      "slug": "English URL (slug)",
+      "metaTitle": "Meta title",
+      "metaDescription": "Meta description"
+    },
+    "hints": {
+      "title": "Name the topic plainly: who, what, where.",
+      "whatHappened": "2 to 4 points. The first one answers the main question.",
+      "sourcesRequired": "Required for this type",
+      "emptyBody": "Add the first block with “Add block”.",
+      "slug": "Lowercase Latin letters, digits and hyphens. Shared by Arabic and English.",
+      "slugLocked": "Published articles change their slug from the article menu, with a redirect.",
+      "metaDescription": "If empty we use the subheadline or the points.",
+      "tagsSoon": "Tags are added with the tag picker (sections and tags).",
+      "liveSettings": "This article is live: changing these needs the Publish permission."
+    },
+    "placeholders": {
+      "point": "One clear sentence",
+      "caption": "Caption",
+      "quoteBy": "Who said it"
+    },
+    "actions": {
+      "addPoint": "Add point",
+      "removePoint": "Remove point",
+      "addSource": "Add source",
+      "removeSource": "Remove source",
+      "addBlock": "Add block",
+      "removeBlock": "Remove block",
+      "moveUp": "Move up",
+      "moveDown": "Move down",
+      "saveVersion": "Save",
+      "loadTheirs": "Load the latest",
+      "restoreBackup": "Restore"
+    },
+    "blocks": {
+      "paragraph": {
+        "label": "Paragraph",
+        "help": "Plain text"
+      },
+      "heading": {
+        "label": "Subheading",
+        "help": "Splits the article into parts"
+      },
+      "list": {
+        "label": "List",
+        "help": "One item per line"
+      },
+      "quote": {
+        "label": "Quote",
+        "help": "Words someone said or wrote"
+      },
+      "why_it_matters": {
+        "label": "Why it matters",
+        "help": "Why the reader should care"
+      },
+      "my_take": {
+        "label": "My take",
+        "help": "Your view, clearly separate"
+      },
+      "image": {
+        "label": "Image",
+        "help": "Image with caption and credit"
+      },
+      "gallery": {
+        "label": "Gallery",
+        "help": "Several images that swipe"
+      },
+      "video": {
+        "label": "Video",
+        "help": "YouTube, X or Instagram link"
+      },
+      "pull_quote": {
+        "label": "Pull quote",
+        "help": "A key line and who said it"
+      },
+      "table": {
+        "label": "Table",
+        "help": "Paste from a spreadsheet; the first row is the header"
+      }
+    },
+    "banners": {
+      "archived": "This article is archived. Restore it to edit.",
+      "openedElsewhere": "{{name}} — opened elsewhere. This tab is read-only.",
+      "conflict": "This article changed in another tab or by someone else. Your last change wasn't saved.",
+      "backup": "Changes saved on this device weren't sent yet."
+    },
+    "save": {
+      "saved": "Saved",
+      "savedAgo": "Saved {{count}} seconds ago",
+      "saving": "Saving…",
+      "offline": "Offline, saved on this device",
+      "conflict": "Not saved: changed elsewhere",
+      "error": "Couldn't save"
+    },
+    "ready": {
+      "title": "Ready to publish?",
+      "missing": "{{count}} missing",
+      "allSet": "Ready",
+      "allSetHint": "Everything needed to publish is filled."
+    },
+    "requirements": {
+      "HEADLINE": "Headline",
+      "WHAT_HAPPENED": "At least 2 “What happened” points",
+      "SECTION": "Section",
+      "TYPE": "Type",
+      "FEATURED_IMAGE": "Featured image (ready in the library)",
+      "SLUG": "English URL",
+      "SOURCES": "A source (required for reports and investigations)",
+      "SPONSOR": "Sponsor name",
+      "MEDIA_READY": "An image in the body is still processing"
+    },
+    "readiness": {
+      "title": "Answer readiness (AEO/GEO)",
+      "hint": "Never blocks publishing. Helps Google and AI cite you.",
+      "pass": "passes",
+      "improve": "could be better",
+      "items": {
+        "HEADLINE_NAMES_TOPIC": "The headline names the topic plainly",
+        "FIRST_POINT_ONE_SENTENCE": "The first point answers the main question in one sentence",
+        "SOURCE_WITH_LINK": "At least one source with a link",
+        "ENTITY_TAG": "People, organisations or places are tagged",
+        "META_DESCRIPTION": "A meta description is written",
+        "QUESTION_HEADING": "A question-style subheading (explainers)"
+      }
+    },
+    "featured": {
+      "choose": "Choose from the library",
+      "change": "Change image",
+      "chosen": "Image chosen",
+      "remove": "Remove image",
+      "tooNarrow": "This image is narrower than 1200 px; it may look soft when shared."
+    },
+    "previews": {
+      "google": "Google preview",
+      "whatsapp": "WhatsApp preview"
+    },
+    "errors": {
+      "slugTaken": "Slug taken. Try {{suggestion}}",
+      "slugInvalid": "Write a short English slug that describes the article."
+    }
   }
 }

@@ -87,6 +87,8 @@ import {
   ResolveTags,
   type ArticleTaxonomyUsage,
 } from "@/server/modules/taxonomy";
+import { AddSlugRedirect, FindRedirect, IsSlugReserved } from "@/server/modules/redirects";
+import { PrismaRedirectRepository } from "@/server/modules/redirects/infrastructure/prisma-redirect-repository";
 import { PrismaSectionRepository } from "@/server/modules/taxonomy/infrastructure/prisma-section-repository";
 import { PrismaTagRepository } from "@/server/modules/taxonomy/infrastructure/prisma-tag-repository";
 
@@ -124,6 +126,9 @@ const sectionRepo = () => new PrismaSectionRepository(database());
 const tagRepo = () => new PrismaTagRepository(database());
 // Spec 04 §2.3: replaced by the articles module's adapter when spec 03 ships it.
 const articleTaxonomyUsage: ArticleTaxonomyUsage = new NullArticleTaxonomyUsage();
+const redirectRepo = () => new PrismaRedirectRepository(database());
+const addSlugRedirect = () => new AddSlugRedirect(redirectRepo(), ids);
+const isSlugReserved = () => new IsSlugReserved(redirectRepo());
 const usesWorker = () => serverEnv().JOB_RUNNER === "pg-boss";
 
 /** Media processing in this process (no worker): sharp for images, JavaScript readers for audio and PDFs. */
@@ -210,6 +215,9 @@ export const useCases = {
   getSectionBySlug: (): GetSectionBySlug => new GetSectionBySlug(sectionRepo()),
   getTagBySlug: (): GetTagBySlug => new GetTagBySlug(tagRepo()),
   listPublicSections: (): ListPublicSections => new ListPublicSections(sectionRepo(), articleTaxonomyUsage),
+  findRedirect: (): FindRedirect => new FindRedirect(redirectRepo()),
+  addSlugRedirect,
+  isSlugReserved,
 };
 
 /**

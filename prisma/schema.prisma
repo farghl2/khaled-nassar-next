@@ -140,6 +140,7 @@ model AppUser {
   auditEntries           AuditLog[]
   uploadedMedia          Media[]
   startedMediaUploads    MediaUpload[]
+  redirects              Redirect[]
 
   @@index([roleId])
   @@map("app_user")
@@ -359,4 +360,21 @@ model Tag {
 
   @@index([mergedIntoId])
   @@map("tag")
+}
+
+// ─── Area 8 · Redirects (ERD 08-site-settings-pages-seo.md; built with spec 04 slice 2) ───
+
+/// An old URL that permanently redirects to a new one (A-SITE-06, T-SEO-01).
+model Redirect {
+  id          String   @id @db.Uuid
+  fromPath    String   @unique @map("from_path")
+  toPath      String   @map("to_path")
+  isAutomatic Boolean  @default(false) @map("is_automatic")
+  createdById String?  @map("created_by") @db.Uuid
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz
+  createdBy   AppUser? @relation(fields: [createdById], references: [id], onDelete: Restrict)
+
+  @@index([toPath])
+  @@map("redirect")
 }

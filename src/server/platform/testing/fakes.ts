@@ -87,3 +87,11 @@ export class PassThroughTransactionRunner implements TransactionRunner {
     return work();
   }
 }
+
+export class RecordingPageRevalidator {
+  tags: string[] = [];
+
+  async revalidate(tags: readonly string[]): Promise<void> {
+    this.tags.push(...tags);
+  }
+}

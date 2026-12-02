@@ -6,6 +6,7 @@ import type {
   ChecklistQuestionRepository,
   CorrectionRepository,
   DashboardListFilter,
+  PublishedListFilter,
   RevisionRepository,
 } from "../../../domain/article-repository";
 import type { ArticleRevision, Correction } from "../../../domain/article-revision";
@@ -22,6 +23,9 @@ function clone(article: Article): Article {
 
 export class InMemoryArticleRepository implements ArticleRepository {
   rows = new Map<string, Article>();
+
+  /** Revisions are needed only by listPublished (the published text). */
+  constructor(private readonly revisions?: InMemoryRevisionRepository) {}
 
   async findById(id: string) {
     const found = this.rows.get(id);
@@ -78,6 +82,22 @@ export class InMemoryArticleRepository implements ArticleRepository {
       }
     }
     return due.sort((a, b) => a.at - b.at).slice(0, limit).map(({ articleId, language }) => ({ articleId, language }));
+  }
+
+  async listPublished(filter: PublishedListFilter) {
+    const rows = [...this.rows.values()]
+      .filter((a) => !a.isArchived)
+      .filter((a) => !filter.sectionId || a.props.sectionId === filter.sectionId)
+      .filter((a) => !filter.tagId || a.props.tagIds.includes(filter.tagId))
+      .filter((a) => !filter.types || (a.props.type !== null && filter.types.includes(a.props.type)))
+      .flatMap((a) => {
+        const t = a.findTranslation(filter.language);
+        const revision = this.revisions?.rows.find((r) => r.id === t?.props.publishedRevisionId);
+        return t?.isPublished && revision ? [{ article: clone(a), translation: t, snapshot: structuredClone(revision.snapshot) }] : [];
+      })
+      .sort((x, y) => y.translation.props.firstPublishedAt!.getTime() - x.translation.props.firstPublishedAt!.getTime() || (y.article.id > x.article.id ? 1 : -1));
+    const start = (filter.page - 1) * filter.pageSize;
+    return { items: rows.slice(start, start + filter.pageSize).map((row) => ({ ...row, translation: row.article.translation(filter.language) })), total: rows.length };
   }
 
   private counts(articles: Article[]): ArticleCounts {

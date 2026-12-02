@@ -125,8 +125,23 @@ import { ReleaseEditLock } from "@/server/modules/articles/application/release-e
 import { SaveVersion } from "@/server/modules/articles/application/save-version.use-case";
 import { SaveWorkingCopy } from "@/server/modules/articles/application/save-working-copy.use-case";
 import { UpdateArticleSettings } from "@/server/modules/articles/application/update-article-settings.use-case";
+import { GetPublishedArticle } from "@/server/modules/articles/application/get-published-article.use-case";
+import { ListChecklistQuestions } from "@/server/modules/articles/application/list-checklist-questions.use-case";
+import { ListPublishedArticles } from "@/server/modules/articles/application/list-published-articles.use-case";
+import { PublishTranslation } from "@/server/modules/articles/application/publish-translation.use-case";
+import { ResolveArticlePath } from "@/server/modules/articles/application/resolve-article-path.use-case";
+import { NextArticleRefresh } from "@/server/modules/articles/infrastructure/next-article-refresh";
+import {
+  PrismaChecklistQuestionRepository,
+  PrismaCorrectionRepository,
+} from "@/server/modules/articles/infrastructure/prisma-revision-repositories";
+import { GetMediaSummaries } from "@/server/modules/media";
 import {
   NoArticleViews,
+  NoBreakingAnnouncements,
+  type ArticleRedirects,
+  type MediaSummaries,
+  type StaffNames,
   type ArticleTaxonomy,
   type MediaCheck,
   type MediaGateway,
@@ -225,7 +240,29 @@ const articleMedia = (): MediaGateway => ({
   },
 });
 const articleEditor = () => new ArticleEditorAssembler(articleTaxonomy(), articleMedia());
-const articleSlugs = () => new ArticleSlugAvailability(articleRepo());
+const checklistRepo = () => new PrismaChecklistQuestionRepository(database());
+const correctionRepo = () => new PrismaCorrectionRepository(database());
+const articleRefresh = new NextArticleRefresh();
+const articleMediaSummaries = (): MediaSummaries => ({
+  summaries: (mediaIds) => new GetMediaSummaries(mediaRepo(), serverEnv().NEXT_PUBLIC_MEDIA_URL).execute({ mediaIds }),
+});
+/** Article URLs in the redirects module (spec 03 §2.6): kind "articles", both languages. */
+const articleRedirects = (): ArticleRedirects => ({
+  find: async (path) => (await new FindRedirect(redirectRepo()).execute({ path }))?.toPath ?? null,
+  add: (oldSlug, newSlug, actorId) => addSlugRedirect().execute({ kind: "articles", oldSlug, newSlug, actorId }),
+  isReserved: (slug, currentSlug) => isSlugReserved().execute({ kind: "articles", slug, ...(currentSlug ? { currentSlug } : {}) }),
+});
+const staffNames = (): StaffNames => ({
+  async names(userIds) {
+    const result = new Map<string, string>();
+    for (const id of new Set(userIds)) {
+      const member = await staff().findById(id);
+      if (member) result.set(id, member.props.name);
+    }
+    return result;
+  },
+});
+const articleSlugs = () => new ArticleSlugAvailability(articleRepo(), (slug) => articleRedirects().isReserved(slug));
 const redirectRepo = () => new PrismaRedirectRepository(database());
 const addSlugRedirect = () => new AddSlugRedirect(redirectRepo(), ids);
 const isSlugReserved = () => new IsSlugReserved(redirectRepo());
@@ -353,6 +390,13 @@ export const useCases = {
   saveVersion: (): SaveVersion => new SaveVersion(articleRepo(), revisionRepo(), audit(), txRunner(), ids, clock),
   changeSlug: (): ChangeSlug => new ChangeSlug(articleRepo(), articleSlugs(), articleEditor(), audit(), txRunner(), clock),
   checkArticleSlug: (): CheckArticleSlug => new CheckArticleSlug(articleRepo(), articleSlugs()),
+  listChecklistQuestions: (): ListChecklistQuestions => new ListChecklistQuestions(checklistRepo()),
+  publishTranslation: (): PublishTranslation =>
+    new PublishTranslation(articleRepo(), revisionRepo(), checklistRepo(), articleEditor(), articleRefresh, new NoBreakingAnnouncements(), audit(), txRunner(), ids, clock),
+  listPublishedArticles: (): ListPublishedArticles => new ListPublishedArticles(articleRepo(), articleMediaSummaries()),
+  getPublishedArticle: (): GetPublishedArticle =>
+    new GetPublishedArticle(articleRepo(), revisionRepo(), correctionRepo(), articleTaxonomy(), articleMediaSummaries(), staffNames()),
+  resolveArticlePath: (): ResolveArticlePath => new ResolveArticlePath(articleRepo(), articleRedirects()),
 };
 
 /**

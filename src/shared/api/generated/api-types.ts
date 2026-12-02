@@ -134,6 +134,59 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/articles/checklist-questions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The pre-publish checklist questions */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Questions in order, with risky answers */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["ChecklistQuestion"][];
+                            message?: string;
+                        };
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/articles/slug-check": {
         parameters: {
             query?: never;
@@ -619,6 +672,94 @@ export interface paths {
                 };
             };
         };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/articles/{id}/translations/{language}/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Publish one language now, with the pre-publish checklist */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                    language: components["schemas"]["ArticleLanguage"];
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        checklist: {
+                            /** Format: uuid */
+                            questionId: string;
+                            answer: boolean;
+                        }[];
+                        confirmRisky?: boolean;
+                    };
+                };
+            };
+            responses: {
+                /** @description The article as the editor shows it */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["ArticleEditorView"];
+                            message?: string;
+                        };
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description ARTICLE_NOT_FOUND or ARTICLE_TRANSLATION_NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description ARTICLE_STATUS_CONFLICT or ARTICLE_ARCHIVED */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description ARTICLE_REQUIREMENTS_MISSING, ARTICLE_CHECKLIST_INCOMPLETE or ARTICLE_CHECKLIST_RISKY_NOT_CONFIRMED */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -4118,6 +4259,17 @@ export interface components {
         ChangePasswordRequest: {
             currentPassword?: string;
             newPassword: string;
+        };
+        ChecklistQuestion: {
+            /** Format: uuid */
+            id: string;
+            textAr: string;
+            textEn: string;
+            /** @enum {string|null} */
+            riskyAnswer: "yes" | "no" | null;
+            inBreakingChecklist: boolean;
+            isActive: boolean;
+            position: number;
         };
         CompleteUploadRequest: {
             altAr?: string | null;

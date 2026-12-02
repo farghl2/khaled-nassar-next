@@ -18,6 +18,7 @@ import {
   slugCheckResponseSchema,
   updateArticleSettingsRequestSchema,
 } from "@/shared/contracts/articles.contract";
+import { checklistQuestionSchema, publishRequestSchema } from "@/shared/contracts/public-articles.contract";
 
 const error = (description: string) => ({ description });
 const json = <T extends z.ZodType>(schema: T, description: string) => ({ description, content: { "application/json": { schema } } });
@@ -140,4 +141,27 @@ openApiRegistry.registerPath({
   tags: ["articles"],
   request: { params: translationParams, body: jsonBody(saveVersionRequestSchema) },
   responses: { 201: json(envelope(revisionSummarySchema), "The saved version"), ...common, 409: error("ARTICLE_ARCHIVED") },
+});
+
+openApiRegistry.registerPath({
+  method: "post",
+  path: "/api/articles/{id}/translations/{language}/publish",
+  summary: "Publish one language now, with the pre-publish checklist",
+  tags: ["articles"],
+  request: { params: translationParams, body: jsonBody(publishRequestSchema) },
+  responses: {
+    200: editorView,
+    ...common,
+    404: error("ARTICLE_NOT_FOUND or ARTICLE_TRANSLATION_NOT_FOUND"),
+    409: error("ARTICLE_STATUS_CONFLICT or ARTICLE_ARCHIVED"),
+    422: error("ARTICLE_REQUIREMENTS_MISSING, ARTICLE_CHECKLIST_INCOMPLETE or ARTICLE_CHECKLIST_RISKY_NOT_CONFIRMED"),
+  },
+});
+
+openApiRegistry.registerPath({
+  method: "get",
+  path: "/api/articles/checklist-questions",
+  summary: "The pre-publish checklist questions",
+  tags: ["articles"],
+  responses: { 200: json(envelope(z.array(checklistQuestionSchema)), "Questions in order, with risky answers"), ...common },
 });

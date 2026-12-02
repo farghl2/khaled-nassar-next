@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { ChevronRight, Save } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/shared/components/ui/button";
@@ -13,13 +14,15 @@ interface EditorTopBarProps {
   readOnly: boolean;
   saving: boolean;
   onSaveVersion: () => void;
+  /** Publish and, later, review actions. */
+  children?: ReactNode;
 }
 
 /**
  * Back to the list, save state and Save. Desktop: the top bar; phone: a sticky bottom bar (A-FORM-01).
- * Publish and "Submit for review" join this bar with slices 3 and 6.
+ * Publish sits here; "Submit for review" joins it with slice 6.
  */
-export function EditorTopBar({ state, savedAt, readOnly, saving, onSaveVersion }: EditorTopBarProps) {
+export function EditorTopBar({ state, savedAt, readOnly, saving, onSaveVersion, children }: EditorTopBarProps) {
   const { t } = useTranslation();
   return (
     <div className="fixed inset-x-0 bottom-0 z-20 flex items-center gap-3 border-t border-border bg-card p-3 sm:static sm:rounded-lg sm:border">
@@ -34,6 +37,7 @@ export function EditorTopBar({ state, savedAt, readOnly, saving, onSaveVersion }
         <Save className="size-4" aria-hidden />
         {t("editor.actions.saveVersion")}
       </Button>
+      {children}
     </div>
   );
 }

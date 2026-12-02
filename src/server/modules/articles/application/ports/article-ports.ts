@@ -39,3 +39,50 @@ export class NoArticleViews implements ArticleViews {
 export interface SlugAvailability {
   isTaken(slug: string, excludeArticleId?: string): Promise<boolean>;
 }
+
+/** What a public page shows of a media item (spec 03 §4; media's GetMediaSummaries). */
+export type MediaSummary = {
+  id: string;
+  url: string;
+  width: number;
+  height: number;
+  altAr: string | null;
+  altEn: string | null;
+  captionAr: string | null;
+  captionEn: string | null;
+  credit: string | null;
+  dominantColor: string | null;
+};
+
+export interface MediaSummaries {
+  summaries(mediaIds: readonly string[]): Promise<Map<string, MediaSummary>>;
+}
+
+/** Old URLs (spec 03 §2.6): the redirects module, shared with spec 04. */
+export interface ArticleRedirects {
+  find(path: string): Promise<string | null>;
+  add(oldSlug: string, newSlug: string, actorId: string): Promise<void>;
+  isReserved(slug: string, currentSlug?: string): Promise<boolean>;
+}
+
+/** Names shown in the byline (the access module's staff). */
+export interface StaffNames {
+  names(userIds: readonly string[]): Promise<Map<string, string>>;
+}
+
+/**
+ * Refreshes cached public pages after a public change (spec 03 §2.5, F-S03). Expires immediately, so
+ * the next reader gets the new version. Never throws: a failed refresh must not undo a saved change.
+ */
+export interface PublicRefresh {
+  refresh(tags: readonly string[]): Promise<{ ok: boolean }>;
+}
+
+/** The breaking banner (spec 06). Does nothing until then. */
+export interface BreakingAnnouncements {
+  published(input: { articleId: string; language: "ar" | "en" }): Promise<void>;
+}
+
+export class NoBreakingAnnouncements implements BreakingAnnouncements {
+  async published(): Promise<void> {}
+}

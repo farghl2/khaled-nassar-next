@@ -13,3 +13,13 @@ export {
   createSaveWorkingCopyHandler,
   createUpdateArticleSettingsHandler,
 } from "./http/article-drafts.routes";
+export { createListChecklistQuestionsHandler, createPublishHandler } from "./http/article-publishing.routes";
+// Public reads for pages (spec 03 §4) and for spec 04's section, tag and opinion pages (spec 04 §2.12).
+// Their result types live in shared/contracts/public-articles.contract.ts.
+export {
+  ListPublishedArticles,
+  type ListPublishedArticlesInput,
+  type ListPublishedArticlesOutput,
+} from "./application/list-published-articles.use-case";
+export { GetPublishedArticle } from "./application/get-published-article.use-case";
+export { ResolveArticlePath } from "./application/resolve-article-path.use-case";

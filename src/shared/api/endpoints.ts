@@ -45,6 +45,8 @@ export const API_ENDPOINTS = {
     translation: (id: string, language: string) => `/articles/${id}/translations/${language}`,
     lock: (id: string, language: string) => `/articles/${id}/translations/${language}/lock`,
     versions: (id: string, language: string) => `/articles/${id}/translations/${language}/versions`,
+    publish: (id: string, language: string) => `/articles/${id}/translations/${language}/publish`,
+    checklistQuestions: "/articles/checklist-questions",
   },
   sections: {
     list: "/sections",

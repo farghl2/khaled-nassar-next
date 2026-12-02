@@ -9,6 +9,7 @@ import { useEditorState } from "../hooks/use-editor-state";
 import type { ArticleEditorView as View, ArticleLanguage, EditorSlots, EditorTranslation } from "../types/article-editor.types";
 import { EditorBanners } from "./editor-banners";
 import { EditorTopBar } from "./editor-top-bar";
+import { PublishButton } from "./publish-button";
 import { SeoPane } from "./seo-pane";
 import { SettingsPane } from "./settings-pane";
 import { WritePane } from "./write-pane";
@@ -33,7 +34,20 @@ function OpenEditor({ article, translation, renderMediaPicker }: { article: View
 
   return (
     <div className="flex flex-col gap-4 pb-24 sm:pb-0">
-      <EditorTopBar state={state.autosave.state} savedAt={state.autosave.savedAt} readOnly={state.readOnly} saving={saveVersion.isPending} onSaveVersion={() => void state.autosave.flush().then(() => saveVersion.mutate(undefined))} />
+      <EditorTopBar state={state.autosave.state} savedAt={state.autosave.savedAt} readOnly={state.readOnly} saving={saveVersion.isPending} onSaveVersion={() => void state.autosave.flush().then(() => saveVersion.mutate(undefined))}>
+        {!state.readOnly ? (
+          <PublishButton
+            article={article}
+            translation={translation}
+            missing={state.checks.requirements.length}
+            beforePublish={state.autosave.flush}
+            onMissing={() => state.checks.requirements[0] && jump(state.checks.requirements[0].field)}
+          />
+        ) : null}
+      </EditorTopBar>
+      {translation.status !== "draft" ? (
+        <p className="rounded-lg bg-muted p-3 text-sm">{t(`publishing.statusLine.${translation.status}`)}</p>
+      ) : null}
       <EditorBanners archived={Boolean(article.archivedAt)} lockHeldBy={state.lockHeldBy} conflict={state.autosave.state === "conflict"} hasBackup={Boolean(state.autosave.restored)} onRestoreBackup={state.restoreBackup} onReload={state.reload} />
       <div role="tablist" className="grid grid-cols-3 gap-1 rounded-lg bg-muted p-1 min-[1100px]:hidden">
         {(["write", "settings", "seo"] as const).map((name) => (

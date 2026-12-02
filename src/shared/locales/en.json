@@ -863,5 +863,66 @@
       "slugTaken": "Slug taken. Try {{suggestion}}",
       "slugInvalid": "Write a short English slug that describes the article."
     }
+  },
+  "publishing": {
+    "checklist": {
+      "title": "Pre-publish checklist",
+      "hint": "Answer every question.",
+      "yes": "Yes",
+      "no": "No",
+      "riskyWarning": "One answer needs care. Publish anyway?"
+    },
+    "actions": {
+      "publish": "Publish",
+      "confirmPublish": "Confirm publish",
+      "cancel": "Cancel"
+    },
+    "published": "Published",
+    "missingBeforePublish": "{{count}} missing before publishing",
+    "statusLine": {
+      "published": "Published. Changes you make now stay in this draft until you publish them.",
+      "scheduled": "Scheduled.",
+      "ready_for_review": "Waiting for review.",
+      "rejected": "Rejected.",
+      "unpublished": "Unpublished: readers see “no longer available”.",
+      "draft": "Draft"
+    }
+  },
+  "article": {
+    "what": "What happened",
+    "why": "Why it matters",
+    "take": "My take",
+    "how": "How we know",
+    "correction": "Correction",
+    "updated": "Updated",
+    "published": "Published",
+    "minRead": "{{count}} min read",
+    "share": "Share",
+    "copy": "Copy link",
+    "copied": "Link copied",
+    "whatsapp": "WhatsApp",
+    "related": "Related",
+    "tags": "Tags",
+    "sponsoredBy": "Sponsored by",
+    "opinion": "Opinion",
+    "onlyAr": "This article is available in Arabic only",
+    "onlyEn": "This article is available in English only",
+    "switchTo": {
+      "ar": "عربي",
+      "en": "English"
+    },
+    "videoLink": "Watch the video",
+    "gone": {
+      "title": "This article is no longer available",
+      "text": "It was unpublished or archived. Try the latest articles or search.",
+      "home": "Home",
+      "latest": "Latest articles"
+    },
+    "missing": {
+      "title": "Nothing found",
+      "text": "There is no article at this link. Try the latest articles.",
+      "home": "Home",
+      "latest": "Latest articles"
+    }
   }
 }

@@ -1,6 +1,7 @@
 import { API_ENDPOINTS } from "@/shared/api/endpoints";
 import { httpClient } from "@/shared/api/http-client";
 import type { ApiResponse } from "@/shared/contracts/api-envelope";
+import type { ChecklistQuestionDto, PublishRequest } from "@/shared/contracts/public-articles.contract";
 import type {
   ArticleEditorView,
   ArticleLanguage,
@@ -54,6 +55,16 @@ export const articleEditorService = {
 
   async saveVersion(id: string, language: ArticleLanguage, note?: string): Promise<RevisionSummary> {
     const response = await httpClient.post<ApiResponse<RevisionSummary>>(API_ENDPOINTS.articles.versions(id, language), note ? { note } : {});
+    return response.data.data;
+  },
+
+  async publish(id: string, language: ArticleLanguage, input: PublishRequest): Promise<ArticleEditorView> {
+    const response = await httpClient.post<ApiResponse<ArticleEditorView>>(API_ENDPOINTS.articles.publish(id, language), input);
+    return response.data.data;
+  },
+
+  async checklistQuestions(): Promise<ChecklistQuestionDto[]> {
+    const response = await httpClient.get<ApiResponse<ChecklistQuestionDto[]>>(API_ENDPOINTS.articles.checklistQuestions);
     return response.data.data;
   },
 };

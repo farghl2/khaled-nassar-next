@@ -1,7 +1,7 @@
 import type { ArticleType } from "@/shared/vocabulary/article-types";
 import type { Article } from "./article";
-import type { ArticleRevision, Correction } from "./article-revision";
-import type { TranslationStatus } from "./article-translation";
+import type { ArticleRevision, Correction, RevisionSnapshot } from "./article-revision";
+import type { ArticleTranslation, TranslationStatus } from "./article-translation";
 import type { ChecklistQuestion } from "./publish-rules";
 import type { Language } from "./working-copy";
 
@@ -33,6 +33,9 @@ export type PublishedListFilter = {
   pageSize: number;
 };
 
+/** One published language version with the text readers see (its published revision). */
+export type PublishedRow = { article: Article; translation: ArticleTranslation; snapshot: RevisionSnapshot };
+
 /** Repository of the article aggregate (ADR 012): intention-revealing methods only. */
 export interface ArticleRepository {
   findById(id: string): Promise<Article | null>;
@@ -44,6 +47,8 @@ export interface ArticleRepository {
   listForDashboard(filter: DashboardListFilter): Promise<{ items: Article[]; total: number; waitingForReview: number }>;
   /** Scheduled translations due at `now`, locked for this transaction (FOR UPDATE SKIP LOCKED). */
   findDueScheduled(now: Date, limit: number): Promise<{ articleId: string; language: Language }[]>;
+  /** Published, not archived, newest first then article id (spec 03 §4 ListPublishedArticles). */
+  listPublished(filter: PublishedListFilter): Promise<{ items: PublishedRow[]; total: number }>;
 
   /* Taxonomy usage (spec 04 §2.12). Write methods run inside the caller's transaction. */
   sectionUsage(sectionIds?: readonly string[]): Promise<Map<string, ArticleCounts>>;

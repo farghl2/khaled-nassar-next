@@ -3,7 +3,8 @@ import { Prisma } from "@/server/platform/database/generated/client";
 import type { PrismaClient } from "@/server/platform/database/prisma-client";
 import { activePrismaClient } from "@/server/platform/database/prisma-transaction-runner";
 import type { Article } from "../domain/article";
-import type { ArticleCounts, ArticleRepository, DashboardListFilter } from "../domain/article-repository";
+import type { ArticleCounts, ArticleRepository, DashboardListFilter, PublishedListFilter, PublishedRow } from "../domain/article-repository";
+import type { RevisionSnapshot } from "../domain/article-revision";
 import type { Language } from "../domain/working-copy";
 import { ARTICLE_INCLUDE, toArticle, translationData } from "./article-mapper";
 
@@ -141,6 +142,36 @@ export class PrismaArticleRepository implements ArticleRepository {
       ORDER BY "scheduled_at" LIMIT ${limit}
       FOR UPDATE SKIP LOCKED`;
     return rows.map((row) => ({ articleId: row.article_id, language: row.language }));
+  }
+
+  async listPublished(filter: PublishedListFilter): Promise<{ items: PublishedRow[]; total: number }> {
+    const where: Prisma.ArticleTranslationWhereInput = {
+      language: filter.language,
+      status: "published",
+      article: {
+        archivedAt: null,
+        ...(filter.sectionId ? { sectionId: filter.sectionId } : {}),
+        ...(filter.tagId ? { tags: { some: { tagId: filter.tagId } } } : {}),
+        ...(filter.types ? { type: { in: [...filter.types] } } : {}),
+      },
+    };
+    const [rows, total] = await Promise.all([
+      this.db.articleTranslation.findMany({
+        where,
+        include: { article: { include: ARTICLE_INCLUDE }, publishedRevision: { select: { snapshot: true } } },
+        orderBy: [{ firstPublishedAt: "desc" }, { articleId: "desc" }],
+        skip: (filter.page - 1) * filter.pageSize,
+        take: filter.pageSize,
+      }),
+      this.db.articleTranslation.count({ where }),
+    ]);
+    const items = rows.flatMap((row): PublishedRow[] => {
+      if (!row.publishedRevision) return [];
+      const article = toArticle(row.article);
+      // Snapshots are written only by the revision repository, from the domain type.
+      return [{ article, translation: article.translation(filter.language), snapshot: row.publishedRevision.snapshot as unknown as RevisionSnapshot }];
+    });
+    return { items, total };
   }
 
   async sectionUsage(sectionIds?: readonly string[]): Promise<Map<string, ArticleCounts>> {

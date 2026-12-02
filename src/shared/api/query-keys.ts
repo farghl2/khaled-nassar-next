@@ -33,6 +33,7 @@ export const queryKeys = {
     list: (filters: Record<string, unknown>) => [...queryKeys.articles.all, "list", filters] as const,
     detail: (id: string) => [...queryKeys.articles.all, "detail", id] as const,
     slugCheck: (slug: string, articleId?: string) => [...queryKeys.articles.all, "slug-check", slug, articleId ?? ""] as const,
+    checklistQuestions: () => [...queryKeys.articles.all, "checklist-questions"] as const,
   },
   sections: {
     all: ["sections"] as const,

@@ -1,0 +1,97 @@
+import { z } from "zod";
+import { ARTICLE_TYPES } from "@/shared/vocabulary/article-types";
+import { bodySchema } from "./article-blocks.contract";
+
+/**
+ * What the public site gets from the articles module (spec 03 §4): the article page and the cards that
+ * spec 04's section, tag and opinion pages (and later the home page) render.
+ */
+export const publicImageSchema = z.object({
+  mediaId: z.uuid(),
+  url: z.string(),
+  width: z.number().int(),
+  height: z.number().int(),
+  alt: z.string().nullable(),
+  caption: z.string().nullable(),
+  credit: z.string().nullable(),
+  dominantColor: z.string().nullable(),
+});
+
+export const publishedArticleCardSchema = z
+  .object({
+    articleId: z.uuid(),
+    slug: z.string(),
+    language: z.enum(["ar", "en"]),
+    type: z.enum(ARTICLE_TYPES),
+    title: z.string(),
+    subheadline: z.string().nullable(),
+    firstPoint: z.string().nullable(),
+    featuredImage: publicImageSchema.pick({ mediaId: true, url: true, width: true, height: true, alt: true, dominantColor: true }).nullable(),
+    sectionId: z.uuid(),
+    tagIds: z.array(z.uuid()),
+    publishedAt: z.iso.datetime(),
+    updatedAt: z.iso.datetime().nullable(),
+    readingMinutes: z.number().int(),
+    isSponsored: z.boolean(),
+    sponsorName: z.string().nullable(),
+  })
+  .meta({ id: "PublishedArticleCard" });
+
+export const publishedArticleViewSchema = z.object({
+  articleId: z.uuid(),
+  translationId: z.uuid(),
+  slug: z.string(),
+  language: z.enum(["ar", "en"]),
+  type: z.enum(ARTICLE_TYPES),
+  title: z.string(),
+  subheadline: z.string().nullable(),
+  whatHappened: z.array(z.string()),
+  body: bodySchema,
+  sources: z.array(z.object({ description: z.string(), url: z.string().nullable() })),
+  metaTitle: z.string(),
+  metaDescription: z.string(),
+  featuredImage: publicImageSchema.nullable(),
+  /** Images used in the body, by media id. */
+  images: z.record(z.string(), publicImageSchema),
+  section: z.object({ id: z.uuid(), slug: z.string(), name: z.string() }),
+  tags: z.array(z.object({ id: z.uuid(), slug: z.string(), kind: z.string(), name: z.string(), wikidataId: z.string().nullable() })),
+  authors: z.array(z.object({ name: z.string() })),
+  publishedAt: z.iso.datetime(),
+  updatedAt: z.iso.datetime().nullable(),
+  readingMinutes: z.number().int(),
+  corrections: z.array(z.object({ description: z.string(), correctedAt: z.iso.datetime() })),
+  /** The other language's version, when it is published (language switch, hreflang). */
+  otherLanguage: z.object({ language: z.enum(["ar", "en"]), slug: z.string() }).nullable(),
+  isSponsored: z.boolean(),
+  sponsorName: z.string().nullable(),
+});
+
+export type PublishedArticleCard = z.infer<typeof publishedArticleCardSchema>;
+export type PublishedArticleView = z.infer<typeof publishedArticleViewSchema>;
+export type PublicImage = z.infer<typeof publicImageSchema>;
+
+export type ArticlePathResult =
+  | { kind: "live"; articleId: string }
+  | { kind: "redirect"; to: string }
+  | { kind: "gone" }
+  | { kind: "missing" };
+
+export const publishRequestSchema = z.object({
+  checklist: z.array(z.object({ questionId: z.uuid(), answer: z.boolean() })).max(50),
+  confirmRisky: z.boolean().optional(),
+});
+
+export const checklistQuestionSchema = z
+  .object({
+    id: z.uuid(),
+    textAr: z.string(),
+    textEn: z.string(),
+    riskyAnswer: z.enum(["yes", "no"]).nullable(),
+    inBreakingChecklist: z.boolean(),
+    isActive: z.boolean(),
+    position: z.number().int(),
+  })
+  .meta({ id: "ChecklistQuestion" });
+
+export type ChecklistQuestionDto = z.infer<typeof checklistQuestionSchema>;
+export type PublishRequest = z.infer<typeof publishRequestSchema>;

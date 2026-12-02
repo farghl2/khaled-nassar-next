@@ -66,3 +66,48 @@ export function actorFor(role: keyof typeof ROLE_PERMISSIONS, id = `u-${role}`):
     dashboardLanguage: "ar",
   };
 }
+
+export class FakeMediaSummaries {
+  rows = new Map<string, import("../../ports/article-ports").MediaSummary>();
+  add(id: string, overrides: Partial<import("../../ports/article-ports").MediaSummary> = {}) {
+    this.rows.set(id, { id, url: `https://media.example/${id}.jpg`, width: 1600, height: 900, altAr: "بديل", altEn: null, captionAr: null, captionEn: "Caption", credit: "Reuters", dominantColor: null, ...overrides });
+  }
+  async summaries(ids: readonly string[]) {
+    return new Map(ids.flatMap((id) => (this.rows.has(id) ? [[id, this.rows.get(id)!] as const] : [])));
+  }
+}
+
+export class FakeRedirects {
+  rows = new Map<string, string>();
+  async find(path: string) {
+    return this.rows.get(path) ?? null;
+  }
+  async add(oldSlug: string, newSlug: string) {
+    for (const language of ["ar", "en"]) this.rows.set(`/${language}/articles/${oldSlug}`, `/${language}/articles/${newSlug}`);
+  }
+  async isReserved(slug: string, currentSlug?: string) {
+    return slug !== currentSlug && this.rows.has(`/ar/articles/${slug}`);
+  }
+}
+
+export class FakeStaffNames {
+  async names(ids: readonly string[]) {
+    return new Map(ids.map((id) => [id, id === "u-owner" ? "Khaled Nassar" : id] as const));
+  }
+}
+
+export class RecordingRefresh {
+  calls: string[][] = [];
+  ok = true;
+  async refresh(tags: readonly string[]) {
+    this.calls.push([...tags]);
+    return { ok: this.ok };
+  }
+}
+
+export class RecordingBreaking {
+  calls: { articleId: string; language: string }[] = [];
+  async published(input: { articleId: string; language: "ar" | "en" }) {
+    this.calls.push(input);
+  }
+}

@@ -70,4 +70,19 @@ describe("Service Unit Test: articleEditorService", () => {
     vi.mocked(httpClient.post).mockRejectedValueOnce(new Error("423"));
     await expect(articleEditorService.holdLock("a-1", "ar", "tab-token-1")).rejects.toThrow("423");
   });
+
+  it("publish POSTs the checklist answers and the risky confirmation", async () => {
+    vi.mocked(httpClient.post).mockResolvedValueOnce(ok({ id: "a-1" }));
+    const input = { checklist: [{ questionId: "q-1", answer: true }], confirmRisky: true };
+    expect(await articleEditorService.publish("a-1", "ar", input)).toEqual({ id: "a-1" });
+    expect(httpClient.post).toHaveBeenCalledWith(API_ENDPOINTS.articles.publish("a-1", "ar"), input);
+    vi.mocked(httpClient.post).mockRejectedValueOnce(new Error("422"));
+    await expect(articleEditorService.publish("a-1", "ar", { checklist: [] })).rejects.toThrow("422");
+  });
+
+  it("checklistQuestions GETs the questions", async () => {
+    vi.mocked(httpClient.get).mockResolvedValueOnce(ok([{ id: "q-1" }]));
+    expect(await articleEditorService.checklistQuestions()).toEqual([{ id: "q-1" }]);
+    expect(httpClient.get).toHaveBeenCalledWith(API_ENDPOINTS.articles.checklistQuestions);
+  });
 });

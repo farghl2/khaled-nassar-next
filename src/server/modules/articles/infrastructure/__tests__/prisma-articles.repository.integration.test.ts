@@ -243,4 +243,30 @@ describe("articles repositories (PostgreSQL)", () => {
     expect((await questions.list()).find((q) => q.id === extra.id)?.isActive).toBe(false);
     await prisma.checklistQuestion.delete({ where: { id: extra.id } });
   });
+
+  it("lists published translations with their published text, by section, tag and type, newest first", async () => {
+    const make = async (title: string, at: Date) => {
+      const article = newArticle(title);
+      await articles.save(article);
+      const translation = article.translation("ar");
+      const revision = await tx.run(() =>
+        revisions.add({ id: ids.newId(), translationId: translation.props.id, kind: "first_publish", snapshot: { ...translation.props.copy, ...article.sharedSnapshot(), cardLine: null }, note: null, restoredFromId: null, riskyConfirmed: false, checklist: [], createdBy: userId, createdAt: at }),
+      );
+      translation.publish({ revisionId: revision.id, publisherId: userId, now: at });
+      await articles.save(article);
+      return article;
+    };
+    const older = await make(`Listed older ${run}`, new Date(now.getTime() + 1_000));
+    const newer = await make(`Listed newer ${run}`, new Date(now.getTime() + 2_000));
+    newer.translation("ar").saveCopy({ patch: { title: "not published yet" }, baseVersion: 0, lockToken: "tab", user: { id: userId, name: "T" }, now });
+    await articles.save(newer);
+
+    const page = await articles.listPublished({ language: "ar", sectionId: sectionA, tagId: tagA, types: ["news"], page: 1, pageSize: 50 });
+    const ours = page.items.filter((row) => [older.id, newer.id].includes(row.article.id));
+    expect(ours.map((row) => row.article.id)).toEqual([newer.id, older.id]);
+    expect(ours[0]?.snapshot.title).toBe(`Listed newer ${run}`);
+    expect(ours[0]?.translation.props.copy.title).toBe("not published yet");
+    expect((await articles.listPublished({ language: "en", sectionId: sectionA, page: 1, pageSize: 50 })).items.some((row) => row.article.id === newer.id)).toBe(false);
+    expect((await articles.listPublished({ language: "ar", types: ["opinion"], tagId: tagA, page: 1, pageSize: 50 })).items.some((row) => row.article.id === newer.id)).toBe(false);
+  });
 });

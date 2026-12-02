@@ -7,9 +7,24 @@ import type { ArticleLanguage } from "../types/article-editor.types";
 
 const RENEW_MS = 30_000;
 
-/** One token per open editor tab; the server lets one tab hold the lock (F-J02 "Opened elsewhere"). */
+const TAB_KEY = "kn-editor-tab-token";
+
+/**
+ * One token per open editor tab; the server lets one tab hold the lock (F-J02 "Opened elsewhere").
+ * Kept in sessionStorage, which is per tab and survives a reload, so reloading never locks you out.
+ */
 export function useTabToken(): string {
-  const [token] = useState(() => `tab-${crypto.randomUUID()}`);
+  const [token] = useState(() => {
+    try {
+      const saved = window.sessionStorage.getItem(TAB_KEY);
+      if (saved) return saved;
+      const fresh = `tab-${crypto.randomUUID()}`;
+      window.sessionStorage.setItem(TAB_KEY, fresh);
+      return fresh;
+    } catch {
+      return `tab-${crypto.randomUUID()}`;
+    }
+  });
   return token;
 }
 

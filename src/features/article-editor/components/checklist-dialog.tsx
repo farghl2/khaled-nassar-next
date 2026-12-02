@@ -21,7 +21,8 @@ interface ChecklistDialogProps {
 /** The pre-publish checklist (A-ART-06), the one dialog the dashboard allows: every question answered, risky "yes" confirmed. */
 export function ChecklistDialog({ open, breaking, pending, canSchedule = false, onOpenChange, onConfirm }: ChecklistDialogProps) {
   const { t } = useTranslation();
-  const { data } = useChecklistQuestions(open);
+  // Loaded when the page opens, not when the dialog does: a phone that loses its signal can still answer (F-J04).
+  const { data } = useChecklistQuestions(true);
   const [answers, setAnswers] = useState<ChecklistAnswers>({});
   const [when, setWhen] = useState<"now" | "later">("now");
   const [at, setAt] = useState("");

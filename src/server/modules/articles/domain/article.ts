@@ -23,6 +23,8 @@ export type ArticleProps = {
   createdBy: string;
   archivedAt: Date | null;
   clientRequestId: string | null;
+  /** The saved row's version; a save from an older one is refused (two requests at once). */
+  rowVersion: number;
   createdAt: Date;
   updatedAt: Date;
 };
@@ -92,6 +94,7 @@ export class Article {
         createdBy: input.createdBy,
         archivedAt: null,
         clientRequestId: input.clientRequestId ?? null,
+        rowVersion: 0,
         createdAt: input.now,
         updatedAt: input.now,
       },

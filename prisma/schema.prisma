@@ -430,6 +430,8 @@ model Article {
   archivedAt       DateTime?            @map("archived_at") @db.Timestamptz
   /// Quick publish from a phone: the id the phone made, so a retried post is never published twice.
   clientRequestId  String?              @unique @map("client_request_id") @db.Uuid
+  /// Optimistic concurrency: every full save must start from the row version it loaded.
+  rowVersion       Int                  @default(0) @map("row_version")
   createdAt        DateTime             @default(now()) @map("created_at") @db.Timestamptz
   updatedAt        DateTime             @updatedAt @map("updated_at") @db.Timestamptz
   section          Section?             @relation(fields: [sectionId], references: [id], onDelete: Restrict)

@@ -19,7 +19,7 @@ export class HoldEditLock {
     article.assertNotArchived();
     const translation = article.translation(input.language);
     translation.holdLock({ userId: actor.id, userName: actor.name, token: input.lockToken }, this.clock.now());
-    await this.articles.save(article);
+    await this.articles.saveLock(translation.props.id, translation.props.lock);
     return { lockedUntil: (translation.props.lock?.until ?? this.clock.now()).toISOString() };
   }
 }

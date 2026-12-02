@@ -287,4 +287,18 @@ describe("articles repositories (PostgreSQL)", () => {
     expect(await links.delete(live.id, translationId)).toBe(true);
     expect(await links.delete(live.id, translationId)).toBe(false);
   });
+
+  it("refuses a save from a stale copy (two requests at once) and lets lock renewals through", async () => {
+    const article = newArticle(`Concurrent ${run}`);
+    await articles.save(article);
+    const first = (await articles.findById(article.id))!;
+    const second = (await articles.findById(article.id))!;
+    first.translation("ar").submit(userId, now);
+    await articles.save(first);
+    second.translation("ar").holdLock({ userId, userName: "T", token: "tab-x" }, now);
+    await expect(articles.save(second)).rejects.toMatchObject({ code: "ARTICLE_CHANGED" });
+    await articles.saveLock(second.translation("ar").props.id, second.translation("ar").props.lock);
+    const stored = (await articles.findById(article.id))!;
+    expect(stored.translation("ar").props).toMatchObject({ status: "ready_for_review", lock: { token: "tab-x" } });
+  });
 });

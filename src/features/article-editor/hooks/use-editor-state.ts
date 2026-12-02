@@ -27,7 +27,9 @@ export function useEditorState(article: ArticleEditorView, translation: EditorTr
           ? {
               ...current,
               translations: current.translations.map((item) =>
-                item.language === translation.language ? { ...item, workingVersion: result.workingVersion, requirements: result.requirements, answerReadiness: result.answerReadiness } : item,
+                item.language === translation.language
+                  ? { ...item, workingVersion: result.workingVersion, hasUnpublishedChanges: result.hasUnpublishedChanges, requirements: result.requirements, answerReadiness: result.answerReadiness }
+                  : item,
               ),
             }
           : current,

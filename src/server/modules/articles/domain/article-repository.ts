@@ -1,7 +1,7 @@
 import type { ArticleType } from "@/shared/vocabulary/article-types";
 import type { Article } from "./article";
 import type { ArticleRevision, Correction, RevisionSnapshot } from "./article-revision";
-import type { ArticleTranslation, TranslationStatus } from "./article-translation";
+import type { ArticleTranslation, EditLock, TranslationStatus } from "./article-translation";
 import type { ChecklistQuestion } from "./publish-rules";
 import type { Language } from "./working-copy";
 
@@ -42,8 +42,13 @@ export interface ArticleRepository {
   findBySlug(slug: string): Promise<Article | null>;
   findByClientRequestId(clientRequestId: string): Promise<Article | null>;
   findByTranslationId(translationId: string): Promise<Article | null>;
-  /** Saves the article, its translations (with sources), tags and authors. */
+  /**
+   * Saves the article, its translations (with sources), tags and authors. Refuses with ArticleChanged
+   * when another request saved it after it was loaded; on success the article's row version moves on.
+   */
   save(article: Article): Promise<void>;
+  /** The edit lock alone, so renewing it never overwrites (or conflicts with) other changes. */
+  saveLock(translationId: string, lock: EditLock | null): Promise<void>;
   slugExists(slug: string, excludeArticleId?: string): Promise<boolean>;
   listForDashboard(filter: DashboardListFilter): Promise<{ items: Article[]; total: number; waitingForReview: number }>;
   /** Scheduled translations due at `now`, locked for this transaction (FOR UPDATE SKIP LOCKED). */

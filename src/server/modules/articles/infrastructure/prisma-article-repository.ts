@@ -3,6 +3,8 @@ import { Prisma } from "@/server/platform/database/generated/client";
 import type { PrismaClient } from "@/server/platform/database/prisma-client";
 import { activePrismaClient } from "@/server/platform/database/prisma-transaction-runner";
 import type { Article } from "../domain/article";
+import { ArticleChangedError } from "../domain/article-errors";
+import type { EditLock } from "../domain/article-translation";
 import type { ArticleCounts, ArticleRepository, DashboardListFilter, PublishedListFilter, PublishedRow } from "../domain/article-repository";
 import type { RevisionSnapshot } from "../domain/article-revision";
 import type { Language } from "../domain/working-copy";
@@ -63,11 +65,12 @@ export class PrismaArticleRepository implements ArticleRepository {
       clientRequestId: p.clientRequestId,
       updatedAt: p.updatedAt,
     };
-    await this.db.article.upsert({
-      where: { id: p.id },
-      create: { id: p.id, createdById: p.createdBy, createdAt: p.createdAt, ...data },
-      update: data,
-    });
+    const { count } = await this.db.article.updateMany({ where: { id: p.id, rowVersion: p.rowVersion }, data: { ...data, rowVersion: { increment: 1 } } });
+    if (count === 0) {
+      if (await this.db.article.count({ where: { id: p.id } })) throw new ArticleChangedError();
+      await this.db.article.create({ data: { id: p.id, createdById: p.createdBy, createdAt: p.createdAt, ...data, rowVersion: 1 } });
+    }
+    p.rowVersion += 1;
 
     for (const translation of article.translations) {
       const row = translationData(article, translation);
@@ -102,6 +105,13 @@ export class PrismaArticleRepository implements ArticleRepository {
         update: { position: index + 1 },
       });
     }
+  }
+
+  async saveLock(translationId: string, lock: EditLock | null): Promise<void> {
+    await this.db.articleTranslation.update({
+      where: { id: translationId },
+      data: { lockUserId: lock?.userId ?? null, lockUserName: lock?.userName ?? null, lockToken: lock?.token ?? null, lockedUntil: lock?.until ?? null },
+    });
   }
 
   async listForDashboard(filter: DashboardListFilter): Promise<{ items: Article[]; total: number; waitingForReview: number }> {

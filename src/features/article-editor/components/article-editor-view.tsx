@@ -43,7 +43,8 @@ function OpenEditor({ article, translation, renderMediaPicker, renderTagPicker }
   return (
     <div className="flex flex-col gap-4 pb-24 sm:pb-0">
       <EditorTopBar state={state.autosave.state} savedAt={state.autosave.savedAt} readOnly={state.readOnly} saving={saveVersion.isPending} onSaveVersion={() => void state.autosave.flush().then(() => saveVersion.mutate(undefined))}>
-        {!state.readOnly ? (
+        {/* Review and publish don't need the edit lock: a reviewer can act while the writer has it open. */}
+        {article.can.edit ? (
           <PublishButton
             article={article}
             translation={translation}
@@ -52,7 +53,7 @@ function OpenEditor({ article, translation, renderMediaPicker, renderTagPicker }
             onMissing={() => state.checks.requirements[0] && jump(state.checks.requirements[0].field)}
           />
         ) : null}
-        {!state.readOnly ? (
+        {article.can.edit ? (
           <ReviewButtons article={article} translation={translation} missing={state.checks.requirements.length} beforeSubmit={state.autosave.flush} onMissing={() => state.checks.requirements[0] && jump(state.checks.requirements[0].field)} />
         ) : null}
         <ArticleActionsMenu article={article} translation={translation} />

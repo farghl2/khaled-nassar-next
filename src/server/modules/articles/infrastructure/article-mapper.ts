@@ -82,6 +82,7 @@ export function toArticle(row: ArticleRow): Article {
       createdBy: row.createdById,
       archivedAt: row.archivedAt,
       clientRequestId: row.clientRequestId,
+      rowVersion: row.rowVersion,
       createdAt: row.createdAt,
       updatedAt: row.updatedAt,
     },

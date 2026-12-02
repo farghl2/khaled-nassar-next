@@ -1,5 +1,6 @@
 import { Article } from "../../../domain/article";
-import { ArticleTranslation } from "../../../domain/article-translation";
+import { ArticleTranslation, type EditLock } from "../../../domain/article-translation";
+import { ArticleChangedError } from "../../../domain/article-errors";
 import type {
   ArticleCounts,
   ArticleRepository,
@@ -44,7 +45,16 @@ export class InMemoryArticleRepository implements ArticleRepository {
     return found ? clone(found) : null;
   }
   async save(article: Article) {
+    const stored = this.rows.get(article.id);
+    if (stored && stored.props.rowVersion !== article.props.rowVersion) throw new ArticleChangedError();
+    article.props.rowVersion += 1;
     this.rows.set(article.id, clone(article));
+  }
+  async saveLock(translationId: string, lock: EditLock | null) {
+    for (const article of this.rows.values()) {
+      const translation = article.translations.find((t) => t.props.id === translationId);
+      if (translation) translation.props.lock = lock ? { ...lock } : null;
+    }
   }
   async slugExists(slug: string, excludeArticleId?: string) {
     return [...this.rows.values()].some((article) => article.props.slug === slug && article.id !== excludeArticleId);

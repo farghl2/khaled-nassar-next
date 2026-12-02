@@ -9,7 +9,8 @@ export class ReleaseEditLock {
 
   async execute(actor: Actor, input: { id: string; language: Language; lockToken: string }): Promise<void> {
     const article = assertCanEdit(actor, await this.articles.findById(input.id));
-    article.translation(input.language).releaseLock(input.lockToken);
-    await this.articles.save(article);
+    const translation = article.translation(input.language);
+    translation.releaseLock(input.lockToken);
+    await this.articles.saveLock(translation.props.id, translation.props.lock);
   }
 }

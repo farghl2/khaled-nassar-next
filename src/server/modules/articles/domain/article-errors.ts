@@ -112,6 +112,13 @@ export class ArticleOpenedElsewhereError extends LockedError {
   }
 }
 
+/** Another request saved this article after it was loaded (spec 03 §3.3): reload and try again. */
+export class ArticleChangedError extends ConflictError {
+  constructor() {
+    super("ARTICLE_CHANGED", "This article changed meanwhile. Reload and try again");
+  }
+}
+
 export class TranslationExistsError extends ConflictError {
   constructor() {
     super("ARTICLE_TRANSLATION_EXISTS", "This article already has a version in that language");

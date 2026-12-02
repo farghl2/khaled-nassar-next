@@ -145,7 +145,7 @@ import { SubmitForReview } from "@/server/modules/articles/application/submit-fo
 import { WithdrawFromReview } from "@/server/modules/articles/application/withdraw-from-review.use-case";
 import { NodePreviewTokens } from "@/server/modules/articles/infrastructure/node-preview-tokens";
 import { FetchIndexNowClient } from "@/server/modules/articles/infrastructure/fetch-index-now-client";
-import { SharpShareCardRenderer } from "@/server/modules/articles/infrastructure/sharp-share-card-renderer";
+import { CanvasShareCardRenderer } from "@/server/modules/articles/infrastructure/canvas-share-card-renderer";
 import { GetShareText } from "@/server/modules/articles/application/get-share-text.use-case";
 import { QuickPublish } from "@/server/modules/articles/application/quick-publish.use-case";
 import { RenderShareCard } from "@/server/modules/articles/application/render-share-card.use-case";
@@ -293,7 +293,7 @@ const indexNow = () => {
   return key ? new FetchIndexNowClient(key, serverEnv().NEXT_PUBLIC_SITE_URL) : new NoIndexNow();
 };
 const afterPublicChange = () => new AfterPublicChange(articleRepo(), articleRefresh, clock, indexNow(), serverEnv().NEXT_PUBLIC_SITE_URL);
-const cardRenderer = new SharpShareCardRenderer();
+const cardRenderer = new CanvasShareCardRenderer();
 const previewLinkRepo = () => new PrismaPreviewLinkRepository(database());
 const previewTokens = new NodePreviewTokens();
 const readableArticle = () => new ReadableArticle(correctionRepo(), articleTaxonomy(), articleMediaSummaries(), staffNames());

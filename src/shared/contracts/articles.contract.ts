@@ -124,7 +124,7 @@ export const articleEditorViewSchema = z
     isLive: z.boolean(),
     wasEverPublished: z.boolean(),
     translations: z.array(editorTranslationSchema),
-    tags: z.array(z.object({ id: z.uuid(), kind: z.string(), nameAr: z.string(), nameEn: z.string() })),
+    tags: z.array(z.object({ id: z.uuid(), kind: z.enum(["person", "organisation", "place", "topic"]), nameAr: z.string(), nameEn: z.string() })),
     options: z.object({ sections: z.array(z.object({ id: z.uuid(), nameAr: z.string(), nameEn: z.string() })) }),
     can: z.object({
       edit: z.boolean(),

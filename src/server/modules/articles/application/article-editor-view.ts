@@ -71,7 +71,7 @@ export class ArticleEditorAssembler {
       isLive: article.isLive,
       wasEverPublished: article.wasEverPublished,
       translations,
-      tags: tags.map(({ id, kind, nameAr, nameEn }) => ({ id, kind, nameAr, nameEn })),
+      tags: tags.map(({ id, kind, nameAr, nameEn }) => ({ id, kind: kind as "person" | "organisation" | "place" | "topic", nameAr, nameEn })),
       options: { sections: sections.map(({ id, nameAr, nameEn }) => ({ id, nameAr, nameEn })) },
       can: {
         edit: editable,

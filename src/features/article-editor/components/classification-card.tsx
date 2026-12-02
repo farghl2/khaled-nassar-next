@@ -3,9 +3,9 @@
 import { useTranslation } from "react-i18next";
 import { Button } from "@/shared/components/ui/button";
 import { ARTICLE_TYPES, ARTICLE_TYPE_LABELS, type ArticleType } from "@/shared/vocabulary/article-types";
-import type { ArticleEditorView, UpdateArticleSettingsRequest } from "../types/article-editor.types";
+import type { ArticleEditorView, EditorSlots, UpdateArticleSettingsRequest } from "../types/article-editor.types";
 
-interface ClassificationCardProps {
+interface ClassificationCardProps extends Pick<EditorSlots, "renderTagPicker"> {
   article: ArticleEditorView;
   disabled: boolean;
   onSave: (input: UpdateArticleSettingsRequest) => void;
@@ -13,9 +13,9 @@ interface ClassificationCardProps {
 
 /**
  * Type and section as chips (A-FORM-01: 2–5 choices… the type list is longer but scanned at a glance).
- * Tags are shown by name; adding tags waits for spec 04's TagPicker. Story file: spec 05.
+ * Tags use spec 04's TagPicker (passed in by the page). Story file: spec 05.
  */
-export function ClassificationCard({ article, disabled, onSave }: ClassificationCardProps) {
+export function ClassificationCard({ article, disabled, onSave, renderTagPicker }: ClassificationCardProps) {
   const { t, i18n } = useTranslation();
   const ui = i18n.language === "en" ? "en" : "ar";
   const types = ARTICLE_TYPES.filter((type) => type !== "breaking" || article.can.breaking || article.type === "breaking");
@@ -47,7 +47,9 @@ export function ClassificationCard({ article, disabled, onSave }: Classification
         </fieldset>
         <div className="flex flex-col gap-2">
           <span className="text-sm font-semibold">{t("editor.fields.tags")} <span className="font-normal text-muted-foreground">{t("editor.optional")}</span></span>
-          {article.tags.length ? (
+          {renderTagPicker ? (
+            renderTagPicker({ value: article.tags, disabled, onChange: (tags) => onSave({ tagIds: tags.map((tag) => tag.id) }) })
+          ) : article.tags.length ? (
             <ul className="flex flex-wrap gap-1.5">
               {article.tags.map((tag) => (
                 <li key={tag.id} className="rounded-full bg-muted px-3 py-1 text-sm">{ui === "ar" ? tag.nameAr : tag.nameEn}</li>

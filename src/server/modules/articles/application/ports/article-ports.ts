@@ -92,3 +92,20 @@ export interface PreviewTokens {
   random(): string;
   hash(token: string): string;
 }
+
+export type CardSize = "landscape" | "portrait";
+export type CardInput = { size: CardSize; language: "ar" | "en"; line: string; kicker: string | null; byline: string; link: string };
+
+/** Draws share cards as PNG (A-ART-08, spec 03 §2.7). */
+export interface ShareCardRenderer {
+  render(input: CardInput): Promise<Buffer>;
+}
+
+/** Tells search engines a URL changed (T-AI-05). Does nothing without a key. */
+export interface IndexNowClient {
+  submit(urls: readonly string[]): Promise<void>;
+}
+
+export class NoIndexNow implements IndexNowClient {
+  async submit(): Promise<void> {}
+}

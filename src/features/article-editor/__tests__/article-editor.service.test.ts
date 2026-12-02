@@ -156,4 +156,13 @@ describe("Service Unit Test: articleEditorService", () => {
     await articleEditorService.replaceChecklist([]);
     expect(httpClient.put).toHaveBeenCalledWith(API_ENDPOINTS.articles.checklistQuestions, { questions: [] });
   });
+
+  it("shareText GETs and setCardLine PUTs", async () => {
+    vi.mocked(httpClient.get).mockResolvedValueOnce(ok({ text: "t" }));
+    expect(await articleEditorService.shareText("a-1", "ar")).toEqual({ text: "t" });
+    expect(httpClient.get).toHaveBeenCalledWith(API_ENDPOINTS.articles.shareText("a-1", "ar"));
+    vi.mocked(httpClient.put).mockResolvedValueOnce(ok({ cardLine: "x" }));
+    await articleEditorService.setCardLine("a-1", "ar", "x");
+    expect(httpClient.put).toHaveBeenCalledWith(API_ENDPOINTS.articles.cardLine("a-1", "ar"), { line: "x" });
+  });
 });

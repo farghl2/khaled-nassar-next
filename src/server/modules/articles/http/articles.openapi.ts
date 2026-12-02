@@ -28,6 +28,7 @@ import {
   unpublishRequestSchema,
 } from "@/shared/contracts/public-articles.contract";
 import { rejectRequestSchema, replaceChecklistRequestSchema, scheduleRequestSchema } from "./article-review.routes";
+import { cardLineRequestSchema, quickPublishRequestSchema } from "./article-distribution.routes";
 
 const error = (description: string) => ({ description });
 const json = <T extends z.ZodType>(schema: T, description: string) => ({ description, content: { "application/json": { schema } } });
@@ -321,4 +322,36 @@ openApiRegistry.registerPath({
   tags: ["articles"],
   request: { body: jsonBody(replaceChecklistRequestSchema) },
   responses: { 200: json(envelope(z.array(checklistQuestionSchema)), "The questions"), ...common, 422: error("VALIDATION_FAILED") },
+});
+
+openApiRegistry.registerPath({
+  method: "post",
+  path: "/api/articles/quick",
+  summary: "Publish breaking news from a phone; the phone's clientId makes retries safe (201 new, 200 already sent)",
+  tags: ["articles"],
+  request: { body: jsonBody(quickPublishRequestSchema) },
+  responses: { 201: editorView, 200: editorView, ...common, 409: error("ARTICLE_SLUG_TAKEN or ARTICLE_SLUG_RESERVED"), 422: error("VALIDATION_FAILED, ARTICLE_SECTION_NOT_FOUND, ARTICLE_MEDIA_NOT_USABLE or a checklist error") },
+});
+openApiRegistry.registerPath({
+  method: "get",
+  path: "/api/articles/{id}/translations/{language}/share-text",
+  summary: "WhatsApp channel text with the UTM link, and the share card URLs",
+  tags: ["articles"],
+  request: { params: translationParams },
+  responses: { 200: json(envelope(z.object({ text: z.string(), link: z.string(), articleUrl: z.string(), cards: z.object({ landscape: z.string(), portrait: z.string() }) })), "Ready to copy"), ...liveErrors },
+});
+openApiRegistry.registerPath({
+  method: "put",
+  path: "/api/articles/{id}/translations/{language}/card-line",
+  summary: "The line on the share card (empty = first point, else headline)",
+  tags: ["articles"],
+  request: { params: translationParams, body: jsonBody(cardLineRequestSchema) },
+  responses: { 200: json(envelope(z.object({ cardLine: z.string().nullable() })), "Saved"), ...liveErrors },
+});
+openApiRegistry.registerPath({
+  method: "get",
+  path: "/api/articles/section-options",
+  summary: "Live sections for article forms",
+  tags: ["articles"],
+  responses: { 200: json(envelope(z.array(z.object({ id: z.uuid(), nameAr: z.string(), nameEn: z.string() }))), "Sections in menu order"), ...common },
 });

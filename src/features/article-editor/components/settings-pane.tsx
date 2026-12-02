@@ -21,7 +21,7 @@ interface SettingsPaneProps extends EditorSlots {
 }
 
 /** The settings panel of collapsible cards (A-ART-12). Shared fields save at once (spec 03 §2.4). */
-export function SettingsPane({ article, language, showOriginal, onToggleOriginal, checks, readOnly, onJump, renderMediaPicker }: SettingsPaneProps) {
+export function SettingsPane({ article, language, showOriginal, onToggleOriginal, checks, readOnly, onJump, renderMediaPicker, renderTagPicker }: SettingsPaneProps) {
   const { t } = useTranslation();
   const update = useUpdateSettings(article.id);
   const disabled = readOnly || update.isPending || (article.isLive && !article.can.publish);
@@ -29,7 +29,7 @@ export function SettingsPane({ article, language, showOriginal, onToggleOriginal
     <div className="flex flex-col gap-4">
       <ReadyCard requirements={checks.requirements} onJump={onJump} />
       {article.isLive && !article.can.publish ? <p className="text-sm text-muted-foreground">{t("editor.hints.liveSettings")}</p> : null}
-      <ClassificationCard article={article} disabled={disabled} onSave={(input) => update.mutate(input)} />
+      <ClassificationCard article={article} disabled={disabled} onSave={(input) => update.mutate(input)} renderTagPicker={renderTagPicker} />
       <FeaturedImageCard
         imageId={article.featuredImageId}
         disabled={disabled}

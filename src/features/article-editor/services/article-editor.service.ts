@@ -151,4 +151,16 @@ export const articleEditorService = {
     const response = await httpClient.put<ApiResponse<ChecklistQuestionDto[]>>(API_ENDPOINTS.articles.checklistQuestions, { questions });
     return response.data.data;
   },
+
+  async shareText(id: string, language: ArticleLanguage): Promise<ShareText> {
+    const response = await httpClient.get<ApiResponse<ShareText>>(API_ENDPOINTS.articles.shareText(id, language));
+    return response.data.data;
+  },
+
+  async setCardLine(id: string, language: ArticleLanguage, line: string | null): Promise<{ cardLine: string | null }> {
+    const response = await httpClient.put<ApiResponse<{ cardLine: string | null }>>(API_ENDPOINTS.articles.cardLine(id, language), { line });
+    return response.data.data;
+  },
 };
+
+export type ShareText = { text: string; link: string; articleUrl: string; cards: { landscape: string; portrait: string } };

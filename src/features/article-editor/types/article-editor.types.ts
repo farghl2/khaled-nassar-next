@@ -32,7 +32,11 @@ export type SaveState = "saved" | "saving" | "offline" | "conflict" | "error";
 /** Slots the page fills with other features (features never import each other, ADR 011). */
 export interface EditorSlots {
   renderMediaPicker: (props: { open: boolean; onOpenChange: (open: boolean) => void; onSelect: (item: { id: string }) => void }) => React.ReactNode;
+  /** Spec 04's TagPicker, passed in by the page. */
+  renderTagPicker?: (props: { value: EditorTag[]; onChange: (tags: EditorTag[]) => void; disabled: boolean }) => React.ReactNode;
 }
+
+export type EditorTag = { id: string; nameAr: string; nameEn: string; kind: "person" | "organisation" | "place" | "topic" };
 
 /** Codes the server sends (spec 03 §3.6, §3.8); each has a locale key. */
 export type RequirementCode = "HEADLINE" | "WHAT_HAPPENED" | "SECTION" | "TYPE" | "FEATURED_IMAGE" | "SLUG" | "SOURCES" | "SPONSOR" | "MEDIA_READY";

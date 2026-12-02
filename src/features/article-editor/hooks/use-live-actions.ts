@@ -75,3 +75,15 @@ export function useReplaceChecklist() {
     onSuccess: (questions) => queryClient.setQueryData(queryKeys.articles.checklistQuestions(), questions),
   });
 }
+
+export function useShareText(id: string, language: ArticleLanguage) {
+  return useQuery({ queryKey: queryKeys.articles.shareText(id, language), queryFn: () => articleEditorService.shareText(id, language) });
+}
+
+export function useSetCardLine(id: string, language: ArticleLanguage) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (line: string | null) => articleEditorService.setCardLine(id, language, line),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.articles.shareText(id, language) }),
+  });
+}

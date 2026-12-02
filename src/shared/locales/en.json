@@ -1047,5 +1047,45 @@
     "add": "Add question",
     "save": "Save the checklist",
     "saved": "Checklist saved"
+  },
+  "distribution": {
+    "title": "Distribute",
+    "open": "Open the article",
+    "cards": "Share cards",
+    "portrait": "Portrait card for Snapchat and Status",
+    "landscape": "Landscape card for links",
+    "download": {
+      "portrait": "Download 9:16 card",
+      "landscape": "Download landscape card"
+    },
+    "cardLine": "Line on the card",
+    "cardLineHint": "Empty: the first “What happened” point",
+    "updateCards": "Update cards",
+    "whatsapp": "WhatsApp channel text",
+    "copy": "Copy",
+    "copied": "Copied",
+    "copyFailed": "Couldn't copy. Select the text and copy it.",
+    "notPublished": "Publish the article first; cards and text are made from the published version."
+  },
+  "quickPublish": {
+    "title": "Breaking",
+    "breaking": "Breaking",
+    "underAMinute": "Under a minute from here to live",
+    "twoLines": "Two lines",
+    "photo": "Photo",
+    "camera": "Camera",
+    "gallery": "Gallery",
+    "credit": "Credit: your name",
+    "slugHint": "Lowercase Latin letters and hyphens.",
+    "ready": "Ready",
+    "required": "Headline and slug required",
+    "publish": "Publish breaking",
+    "waiting": "Waiting to send: it goes out once the connection is back.",
+    "failed": "Couldn't publish. Check the fields and try again.",
+    "live": "Breaking is live",
+    "downloadCard": "Download card",
+    "copyWhatsapp": "Copy WhatsApp text",
+    "addDetails": "Add details in the editor",
+    "another": "Another breaking item"
   }
 }

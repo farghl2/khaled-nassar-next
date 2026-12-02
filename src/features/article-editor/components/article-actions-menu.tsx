@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Archive, ArchiveRestore, Copy, EyeOff, History, MoreHorizontal } from "lucide-react";
+import { Archive, ArchiveRestore, Copy, EyeOff, History, MoreHorizontal, Share2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/shared/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/shared/components/ui/dropdown-menu";
@@ -31,6 +31,11 @@ export function ArticleActionsMenu({ article, translation }: { article: ArticleE
           <DropdownMenuItem asChild className={item}>
             <Link href={`/dashboard/articles/${article.id}/${translation.language}/versions`}><History className="size-4" aria-hidden />{t("editor.actions.versions")}</Link>
           </DropdownMenuItem>
+          {translation.status === "published" ? (
+            <DropdownMenuItem asChild className={item}>
+              <Link href={`/dashboard/articles/${article.id}/${translation.language}/distribute`}><Share2 className="size-4" aria-hidden />{t("distribution.title")}</Link>
+            </DropdownMenuItem>
+          ) : null}
           <DropdownMenuItem className={item} onSelect={() => duplicate.mutate(undefined, { onSuccess: (view) => router.push(`/dashboard/articles/${view.id}/${view.originalLanguage}`) })}>
             <Copy className="size-4" aria-hidden />{t("editor.actions.duplicate")}
           </DropdownMenuItem>

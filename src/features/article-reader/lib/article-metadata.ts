@@ -14,7 +14,8 @@ export function articleMetadata(view: PublishedArticleView): Metadata {
   const languages: Record<string, string> = { [LOCALE[language]]: path };
   if (view.otherLanguage) languages[LOCALE[view.otherLanguage.language]] = `/${view.otherLanguage.language}/articles/${view.slug}`;
   if (view.otherLanguage || language === "ar") languages["x-default"] = `/ar/articles/${view.slug}`;
-  const image = view.featuredImage ? [{ url: view.featuredImage.url, width: view.featuredImage.width, height: view.featuredImage.height }] : undefined;
+  // The landscape share card (A-ART-08) is the link preview; the version in the URL busts caches on change.
+  const image = [{ url: `${path}/card/landscape?v=${encodeURIComponent(view.updatedAt ?? view.publishedAt)}`, width: 1200, height: 630 }];
   return {
     title: view.metaTitle,
     description: view.metaDescription,
@@ -27,8 +28,8 @@ export function articleMetadata(view: PublishedArticleView): Metadata {
       locale: LOCALE[language].replace("-", "_"),
       publishedTime: view.publishedAt,
       modifiedTime: view.updatedAt ?? view.publishedAt,
-      ...(image ? { images: image } : {}),
+      images: image,
     },
-    twitter: { card: image ? "summary_large_image" : "summary", title: view.metaTitle, description: view.metaDescription },
+    twitter: { card: "summary_large_image", title: view.metaTitle, description: view.metaDescription, images: image.map((item) => item.url) },
   };
 }

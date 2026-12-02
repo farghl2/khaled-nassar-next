@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { Send } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
@@ -27,6 +28,8 @@ interface PublishButtonProps {
 export function PublishButton({ article, translation, missing, beforePublish, onMissing }: PublishButtonProps) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
+  const router = useRouter();
+  const distribute = () => router.push(`/dashboard/articles/${article.id}/${translation.language}/distribute`);
   const publish = usePublish(article.id, translation.language);
   const republish = useRepublish(article.id, translation.language);
   const schedule = useSchedule(article.id, translation.language);
@@ -65,7 +68,7 @@ export function PublishButton({ article, translation, missing, beforePublish, on
           onConfirm={(checklist, risky, publishAt) =>
             publishAt
               ? schedule.mutate({ checklist, confirmRisky: risky, publishAt }, { onSuccess: () => (setOpen(false), toast.success(t("publishing.schedule.done"))) })
-              : mutation.mutate({ checklist, confirmRisky: risky }, { onSuccess: () => (setOpen(false), toast.success(t("publishing.published"))) })
+              : mutation.mutate({ checklist, confirmRisky: risky }, { onSuccess: () => (setOpen(false), toast.success(t("publishing.published")), distribute()) })
           }
         />
       )}

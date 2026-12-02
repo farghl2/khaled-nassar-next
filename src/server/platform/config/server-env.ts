@@ -21,6 +21,8 @@ const serverEnvSchema = z.object({
    * right after the response (Vercel, no worker); "pg-boss" queues them for the worker (VPS).
    */
   JOB_RUNNER: z.enum(["after-response", "pg-boss"]).default("after-response"),
+  /** IndexNow key (T-AI-05): submissions are skipped while it is unset. Served at /indexnow-key.txt. */
+  INDEXNOW_KEY: z.string().regex(/^[A-Za-z0-9-]{8,128}$/).optional(),
   /** Bearer token Vercel Cron sends to /api/cron/nightly. */
   CRON_SECRET: z.string().optional(),
 });
@@ -52,6 +54,7 @@ export function serverEnv(): ServerEnv {
     NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL || undefined,
     JOB_RUNNER: process.env.JOB_RUNNER || undefined,
     CRON_SECRET: process.env.CRON_SECRET,
+    INDEXNOW_KEY: process.env.INDEXNOW_KEY || undefined,
   });
   return cached;
 }

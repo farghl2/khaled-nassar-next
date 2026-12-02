@@ -144,6 +144,13 @@ import { ScheduleTranslation } from "@/server/modules/articles/application/sched
 import { SubmitForReview } from "@/server/modules/articles/application/submit-for-review.use-case";
 import { WithdrawFromReview } from "@/server/modules/articles/application/withdraw-from-review.use-case";
 import { NodePreviewTokens } from "@/server/modules/articles/infrastructure/node-preview-tokens";
+import { FetchIndexNowClient } from "@/server/modules/articles/infrastructure/fetch-index-now-client";
+import { SharpShareCardRenderer } from "@/server/modules/articles/infrastructure/sharp-share-card-renderer";
+import { GetShareText } from "@/server/modules/articles/application/get-share-text.use-case";
+import { QuickPublish } from "@/server/modules/articles/application/quick-publish.use-case";
+import { RenderShareCard } from "@/server/modules/articles/application/render-share-card.use-case";
+import { SetCardLine } from "@/server/modules/articles/application/set-card-line.use-case";
+import { ListSectionOptions } from "@/server/modules/articles/application/list-section-options.use-case";
 import { PrismaPreviewLinkRepository } from "@/server/modules/articles/infrastructure/prisma-preview-link-repository";
 import { ListRelatedArticles } from "@/server/modules/articles/application/list-related-articles.use-case";
 import { ArchiveArticle } from "@/server/modules/articles/application/archive-article.use-case";
@@ -166,6 +173,7 @@ import { GetMediaSummaries } from "@/server/modules/media";
 import {
   NoArticleViews,
   NoBreakingAnnouncements,
+  NoIndexNow,
   type ArticleRedirects,
   type MediaSummaries,
   type StaffNames,
@@ -280,7 +288,12 @@ const articleRedirects = (): ArticleRedirects => ({
   isReserved: (slug, currentSlug) => isSlugReserved().execute({ kind: "articles", slug, ...(currentSlug ? { currentSlug } : {}) }),
 });
 const publishGate = () => new PublishGate(articleEditor(), checklistRepo());
-const afterPublicChange = () => new AfterPublicChange(articleRepo(), articleRefresh, clock);
+const indexNow = () => {
+  const key = serverEnv().INDEXNOW_KEY;
+  return key ? new FetchIndexNowClient(key, serverEnv().NEXT_PUBLIC_SITE_URL) : new NoIndexNow();
+};
+const afterPublicChange = () => new AfterPublicChange(articleRepo(), articleRefresh, clock, indexNow(), serverEnv().NEXT_PUBLIC_SITE_URL);
+const cardRenderer = new SharpShareCardRenderer();
 const previewLinkRepo = () => new PrismaPreviewLinkRepository(database());
 const previewTokens = new NodePreviewTokens();
 const readableArticle = () => new ReadableArticle(correctionRepo(), articleTaxonomy(), articleMediaSummaries(), staffNames());
@@ -452,6 +465,12 @@ export const useCases = {
   listPreviewLinks: (): ListPreviewLinks => new ListPreviewLinks(articleRepo(), previewLinkRepo(), clock),
   revokePreviewLink: (): RevokePreviewLink => new RevokePreviewLink(articleRepo(), previewLinkRepo()),
   getPreview: (): GetPreview => new GetPreview(articleRepo(), previewLinkRepo(), previewTokens, readableArticle(), clock),
+  quickPublish: (): QuickPublish =>
+    new QuickPublish(articleRepo(), revisionRepo(), articleTaxonomy(), articleMedia(), articleSlugs(), articleRedirects(), publishGate(), articleEditor(), afterPublicChange(), new NoBreakingAnnouncements(), audit(), txRunner(), ids, clock),
+  listSectionOptions: (): ListSectionOptions => new ListSectionOptions(articleTaxonomy()),
+  getShareText: (): GetShareText => new GetShareText(articleRepo(), revisionRepo(), serverEnv().NEXT_PUBLIC_SITE_URL),
+  setCardLine: (): SetCardLine => new SetCardLine(articleRepo(), afterPublicChange(), clock),
+  renderShareCard: (): RenderShareCard => new RenderShareCard(articleRepo(), revisionRepo(), staffNames(), cardRenderer, serverEnv().NEXT_PUBLIC_SITE_URL),
   replaceChecklistQuestions: (): ReplaceChecklistQuestions => new ReplaceChecklistQuestions(checklistRepo(), audit(), txRunner()),
   resolveArticlePath: (): ResolveArticlePath => new ResolveArticlePath(articleRepo(), articleRedirects()),
 };
@@ -479,3 +498,6 @@ export const cronSecret = (): string | undefined => serverEnv().CRON_SECRET;
 
 /** Every module's routes use this to find the signed-in staff member. */
 export const actorResolver = (): ActorResolver => new CookieActorResolver(useCases.getCurrentActor);
+
+export const siteUrl = (): string => serverEnv().NEXT_PUBLIC_SITE_URL;
+export const indexNowKey = (): string | undefined => serverEnv().INDEXNOW_KEY;

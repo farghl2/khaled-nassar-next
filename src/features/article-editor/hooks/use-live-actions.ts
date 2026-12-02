@@ -2,7 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "@/shared/api/query-keys";
-import type { PublishChangesRequest, PublishRequest } from "@/shared/contracts/public-articles.contract";
+import type { ChecklistQuestionDto, PublishChangesRequest, PublishRequest } from "@/shared/contracts/public-articles.contract";
 import { articleEditorService } from "../services/article-editor.service";
 import type { ArticleEditorView, ArticleLanguage } from "../types/article-editor.types";
 
@@ -50,3 +50,28 @@ export function useChangePublishedSlug(id: string) {
 }
 
 export const useAddTranslation = (id: string) => useViewMutation(id, (language: ArticleLanguage) => articleEditorService.addTranslation(id, language));
+
+export const useReviewAction = (id: string, language: ArticleLanguage) =>
+  useViewMutation(id, (action: "submit" | "withdraw" | "cancel-schedule") => articleEditorService.reviewAction(id, language, action));
+
+export const useReject = (id: string, language: ArticleLanguage) => useViewMutation(id, (reason: string) => articleEditorService.reject(id, language, reason));
+
+export const useSchedule = (id: string, language: ArticleLanguage) =>
+  useViewMutation(id, (input: PublishRequest & { publishAt: string }) => articleEditorService.schedule(id, language, input));
+
+export function usePreviewLinks(id: string, language: ArticleLanguage) {
+  const queryClient = useQueryClient();
+  const key = queryKeys.articles.previewLinks(id, language);
+  const list = useQuery({ queryKey: key, queryFn: () => articleEditorService.listPreviewLinks(id, language) });
+  const create = useMutation({ mutationFn: () => articleEditorService.createPreviewLink(id, language), onSuccess: () => queryClient.invalidateQueries({ queryKey: key }) });
+  const revoke = useMutation({ mutationFn: (linkId: string) => articleEditorService.revokePreviewLink(id, language, linkId), onSuccess: () => queryClient.invalidateQueries({ queryKey: key }) });
+  return { list, create, revoke };
+}
+
+export function useReplaceChecklist() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (questions: ChecklistQuestionDto[]) => articleEditorService.replaceChecklist(questions),
+    onSuccess: (questions) => queryClient.setQueryData(queryKeys.articles.checklistQuestions(), questions),
+  });
+}

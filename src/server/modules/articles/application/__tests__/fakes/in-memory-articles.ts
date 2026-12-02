@@ -39,6 +39,10 @@ export class InMemoryArticleRepository implements ArticleRepository {
     const found = [...this.rows.values()].find((article) => article.props.clientRequestId === clientRequestId);
     return found ? clone(found) : null;
   }
+  async findByTranslationId(translationId: string) {
+    const found = [...this.rows.values()].find((article) => article.translations.some((t) => t.props.id === translationId));
+    return found ? clone(found) : null;
+  }
   async save(article: Article) {
     this.rows.set(article.id, clone(article));
   }
@@ -228,5 +232,28 @@ export class InMemoryChecklistQuestionRepository implements ChecklistQuestionRep
     const keep = new Set(questions.map((question) => question.id));
     const inactive = this.rows.filter((row) => !keep.has(row.id)).map((row) => ({ ...row, isActive: false }));
     this.rows = [...questions.map((question) => ({ ...question })), ...inactive];
+  }
+}
+
+export class InMemoryPreviewLinkRepository {
+  rows: import("../../../domain/article-repository").PreviewLink[] = [];
+  async add(link: import("../../../domain/article-repository").PreviewLink) {
+    this.rows.push({ ...link });
+  }
+  async findByTokenHash(tokenHash: string) {
+    return this.rows.find((row) => row.tokenHash === tokenHash) ?? null;
+  }
+  async listActive(translationId: string, now: Date) {
+    return this.rows.filter((row) => row.translationId === translationId && row.expiresAt > now);
+  }
+  async delete(id: string, translationId: string) {
+    const before = this.rows.length;
+    this.rows = this.rows.filter((row) => !(row.id === id && row.translationId === translationId));
+    return this.rows.length < before;
+  }
+  async deleteExpiredBefore(cutoff: Date) {
+    const before = this.rows.length;
+    this.rows = this.rows.filter((row) => row.expiresAt >= cutoff);
+    return before - this.rows.length;
   }
 }

@@ -36,3 +36,15 @@ export {
   createUnpublishHandler,
 } from "./http/article-versions.routes";
 export { ListRelatedArticles } from "./application/list-related-articles.use-case";
+export {
+  createCancelScheduleHandler,
+  createPreviewLinkHandlers,
+  createRejectHandler,
+  createReplaceChecklistHandler,
+  createRevokePreviewLinkHandler,
+  createScheduleHandler,
+  createSubmitHandler,
+  createWithdrawHandler,
+} from "./http/article-review.routes";
+export { GetPreview } from "./application/get-preview.use-case";
+export { PublishDueArticles } from "./application/publish-due-articles.use-case";

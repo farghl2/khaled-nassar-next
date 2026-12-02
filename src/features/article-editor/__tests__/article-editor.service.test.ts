@@ -127,4 +127,33 @@ describe("Service Unit Test: articleEditorService", () => {
     await articleEditorService.addTranslation("a-1", "en");
     expect(httpClient.post).toHaveBeenCalledWith(API_ENDPOINTS.articles.translations("a-1"), { language: "en" });
   });
+
+  it("review actions, reject and schedule POST to their routes", async () => {
+    vi.mocked(httpClient.post).mockResolvedValue(ok({ id: "a-1" }));
+    await articleEditorService.reviewAction("a-1", "ar", "submit");
+    expect(httpClient.post).toHaveBeenLastCalledWith(API_ENDPOINTS.articles.action("a-1", "ar", "submit"), {});
+    await articleEditorService.reject("a-1", "ar", "Needs a source");
+    expect(httpClient.post).toHaveBeenLastCalledWith(API_ENDPOINTS.articles.action("a-1", "ar", "reject"), { reason: "Needs a source" });
+    const input = { publishAt: "2026-12-03T12:00:00+03:00", checklist: [] };
+    await articleEditorService.schedule("a-1", "ar", input);
+    expect(httpClient.post).toHaveBeenLastCalledWith(API_ENDPOINTS.articles.action("a-1", "ar", "schedule"), input);
+  });
+
+  it("preview links: create POSTs, list GETs, revoke DELETEs", async () => {
+    vi.mocked(httpClient.post).mockResolvedValueOnce(ok({ id: "l-1", url: "u" }));
+    expect(await articleEditorService.createPreviewLink("a-1", "ar")).toEqual({ id: "l-1", url: "u" });
+    expect(httpClient.post).toHaveBeenCalledWith(API_ENDPOINTS.articles.previewLinks("a-1", "ar"));
+    vi.mocked(httpClient.get).mockResolvedValueOnce(ok([]));
+    await articleEditorService.listPreviewLinks("a-1", "ar");
+    expect(httpClient.get).toHaveBeenCalledWith(API_ENDPOINTS.articles.previewLinks("a-1", "ar"));
+    vi.mocked(httpClient.delete).mockResolvedValueOnce({ data: undefined });
+    await articleEditorService.revokePreviewLink("a-1", "ar", "l-1");
+    expect(httpClient.delete).toHaveBeenCalledWith(API_ENDPOINTS.articles.previewLink("a-1", "ar", "l-1"));
+  });
+
+  it("replaceChecklist PUTs the questions", async () => {
+    vi.mocked(httpClient.put).mockResolvedValueOnce(ok([{ id: "q-1" }]));
+    await articleEditorService.replaceChecklist([]);
+    expect(httpClient.put).toHaveBeenCalledWith(API_ENDPOINTS.articles.checklistQuestions, { questions: [] });
+  });
 });

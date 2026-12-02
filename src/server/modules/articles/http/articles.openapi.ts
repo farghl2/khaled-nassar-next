@@ -27,6 +27,7 @@ import {
   rewordCorrectionRequestSchema,
   unpublishRequestSchema,
 } from "@/shared/contracts/public-articles.contract";
+import { rejectRequestSchema, replaceChecklistRequestSchema, scheduleRequestSchema } from "./article-review.routes";
 
 const error = (description: string) => ({ description });
 const json = <T extends z.ZodType>(schema: T, description: string) => ({ description, content: { "application/json": { schema } } });
@@ -269,4 +270,55 @@ openApiRegistry.registerPath({
   tags: ["articles"],
   request: { params: idParams, body: jsonBody(z.object({ language: articleLanguageSchema })) },
   responses: { 201: editorView, ...liveErrors, 409: error("ARTICLE_TRANSLATION_EXISTS or ARTICLE_ARCHIVED") },
+});
+
+for (const [action, summary, body] of [
+  ["submit", "Submit for review (people without publish)", null],
+  ["withdraw", "Take a submission back to draft", null],
+  ["reject", "Reject a submission with a reason", rejectRequestSchema],
+  ["schedule", "Schedule publishing (checklist answered now, text frozen)", scheduleRequestSchema],
+  ["cancel-schedule", "Cancel a scheduled publish", null],
+] as const) {
+  openApiRegistry.registerPath({
+    method: "post",
+    path: `/api/articles/{id}/translations/{language}/${action}`,
+    summary,
+    tags: ["articles"],
+    request: { params: translationParams, ...(body ? { body: jsonBody(body) } : {}) },
+    responses: { 200: editorView, ...liveErrors, 422: error("VALIDATION_FAILED, ARTICLE_REASON_REQUIRED, ARTICLE_SCHEDULE_TIME_INVALID, requirements or checklist errors") },
+  });
+}
+
+const previewLinkSchema = z.object({ id: z.uuid(), expiresAt: z.iso.datetime(), createdAt: z.iso.datetime() });
+openApiRegistry.registerPath({
+  method: "post",
+  path: "/api/articles/{id}/translations/{language}/preview-links",
+  summary: "Create a 24-hour secret preview link (the URL is shown once)",
+  tags: ["articles"],
+  request: { params: translationParams },
+  responses: { 201: json(envelope(z.object({ id: z.uuid(), url: z.string(), expiresAt: z.iso.datetime() })), "The link"), ...liveErrors },
+});
+openApiRegistry.registerPath({
+  method: "get",
+  path: "/api/articles/{id}/translations/{language}/preview-links",
+  summary: "Active preview links",
+  tags: ["articles"],
+  request: { params: translationParams },
+  responses: { 200: json(envelope(z.array(previewLinkSchema)), "Links without their tokens"), ...liveErrors },
+});
+openApiRegistry.registerPath({
+  method: "delete",
+  path: "/api/articles/{id}/translations/{language}/preview-links/{linkId}",
+  summary: "Stop a preview link",
+  tags: ["articles"],
+  request: { params: translationParams.extend({ linkId: z.uuid() }) },
+  responses: { 204: error("Revoked"), ...liveErrors },
+});
+openApiRegistry.registerPath({
+  method: "put",
+  path: "/api/articles/checklist-questions",
+  summary: "Replace the pre-publish checklist (owner only); questions left out become inactive",
+  tags: ["articles"],
+  request: { body: jsonBody(replaceChecklistRequestSchema) },
+  responses: { 200: json(envelope(z.array(checklistQuestionSchema)), "The questions"), ...common, 422: error("VALIDATION_FAILED") },
 });

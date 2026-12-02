@@ -86,3 +86,9 @@ export interface BreakingAnnouncements {
 export class NoBreakingAnnouncements implements BreakingAnnouncements {
   async published(): Promise<void> {}
 }
+
+/** Secret tokens for preview links: random, and hashed (SHA-256) for storage. */
+export interface PreviewTokens {
+  random(): string;
+  hash(token: string): string;
+}

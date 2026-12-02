@@ -1,7 +1,7 @@
 import { API_ENDPOINTS } from "@/shared/api/endpoints";
 import { httpClient } from "@/shared/api/http-client";
 import type { ApiResponse } from "@/shared/contracts/api-envelope";
-import type { ChecklistQuestionDto, CorrectionDto, PublishChangesRequest, PublishRequest, RevisionDto } from "@/shared/contracts/public-articles.contract";
+import type { ChecklistQuestionDto, CorrectionDto,  PublishChangesRequest, PublishRequest, RevisionDto } from "@/shared/contracts/public-articles.contract";
 import type {
   ArticleEditorView,
   ArticleLanguage,
@@ -115,6 +115,40 @@ export const articleEditorService = {
 
   async addTranslation(id: string, language: ArticleLanguage): Promise<ArticleEditorView> {
     const response = await httpClient.post<ApiResponse<ArticleEditorView>>(API_ENDPOINTS.articles.translations(id), { language });
+    return response.data.data;
+  },
+
+  async reviewAction(id: string, language: ArticleLanguage, action: "submit" | "withdraw" | "cancel-schedule"): Promise<ArticleEditorView> {
+    const response = await httpClient.post<ApiResponse<ArticleEditorView>>(API_ENDPOINTS.articles.action(id, language, action), {});
+    return response.data.data;
+  },
+
+  async reject(id: string, language: ArticleLanguage, reason: string): Promise<ArticleEditorView> {
+    const response = await httpClient.post<ApiResponse<ArticleEditorView>>(API_ENDPOINTS.articles.action(id, language, "reject"), { reason });
+    return response.data.data;
+  },
+
+  async schedule(id: string, language: ArticleLanguage, input: PublishRequest & { publishAt: string }): Promise<ArticleEditorView> {
+    const response = await httpClient.post<ApiResponse<ArticleEditorView>>(API_ENDPOINTS.articles.action(id, language, "schedule"), input);
+    return response.data.data;
+  },
+
+  async createPreviewLink(id: string, language: ArticleLanguage): Promise<{ id: string; url: string; expiresAt: string }> {
+    const response = await httpClient.post<ApiResponse<{ id: string; url: string; expiresAt: string }>>(API_ENDPOINTS.articles.previewLinks(id, language));
+    return response.data.data;
+  },
+
+  async listPreviewLinks(id: string, language: ArticleLanguage): Promise<{ id: string; expiresAt: string; createdAt: string }[]> {
+    const response = await httpClient.get<ApiResponse<{ id: string; expiresAt: string; createdAt: string }[]>>(API_ENDPOINTS.articles.previewLinks(id, language));
+    return response.data.data;
+  },
+
+  async revokePreviewLink(id: string, language: ArticleLanguage, linkId: string): Promise<void> {
+    await httpClient.delete(API_ENDPOINTS.articles.previewLink(id, language, linkId));
+  },
+
+  async replaceChecklist(questions: ChecklistQuestionDto[]): Promise<ChecklistQuestionDto[]> {
+    const response = await httpClient.put<ApiResponse<ChecklistQuestionDto[]>>(API_ENDPOINTS.articles.checklistQuestions, { questions });
     return response.data.data;
   },
 };

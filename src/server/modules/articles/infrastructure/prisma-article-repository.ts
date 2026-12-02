@@ -37,6 +37,11 @@ export class PrismaArticleRepository implements ArticleRepository {
     return row ? toArticle(row) : null;
   }
 
+  async findByTranslationId(translationId: string): Promise<Article | null> {
+    const row = await this.db.article.findFirst({ where: { translations: { some: { id: translationId } } }, include: ARTICLE_INCLUDE });
+    return row ? toArticle(row) : null;
+  }
+
   async slugExists(slug: string, excludeArticleId?: string): Promise<boolean> {
     const count = await this.db.article.count({ where: { slug, ...(excludeArticleId ? { id: { not: excludeArticleId } } : {}) } });
     return count > 0;

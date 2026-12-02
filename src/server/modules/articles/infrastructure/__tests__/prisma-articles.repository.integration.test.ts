@@ -6,6 +6,7 @@ import { UuidV7Generator } from "@/server/platform/ids/uuid-v7-generator";
 import { Article } from "../../domain/article";
 import { applyPatch, EMPTY_COPY } from "../../domain/working-copy";
 import { PrismaArticleRepository } from "../prisma-article-repository";
+import { PrismaPreviewLinkRepository } from "../prisma-preview-link-repository";
 import { PrismaChecklistQuestionRepository, PrismaCorrectionRepository, PrismaRevisionRepository } from "../prisma-revision-repositories";
 
 describe("articles repositories (PostgreSQL)", () => {
@@ -268,5 +269,22 @@ describe("articles repositories (PostgreSQL)", () => {
     expect(ours[0]?.translation.props.copy.title).toBe("not published yet");
     expect((await articles.listPublished({ language: "en", sectionId: sectionA, page: 1, pageSize: 50 })).items.some((row) => row.article.id === newer.id)).toBe(false);
     expect((await articles.listPublished({ language: "ar", types: ["opinion"], tagId: tagA, page: 1, pageSize: 50 })).items.some((row) => row.article.id === newer.id)).toBe(false);
+  });
+
+  it("stores preview links by token hash, lists active ones, revokes and cleans expired ones", async () => {
+    const article = newArticle(`Preview ${run}`);
+    await articles.save(article);
+    const translationId = article.translation("ar").props.id;
+    const links = new PrismaPreviewLinkRepository(prisma);
+    const live = { id: ids.newId(), translationId, tokenHash: `hash-live-${run}`, expiresAt: new Date(now.getTime() + 3_600_000), createdBy: userId, createdAt: now };
+    const old = { id: ids.newId(), translationId, tokenHash: `hash-old-${run}`, expiresAt: new Date(now.getTime() - 9 * 86_400_000), createdBy: userId, createdAt: now };
+    await links.add(live);
+    await links.add(old);
+    expect((await links.findByTokenHash(`hash-live-${run}`))?.id).toBe(live.id);
+    expect((await links.listActive(translationId, now)).map((l) => l.id)).toEqual([live.id]);
+    expect((await articles.findByTranslationId(translationId))?.id).toBe(article.id);
+    expect(await links.deleteExpiredBefore(new Date(now.getTime() - 7 * 86_400_000))).toBeGreaterThanOrEqual(1);
+    expect(await links.delete(live.id, translationId)).toBe(true);
+    expect(await links.delete(live.id, translationId)).toBe(false);
   });
 });

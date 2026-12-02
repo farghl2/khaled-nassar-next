@@ -131,6 +131,20 @@ import { ListPublishedArticles } from "@/server/modules/articles/application/lis
 import { PublishTranslation } from "@/server/modules/articles/application/publish-translation.use-case";
 import { AfterPublicChange } from "@/server/modules/articles/application/after-public-change";
 import { AddTranslation } from "@/server/modules/articles/application/add-translation.use-case";
+import { CancelSchedule } from "@/server/modules/articles/application/cancel-schedule.use-case";
+import { CreatePreviewLink } from "@/server/modules/articles/application/create-preview-link.use-case";
+import { GetPreview } from "@/server/modules/articles/application/get-preview.use-case";
+import { ListPreviewLinks } from "@/server/modules/articles/application/list-preview-links.use-case";
+import { PublishDueArticles } from "@/server/modules/articles/application/publish-due-articles.use-case";
+import { ReadableArticle } from "@/server/modules/articles/application/readable-article";
+import { RejectTranslation } from "@/server/modules/articles/application/reject-translation.use-case";
+import { ReplaceChecklistQuestions } from "@/server/modules/articles/application/replace-checklist-questions.use-case";
+import { RevokePreviewLink } from "@/server/modules/articles/application/revoke-preview-link.use-case";
+import { ScheduleTranslation } from "@/server/modules/articles/application/schedule-translation.use-case";
+import { SubmitForReview } from "@/server/modules/articles/application/submit-for-review.use-case";
+import { WithdrawFromReview } from "@/server/modules/articles/application/withdraw-from-review.use-case";
+import { NodePreviewTokens } from "@/server/modules/articles/infrastructure/node-preview-tokens";
+import { PrismaPreviewLinkRepository } from "@/server/modules/articles/infrastructure/prisma-preview-link-repository";
 import { ListRelatedArticles } from "@/server/modules/articles/application/list-related-articles.use-case";
 import { ArchiveArticle } from "@/server/modules/articles/application/archive-article.use-case";
 import { DuplicateArticle } from "@/server/modules/articles/application/duplicate-article.use-case";
@@ -267,6 +281,10 @@ const articleRedirects = (): ArticleRedirects => ({
 });
 const publishGate = () => new PublishGate(articleEditor(), checklistRepo());
 const afterPublicChange = () => new AfterPublicChange(articleRepo(), articleRefresh, clock);
+const previewLinkRepo = () => new PrismaPreviewLinkRepository(database());
+const previewTokens = new NodePreviewTokens();
+const readableArticle = () => new ReadableArticle(correctionRepo(), articleTaxonomy(), articleMediaSummaries(), staffNames());
+const transitionDeps = () => ({ articles: articleRepo(), editor: articleEditor(), audit: audit(), clock });
 const staffNames = (): StaffNames => ({
   async names(userIds) {
     const result = new Map<string, string>();
@@ -422,8 +440,19 @@ export const useCases = {
   listRelatedArticles: (): ListRelatedArticles => new ListRelatedArticles(articleRepo(), new ListPublishedArticles(articleRepo(), articleMediaSummaries())),
   archiveArticle: (): ArchiveArticle => new ArchiveArticle(articleRepo(), articleEditor(), afterPublicChange(), audit(), txRunner(), clock),
   listPublishedArticles: (): ListPublishedArticles => new ListPublishedArticles(articleRepo(), articleMediaSummaries()),
-  getPublishedArticle: (): GetPublishedArticle =>
-    new GetPublishedArticle(articleRepo(), revisionRepo(), correctionRepo(), articleTaxonomy(), articleMediaSummaries(), staffNames()),
+  getPublishedArticle: (): GetPublishedArticle => new GetPublishedArticle(articleRepo(), revisionRepo(), readableArticle()),
+  submitForReview: (): SubmitForReview => new SubmitForReview(articleRepo(), revisionRepo(), articleEditor(), audit(), txRunner(), ids, clock),
+  withdrawFromReview: (): WithdrawFromReview => new WithdrawFromReview(transitionDeps()),
+  rejectTranslation: (): RejectTranslation => new RejectTranslation(transitionDeps()),
+  cancelSchedule: (): CancelSchedule => new CancelSchedule(transitionDeps()),
+  scheduleTranslation: (): ScheduleTranslation => new ScheduleTranslation(articleRepo(), revisionRepo(), publishGate(), articleEditor(), audit(), txRunner(), ids, clock),
+  publishDueArticles: (): PublishDueArticles => new PublishDueArticles(articleRepo(), afterPublicChange(), new NoBreakingAnnouncements(), audit(), txRunner(), clock),
+  createPreviewLink: (): CreatePreviewLink =>
+    new CreatePreviewLink(articleRepo(), previewLinkRepo(), previewTokens, audit(), ids, clock, serverEnv().NEXT_PUBLIC_SITE_URL),
+  listPreviewLinks: (): ListPreviewLinks => new ListPreviewLinks(articleRepo(), previewLinkRepo(), clock),
+  revokePreviewLink: (): RevokePreviewLink => new RevokePreviewLink(articleRepo(), previewLinkRepo()),
+  getPreview: (): GetPreview => new GetPreview(articleRepo(), previewLinkRepo(), previewTokens, readableArticle(), clock),
+  replaceChecklistQuestions: (): ReplaceChecklistQuestions => new ReplaceChecklistQuestions(checklistRepo(), audit(), txRunner()),
   resolveArticlePath: (): ResolveArticlePath => new ResolveArticlePath(articleRepo(), articleRedirects()),
 };
 
@@ -436,6 +465,14 @@ export const nightlyJobs = {
   cleanExpiredSessions: () => useCases.cleanExpiredSessions().execute(),
   cleanAbandonedUploads: () => new CleanAbandonedUploads(mediaUploadRepo(), fileStorage, clock).execute(),
   failStuckMedia: () => new FailStuckMedia(mediaRepo(), clock, INLINE_PROCESSING_TIMEOUT_MS).execute(),
+  // Spec 03 §2.3: the safety sweep; the external cron calls /api/cron/publish-due every minute.
+  publishDueArticles: () => useCases.publishDueArticles().execute(),
+  cleanPreviewLinks: () => previewLinkRepo().deleteExpiredBefore(new Date(clock.now().getTime() - 7 * 24 * 60 * 60 * 1000)),
+};
+
+/** GET /api/cron/publish-due, called every minute by an external cron (spec 03 §2.3). */
+export const publishDueJobs = {
+  publishDueArticles: () => useCases.publishDueArticles().execute(),
 };
 
 export const cronSecret = (): string | undefined => serverEnv().CRON_SECRET;

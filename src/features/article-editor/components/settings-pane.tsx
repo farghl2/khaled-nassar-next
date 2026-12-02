@@ -8,6 +8,7 @@ import { FeaturedImageCard } from "./featured-image-card";
 import { ReadinessCard } from "./readiness-card";
 import { ReadyCard } from "./ready-card";
 import { TranslationCard } from "./translation-card";
+import { PreviewCard } from "./preview-card";
 
 interface SettingsPaneProps extends EditorSlots {
   article: ArticleEditorView;
@@ -38,6 +39,7 @@ export function SettingsPane({ article, language, showOriginal, onToggleOriginal
       />
       <ReadinessCard readiness={checks.answerReadiness} />
       <TranslationCard article={article} language={language} showOriginal={showOriginal} onToggleOriginal={onToggleOriginal} />
+      {article.can.edit ? <PreviewCard id={article.id} language={language} /> : null}
     </div>
   );
 }

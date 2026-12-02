@@ -21,3 +21,20 @@ export async function resolveArticlePath(language: "ar" | "en", slug: string, no
   memory.set(key, { result, until: now + TTL_MS });
   return result;
 }
+
+const PUBLISH_DUE_EVERY_MS = 60_000;
+let lastPublishDue = 0;
+
+/**
+ * The backup for scheduled publishing (spec 03 §2.3 B): a public visit runs the publish-due job after
+ * the response, at most once a minute per server instance. The external cron stays the main trigger.
+ */
+export async function publishDueOnVisit(now = Date.now()): Promise<void> {
+  if (now - lastPublishDue < PUBLISH_DUE_EVERY_MS) return;
+  lastPublishDue = now;
+  try {
+    await useCases.publishDueArticles().execute();
+  } catch (error) {
+    console.error("Publish-due on visit failed", error);
+  }
+}

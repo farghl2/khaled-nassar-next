@@ -891,6 +891,14 @@
       "showOriginal": "Show the other language beside",
       "hideOriginal": "Hide the other language",
       "originalLabel": "Other language (read-only)"
+    },
+    "preview": {
+      "title": "Preview link",
+      "hint": "A secret link valid for 24 hours, to send to a reviewer.",
+      "create": "Create a preview link",
+      "copy": "Copy",
+      "until": "Valid until {{time}}",
+      "revoke": "Stop this link"
     }
   },
   "publishing": {
@@ -914,7 +922,7 @@
       "published": "Published. Changes you make now stay in this draft until you publish them.",
       "scheduled": "Scheduled.",
       "ready_for_review": "Waiting for review.",
-      "rejected": "Rejected.",
+      "rejected": "Rejected",
       "unpublished": "Unpublished: readers see “no longer available”.",
       "draft": "Draft"
     },
@@ -945,6 +953,25 @@
       "hint": "Its link will show “This article is no longer available”.",
       "alsoOther": "Also unpublish the other language",
       "done": "Unpublished"
+    },
+    "review": {
+      "submit": "Submit for review",
+      "withdraw": "Withdraw",
+      "reject": "Reject",
+      "rejectTitle": "Reject this article?",
+      "rejectHint": "Tell the writer what to change. They see this reason.",
+      "reason": "Reason",
+      "submitted": "Submitted · editors can see it now"
+    },
+    "schedule": {
+      "when": "When?",
+      "now": "Publish now",
+      "later": "Schedule",
+      "at": "Publish time (Kuwait time)",
+      "confirm": "Schedule",
+      "done": "Scheduled",
+      "cancel": "Cancel schedule",
+      "scheduledFor": "Scheduled for {{time}} (Kuwait time). Edits made now won't be published; schedule again to include them."
     }
   },
   "article": {
@@ -982,6 +1009,10 @@
       "text": "There is no article at this link. Try the latest articles.",
       "home": "Home",
       "latest": "Latest articles"
+    },
+    "preview": {
+      "ribbon": "Preview: readers can't see this yet",
+      "expired": "This preview link has expired."
     }
   },
   "versions": {
@@ -1001,5 +1032,20 @@
     "confirmRestore": "Bring this text back into the editor?",
     "compare": "Version {{a}} → version {{b}}",
     "legend": "Underlined: added. Struck through: removed."
+  },
+  "checklist": {
+    "title": "Pre-publish checklist",
+    "subtitle": "The questions asked before every publish. Old answers keep the wording they were given.",
+    "textAr": "Arabic wording",
+    "textEn": "English wording",
+    "risky": "Answer that needs a second confirmation",
+    "riskyYes": "Yes is risky",
+    "riskyNo": "No is risky",
+    "riskyNone": "Neither",
+    "breaking": "Also in the breaking list (3 questions)",
+    "active": "Asked",
+    "add": "Add question",
+    "save": "Save the checklist",
+    "saved": "Checklist saved"
   }
 }

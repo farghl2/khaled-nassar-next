@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Newspaper, Plus } from "lucide-react";
+import { ListChecks, Newspaper, Plus } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { NoAccessScreen, useCurrentActor } from "@/features/current-actor";
 import { ArticlesListView } from "@/features/articles-list";
@@ -25,11 +25,14 @@ export function DashboardArticlesPage() {
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">{t("articles.subtitle")}</p>
         </div>
-        {has("draft") ? (
-          <Button asChild className="min-h-11">
-            <Link href="/dashboard/articles/new"><Plus className="size-4" aria-hidden />{t("articles.actions.new")}</Link>
-          </Button>
-        ) : null}
+        <div className="flex flex-wrap gap-2">
+          {actor.isOwner ? (
+            <Button asChild variant="outline" className="min-h-11"><Link href="/dashboard/articles/checklist"><ListChecks className="size-4" aria-hidden />{t("checklist.title")}</Link></Button>
+          ) : null}
+          {has("draft") ? (
+            <Button asChild className="min-h-11"><Link href="/dashboard/articles/new"><Plus className="size-4" aria-hidden />{t("articles.actions.new")}</Link></Button>
+          ) : null}
+        </div>
       </header>
       <ArticlesListView canCreate={has("draft")} />
     </main>

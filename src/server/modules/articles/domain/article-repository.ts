@@ -41,6 +41,7 @@ export interface ArticleRepository {
   findById(id: string): Promise<Article | null>;
   findBySlug(slug: string): Promise<Article | null>;
   findByClientRequestId(clientRequestId: string): Promise<Article | null>;
+  findByTranslationId(translationId: string): Promise<Article | null>;
   /** Saves the article, its translations (with sources), tags and authors. */
   save(article: Article): Promise<void>;
   slugExists(slug: string, excludeArticleId?: string): Promise<boolean>;
@@ -77,4 +78,15 @@ export interface ChecklistQuestionRepository {
   list(): Promise<ChecklistQuestion[]>;
   /** Saves the given questions; questions not in the list become inactive (never deleted). */
   replace(questions: readonly ChecklistQuestion[]): Promise<void>;
+}
+
+/** A 24-hour secret preview link (A-ART-04). Only the token's hash is stored. */
+export type PreviewLink = { id: string; translationId: string; tokenHash: string; expiresAt: Date; createdBy: string; createdAt: Date };
+
+export interface PreviewLinkRepository {
+  add(link: PreviewLink): Promise<void>;
+  findByTokenHash(tokenHash: string): Promise<PreviewLink | null>;
+  listActive(translationId: string, now: Date): Promise<PreviewLink[]>;
+  delete(id: string, translationId: string): Promise<boolean>;
+  deleteExpiredBefore(cutoff: Date): Promise<number>;
 }

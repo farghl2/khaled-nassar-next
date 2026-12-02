@@ -6,7 +6,7 @@ import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { Button } from "@/shared/components/ui/button";
 import { usePublish } from "../hooks/use-publish";
-import { useRepublish } from "../hooks/use-live-actions";
+import { useRepublish, useSchedule } from "../hooks/use-live-actions";
 import type { ArticleEditorView, EditorTranslation } from "../types/article-editor.types";
 import { ChecklistDialog } from "./checklist-dialog";
 import { PublishChangesDialog } from "./publish-changes-dialog";
@@ -22,13 +22,14 @@ interface PublishButtonProps {
 /**
  * The main action (F-J02, F-J06): Publish a draft, Publish again after an unpublish, or Publish changes
  * to a live article. When something is missing, the first missing field is shown instead.
- * Hidden for people without `publish` ("Submit for review" comes with slice 6).
+ * Hidden for people without `publish`: they get "Submit for review" (ReviewButtons).
  */
 export function PublishButton({ article, translation, missing, beforePublish, onMissing }: PublishButtonProps) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const publish = usePublish(article.id, translation.language);
   const republish = useRepublish(article.id, translation.language);
+  const schedule = useSchedule(article.id, translation.language);
   const status = translation.status;
   const changes = status === "published";
   if (!article.can.publish || article.archivedAt || status === "scheduled" || (changes && !translation.hasUnpublishedChanges)) return null;
@@ -58,9 +59,14 @@ export function PublishButton({ article, translation, missing, beforePublish, on
         <ChecklistDialog
           open={open}
           breaking={article.type === "breaking"}
-          pending={mutation.isPending}
+          pending={mutation.isPending || schedule.isPending}
+          canSchedule={status !== "unpublished"}
           onOpenChange={setOpen}
-          onConfirm={(checklist, risky) => mutation.mutate({ checklist, confirmRisky: risky }, { onSuccess: () => (setOpen(false), toast.success(t("publishing.published"))) })}
+          onConfirm={(checklist, risky, publishAt) =>
+            publishAt
+              ? schedule.mutate({ checklist, confirmRisky: risky, publishAt }, { onSuccess: () => (setOpen(false), toast.success(t("publishing.schedule.done"))) })
+              : mutation.mutate({ checklist, confirmRisky: risky }, { onSuccess: () => (setOpen(false), toast.success(t("publishing.published"))) })
+          }
         />
       )}
     </>

@@ -49,6 +49,8 @@ const ALLOWLISTED_PATHS = new Set([
   "/api/auth/two-factor/verify",
   // Vercel Cron: protected by CRON_SECRET instead of a session (platform/http/__tests__/cron-handler.test.ts).
   "/api/cron/nightly",
+  // Every-minute publishing of scheduled articles (spec 03 §2.3), same CRON_SECRET check.
+  "/api/cron/publish-due",
 ]);
 
 function createWorld() {

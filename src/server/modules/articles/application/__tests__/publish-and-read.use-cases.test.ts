@@ -5,6 +5,7 @@ import { Article } from "../../domain/article";
 import { applyPatch, EMPTY_COPY } from "../../domain/working-copy";
 import { ArticleEditorAssembler } from "../article-editor-view";
 import { GetPublishedArticle } from "../get-published-article.use-case";
+import { ReadableArticle } from "../readable-article";
 import { ListChecklistQuestions } from "../list-checklist-questions.use-case";
 import { ListPublishedArticles } from "../list-published-articles.use-case";
 import { PublishTranslation } from "../publish-translation.use-case";
@@ -195,7 +196,7 @@ describe("publishing and public reads (spec 03 §4, slice 3)", () => {
 
     it("GetPublishedArticle: published text, live shared fields, images, byline, corrections, other language", async () => {
       corrections.rows.push({ id: "c1", translationId: "p1-ar", revisionId: revisions.rows[0]!.id, description: "The date was wrong", correctedAt: clock.now(), createdBy: "u-owner" });
-      const get = new GetPublishedArticle(articles, revisions, corrections, taxonomy, summaries, new FakeStaffNames());
+      const get = new GetPublishedArticle(articles, revisions, new ReadableArticle(corrections, taxonomy, summaries, new FakeStaffNames()));
       const view = await get.execute({ slug: "slug-p1", language: "ar" });
       expect(view).toMatchObject({
         articleId: "p1",

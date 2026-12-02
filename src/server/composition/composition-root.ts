@@ -83,12 +83,13 @@ import {
   GetSectionBySlug,
   GetTagBySlug,
   ListPublicSections,
-  NullArticleTaxonomyUsage,
   ResolveTags,
   type ArticleTaxonomyUsage,
 } from "@/server/modules/taxonomy";
 import { PrismaSectionRepository } from "@/server/modules/taxonomy/infrastructure/prisma-section-repository";
 import { PrismaTagRepository } from "@/server/modules/taxonomy/infrastructure/prisma-tag-repository";
+import { ArticlesTaxonomyUsage } from "@/server/modules/articles";
+import { PrismaArticleRepository } from "@/server/modules/articles/infrastructure/prisma-article-repository";
 
 /**
  * Builds use cases with their real adapters (manual dependency injection, ADR 012).
@@ -122,8 +123,9 @@ const fileStorage = new R2FileStorage(() => requireR2Config());
 const txRunner = () => new PrismaTransactionRunner(database());
 const sectionRepo = () => new PrismaSectionRepository(database());
 const tagRepo = () => new PrismaTagRepository(database());
-// Spec 04 §2.3: replaced by the articles module's adapter when spec 03 ships it.
-const articleTaxonomyUsage: ArticleTaxonomyUsage = new NullArticleTaxonomyUsage();
+const articleRepo = () => new PrismaArticleRepository(database());
+// Spec 04 §2.3: the articles module answers the taxonomy module's questions about articles.
+const articleTaxonomyUsage = (): ArticleTaxonomyUsage => new ArticlesTaxonomyUsage(articleRepo(), audit());
 const usesWorker = () => serverEnv().JOB_RUNNER === "pg-boss";
 
 /** Media processing in this process (no worker): sharp for images, JavaScript readers for audio and PDFs. */
@@ -209,7 +211,7 @@ export const useCases = {
   resolveTags: (): ResolveTags => new ResolveTags(tagRepo()),
   getSectionBySlug: (): GetSectionBySlug => new GetSectionBySlug(sectionRepo()),
   getTagBySlug: (): GetTagBySlug => new GetTagBySlug(tagRepo()),
-  listPublicSections: (): ListPublicSections => new ListPublicSections(sectionRepo(), articleTaxonomyUsage),
+  listPublicSections: (): ListPublicSections => new ListPublicSections(sectionRepo(), articleTaxonomyUsage()),
 };
 
 /**

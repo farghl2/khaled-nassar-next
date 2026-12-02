@@ -108,38 +108,42 @@ model PermissionRequirement {
 
 /// A staff account, created by the owner (A-USER-01). Never deleted: removing sets removed_at.
 model AppUser {
-  id                     String        @id @db.Uuid
+  id                     String            @id @db.Uuid
   name                   String
   /// Stored lowercased; unique case-insensitively (index in the migration).
   email                  String
-  passwordHash           String        @map("password_hash")
-  mustChangePassword     Boolean       @default(true) @map("must_change_password")
-  twoFactorEnabled       Boolean       @default(false) @map("two_factor_enabled")
+  passwordHash           String            @map("password_hash")
+  mustChangePassword     Boolean           @default(true) @map("must_change_password")
+  twoFactorEnabled       Boolean           @default(false) @map("two_factor_enabled")
   /// AES-256-GCM sealed; never leaves the server.
-  twoFactorSecret        Bytes?        @map("two_factor_secret")
-  twoFactorPendingSecret Bytes?        @map("two_factor_pending_secret")
+  twoFactorSecret        Bytes?            @map("two_factor_secret")
+  twoFactorPendingSecret Bytes?            @map("two_factor_pending_secret")
   /// Last TOTP time step used, so a code can't be used twice.
-  twoFactorLastStep      BigInt?       @map("two_factor_last_step")
-  roleId                 String        @map("role_id") @db.Uuid
-  status                 UserStatus    @default(active)
-  accessEndsAt           DateTime?     @map("access_ends_at") @db.Timestamptz
-  lastSignInAt           DateTime?     @map("last_sign_in_at") @db.Timestamptz
-  dashboardLanguage      Language      @default(ar) @map("dashboard_language")
-  failedSignInCount      Int           @default(0) @map("failed_sign_in_count")
-  lockedUntil            DateTime?     @map("locked_until") @db.Timestamptz
-  lockCount              Int           @default(0) @map("lock_count")
-  removedAt              DateTime?     @map("removed_at") @db.Timestamptz
-  createdById            String?       @map("created_by") @db.Uuid
-  createdAt              DateTime      @default(now()) @map("created_at") @db.Timestamptz
-  updatedAt              DateTime      @updatedAt @map("updated_at") @db.Timestamptz
-  role                   Role          @relation(fields: [roleId], references: [id], onDelete: Restrict)
-  createdBy              AppUser?      @relation("created_staff", fields: [createdById], references: [id], onDelete: Restrict)
-  created                AppUser[]     @relation("created_staff")
+  twoFactorLastStep      BigInt?           @map("two_factor_last_step")
+  roleId                 String            @map("role_id") @db.Uuid
+  status                 UserStatus        @default(active)
+  accessEndsAt           DateTime?         @map("access_ends_at") @db.Timestamptz
+  lastSignInAt           DateTime?         @map("last_sign_in_at") @db.Timestamptz
+  dashboardLanguage      Language          @default(ar) @map("dashboard_language")
+  failedSignInCount      Int               @default(0) @map("failed_sign_in_count")
+  lockedUntil            DateTime?         @map("locked_until") @db.Timestamptz
+  lockCount              Int               @default(0) @map("lock_count")
+  removedAt              DateTime?         @map("removed_at") @db.Timestamptz
+  createdById            String?           @map("created_by") @db.Uuid
+  createdAt              DateTime          @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt              DateTime          @updatedAt @map("updated_at") @db.Timestamptz
+  role                   Role              @relation(fields: [roleId], references: [id], onDelete: Restrict)
+  createdBy              AppUser?          @relation("created_staff", fields: [createdById], references: [id], onDelete: Restrict)
+  created                AppUser[]         @relation("created_staff")
   sessions               UserSession[]
   backupCodes            BackupCode[]
   auditEntries           AuditLog[]
   uploadedMedia          Media[]
   startedMediaUploads    MediaUpload[]
+  createdArticles        Article[]
+  authoredArticles       ArticleAuthor[]
+  articleRevisions       ArticleRevision[]
+  articleCorrections     Correction[]
 
   @@index([roleId])
   @@map("app_user")
@@ -334,29 +338,280 @@ model Section {
   deletedAt     DateTime? @map("deleted_at") @db.Timestamptz
   createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz
   updatedAt     DateTime  @updatedAt @map("updated_at") @db.Timestamptz
+  articles      Article[]
 
   @@map("section")
 }
 
 /// A person, organisation, place or topic (A-TAX-02). Merged and deleted rows stay so their slugs stay reserved.
 model Tag {
-  id           String    @id @db.Uuid
-  slug         String    @unique
-  kind         TagKind   @default(topic)
-  nameAr       String    @map("name_ar")
-  nameEn       String    @map("name_en")
-  nameArKey    String    @map("name_ar_key")
-  nameEnKey    String    @map("name_en_key")
-  searchText   String    @map("search_text")
-  wikidataId   String?   @map("wikidata_id")
-  mergedIntoId String?   @map("merged_into_id") @db.Uuid
-  mergedAt     DateTime? @map("merged_at") @db.Timestamptz
-  deletedAt    DateTime? @map("deleted_at") @db.Timestamptz
-  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz
-  updatedAt    DateTime  @updatedAt @map("updated_at") @db.Timestamptz
-  mergedInto   Tag?      @relation("TagMerge", fields: [mergedIntoId], references: [id], onDelete: Restrict)
-  mergedFrom   Tag[]     @relation("TagMerge")
+  id           String       @id @db.Uuid
+  slug         String       @unique
+  kind         TagKind      @default(topic)
+  nameAr       String       @map("name_ar")
+  nameEn       String       @map("name_en")
+  nameArKey    String       @map("name_ar_key")
+  nameEnKey    String       @map("name_en_key")
+  searchText   String       @map("search_text")
+  wikidataId   String?      @map("wikidata_id")
+  mergedIntoId String?      @map("merged_into_id") @db.Uuid
+  mergedAt     DateTime?    @map("merged_at") @db.Timestamptz
+  deletedAt    DateTime?    @map("deleted_at") @db.Timestamptz
+  createdAt    DateTime     @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt    DateTime     @updatedAt @map("updated_at") @db.Timestamptz
+  mergedInto   Tag?         @relation("TagMerge", fields: [mergedIntoId], references: [id], onDelete: Restrict)
+  mergedFrom   Tag[]        @relation("TagMerge")
+  articleLinks ArticleTag[]
 
   @@index([mergedIntoId])
   @@map("tag")
+}
+
+// ---------------------------------------------------------------------------------------------
+// Articles (spec 03 §6, ERD Area 2). One article holds what both languages share; each language is
+// an article_translation with its own status and working copy. Readers see the published revision.
+// ---------------------------------------------------------------------------------------------
+
+enum ArticleType {
+  news
+  breaking
+  analysis
+  opinion
+  interview
+  report
+  investigation
+  explainer
+
+  @@map("article_type")
+}
+
+enum ArticleLayout {
+  standard
+  long_read
+
+  @@map("article_layout")
+}
+
+enum TranslationStatus {
+  draft
+  ready_for_review
+  rejected
+  scheduled
+  published
+  unpublished
+
+  @@map("translation_status")
+}
+
+enum ChangeKind {
+  draft
+  first_publish
+  minor
+  update
+  correction
+
+  @@map("change_kind")
+}
+
+model Article {
+  id               String               @id @db.Uuid
+  /// English, shared by both languages; set before the first publish (spec 03 §6).
+  slug             String?              @unique
+  originalLanguage Language             @map("original_language")
+  type             ArticleType?
+  sectionId        String?              @map("section_id") @db.Uuid
+  featuredImageId  String?              @map("featured_image_id") @db.Uuid
+  layout           ArticleLayout        @default(standard)
+  isSponsored      Boolean              @default(false) @map("is_sponsored")
+  sponsorName      String?              @map("sponsor_name")
+  adsDisabled      Boolean              @default(false) @map("ads_disabled")
+  createdById      String               @map("created_by") @db.Uuid
+  archivedAt       DateTime?            @map("archived_at") @db.Timestamptz
+  /// Quick publish from a phone: the id the phone made, so a retried post is never published twice.
+  clientRequestId  String?              @unique @map("client_request_id") @db.Uuid
+  createdAt        DateTime             @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt        DateTime             @updatedAt @map("updated_at") @db.Timestamptz
+  section          Section?             @relation(fields: [sectionId], references: [id], onDelete: Restrict)
+  createdBy        AppUser              @relation(fields: [createdById], references: [id], onDelete: Restrict)
+  translations     ArticleTranslation[]
+  authors          ArticleAuthor[]
+  tags             ArticleTag[]
+
+  @@index([sectionId])
+  @@map("article")
+}
+
+model ArticleAuthor {
+  articleId String   @map("article_id") @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  position  Int      @default(1)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  article   Article  @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  user      AppUser  @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@id([articleId, userId])
+  @@map("article_author")
+}
+
+/// Owned by the articles module (spec 04 §2.3); the tag itself belongs to the taxonomy module.
+model ArticleTag {
+  articleId String   @map("article_id") @db.Uuid
+  tagId     String   @map("tag_id") @db.Uuid
+  position  Int      @default(1)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  article   Article  @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  tag       Tag      @relation(fields: [tagId], references: [id], onDelete: Restrict)
+
+  @@id([articleId, tagId])
+  @@index([tagId])
+  @@map("article_tag")
+}
+
+model ArticleTranslation {
+  id                    String            @id @db.Uuid
+  articleId             String            @map("article_id") @db.Uuid
+  language              Language
+  status                TranslationStatus @default(draft)
+  title                 String            @default("")
+  subheadline           String?
+  /// 0 to 4 points while drafting, 2 to 4 to publish (spec 03 §6).
+  whatHappened          Json              @default("[]") @map("what_happened")
+  /// Block list with inline runs (spec 03 §2.1). Never HTML.
+  body                  Json              @default("[]")
+  metaTitle             String?           @map("meta_title")
+  metaDescription       String?           @map("meta_description")
+  cardLine              String?           @map("card_line")
+  readingMinutes        Int               @default(1) @map("reading_minutes")
+  wordCount             Int               @default(0) @map("word_count")
+  audioMediaId          String?           @map("audio_media_id") @db.Uuid
+  workingVersion        Int               @default(0) @map("working_version")
+  hasUnpublishedChanges Boolean           @default(false) @map("has_unpublished_changes")
+  publishedRevisionId   String?           @unique @map("published_revision_id") @db.Uuid
+  scheduledRevisionId   String?           @unique @map("scheduled_revision_id") @db.Uuid
+  scheduledAt           DateTime?         @map("scheduled_at") @db.Timestamptz
+  firstPublishedAt      DateTime?         @map("first_published_at") @db.Timestamptz
+  visibleUpdatedAt      DateTime?         @map("visible_updated_at") @db.Timestamptz
+  unpublishedAt         DateTime?         @map("unpublished_at") @db.Timestamptz
+  submittedBy           String?           @map("submitted_by") @db.Uuid
+  reviewedBy            String?           @map("reviewed_by") @db.Uuid
+  rejectionReason       String?           @map("rejection_reason")
+  originalChangedAt     DateTime?         @map("original_changed_at") @db.Timestamptz
+  lockUserId            String?           @map("lock_user_id") @db.Uuid
+  lockUserName          String?           @map("lock_user_name")
+  lockToken             String?           @map("lock_token")
+  lockedUntil           DateTime?         @map("locked_until") @db.Timestamptz
+  refreshFailedAt       DateTime?         @map("refresh_failed_at") @db.Timestamptz
+  createdBy             String            @map("created_by") @db.Uuid
+  createdAt             DateTime          @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt             DateTime          @updatedAt @map("updated_at") @db.Timestamptz
+  article               Article           @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  sources               ArticleSource[]
+  revisions             ArticleRevision[] @relation("translation_revisions")
+  publishedRevision     ArticleRevision?  @relation("published_revision", fields: [publishedRevisionId], references: [id], onDelete: Restrict)
+  scheduledRevision     ArticleRevision?  @relation("scheduled_revision", fields: [scheduledRevisionId], references: [id], onDelete: Restrict)
+  corrections           Correction[]
+  previewLinks          PreviewLink[]
+
+  @@unique([articleId, language])
+  @@index([language, status, firstPublishedAt(sort: Desc)])
+  @@map("article_translation")
+}
+
+/// "How we know" (R-ART-03): the working copy's sources, in order.
+model ArticleSource {
+  id                   String             @id @db.Uuid
+  articleTranslationId String             @map("article_translation_id") @db.Uuid
+  position             Int
+  description          String
+  url                  String?
+  translation          ArticleTranslation @relation(fields: [articleTranslationId], references: [id], onDelete: Cascade)
+
+  @@unique([articleTranslationId, position])
+  @@map("article_source")
+}
+
+/// A saved version (spec 03 §2.2). The snapshot holds the text and the shared fields at that moment.
+model ArticleRevision {
+  id                   String              @id @db.Uuid
+  articleTranslationId String              @map("article_translation_id") @db.Uuid
+  version              Int
+  kind                 ChangeKind          @map("change_kind")
+  snapshot             Json
+  note                 String?
+  restoredFromId       String?             @map("restored_from_id") @db.Uuid
+  riskyConfirmed       Boolean             @default(false) @map("risky_confirmed")
+  createdById          String              @map("created_by") @db.Uuid
+  createdAt            DateTime            @default(now()) @map("created_at") @db.Timestamptz
+  translation          ArticleTranslation  @relation("translation_revisions", fields: [articleTranslationId], references: [id], onDelete: Cascade)
+  createdBy            AppUser             @relation(fields: [createdById], references: [id], onDelete: Restrict)
+  publishedIn          ArticleTranslation? @relation("published_revision")
+  scheduledIn          ArticleTranslation? @relation("scheduled_revision")
+  checklistAnswers     ChecklistAnswer[]
+  correction           Correction?
+
+  @@unique([articleTranslationId, version])
+  @@map("article_revision")
+}
+
+/// Shown on the article and the corrections log. Never deleted (trigger), only reworded.
+model Correction {
+  id                   String             @id @db.Uuid
+  articleTranslationId String             @map("article_translation_id") @db.Uuid
+  revisionId           String             @unique @map("revision_id") @db.Uuid
+  description          String
+  correctedAt          DateTime           @map("corrected_at") @db.Timestamptz
+  createdById          String             @map("created_by") @db.Uuid
+  createdAt            DateTime           @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt            DateTime           @updatedAt @map("updated_at") @db.Timestamptz
+  translation          ArticleTranslation @relation(fields: [articleTranslationId], references: [id], onDelete: Restrict)
+  revision             ArticleRevision    @relation(fields: [revisionId], references: [id], onDelete: Restrict)
+  createdBy            AppUser            @relation(fields: [createdById], references: [id], onDelete: Restrict)
+
+  @@index([articleTranslationId])
+  @@map("correction")
+}
+
+/// Pre-publish checklist (A-ART-06). Questions are deactivated, never deleted, so old answers keep their link.
+model ChecklistQuestion {
+  id                  String            @id @db.Uuid
+  textAr              String            @map("text_ar")
+  textEn              String            @map("text_en")
+  /// "yes", "no" or null: the answer that needs a second confirmation.
+  riskyAnswer         String?           @map("risky_answer")
+  inBreakingChecklist Boolean           @default(false) @map("in_breaking_checklist")
+  isActive            Boolean           @default(true) @map("is_active")
+  position            Int
+  createdAt           DateTime          @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt           DateTime          @updatedAt @map("updated_at") @db.Timestamptz
+  answers             ChecklistAnswer[]
+
+  @@map("checklist_question")
+}
+
+model ChecklistAnswer {
+  revisionId     String            @map("revision_id") @db.Uuid
+  questionId     String            @map("question_id") @db.Uuid
+  answer         Boolean
+  /// The wording when it was answered, so later edits don't change past answers.
+  questionTextAr String            @map("question_text_ar")
+  questionTextEn String            @map("question_text_en")
+  revision       ArticleRevision   @relation(fields: [revisionId], references: [id], onDelete: Cascade)
+  question       ChecklistQuestion @relation(fields: [questionId], references: [id], onDelete: Restrict)
+
+  @@id([revisionId, questionId])
+  @@map("checklist_answer")
+}
+
+/// A 24-hour secret preview link (A-ART-04). Only the SHA-256 of the token is stored.
+model PreviewLink {
+  id                   String             @id @db.Uuid
+  articleTranslationId String             @map("article_translation_id") @db.Uuid
+  tokenHash            String             @unique @map("token_hash")
+  expiresAt            DateTime           @map("expires_at") @db.Timestamptz
+  createdBy            String             @map("created_by") @db.Uuid
+  createdAt            DateTime           @default(now()) @map("created_at") @db.Timestamptz
+  translation          ArticleTranslation @relation(fields: [articleTranslationId], references: [id], onDelete: Cascade)
+
+  @@index([expiresAt])
+  @@map("preview_link")
 }

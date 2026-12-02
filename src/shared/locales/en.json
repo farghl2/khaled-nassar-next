@@ -468,6 +468,186 @@
   "errors": {
     "generic": "Something went wrong, please try again"
   },
+  "taxonomy": {
+    "nav": {
+      "sections": "Sections",
+      "tags": "Tags"
+    },
+    "optional": "(optional)",
+    "retry": "Try again",
+    "loadError": "We couldn't load this.",
+    "slug": {
+      "label": "Link",
+      "hint": "Lowercase English letters, digits and hyphens between words. Suggested from the English name.",
+      "checking": "Checking the link…",
+      "available": "This link is free",
+      "invalid": "Use lowercase English letters, digits and hyphens between words (2 to 80)",
+      "taken": "This link is already used",
+      "reserved": "This link was used before and now redirects to another page",
+      "changeWarning": "The old link will redirect to the new one, so links people shared keep working."
+    },
+    "errors": {
+      "generic": "Something went wrong. Try again.",
+      "sectionNameTaken": "Another section has this name",
+      "slugTaken": "This link is already used",
+      "slugReserved": "This link was used before; choose another",
+      "invalidSlug": "Use lowercase English letters, digits and hyphens",
+      "sectionHasArticles": "This section has articles; move them to another section first",
+      "sectionOrderStale": "The sections changed; reload the page and try again",
+      "sectionNotFound": "This section doesn't exist",
+      "nameLength": "2 to 40 characters",
+      "descriptionLength": "300 characters at most",
+      "tagNameTaken": "A tag with this name exists",
+      "tagNotFound": "This tag doesn't exist",
+      "tagNameLength": "2 to 60 characters",
+      "invalidWikidata": "A Wikidata id is Q followed by digits, like Q1234",
+      "invalidMoveTarget": "Choose another section",
+      "tagMergeNotAllowed": "This tag was merged or deleted; reload the page"
+    },
+    "sections": {
+      "title": "Sections",
+      "subtitle": "The site's sections and their order in the menu.",
+      "new": "New section",
+      "editTitle": "Edit section",
+      "empty": "No sections yet. Add the first one so you can publish.",
+      "counts": "{{ar}} in Arabic · {{en}} in English",
+      "drafts": "{{count}} articles in any state",
+      "moveUp": "Move up",
+      "moveDown": "Move down",
+      "edit": "Edit",
+      "cards": {
+        "name": "Name",
+        "description": "Description",
+        "link": "Link"
+      },
+      "fields": {
+        "nameAr": "Arabic name",
+        "nameEn": "English name",
+        "descriptionAr": "Arabic description",
+        "descriptionEn": "English description"
+      },
+      "descriptionHint": "{{count}} characters. Google shows 120 to 160.",
+      "save": "Save",
+      "saving": "Saving…",
+      "create": "Add section",
+      "creating": "Adding…",
+      "created": "Section added",
+      "updated": "Section saved",
+      "deleted": "Section deleted",
+      "noChanges": "Nothing changed",
+      "backToList": "Sections",
+      "picker": {
+        "label": "Section",
+        "empty": "No sections yet; add one first"
+      },
+      "delete": {
+        "title": "Delete section",
+        "description": "Its link can't be used by another section afterwards.",
+        "button": "Delete section",
+        "confirm": "Are you sure? This can't be undone.",
+        "confirmButton": "Yes, delete",
+        "cancel": "No",
+        "blocked": "{{total}} articles are in this section ({{ar}} published in Arabic, {{en}} in English). Move them to another section before deleting it.",
+        "moveTitle": "Move the articles to another section and delete",
+        "moveTarget": "New section for the articles",
+        "moveButton": "Move and delete",
+        "moveConfirm": "{{total}} articles move to “{{target}}”, this section is deleted and its link redirects to the new one. This can't be undone.",
+        "moved": "{{count}} articles moved and the section deleted",
+        "noTarget": "There's no other section to move them to. Add one first."
+      }
+    },
+    "tags": {
+      "title": "Tags",
+      "subtitle": "The people, organisations, places and topics that link articles together.",
+      "new": "New tag",
+      "editTitle": "Edit tag",
+      "empty": "No tags yet. Add them here or while writing an article.",
+      "noResults": "Nothing matches",
+      "clearFilters": "Clear filters",
+      "search": "tag",
+      "all": "All",
+      "kinds": {
+        "person": "Person",
+        "organisation": "Organisation",
+        "place": "Place",
+        "topic": "Topic"
+      },
+      "kindsPlural": {
+        "person": "People",
+        "organisation": "Organisations",
+        "place": "Places",
+        "topic": "Topics"
+      },
+      "sort": {
+        "label": "Sort",
+        "name": "By name",
+        "mostUsed": "Most used",
+        "newest": "Newest"
+      },
+      "count": "{{count}} articles",
+      "edit": "Edit",
+      "pagination": {
+        "previous": "Previous",
+        "next": "Next",
+        "page": "Page {{page}} of {{pages}}"
+      },
+      "cards": {
+        "name": "Name",
+        "kind": "Kind",
+        "link": "Link",
+        "wikidata": "Wikidata"
+      },
+      "fields": {
+        "nameAr": "Arabic name",
+        "nameEn": "English name",
+        "kind": "Kind",
+        "wikidataId": "Wikidata id"
+      },
+      "wikidataHint": "Like Q1234. Helps Google know exactly who or what this is.",
+      "save": "Save",
+      "saving": "Saving…",
+      "create": "Add tag",
+      "creating": "Adding…",
+      "created": "Tag added",
+      "updated": "Tag saved",
+      "backToList": "Tags",
+      "picker": {
+        "label": "Tags",
+        "hint": "Type and press Enter. People, organisations, places.",
+        "placeholder": "New tag…",
+        "remove": "Remove",
+        "noMatch": "No tag with this name",
+        "addNew": "Add “{{name}}” as a new tag",
+        "newTitle": "New tag",
+        "existing": "This tag exists: “{{name}}”",
+        "useExisting": "Use it",
+        "cancel": "Cancel",
+        "articles": "{{count}} articles"
+      },
+      "merge": {
+        "action": "Merge",
+        "title": "Merge tag",
+        "description": "Every article with this tag moves to the tag you choose, and its link redirects there.",
+        "keep": "Tag to keep",
+        "choose": "Choose the tag to keep",
+        "summary": "{{count}} articles move to “{{kept}}”, and {{from}} redirects to {{to}}. A merge can't be undone.",
+        "button": "Merge",
+        "merging": "Merging…",
+        "done": "Tags merged",
+        "notAllowed": "This tag was merged or deleted; reload the page",
+        "merged": "Tag being merged"
+      },
+      "delete": {
+        "title": "Delete tag",
+        "description": "It will be removed from {{count}} articles, and its link can't be used again.",
+        "button": "Delete tag",
+        "confirm": "Are you sure? This can't be undone.",
+        "confirmButton": "Yes, delete",
+        "cancel": "No",
+        "done": "Tag deleted"
+      }
+    }
+  },
   "articles": {
     "title": "Articles",
     "subtitle": "Every article in both languages, with its status.",

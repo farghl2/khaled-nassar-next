@@ -46,4 +46,19 @@ export const API_ENDPOINTS = {
     lock: (id: string, language: string) => `/articles/${id}/translations/${language}/lock`,
     versions: (id: string, language: string) => `/articles/${id}/translations/${language}/versions`,
   },
+  sections: {
+    list: "/sections",
+    detail: (id: string) => `/sections/${id}`,
+    order: "/sections/order",
+    moveAndDelete: (id: string) => `/sections/${id}/move-and-delete`,
+  },
+  tags: {
+    list: "/tags",
+    detail: (id: string) => `/tags/${id}`,
+    suggestions: "/tags/suggestions",
+    merge: "/tags/merge",
+  },
+  slugs: {
+    check: "/slugs/check",
+  },
 } as const;

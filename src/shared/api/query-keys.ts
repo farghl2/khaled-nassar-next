@@ -34,4 +34,18 @@ export const queryKeys = {
     detail: (id: string) => [...queryKeys.articles.all, "detail", id] as const,
     slugCheck: (slug: string, articleId?: string) => [...queryKeys.articles.all, "slug-check", slug, articleId ?? ""] as const,
   },
+  sections: {
+    all: ["sections"] as const,
+    list: () => [...queryKeys.sections.all, "list"] as const,
+    detail: (id: string) => [...queryKeys.sections.all, "detail", id] as const,
+  },
+  tags: {
+    all: ["tags"] as const,
+    list: (filters: Record<string, unknown>) => [...queryKeys.tags.all, "list", filters] as const,
+    detail: (id: string) => [...queryKeys.tags.all, "detail", id] as const,
+    suggestions: (q: string, excludeIds: readonly string[]) => [...queryKeys.tags.all, "suggestions", q, [...excludeIds]] as const,
+  },
+  slugs: {
+    check: (kind: string, slug: string, excludeId?: string) => ["slugs", kind, slug, excludeId ?? null] as const,
+  },
 } as const;

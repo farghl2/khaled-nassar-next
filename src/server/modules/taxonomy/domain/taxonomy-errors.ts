@@ -17,6 +17,7 @@ export class TagNotFoundError extends NotFoundError {
 export class TagsNotFoundError extends InvalidInputError {
   constructor(readonly missingIds: readonly string[]) {
     super("TAGS_NOT_FOUND", `Unknown or deleted tags: ${missingIds.join(", ")}`, { tagIds: ["not_found"] });
+    this.meta = { missingIds: [...missingIds] };
   }
 }
 
@@ -44,12 +45,16 @@ export class SectionNameTakenError extends ConflictError {
   }
 }
 
+/** The live tag that already has a name, so the picker can offer it instead (spec 04 §2.7). */
+export type ExistingTagSummary = { id: string; slug: string; kind: string; nameAr: string; nameEn: string };
+
 export class TagNameTakenError extends ConflictError {
   constructor(
     field: "nameAr" | "nameEn",
-    readonly existingTagId: string,
+    readonly existingTag: ExistingTagSummary,
   ) {
     super("TAG_NAME_TAKEN", "A tag with this name already exists", { [field]: ["taken"] });
+    this.meta = { existingTag };
   }
 }
 
@@ -62,6 +67,7 @@ export class InvalidWikidataIdError extends InvalidInputError {
 export class SectionHasArticlesError extends ConflictError {
   constructor(readonly counts: { total: number; publishedAr: number; publishedEn: number }) {
     super("SECTION_HAS_ARTICLES", "Move this section's articles to another section first");
+    this.meta = { ...counts };
   }
 }
 

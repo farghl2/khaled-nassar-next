@@ -10,9 +10,6 @@ CREATE TYPE "translation_status" AS ENUM ('draft', 'ready_for_review', 'rejected
 -- CreateEnum
 CREATE TYPE "change_kind" AS ENUM ('draft', 'first_publish', 'minor', 'update', 'correction');
 
--- DropIndex
-DROP INDEX "tag_search_text_trgm_idx";
-
 -- CreateTable
 CREATE TABLE "article" (
     "id" UUID NOT NULL,
@@ -287,9 +284,10 @@ ALTER TABLE "checklist_question" ADD CONSTRAINT "checklist_question_risky_answer
 -- The publish-due job reads only scheduled rows (spec 03 §7).
 CREATE INDEX "article_translation_due_idx" ON "article_translation" ("scheduled_at") WHERE "status" = 'scheduled';
 
--- Dashboard search by headline (A-ART-10). pg_trgm is created by the taxonomy migration.
-CREATE EXTENSION IF NOT EXISTS pg_trgm;
-CREATE INDEX "article_translation_title_trgm_idx" ON "article_translation" USING GIN (lower("title") gin_trgm_ops);
+
+-- Dashboard search by headline (A-ART-10); also declared in schema.prisma so later migrations keep it.
+-- pg_trgm comes from the taxonomy migration.
+CREATE INDEX "article_translation_title_trgm_idx" ON "article_translation" USING GIN ("title" gin_trgm_ops);
 
 -- A correction is never deleted, only reworded (A-ART-05).
 CREATE FUNCTION "correction_refuse_delete"() RETURNS trigger AS $$

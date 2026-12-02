@@ -78,6 +78,23 @@ import { PrismaMediaRepository } from "@/server/modules/media/infrastructure/pri
 import { PrismaMediaUploadRepository } from "@/server/modules/media/infrastructure/prisma-media-upload-repository";
 import { R2FileStorage } from "@/server/modules/media/infrastructure/r2-file-storage";
 
+import { NextPageRevalidator } from "@/server/platform/cache-revalidation/next-page-revalidator";
+import type { PageRevalidator } from "@/server/platform/cache-revalidation/page-revalidator.port";
+import { CheckSlug } from "@/server/modules/taxonomy/application/check-slug.use-case";
+import { CreateSection } from "@/server/modules/taxonomy/application/create-section.use-case";
+import { DeleteSection } from "@/server/modules/taxonomy/application/delete-section.use-case";
+import { GetSection } from "@/server/modules/taxonomy/application/get-section.use-case";
+import { ListSections } from "@/server/modules/taxonomy/application/list-sections.use-case";
+import { ReorderSections } from "@/server/modules/taxonomy/application/reorder-sections.use-case";
+import { UpdateSection } from "@/server/modules/taxonomy/application/update-section.use-case";
+import { CreateTag } from "@/server/modules/taxonomy/application/create-tag.use-case";
+import { DeleteTag } from "@/server/modules/taxonomy/application/delete-tag.use-case";
+import { MergeTags } from "@/server/modules/taxonomy/application/merge-tags.use-case";
+import { MoveArticlesAndDeleteSection } from "@/server/modules/taxonomy/application/move-articles-and-delete-section.use-case";
+import { GetTag } from "@/server/modules/taxonomy/application/get-tag.use-case";
+import { ListTags } from "@/server/modules/taxonomy/application/list-tags.use-case";
+import { SuggestTags } from "@/server/modules/taxonomy/application/suggest-tags.use-case";
+import { UpdateTag } from "@/server/modules/taxonomy/application/update-tag.use-case";
 import {
   AssertSectionExists,
   GetSectionBySlug,
@@ -87,7 +104,10 @@ import {
   SectionNotFoundError,
   TagsNotFoundError,
   type ArticleTaxonomyUsage,
+  type SlugRedirects,
 } from "@/server/modules/taxonomy";
+import { AddSlugRedirect, FindRedirect, IsSlugReserved } from "@/server/modules/redirects";
+import { PrismaRedirectRepository } from "@/server/modules/redirects/infrastructure/prisma-redirect-repository";
 import { PrismaSectionRepository } from "@/server/modules/taxonomy/infrastructure/prisma-section-repository";
 import { PrismaTagRepository } from "@/server/modules/taxonomy/infrastructure/prisma-tag-repository";
 import { ArticlesTaxonomyUsage } from "@/server/modules/articles";
@@ -96,7 +116,7 @@ import { PrismaRevisionRepository } from "@/server/modules/articles/infrastructu
 import { ArticleEditorAssembler } from "@/server/modules/articles/application/article-editor-view";
 import { ArticleSlugAvailability } from "@/server/modules/articles/application/slug-availability";
 import { ChangeSlug } from "@/server/modules/articles/application/change-slug.use-case";
-import { CheckSlug } from "@/server/modules/articles/application/check-slug.use-case";
+import { CheckSlug as CheckArticleSlug } from "@/server/modules/articles/application/check-slug.use-case";
 import { CreateArticle } from "@/server/modules/articles/application/create-article.use-case";
 import { GetArticleForEditing } from "@/server/modules/articles/application/get-article-for-editing.use-case";
 import { HoldEditLock } from "@/server/modules/articles/application/hold-edit-lock.use-case";
@@ -147,7 +167,17 @@ const sectionRepo = () => new PrismaSectionRepository(database());
 const tagRepo = () => new PrismaTagRepository(database());
 const articleRepo = () => new PrismaArticleRepository(database());
 // Spec 04 §2.3: the articles module answers the taxonomy module's questions about articles.
-const articleTaxonomyUsage = (): ArticleTaxonomyUsage => new ArticlesTaxonomyUsage(articleRepo(), audit());
+const articleUsage = () => new ArticlesTaxonomyUsage(articleRepo(), audit());
+// Built on first use, so importing a route never opens the database.
+const articleTaxonomyUsage: ArticleTaxonomyUsage = {
+  sectionUsage: (sectionId) => articleUsage().sectionUsage(sectionId),
+  sectionUsageAll: () => articleUsage().sectionUsageAll(),
+  tagUsage: (tagIds) => articleUsage().tagUsage(tagIds),
+  lastPublishedAt: (kind, language) => articleUsage().lastPublishedAt(kind, language),
+  moveTagLinks: (input) => articleUsage().moveTagLinks(input),
+  removeTagLinks: (input) => articleUsage().removeTagLinks(input),
+  moveSectionArticles: (input) => articleUsage().moveSectionArticles(input),
+};
 const revisionRepo = () => new PrismaRevisionRepository(database());
 
 /** Articles ask the taxonomy module through its public use cases (spec 03 §4, spec 04 §2.12). */
@@ -161,7 +191,7 @@ const articleTaxonomy = (): ArticleTaxonomy => ({
     }
   },
   async listSections() {
-    return new ListPublicSections(sectionRepo(), articleTaxonomyUsage()).execute({ language: "ar" });
+    return new ListPublicSections(sectionRepo(), articleTaxonomyUsage).execute({ language: "ar" });
   },
   async resolveTags(tagIds) {
     try {
@@ -196,6 +226,15 @@ const articleMedia = (): MediaGateway => ({
 });
 const articleEditor = () => new ArticleEditorAssembler(articleTaxonomy(), articleMedia());
 const articleSlugs = () => new ArticleSlugAvailability(articleRepo());
+const redirectRepo = () => new PrismaRedirectRepository(database());
+const addSlugRedirect = () => new AddSlugRedirect(redirectRepo(), ids);
+const isSlugReserved = () => new IsSlugReserved(redirectRepo());
+const pageRevalidator: PageRevalidator = new NextPageRevalidator();
+/** The taxonomy module's view of the redirects module (spec 04 §2.4). */
+const taxonomyRedirects = (): SlugRedirects => ({
+  add: (kind, oldSlug, newSlug, actorId) => addSlugRedirect().execute({ kind, oldSlug, newSlug, actorId }),
+  isReserved: (kind, slug, currentSlug) => isSlugReserved().execute({ kind, slug, ...(currentSlug ? { currentSlug } : {}) }),
+});
 const usesWorker = () => serverEnv().JOB_RUNNER === "pg-boss";
 
 /** Media processing in this process (no worker): sharp for images, JavaScript readers for audio and PDFs. */
@@ -281,7 +320,28 @@ export const useCases = {
   resolveTags: (): ResolveTags => new ResolveTags(tagRepo()),
   getSectionBySlug: (): GetSectionBySlug => new GetSectionBySlug(sectionRepo()),
   getTagBySlug: (): GetTagBySlug => new GetTagBySlug(tagRepo()),
-  listPublicSections: (): ListPublicSections => new ListPublicSections(sectionRepo(), articleTaxonomyUsage()),
+  listPublicSections: (): ListPublicSections => new ListPublicSections(sectionRepo(), articleTaxonomyUsage),
+  findRedirect: (): FindRedirect => new FindRedirect(redirectRepo()),
+  addSlugRedirect,
+  isSlugReserved,
+  listSections: (): ListSections => new ListSections(sectionRepo(), articleTaxonomyUsage),
+  getSection: (): GetSection => new GetSection(sectionRepo(), articleTaxonomyUsage),
+  createSection: (): CreateSection =>
+    new CreateSection(sectionRepo(), taxonomyRedirects(), articleTaxonomyUsage, audit(), txRunner(), pageRevalidator, clock, ids),
+  updateSection: (): UpdateSection =>
+    new UpdateSection(sectionRepo(), taxonomyRedirects(), articleTaxonomyUsage, audit(), txRunner(), pageRevalidator, clock),
+  reorderSections: (): ReorderSections => new ReorderSections(sectionRepo(), articleTaxonomyUsage, audit(), txRunner(), pageRevalidator, clock),
+  deleteSection: (): DeleteSection => new DeleteSection(sectionRepo(), articleTaxonomyUsage, audit(), txRunner(), pageRevalidator, clock),
+  listTags: (): ListTags => new ListTags(tagRepo(), articleTaxonomyUsage),
+  suggestTags: (): SuggestTags => new SuggestTags(tagRepo(), articleTaxonomyUsage),
+  getTag: (): GetTag => new GetTag(tagRepo(), articleTaxonomyUsage),
+  createTag: (): CreateTag => new CreateTag(tagRepo(), taxonomyRedirects(), audit(), txRunner(), clock, ids),
+  updateTag: (): UpdateTag => new UpdateTag(tagRepo(), taxonomyRedirects(), articleTaxonomyUsage, audit(), txRunner(), pageRevalidator, clock),
+  deleteTag: (): DeleteTag => new DeleteTag(tagRepo(), articleTaxonomyUsage, audit(), txRunner(), pageRevalidator, clock),
+  mergeTags: (): MergeTags => new MergeTags(tagRepo(), taxonomyRedirects(), articleTaxonomyUsage, audit(), txRunner(), pageRevalidator, clock),
+  moveArticlesAndDeleteSection: (): MoveArticlesAndDeleteSection =>
+    new MoveArticlesAndDeleteSection(sectionRepo(), taxonomyRedirects(), articleTaxonomyUsage, audit(), txRunner(), pageRevalidator, clock),
+  checkSlug: (): CheckSlug => new CheckSlug(sectionRepo(), tagRepo(), taxonomyRedirects()),
   listArticles: (): ListArticles => new ListArticles(articleRepo(), new NoArticleViews()),
   createArticle: (): CreateArticle => new CreateArticle(articleRepo(), articleTaxonomy(), articleEditor(), audit(), txRunner(), ids, clock),
   getArticleForEditing: (): GetArticleForEditing => new GetArticleForEditing(articleRepo(), articleEditor()),
@@ -292,7 +352,7 @@ export const useCases = {
   releaseEditLock: (): ReleaseEditLock => new ReleaseEditLock(articleRepo()),
   saveVersion: (): SaveVersion => new SaveVersion(articleRepo(), revisionRepo(), audit(), txRunner(), ids, clock),
   changeSlug: (): ChangeSlug => new ChangeSlug(articleRepo(), articleSlugs(), articleEditor(), audit(), txRunner(), clock),
-  checkSlug: (): CheckSlug => new CheckSlug(articleRepo(), articleSlugs()),
+  checkArticleSlug: (): CheckArticleSlug => new CheckArticleSlug(articleRepo(), articleSlugs()),
 };
 
 /**

@@ -1,7 +1,7 @@
 import type { Section } from "../../../domain/section";
 import type { SectionRepository } from "../../../domain/section-repository";
 import type { Tag } from "../../../domain/tag";
-import type { TagRepository } from "../../../domain/tag-repository";
+import type { TagListFilter, TagPageRequest, TagRepository, TagSuggestionMatch } from "../../../domain/tag-repository";
 import { NO_ARTICLES, type ArticleCounts, type ArticleTaxonomyUsage } from "../../ports/article-taxonomy-usage.port";
 
 export class InMemorySectionRepository implements SectionRepository {
@@ -58,6 +58,27 @@ export class InMemoryTagRepository implements TagRepository {
   async save(tag: Tag) {
     this.rows.set(tag.props.id, tag);
   }
+  async repointMerged(fromId: string, toId: string) {
+    for (const tag of this.rows.values()) if (tag.props.mergedIntoId === fromId) tag.props = { ...tag.props, mergedIntoId: toId };
+  }
+  async findAllLive(filter: TagListFilter) {
+    return [...this.rows.values()].filter((t) => t.isLive && (!filter.kind || t.props.kind === filter.kind) && (!filter.q || t.props.searchText.includes(filter.q)));
+  }
+  async listLive(request: TagPageRequest) {
+    const all = (await this.findAllLive(request)).sort((a, b) =>
+      request.sort === "newest" ? b.props.createdAt.getTime() - a.props.createdAt.getTime() || b.props.id.localeCompare(a.props.id) : a.props.nameEn.localeCompare(b.props.nameEn),
+    );
+    const start = (request.page - 1) * request.pageSize;
+    return { items: all.slice(start, start + request.pageSize), total: all.length };
+  }
+  /** Word start = a word of the search text starts with q; otherwise "similar" = contains q. */
+  async suggest(q: string, limit: number, excludeIds: readonly string[]): Promise<TagSuggestionMatch[]> {
+    return [...this.rows.values()]
+      .filter((t) => t.isLive && !excludeIds.includes(t.props.id) && t.props.searchText.includes(q))
+      .map((tag) => ({ tag, startsWord: tag.props.searchText.split(/[\s-]+/).some((word) => word.startsWith(q)), similarity: 0.5 }))
+      .sort((a, b) => Number(b.startsWord) - Number(a.startsWord))
+      .slice(0, limit);
+  }
 }
 
 /** Article counts set by the test; the write methods record what they were asked to do. */
@@ -65,6 +86,18 @@ export class InMemoryArticleTaxonomyUsage implements ArticleTaxonomyUsage {
   sections = new Map<string, ArticleCounts>();
   tags = new Map<string, ArticleCounts>();
   calls: string[] = [];
+  /** Article ids the write methods report as changed. */
+  affected: string[] = [];
+  failNextWrite = false;
+
+  private write(call: string) {
+    this.calls.push(call);
+    if (this.failNextWrite) {
+      this.failNextWrite = false;
+      throw new Error("articles module failed");
+    }
+    return { articleIds: [...this.affected] };
+  }
 
   async sectionUsage(sectionId: string) {
     return this.sections.get(sectionId) ?? NO_ARTICLES;
@@ -79,15 +112,29 @@ export class InMemoryArticleTaxonomyUsage implements ArticleTaxonomyUsage {
     return new Map<string, Date>();
   }
   async moveTagLinks(input: { fromTagId: string; toTagId: string }) {
-    this.calls.push(`moveTagLinks:${input.fromTagId}->${input.toTagId}`);
-    return { articleIds: [] };
+    return this.write(`moveTagLinks:${input.fromTagId}->${input.toTagId}`);
   }
   async removeTagLinks(input: { tagId: string }) {
-    this.calls.push(`removeTagLinks:${input.tagId}`);
-    return { articleIds: [] };
+    return this.write(`removeTagLinks:${input.tagId}`);
   }
   async moveSectionArticles(input: { fromSectionId: string; toSectionId: string }) {
-    this.calls.push(`moveSectionArticles:${input.fromSectionId}->${input.toSectionId}`);
-    return { articleIds: [] };
+    return this.write(`moveSectionArticles:${input.fromSectionId}->${input.toSectionId}`);
+  }
+}
+
+/** Redirect pairs per kind, as "old -> new"; reserved means some redirect starts at the slug. */
+export class InMemorySlugRedirects {
+  redirects: { kind: string; from: string; to: string }[] = [];
+
+  async add(kind: string, oldSlug: string, newSlug: string): Promise<void> {
+    this.redirects = this.redirects.filter((r) => !(r.kind === kind && r.from === newSlug));
+    for (const r of this.redirects) if (r.kind === kind && r.to === oldSlug) r.to = newSlug;
+    this.redirects = this.redirects.filter((r) => !(r.kind === kind && r.from === oldSlug));
+    this.redirects.push({ kind, from: oldSlug, to: newSlug });
+  }
+
+  async isReserved(kind: string, slug: string, currentSlug?: string): Promise<boolean> {
+    const redirect = this.redirects.find((r) => r.kind === kind && r.from === slug);
+    return Boolean(redirect && redirect.to !== currentSlug);
   }
 }

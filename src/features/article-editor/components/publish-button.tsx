@@ -6,8 +6,10 @@ import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { Button } from "@/shared/components/ui/button";
 import { usePublish } from "../hooks/use-publish";
+import { useRepublish } from "../hooks/use-live-actions";
 import type { ArticleEditorView, EditorTranslation } from "../types/article-editor.types";
 import { ChecklistDialog } from "./checklist-dialog";
+import { PublishChangesDialog } from "./publish-changes-dialog";
 
 interface PublishButtonProps {
   article: ArticleEditorView;
@@ -18,15 +20,18 @@ interface PublishButtonProps {
 }
 
 /**
- * Publish (F-J02): when something is missing, the first missing field is shown instead of the checklist.
- * Hidden for people without `publish` (they get "Submit for review" with spec 03 slice 6).
+ * The main action (F-J02, F-J06): Publish a draft, Publish again after an unpublish, or Publish changes
+ * to a live article. When something is missing, the first missing field is shown instead.
+ * Hidden for people without `publish` ("Submit for review" comes with slice 6).
  */
 export function PublishButton({ article, translation, missing, beforePublish, onMissing }: PublishButtonProps) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const publish = usePublish(article.id, translation.language);
-  const live = translation.status === "published" || translation.status === "scheduled";
-  if (!article.can.publish || live || article.archivedAt) return null;
+  const republish = useRepublish(article.id, translation.language);
+  const status = translation.status;
+  const changes = status === "published";
+  if (!article.can.publish || article.archivedAt || status === "scheduled" || (changes && !translation.hasUnpublishedChanges)) return null;
 
   const start = async () => {
     await beforePublish();
@@ -37,23 +42,27 @@ export function PublishButton({ article, translation, missing, beforePublish, on
     }
     setOpen(true);
   };
+  const mutation = status === "unpublished" ? republish : publish;
+  const label = changes ? t("publishing.actions.publishChanges") : status === "unpublished" ? t("publishing.actions.republish") : t("publishing.actions.publish");
 
   return (
     <>
       <Button type="button" className="min-h-11" onClick={() => void start()}>
         <Send className="size-4" aria-hidden />
-        {t("publishing.actions.publish")}
+        {label}
         {missing ? <span className="rounded-full bg-primary-foreground/25 px-1.5 text-xs">{missing}</span> : null}
       </Button>
-      <ChecklistDialog
-        open={open}
-        breaking={article.type === "breaking"}
-        pending={publish.isPending}
-        onOpenChange={setOpen}
-        onConfirm={(checklist, risky) =>
-          publish.mutate({ checklist, confirmRisky: risky }, { onSuccess: () => (setOpen(false), toast.success(t("publishing.published"))) })
-        }
-      />
+      {changes ? (
+        <PublishChangesDialog article={article} language={translation.language} open={open} onOpenChange={setOpen} />
+      ) : (
+        <ChecklistDialog
+          open={open}
+          breaking={article.type === "breaking"}
+          pending={mutation.isPending}
+          onOpenChange={setOpen}
+          onConfirm={(checklist, risky) => mutation.mutate({ checklist, confirmRisky: risky }, { onSuccess: () => (setOpen(false), toast.success(t("publishing.published"))) })}
+        />
+      )}
     </>
   );
 }

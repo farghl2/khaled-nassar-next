@@ -734,7 +734,7 @@
       "sourcesRequired": "Required for this type",
       "emptyBody": "Add the first block with “Add block”.",
       "slug": "Lowercase Latin letters, digits and hyphens. Shared by Arabic and English.",
-      "slugLocked": "Published articles change their slug from the article menu, with a redirect.",
+      "slugLocked": "Changing it sends the old links to the new one (both languages).",
       "metaDescription": "If empty we use the subheadline or the points.",
       "tagsSoon": "Tags are added with the tag picker (sections and tags).",
       "liveSettings": "This article is live: changing these needs the Publish permission."
@@ -755,7 +755,14 @@
       "moveDown": "Move down",
       "saveVersion": "Save",
       "loadTheirs": "Load the latest",
-      "restoreBackup": "Restore"
+      "restoreBackup": "Restore",
+      "more": "More actions",
+      "versions": "Versions",
+      "duplicate": "Duplicate as draft",
+      "unpublish": "Unpublish",
+      "archive": "Archive",
+      "restore": "Restore",
+      "markUpToDate": "Mark as up to date"
     },
     "blocks": {
       "paragraph": {
@@ -807,7 +814,9 @@
       "archived": "This article is archived. Restore it to edit.",
       "openedElsewhere": "{{name}} — opened elsewhere. This tab is read-only.",
       "conflict": "This article changed in another tab or by someone else. Your last change wasn't saved.",
-      "backup": "Changes saved on this device weren't sent yet."
+      "backup": "Changes saved on this device weren't sent yet.",
+      "drift": "Original updated since translation.",
+      "refreshFailed": "Readers may still see the old version. It will refresh on the next change."
     },
     "save": {
       "saved": "Saved",
@@ -862,6 +871,10 @@
     "errors": {
       "slugTaken": "Slug taken. Try {{suggestion}}",
       "slugInvalid": "Write a short English slug that describes the article."
+    },
+    "slugChange": {
+      "warning": "Old links (…/{{old}}) will redirect to the new URL in both languages.",
+      "confirm": "Change the URL"
     }
   },
   "publishing": {
@@ -875,7 +888,9 @@
     "actions": {
       "publish": "Publish",
       "confirmPublish": "Confirm publish",
-      "cancel": "Cancel"
+      "cancel": "Cancel",
+      "publishChanges": "Publish changes",
+      "republish": "Publish again"
     },
     "published": "Published",
     "missingBeforePublish": "{{count}} missing before publishing",
@@ -886,6 +901,34 @@
       "rejected": "Rejected.",
       "unpublished": "Unpublished: readers see “no longer available”.",
       "draft": "Draft"
+    },
+    "changesPublished": "Changes published",
+    "changes": {
+      "title": "Publish changes",
+      "hint": "Readers see the new text once you publish it.",
+      "kind": "Type of change",
+      "kinds": {
+        "minor": {
+          "label": "Minor fix",
+          "help": "A typo; readers aren't told."
+        },
+        "update": {
+          "label": "Update",
+          "help": "New information; the Updated time changes."
+        },
+        "correction": {
+          "label": "Correction",
+          "help": "Something was wrong; shown on the article and the corrections log."
+        }
+      },
+      "correctionLabel": "What was corrected",
+      "correctionTooShort": "Describe the correction in at least 10 characters."
+    },
+    "unpublish": {
+      "title": "Unpublish this version?",
+      "hint": "Its link will show “This article is no longer available”.",
+      "alsoOther": "Also unpublish the other language",
+      "done": "Unpublished"
     }
   },
   "article": {
@@ -924,5 +967,23 @@
       "home": "Home",
       "latest": "Latest articles"
     }
+  },
+  "versions": {
+    "title": "Versions",
+    "backToEditor": "Back to the editor",
+    "empty": "No saved versions yet.",
+    "pickTwo": "Tick two versions to compare them.",
+    "version": "Version {{n}}",
+    "kinds": {
+      "draft": "Saved",
+      "first_publish": "First publish",
+      "minor": "Minor fix",
+      "update": "Update",
+      "correction": "Correction"
+    },
+    "restore": "Restore",
+    "confirmRestore": "Bring this text back into the editor?",
+    "compare": "Version {{a}} → version {{b}}",
+    "legend": "Underlined: added. Struck through: removed."
   }
 }

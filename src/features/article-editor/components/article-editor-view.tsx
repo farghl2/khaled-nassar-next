@@ -10,6 +10,8 @@ import type { ArticleEditorView as View, ArticleLanguage, EditorSlots, EditorTra
 import { EditorBanners } from "./editor-banners";
 import { EditorTopBar } from "./editor-top-bar";
 import { PublishButton } from "./publish-button";
+import { ArticleActionsMenu } from "./article-actions-menu";
+import { useMarkUpToDate } from "../hooks/use-live-actions";
 import { SeoPane } from "./seo-pane";
 import { SettingsPane } from "./settings-pane";
 import { WritePane } from "./write-pane";
@@ -22,6 +24,7 @@ function OpenEditor({ article, translation, renderMediaPicker }: { article: View
   const [tab, setTab] = useState<Tab>("write");
   const state = useEditorState(article, translation);
   const saveVersion = useSaveVersion(article.id, translation.language);
+  const markUpToDate = useMarkUpToDate(article.id, translation.language);
   const jump = (field: string) => {
     setTab(field === "slug" ? "seo" : SETTINGS_FIELDS.has(field) ? "settings" : "write");
     window.setTimeout(() => {
@@ -44,11 +47,12 @@ function OpenEditor({ article, translation, renderMediaPicker }: { article: View
             onMissing={() => state.checks.requirements[0] && jump(state.checks.requirements[0].field)}
           />
         ) : null}
+        <ArticleActionsMenu article={article} translation={translation} />
       </EditorTopBar>
       {translation.status !== "draft" ? (
         <p className="rounded-lg bg-muted p-3 text-sm">{t(`publishing.statusLine.${translation.status}`)}</p>
       ) : null}
-      <EditorBanners archived={Boolean(article.archivedAt)} lockHeldBy={state.lockHeldBy} conflict={state.autosave.state === "conflict"} hasBackup={Boolean(state.autosave.restored)} onRestoreBackup={state.restoreBackup} onReload={state.reload} />
+      <EditorBanners archived={Boolean(article.archivedAt)} lockHeldBy={state.lockHeldBy} conflict={state.autosave.state === "conflict"} hasBackup={Boolean(state.autosave.restored)} drift={Boolean(translation.originalChangedAt)} refreshFailed={translation.refreshFailed} onMarkUpToDate={() => markUpToDate.mutate(undefined)} onRestoreBackup={state.restoreBackup} onReload={state.reload} />
       <div role="tablist" className="grid grid-cols-3 gap-1 rounded-lg bg-muted p-1 min-[1100px]:hidden">
         {(["write", "settings", "seo"] as const).map((name) => (
           <Button key={name} role="tab" type="button" aria-selected={tab === name} variant={tab === name ? "default" : "ghost"} className="min-h-11" onClick={() => setTab(name)}>

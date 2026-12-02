@@ -23,3 +23,14 @@ export {
 } from "./application/list-published-articles.use-case";
 export { GetPublishedArticle } from "./application/get-published-article.use-case";
 export { ResolveArticlePath } from "./application/resolve-article-path.use-case";
+export {
+  createArchiveHandler,
+  createDuplicateHandler,
+  createGetRevisionHandler,
+  createListRevisionsHandler,
+  createMarkUpToDateHandler,
+  createPublishChangesHandler,
+  createRestoreRevisionHandler,
+  createRewordCorrectionHandler,
+  createUnpublishHandler,
+} from "./http/article-versions.routes";

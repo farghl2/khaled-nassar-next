@@ -4,31 +4,32 @@ import type { TransactionRunner } from "@/server/platform/database/transaction-r
 import type { IdGenerator } from "@/server/platform/ids/id-generator.port";
 import { requirePermission, type Actor } from "@/server/platform/permissions/actor";
 import type { ArticleEditorView } from "@/shared/contracts/articles.contract";
-import { RequirementsMissingError } from "../domain/article-errors";
-import type { ArticleRepository, ChecklistQuestionRepository, RevisionRepository } from "../domain/article-repository";
-import { answerChecklist, questionsFor, type ChecklistAnswerInput } from "../domain/publish-rules";
+import type { ArticleRepository, RevisionRepository } from "../domain/article-repository";
+import type { ChecklistAnswerInput } from "../domain/publish-rules";
 import type { Language } from "../domain/working-copy";
+import type { AfterPublicChange } from "./after-public-change";
 import { assertCanSee } from "./article-access";
 import type { ArticleEditorAssembler } from "./article-editor-view";
-import type { BreakingAnnouncements, PublicRefresh } from "./ports/article-ports";
+import type { BreakingAnnouncements } from "./ports/article-ports";
+import type { PublishGate } from "./publish-gate";
 import { refreshTagsFor } from "./refresh-tags";
 import { revisionOf } from "./revision-snapshot";
 
 export type PublishInput = { id: string; language: Language; checklist: ChecklistAnswerInput[]; confirmRisky?: boolean };
 
 /**
- * Publish now (spec 03 §4, F-J02): requirements, the checklist (risky answers confirmed), a
- * `first_publish` version with the answers, the audit entry, then the public pages are refreshed.
- * Approving an article that waits for review is the same action. Publishing one language never
- * touches the other.
+ * Publish now, or republish an unpublished version (spec 03 §4, F-J02): requirements, the checklist
+ * (risky answers confirmed), a version with the answers, the audit entry, then the public pages are
+ * refreshed. Approving an article that waits for review is the same action. Publishing one language
+ * never touches the other.
  */
 export class PublishTranslation {
   constructor(
     private readonly articles: ArticleRepository,
     private readonly revisions: RevisionRepository,
-    private readonly questions: ChecklistQuestionRepository,
+    private readonly gate: PublishGate,
     private readonly editor: ArticleEditorAssembler,
-    private readonly refresh: PublicRefresh,
+    private readonly after: AfterPublicChange,
     private readonly breaking: BreakingAnnouncements,
     private readonly audit: AuditLog,
     private readonly tx: TransactionRunner,
@@ -39,26 +40,22 @@ export class PublishTranslation {
   async execute(actor: Actor, input: PublishInput): Promise<ArticleEditorView> {
     requirePermission(actor, "publish");
     const article = assertCanSee(actor, await this.articles.findById(input.id));
-    article.assertNotArchived();
-    if (article.props.type === "breaking") requirePermission(actor, "breaking");
     const translation = article.translation(input.language);
-
-    const { requirements } = await this.editor.checks(article, translation);
-    if (requirements.length > 0) throw new RequirementsMissingError(requirements);
-    const asked = questionsFor(await this.questions.list(), article.props.type);
-    const { answers, risky } = answerChecklist(asked, input.checklist, input.confirmRisky === true);
+    const { answers, risky } = await this.gate.check(actor, article, translation, { answers: input.checklist, confirmRisky: input.confirmRisky });
 
     const now = this.clock.now();
-    const wasInReview = translation.status !== "draft";
+    const republish = translation.status === "unpublished";
+    const action = republish ? "article_republished" : translation.status === "draft" ? "article_published" : "article_approved_and_published";
     await this.tx.run(async () => {
       const revision = await this.revisions.add(
-        revisionOf({ id: this.ids.newId(), article, translation, kind: "first_publish", createdBy: actor.id, now, checklist: answers, riskyConfirmed: risky }),
+        revisionOf({ id: this.ids.newId(), article, translation, kind: republish ? "update" : "first_publish", createdBy: actor.id, now, checklist: answers, riskyConfirmed: risky }),
       );
-      translation.publish({ revisionId: revision.id, publisherId: actor.id, now });
+      if (republish) translation.republish({ revisionId: revision.id, now });
+      else translation.publish({ revisionId: revision.id, publisherId: actor.id, now });
       await this.articles.save(article);
       await this.audit.record({
         actorId: actor.id,
-        action: wasInReview ? "article_approved_and_published" : "article_published",
+        action,
         entityType: "article_translation",
         entityId: translation.props.id,
         revisionId: revision.id,
@@ -66,20 +63,8 @@ export class PublishTranslation {
       });
     });
 
-    await this.afterPublic(article.id, input.language, article.props.type === "breaking", refreshTagsFor(article, [input.language]));
-    return this.editor.view(article, actor);
-  }
-
-  private async afterPublic(articleId: string, language: Language, isBreaking: boolean, tags: string[]): Promise<void> {
-    const { ok } = await this.refresh.refresh(tags);
-    if (!ok) {
-      const article = await this.articles.findById(articleId);
-      const translation = article?.findTranslation(language);
-      if (article && translation) {
-        translation.props.refreshFailedAt = this.clock.now();
-        await this.articles.save(article);
-      }
-    }
-    if (isBreaking) await this.breaking.published({ articleId, language });
+    await this.after.run(article.id, [input.language], refreshTagsFor(article, [input.language]));
+    if (article.props.type === "breaking") await this.breaking.published({ articleId: article.id, language: input.language });
+    return this.editor.view((await this.articles.findById(article.id)) ?? article, actor);
   }
 }

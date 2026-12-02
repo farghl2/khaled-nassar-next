@@ -4,7 +4,9 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Input } from "@/shared/components/ui/input";
 import { normaliseTypedSlug } from "../lib/slug-typing";
+import { Button } from "@/shared/components/ui/button";
 import { useChangeSlug, useSlugCheck } from "../hooks/use-article";
+import { useChangePublishedSlug } from "../hooks/use-live-actions";
 import type { ArticleEditorView } from "../types/article-editor.types";
 import { Field } from "./field";
 
@@ -16,11 +18,14 @@ export function SlugField({ article, language, disabled }: { article: ArticleEdi
   const [value, setValue] = useState(article.slug ?? "");
   const check = useSlugCheck(value.replace(/-+$/, ""), article.id);
   const change = useChangeSlug(article.id);
+  const changePublished = useChangePublishedSlug(article.id);
   const taken = check.data && !check.data.available && value !== article.slug;
-  const locked = disabled || article.wasEverPublished;
+  const published = article.wasEverPublished;
+  const locked = disabled || (published && !article.can.publish);
+  const slug = value.replace(/-+$/, "");
+  const dirty = slug.length >= 2 && slug !== article.slug && !taken;
   const save = () => {
-    const slug = value.replace(/-+$/, "");
-    if (slug.length >= 2 && slug !== article.slug && !taken) change.mutate(slug);
+    if (dirty && !published) change.mutate(slug);
   };
 
   return (
@@ -29,7 +34,7 @@ export function SlugField({ article, language, disabled }: { article: ArticleEdi
       label={t("editor.fields.slug")}
       required
       hint={article.wasEverPublished ? t("editor.hints.slugLocked") : t("editor.hints.slug")}
-      error={taken ? t("editor.errors.slugTaken", { suggestion: check.data?.suggestion }) : change.isError ? t("editor.errors.slugInvalid") : undefined}
+      error={taken ? t("editor.errors.slugTaken", { suggestion: check.data?.suggestion }) : change.isError || changePublished.isError ? t("editor.errors.slugInvalid") : undefined}
       count={{ length: value.length, max: 80 }}
     >
       <Input
@@ -43,6 +48,14 @@ export function SlugField({ article, language, disabled }: { article: ArticleEdi
         onBlur={save}
       />
       <p className="ltr break-all text-xs text-muted-foreground" dir="ltr">{`${SITE}/${language}/articles/${value || "…"}`}</p>
+      {published && dirty ? (
+        <div className="flex flex-col gap-2 rounded-md bg-warning-soft p-3 text-sm text-warning">
+          <span>{t("editor.slugChange.warning", { old: article.slug })}</span>
+          <Button type="button" size="sm" className="min-h-11 self-start" disabled={changePublished.isPending} onClick={() => changePublished.mutate(slug)}>
+            {t("editor.slugChange.confirm")}
+          </Button>
+        </div>
+      ) : null}
     </Field>
   );
 }

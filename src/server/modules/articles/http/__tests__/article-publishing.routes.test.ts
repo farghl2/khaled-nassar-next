@@ -7,6 +7,8 @@ import { applyPatch, EMPTY_COPY } from "../../domain/working-copy";
 import { ArticleEditorAssembler } from "../../application/article-editor-view";
 import { ListChecklistQuestions } from "../../application/list-checklist-questions.use-case";
 import { PublishTranslation } from "../../application/publish-translation.use-case";
+import { PublishGate } from "../../application/publish-gate";
+import { AfterPublicChange } from "../../application/after-public-change";
 import { actorFor, FakeMedia, FakeTaxonomy, RecordingBreaking, RecordingRefresh } from "../../application/__tests__/fakes/fake-ports";
 import { InMemoryArticleRepository, InMemoryChecklistQuestionRepository, InMemoryRevisionRepository } from "../../application/__tests__/fakes/in-memory-articles";
 import { createListChecklistQuestionsHandler, createPublishHandler } from "../article-publishing.routes";
@@ -27,7 +29,8 @@ async function build() {
   await articles.save(article);
   const tx: TransactionRunner = { run: (work) => work() };
   const actors: ActorResolver = { resolve: async (request) => actorFor((request.headers.get("x-test-actor") ?? "owner") as "owner" | "writer") };
-  const useCase = new PublishTranslation(articles, revisions, questions, new ArticleEditorAssembler(new FakeTaxonomy(), new FakeMedia()), new RecordingRefresh(), new RecordingBreaking(), new RecordingAuditLog(), tx, new SequentialIds(), clock);
+  const editor = new ArticleEditorAssembler(new FakeTaxonomy(), new FakeMedia());
+  const useCase = new PublishTranslation(articles, revisions, new PublishGate(editor, questions), editor, new AfterPublicChange(articles, new RecordingRefresh(), clock), new RecordingBreaking(), new RecordingAuditLog(), tx, new SequentialIds(), clock);
   return {
     publish: createPublishHandler(() => useCase, () => actors),
     questions: createListChecklistQuestionsHandler(() => new ListChecklistQuestions(questions), () => actors),

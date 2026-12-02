@@ -85,4 +85,40 @@ describe("Service Unit Test: articleEditorService", () => {
     expect(await articleEditorService.checklistQuestions()).toEqual([{ id: "q-1" }]);
     expect(httpClient.get).toHaveBeenCalledWith(API_ENDPOINTS.articles.checklistQuestions);
   });
+
+  it("publishChanges, republish, unpublish and markUpToDate POST to their routes", async () => {
+    vi.mocked(httpClient.post).mockResolvedValue(ok({ id: "a-1" }));
+    await articleEditorService.publishChanges("a-1", "ar", { kind: "correction", correctionDescription: "The date was wrong" });
+    expect(httpClient.post).toHaveBeenLastCalledWith(API_ENDPOINTS.articles.publishChanges("a-1", "ar"), { kind: "correction", correctionDescription: "The date was wrong" });
+    await articleEditorService.republish("a-1", "en", { checklist: [] });
+    expect(httpClient.post).toHaveBeenLastCalledWith(API_ENDPOINTS.articles.republish("a-1", "en"), { checklist: [] });
+    await articleEditorService.unpublish("a-1", "ar", true);
+    expect(httpClient.post).toHaveBeenLastCalledWith(API_ENDPOINTS.articles.unpublish("a-1", "ar"), { alsoOtherLanguage: true });
+    await articleEditorService.markUpToDate("a-1", "en");
+    expect(httpClient.post).toHaveBeenLastCalledWith(API_ENDPOINTS.articles.markUpToDate("a-1", "en"));
+  });
+
+  it("versions: list GETs, restore POSTs", async () => {
+    vi.mocked(httpClient.get).mockResolvedValueOnce(ok([{ id: "r-1" }]));
+    expect(await articleEditorService.listVersions("a-1", "ar")).toEqual([{ id: "r-1" }]);
+    expect(httpClient.get).toHaveBeenCalledWith(API_ENDPOINTS.articles.versions("a-1", "ar"));
+    vi.mocked(httpClient.post).mockResolvedValueOnce(ok({ id: "a-1" }));
+    await articleEditorService.restoreVersion("a-1", "ar", "r-1");
+    expect(httpClient.post).toHaveBeenCalledWith(API_ENDPOINTS.articles.restoreVersion("a-1", "ar", "r-1"));
+  });
+
+  it("rewordCorrection PATCHes, duplicate and archive/restore POST", async () => {
+    vi.mocked(httpClient.patch).mockResolvedValueOnce(ok({ id: "c-1" }));
+    await articleEditorService.rewordCorrection("a-1", "ar", "c-1", "Better wording here");
+    expect(httpClient.patch).toHaveBeenCalledWith(API_ENDPOINTS.articles.correction("a-1", "ar", "c-1"), { description: "Better wording here" });
+    vi.mocked(httpClient.post).mockResolvedValue(ok({ id: "a-2" }));
+    await articleEditorService.duplicate("a-1");
+    expect(httpClient.post).toHaveBeenLastCalledWith(API_ENDPOINTS.articles.duplicate("a-1"));
+    await articleEditorService.archive("a-1", false);
+    expect(httpClient.post).toHaveBeenLastCalledWith(API_ENDPOINTS.articles.archive("a-1"));
+    await articleEditorService.archive("a-1", true);
+    expect(httpClient.post).toHaveBeenLastCalledWith(API_ENDPOINTS.articles.restore("a-1"));
+    vi.mocked(httpClient.post).mockRejectedValueOnce(new Error("403"));
+    await expect(articleEditorService.archive("a-1", false)).rejects.toThrow("403");
+  });
 });

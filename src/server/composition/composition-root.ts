@@ -129,6 +129,17 @@ import { GetPublishedArticle } from "@/server/modules/articles/application/get-p
 import { ListChecklistQuestions } from "@/server/modules/articles/application/list-checklist-questions.use-case";
 import { ListPublishedArticles } from "@/server/modules/articles/application/list-published-articles.use-case";
 import { PublishTranslation } from "@/server/modules/articles/application/publish-translation.use-case";
+import { AfterPublicChange } from "@/server/modules/articles/application/after-public-change";
+import { ArchiveArticle } from "@/server/modules/articles/application/archive-article.use-case";
+import { DuplicateArticle } from "@/server/modules/articles/application/duplicate-article.use-case";
+import { GetRevision } from "@/server/modules/articles/application/get-revision.use-case";
+import { ListRevisions } from "@/server/modules/articles/application/list-revisions.use-case";
+import { MarkTranslationUpToDate } from "@/server/modules/articles/application/mark-translation-up-to-date.use-case";
+import { PublishChanges } from "@/server/modules/articles/application/publish-changes.use-case";
+import { PublishGate } from "@/server/modules/articles/application/publish-gate";
+import { RestoreRevision } from "@/server/modules/articles/application/restore-revision.use-case";
+import { RewordCorrection } from "@/server/modules/articles/application/reword-correction.use-case";
+import { UnpublishTranslation } from "@/server/modules/articles/application/unpublish-translation.use-case";
 import { ResolveArticlePath } from "@/server/modules/articles/application/resolve-article-path.use-case";
 import { NextArticleRefresh } from "@/server/modules/articles/infrastructure/next-article-refresh";
 import {
@@ -252,6 +263,8 @@ const articleRedirects = (): ArticleRedirects => ({
   add: (oldSlug, newSlug, actorId) => addSlugRedirect().execute({ kind: "articles", oldSlug, newSlug, actorId }),
   isReserved: (slug, currentSlug) => isSlugReserved().execute({ kind: "articles", slug, ...(currentSlug ? { currentSlug } : {}) }),
 });
+const publishGate = () => new PublishGate(articleEditor(), checklistRepo());
+const afterPublicChange = () => new AfterPublicChange(articleRepo(), articleRefresh, clock);
 const staffNames = (): StaffNames => ({
   async names(userIds) {
     const result = new Map<string, string>();
@@ -388,11 +401,22 @@ export const useCases = {
   holdEditLock: (): HoldEditLock => new HoldEditLock(articleRepo(), clock),
   releaseEditLock: (): ReleaseEditLock => new ReleaseEditLock(articleRepo()),
   saveVersion: (): SaveVersion => new SaveVersion(articleRepo(), revisionRepo(), audit(), txRunner(), ids, clock),
-  changeSlug: (): ChangeSlug => new ChangeSlug(articleRepo(), articleSlugs(), articleEditor(), audit(), txRunner(), clock),
+  changeSlug: (): ChangeSlug =>
+    new ChangeSlug(articleRepo(), articleSlugs(), articleRedirects(), articleEditor(), afterPublicChange(), audit(), txRunner(), clock),
   checkArticleSlug: (): CheckArticleSlug => new CheckArticleSlug(articleRepo(), articleSlugs()),
   listChecklistQuestions: (): ListChecklistQuestions => new ListChecklistQuestions(checklistRepo()),
   publishTranslation: (): PublishTranslation =>
-    new PublishTranslation(articleRepo(), revisionRepo(), checklistRepo(), articleEditor(), articleRefresh, new NoBreakingAnnouncements(), audit(), txRunner(), ids, clock),
+    new PublishTranslation(articleRepo(), revisionRepo(), publishGate(), articleEditor(), afterPublicChange(), new NoBreakingAnnouncements(), audit(), txRunner(), ids, clock),
+  publishChanges: (): PublishChanges =>
+    new PublishChanges(articleRepo(), revisionRepo(), correctionRepo(), publishGate(), articleEditor(), afterPublicChange(), audit(), txRunner(), ids, clock),
+  unpublishTranslation: (): UnpublishTranslation => new UnpublishTranslation(articleRepo(), articleEditor(), afterPublicChange(), audit(), txRunner(), clock),
+  markTranslationUpToDate: (): MarkTranslationUpToDate => new MarkTranslationUpToDate(articleRepo(), articleEditor(), clock),
+  listRevisions: (): ListRevisions => new ListRevisions(articleRepo(), revisionRepo()),
+  getRevision: (): GetRevision => new GetRevision(articleRepo(), revisionRepo()),
+  restoreRevision: (): RestoreRevision => new RestoreRevision(articleRepo(), revisionRepo(), articleEditor(), audit(), txRunner(), ids, clock),
+  rewordCorrection: (): RewordCorrection => new RewordCorrection(articleRepo(), correctionRepo(), afterPublicChange(), audit(), txRunner()),
+  duplicateArticle: (): DuplicateArticle => new DuplicateArticle(articleRepo(), articleEditor(), articleMedia(), audit(), txRunner(), ids, clock),
+  archiveArticle: (): ArchiveArticle => new ArchiveArticle(articleRepo(), articleEditor(), afterPublicChange(), audit(), txRunner(), clock),
   listPublishedArticles: (): ListPublishedArticles => new ListPublishedArticles(articleRepo(), articleMediaSummaries()),
   getPublishedArticle: (): GetPublishedArticle =>
     new GetPublishedArticle(articleRepo(), revisionRepo(), correctionRepo(), articleTaxonomy(), articleMediaSummaries(), staffNames()),

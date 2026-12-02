@@ -18,7 +18,15 @@ import {
   slugCheckResponseSchema,
   updateArticleSettingsRequestSchema,
 } from "@/shared/contracts/articles.contract";
-import { checklistQuestionSchema, publishRequestSchema } from "@/shared/contracts/public-articles.contract";
+import {
+  checklistQuestionSchema,
+  correctionSchema,
+  publishChangesRequestSchema,
+  publishRequestSchema,
+  revisionSchema,
+  rewordCorrectionRequestSchema,
+  unpublishRequestSchema,
+} from "@/shared/contracts/public-articles.contract";
 
 const error = (description: string) => ({ description });
 const json = <T extends z.ZodType>(schema: T, description: string) => ({ description, content: { "application/json": { schema } } });
@@ -165,3 +173,91 @@ openApiRegistry.registerPath({
   tags: ["articles"],
   responses: { 200: json(envelope(z.array(checklistQuestionSchema)), "Questions in order, with risky answers"), ...common },
 });
+
+const revisionParams = translationParams.extend({ revisionId: z.uuid() });
+const correctionParams = translationParams.extend({ correctionId: z.uuid() });
+const liveErrors = {
+  ...common,
+  404: error("ARTICLE_NOT_FOUND or ARTICLE_TRANSLATION_NOT_FOUND"),
+  409: error("ARTICLE_STATUS_CONFLICT or ARTICLE_ARCHIVED"),
+};
+
+openApiRegistry.registerPath({
+  method: "post",
+  path: "/api/articles/{id}/translations/{language}/publish-changes",
+  summary: "Publish the working copy of a live article as a minor fix, an update or a correction",
+  tags: ["articles"],
+  request: { params: translationParams, body: jsonBody(publishChangesRequestSchema) },
+  responses: { 200: editorView, ...liveErrors, 422: error("ARTICLE_CORRECTION_DESCRIPTION_REQUIRED, ARTICLE_REQUIREMENTS_MISSING or a checklist error") },
+});
+
+openApiRegistry.registerPath({
+  method: "post",
+  path: "/api/articles/{id}/translations/{language}/republish",
+  summary: "Publish an unpublished language again, with the checklist",
+  tags: ["articles"],
+  request: { params: translationParams, body: jsonBody(publishRequestSchema) },
+  responses: { 200: editorView, ...liveErrors, 422: error("ARTICLE_REQUIREMENTS_MISSING or a checklist error") },
+});
+
+openApiRegistry.registerPath({
+  method: "post",
+  path: "/api/articles/{id}/translations/{language}/unpublish",
+  summary: "Take one language (or both) off the site; its URL answers 410",
+  tags: ["articles"],
+  request: { params: translationParams, body: jsonBody(unpublishRequestSchema) },
+  responses: { 200: editorView, ...liveErrors },
+});
+
+openApiRegistry.registerPath({
+  method: "post",
+  path: "/api/articles/{id}/translations/{language}/mark-up-to-date",
+  summary: "Clear the 'original updated since translation' flag",
+  tags: ["articles"],
+  request: { params: translationParams },
+  responses: { 200: editorView, ...liveErrors },
+});
+
+openApiRegistry.registerPath({
+  method: "get",
+  path: "/api/articles/{id}/translations/{language}/versions",
+  summary: "Versions of one language, newest first",
+  tags: ["articles"],
+  request: { params: translationParams },
+  responses: { 200: json(envelope(z.array(revisionSchema)), "Versions with their snapshots"), ...liveErrors },
+});
+
+openApiRegistry.registerPath({
+  method: "get",
+  path: "/api/articles/{id}/translations/{language}/versions/{revisionId}",
+  summary: "One version with its snapshot and checklist answers",
+  tags: ["articles"],
+  request: { params: revisionParams },
+  responses: { 200: json(envelope(revisionSchema), "The version"), ...liveErrors },
+});
+
+openApiRegistry.registerPath({
+  method: "post",
+  path: "/api/articles/{id}/translations/{language}/versions/{revisionId}/restore",
+  summary: "Bring a version back into the working copy (the current copy is saved first)",
+  tags: ["articles"],
+  request: { params: revisionParams },
+  responses: { 200: editorView, ...liveErrors },
+});
+
+openApiRegistry.registerPath({
+  method: "patch",
+  path: "/api/articles/{id}/translations/{language}/corrections/{correctionId}",
+  summary: "Reword a correction (corrections are never deleted)",
+  tags: ["articles"],
+  request: { params: correctionParams, body: jsonBody(rewordCorrectionRequestSchema) },
+  responses: { 200: json(envelope(correctionSchema), "The reworded correction"), ...liveErrors, 422: error("ARTICLE_CORRECTION_DESCRIPTION_REQUIRED") },
+});
+
+for (const [path, summary, status] of [
+  ["/api/articles/{id}/duplicate", "Duplicate as a new draft (no slug, no versions)", 201],
+  ["/api/articles/{id}/archive", "Archive: every language goes offline", 200],
+  ["/api/articles/{id}/restore", "Restore an archived article", 200],
+] as const) {
+  openApiRegistry.registerPath({ method: "post", path, summary, tags: ["articles"], request: { params: idParams }, responses: { [status]: editorView, ...liveErrors } });
+}

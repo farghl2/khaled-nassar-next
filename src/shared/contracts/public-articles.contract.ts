@@ -95,3 +95,46 @@ export const checklistQuestionSchema = z
 
 export type ChecklistQuestionDto = z.infer<typeof checklistQuestionSchema>;
 export type PublishRequest = z.infer<typeof publishRequestSchema>;
+
+/* ---------- Slice 4: changes to live articles, versions, corrections ---------- */
+
+export const publishChangesRequestSchema = z.object({
+  kind: z.enum(["minor", "update", "correction"]),
+  correctionDescription: z.string().max(1_000).optional(),
+  checklist: z.array(z.object({ questionId: z.uuid(), answer: z.boolean() })).max(50).optional(),
+  confirmRisky: z.boolean().optional(),
+});
+
+export const unpublishRequestSchema = z.object({ alsoOtherLanguage: z.boolean().optional() });
+export const rewordCorrectionRequestSchema = z.object({ description: z.string().max(1_000) });
+
+export const revisionSchema = z
+  .object({
+    id: z.uuid(),
+    version: z.number().int(),
+    kind: z.enum(["draft", "first_publish", "minor", "update", "correction"]),
+    note: z.string().nullable(),
+    createdAt: z.iso.datetime(),
+    createdBy: z.uuid(),
+    riskyConfirmed: z.boolean(),
+    checklist: z.array(z.object({ questionId: z.uuid(), answer: z.boolean(), questionTextAr: z.string(), questionTextEn: z.string() })),
+    snapshot: z.object({
+      title: z.string(),
+      subheadline: z.string().nullable(),
+      whatHappened: z.array(z.string()),
+      body: bodySchema,
+      sources: z.array(z.object({ description: z.string(), url: z.string().nullable() })),
+      metaTitle: z.string().nullable(),
+      metaDescription: z.string().nullable(),
+      slug: z.string().nullable(),
+    }),
+  })
+  .meta({ id: "ArticleRevision" });
+
+export const correctionSchema = z
+  .object({ id: z.uuid(), description: z.string(), correctedAt: z.iso.datetime(), revisionId: z.uuid() })
+  .meta({ id: "ArticleCorrection" });
+
+export type PublishChangesRequest = z.infer<typeof publishChangesRequestSchema>;
+export type RevisionDto = z.infer<typeof revisionSchema>;
+export type CorrectionDto = z.infer<typeof correctionSchema>;

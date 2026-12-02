@@ -85,8 +85,10 @@ export class FakeRedirects {
   async add(oldSlug: string, newSlug: string) {
     for (const language of ["ar", "en"]) this.rows.set(`/${language}/articles/${oldSlug}`, `/${language}/articles/${newSlug}`);
   }
+  /** Same rule as the redirects module: reserved unless it redirects to this article's current slug. */
   async isReserved(slug: string, currentSlug?: string) {
-    return slug !== currentSlug && this.rows.has(`/ar/articles/${slug}`);
+    const to = this.rows.get(`/ar/articles/${slug}`);
+    return Boolean(to) && to !== `/ar/articles/${currentSlug}`;
   }
 }
 

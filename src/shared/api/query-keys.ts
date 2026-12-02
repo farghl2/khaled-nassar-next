@@ -34,6 +34,8 @@ export const queryKeys = {
     detail: (id: string) => [...queryKeys.articles.all, "detail", id] as const,
     slugCheck: (slug: string, articleId?: string) => [...queryKeys.articles.all, "slug-check", slug, articleId ?? ""] as const,
     checklistQuestions: () => [...queryKeys.articles.all, "checklist-questions"] as const,
+    versions: (id: string, language: string) => [...queryKeys.articles.all, "versions", id, language] as const,
+    version: (id: string, language: string, revisionId: string) => [...queryKeys.articles.all, "version", id, language, revisionId] as const,
   },
   sections: {
     all: ["sections"] as const,

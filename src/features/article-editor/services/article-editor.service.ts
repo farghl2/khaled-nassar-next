@@ -1,7 +1,7 @@
 import { API_ENDPOINTS } from "@/shared/api/endpoints";
 import { httpClient } from "@/shared/api/http-client";
 import type { ApiResponse } from "@/shared/contracts/api-envelope";
-import type { ChecklistQuestionDto, PublishRequest } from "@/shared/contracts/public-articles.contract";
+import type { ChecklistQuestionDto, CorrectionDto, PublishChangesRequest, PublishRequest, RevisionDto } from "@/shared/contracts/public-articles.contract";
 import type {
   ArticleEditorView,
   ArticleLanguage,
@@ -65,6 +65,51 @@ export const articleEditorService = {
 
   async checklistQuestions(): Promise<ChecklistQuestionDto[]> {
     const response = await httpClient.get<ApiResponse<ChecklistQuestionDto[]>>(API_ENDPOINTS.articles.checklistQuestions);
+    return response.data.data;
+  },
+
+  async publishChanges(id: string, language: ArticleLanguage, input: PublishChangesRequest): Promise<ArticleEditorView> {
+    const response = await httpClient.post<ApiResponse<ArticleEditorView>>(API_ENDPOINTS.articles.publishChanges(id, language), input);
+    return response.data.data;
+  },
+
+  async republish(id: string, language: ArticleLanguage, input: PublishRequest): Promise<ArticleEditorView> {
+    const response = await httpClient.post<ApiResponse<ArticleEditorView>>(API_ENDPOINTS.articles.republish(id, language), input);
+    return response.data.data;
+  },
+
+  async unpublish(id: string, language: ArticleLanguage, alsoOtherLanguage: boolean): Promise<ArticleEditorView> {
+    const response = await httpClient.post<ApiResponse<ArticleEditorView>>(API_ENDPOINTS.articles.unpublish(id, language), { alsoOtherLanguage });
+    return response.data.data;
+  },
+
+  async markUpToDate(id: string, language: ArticleLanguage): Promise<ArticleEditorView> {
+    const response = await httpClient.post<ApiResponse<ArticleEditorView>>(API_ENDPOINTS.articles.markUpToDate(id, language));
+    return response.data.data;
+  },
+
+  async listVersions(id: string, language: ArticleLanguage): Promise<RevisionDto[]> {
+    const response = await httpClient.get<ApiResponse<RevisionDto[]>>(API_ENDPOINTS.articles.versions(id, language));
+    return response.data.data;
+  },
+
+  async restoreVersion(id: string, language: ArticleLanguage, revisionId: string): Promise<ArticleEditorView> {
+    const response = await httpClient.post<ApiResponse<ArticleEditorView>>(API_ENDPOINTS.articles.restoreVersion(id, language, revisionId));
+    return response.data.data;
+  },
+
+  async rewordCorrection(id: string, language: ArticleLanguage, correctionId: string, description: string): Promise<CorrectionDto> {
+    const response = await httpClient.patch<ApiResponse<CorrectionDto>>(API_ENDPOINTS.articles.correction(id, language, correctionId), { description });
+    return response.data.data;
+  },
+
+  async duplicate(id: string): Promise<ArticleEditorView> {
+    const response = await httpClient.post<ApiResponse<ArticleEditorView>>(API_ENDPOINTS.articles.duplicate(id));
+    return response.data.data;
+  },
+
+  async archive(id: string, restore: boolean): Promise<ArticleEditorView> {
+    const response = await httpClient.post<ApiResponse<ArticleEditorView>>(restore ? API_ENDPOINTS.articles.restore(id) : API_ENDPOINTS.articles.archive(id));
     return response.data.data;
   },
 };

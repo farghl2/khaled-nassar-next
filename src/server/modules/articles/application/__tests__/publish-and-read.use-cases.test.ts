@@ -8,6 +8,8 @@ import { GetPublishedArticle } from "../get-published-article.use-case";
 import { ListChecklistQuestions } from "../list-checklist-questions.use-case";
 import { ListPublishedArticles } from "../list-published-articles.use-case";
 import { PublishTranslation } from "../publish-translation.use-case";
+import { PublishGate } from "../publish-gate";
+import { AfterPublicChange } from "../after-public-change";
 import { refreshTagsFor } from "../refresh-tags";
 import { ResolveArticlePath } from "../resolve-article-path.use-case";
 import { actorFor, FakeMedia, FakeMediaSummaries, FakeRedirects, FakeStaffNames, FakeTaxonomy, RecordingBreaking, RecordingRefresh } from "./fakes/fake-ports";
@@ -52,7 +54,7 @@ describe("publishing and public reads (spec 03 §4, slice 3)", () => {
     ids = new SequentialIds();
     corrections = new InMemoryCorrectionRepository();
     const editor = new ArticleEditorAssembler(taxonomy, new FakeMedia());
-    publish = new PublishTranslation(articles, revisions, new InMemoryChecklistQuestionRepository(), editor, refresh, breaking, audit, tx, ids, clock);
+    publish = new PublishTranslation(articles, revisions, new PublishGate(editor, new InMemoryChecklistQuestionRepository()), editor, new AfterPublicChange(articles, refresh, clock), breaking, audit, tx, ids, clock);
   });
 
   async function readyArticle(id: string, options: { slug?: string; type?: "news" | "breaking"; at?: Date } = {}) {

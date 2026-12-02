@@ -14,7 +14,8 @@ import { SaveVersion } from "../save-version.use-case";
 import { SaveWorkingCopy } from "../save-working-copy.use-case";
 import { ArticleSlugAvailability } from "../slug-availability";
 import { UpdateArticleSettings } from "../update-article-settings.use-case";
-import { actorFor, FakeMedia, FakeTaxonomy } from "./fakes/fake-ports";
+import { AfterPublicChange } from "../after-public-change";
+import { actorFor, FakeMedia, FakeRedirects, FakeTaxonomy, RecordingRefresh } from "./fakes/fake-ports";
 import { InMemoryArticleRepository, InMemoryRevisionRepository } from "./fakes/in-memory-articles";
 
 const passThrough: TransactionRunner = { run: (work) => work() };
@@ -170,7 +171,7 @@ describe("drafting articles (spec 03 §4, slice 2)", () => {
     it("sets the slug before publishing, refuses taken slugs with a suggestion, and suggests in the check", async () => {
       const first = await create.execute(writer, { language: "ar" });
       const second = await create.execute(writer, { language: "ar" });
-      const change = new ChangeSlug(articles, slugs, editor, audit, passThrough, clock);
+      const change = new ChangeSlug(articles, slugs, new FakeRedirects(), editor, new AfterPublicChange(articles, new RecordingRefresh(), clock), audit, passThrough, clock);
       expect((await change.execute(writer, { id: first.id, slug: "Media Law" })).slug).toBe("media-law");
       expect((await change.execute(writer, { id: first.id, slug: "media-law" })).slug).toBe("media-law");
       await expect(change.execute(writer, { id: second.id, slug: "media-law" })).rejects.toMatchObject({ code: "ARTICLE_SLUG_TAKEN", suggestion: "media-law-2" });
@@ -183,7 +184,7 @@ describe("drafting articles (spec 03 §4, slice 2)", () => {
       const stored = (await articles.findById(first.id))!;
       stored.translation("ar").publish({ revisionId: "r", publisherId: "u-owner", now: clock.now() });
       await articles.save(stored);
-      await expect(change.execute(owner, { id: first.id, slug: "other" })).rejects.toMatchObject({ code: "ARTICLE_STATUS_CONFLICT" });
+      await expect(change.execute(owner, { id: first.id, slug: "other" })).rejects.toMatchObject({ code: "ARTICLE_SLUG_CHANGE_NOT_CONFIRMED" });
     });
 
     it("refuses changes to an archived article", async () => {

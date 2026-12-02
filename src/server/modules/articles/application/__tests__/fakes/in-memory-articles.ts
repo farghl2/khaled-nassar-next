@@ -189,7 +189,8 @@ export class InMemoryCorrectionRepository implements CorrectionRepository {
     this.rows.push({ ...correction });
   }
   async findById(id: string) {
-    return this.rows.find((row) => row.id === id) ?? null;
+    const found = this.rows.find((row) => row.id === id);
+    return found ? { ...found } : null;
   }
   async updateDescription(id: string, description: string) {
     const row = this.rows.find((item) => item.id === id);

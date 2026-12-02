@@ -16,7 +16,8 @@ import { SaveVersion } from "../../application/save-version.use-case";
 import { SaveWorkingCopy } from "../../application/save-working-copy.use-case";
 import { ArticleSlugAvailability } from "../../application/slug-availability";
 import { UpdateArticleSettings } from "../../application/update-article-settings.use-case";
-import { actorFor, FakeMedia, FakeTaxonomy } from "../../application/__tests__/fakes/fake-ports";
+import { AfterPublicChange } from "../../application/after-public-change";
+import { actorFor, FakeMedia, FakeRedirects, FakeTaxonomy, RecordingRefresh } from "../../application/__tests__/fakes/fake-ports";
 import { InMemoryArticleRepository, InMemoryRevisionRepository } from "../../application/__tests__/fakes/in-memory-articles";
 import {
   createChangeSlugHandler,
@@ -57,7 +58,7 @@ function build() {
     create: createCreateArticleHandler(() => new CreateArticle(articles, taxonomy, editor, audit, tx, ids, clock), a),
     get: createGetArticleHandler(() => new GetArticleForEditing(articles, editor), a),
     settings: createUpdateArticleSettingsHandler(() => new UpdateArticleSettings(articles, taxonomy, media, editor, audit, tx, clock), a),
-    slug: createChangeSlugHandler(() => new ChangeSlug(articles, slugs, editor, audit, tx, clock), a),
+    slug: createChangeSlugHandler(() => new ChangeSlug(articles, slugs, new FakeRedirects(), editor, new AfterPublicChange(articles, new RecordingRefresh(), clock), audit, tx, clock), a),
     check: createCheckSlugHandler(() => new CheckSlug(articles, slugs), a),
     save: createSaveWorkingCopyHandler(() => new SaveWorkingCopy(articles, media, editor, tx, clock), a),
     lock: createEditLockHandlers(() => new HoldEditLock(articles, clock), () => new ReleaseEditLock(articles), a),

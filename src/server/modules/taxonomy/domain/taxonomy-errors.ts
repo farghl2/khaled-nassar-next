@@ -17,6 +17,7 @@ export class TagNotFoundError extends NotFoundError {
 export class TagsNotFoundError extends InvalidInputError {
   constructor(readonly missingIds: readonly string[]) {
     super("TAGS_NOT_FOUND", `Unknown or deleted tags: ${missingIds.join(", ")}`, { tagIds: ["not_found"] });
+    this.meta = { missingIds: [...missingIds] };
   }
 }
 
@@ -50,6 +51,7 @@ export class TagNameTakenError extends ConflictError {
     readonly existingTagId: string,
   ) {
     super("TAG_NAME_TAKEN", "A tag with this name already exists", { [field]: ["taken"] });
+    this.meta = { existingTagId };
   }
 }
 
@@ -62,6 +64,7 @@ export class InvalidWikidataIdError extends InvalidInputError {
 export class SectionHasArticlesError extends ConflictError {
   constructor(readonly counts: { total: number; publishedAr: number; publishedEn: number }) {
     super("SECTION_HAS_ARTICLES", "Move this section's articles to another section first");
+    this.meta = { ...counts };
   }
 }
 

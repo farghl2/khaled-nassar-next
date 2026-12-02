@@ -1,0 +1,89 @@
+import { z } from "zod";
+import { openApiRegistry } from "@/server/platform/openapi/openapi-registry";
+import {
+  createSectionRequestContract,
+  reorderSectionsRequestContract,
+  sectionResponseContract,
+  sectionsListResponseContract,
+  slugCheckQueryContract,
+  slugCheckResponseContract,
+  updateSectionRequestContract,
+} from "@/shared/contracts/sections.contract";
+
+const error = (description: string) => ({ description });
+const json = <T extends z.ZodType>(schema: T, description: string) => ({ description, content: { "application/json": { schema } } });
+const idParams = z.object({ id: z.uuid() });
+const AUTH = { 401: error("UNAUTHENTICATED"), 403: error("PERMISSION_DENIED or BAD_ORIGIN") };
+
+openApiRegistry.registerPath({
+  method: "get",
+  path: "/api/sections",
+  summary: "Live sections in menu order with article counts (taxonomy, draft or viewContent)",
+  tags: ["taxonomy"],
+  responses: { 200: json(sectionsListResponseContract, "Sections"), ...AUTH },
+});
+
+openApiRegistry.registerPath({
+  method: "post",
+  path: "/api/sections",
+  summary: "Add a section at the end of the menu order (taxonomy)",
+  tags: ["taxonomy"],
+  request: { body: { content: { "application/json": { schema: createSectionRequestContract } } } },
+  responses: {
+    201: json(sectionResponseContract, "Section created"),
+    ...AUTH,
+    409: error("SLUG_TAKEN, SLUG_RESERVED or SECTION_NAME_TAKEN"),
+    422: error("VALIDATION_FAILED or INVALID_SLUG"),
+  },
+});
+
+openApiRegistry.registerPath({
+  method: "get",
+  path: "/api/sections/{id}",
+  summary: "One section with article counts",
+  tags: ["taxonomy"],
+  request: { params: idParams },
+  responses: { 200: json(sectionResponseContract, "Section"), ...AUTH, 404: error("SECTION_NOT_FOUND") },
+});
+
+openApiRegistry.registerPath({
+  method: "patch",
+  path: "/api/sections/{id}",
+  summary: "Edit a section; a new slug redirects the old one in both languages (taxonomy)",
+  tags: ["taxonomy"],
+  request: { params: idParams, body: { content: { "application/json": { schema: updateSectionRequestContract } } } },
+  responses: {
+    200: json(sectionResponseContract, "Section updated"),
+    ...AUTH,
+    404: error("SECTION_NOT_FOUND"),
+    409: error("SLUG_TAKEN, SLUG_RESERVED or SECTION_NAME_TAKEN"),
+    422: error("VALIDATION_FAILED or INVALID_SLUG"),
+  },
+});
+
+openApiRegistry.registerPath({
+  method: "delete",
+  path: "/api/sections/{id}",
+  summary: "Delete a section with no articles (taxonomy)",
+  tags: ["taxonomy"],
+  request: { params: idParams },
+  responses: { 204: error("Deleted"), ...AUTH, 404: error("SECTION_NOT_FOUND"), 409: error("SECTION_HAS_ARTICLES, counts in meta") },
+});
+
+openApiRegistry.registerPath({
+  method: "put",
+  path: "/api/sections/order",
+  summary: "Save the menu order of every live section (taxonomy)",
+  tags: ["taxonomy"],
+  request: { body: { content: { "application/json": { schema: reorderSectionsRequestContract } } } },
+  responses: { 200: json(sectionsListResponseContract, "Sections in the new order"), ...AUTH, 409: error("SECTION_ORDER_STALE"), 422: error("VALIDATION_FAILED") },
+});
+
+openApiRegistry.registerPath({
+  method: "get",
+  path: "/api/slugs/check",
+  summary: "Whether a section or tag slug can be used (taxonomy or draft)",
+  tags: ["taxonomy"],
+  request: { query: slugCheckQueryContract },
+  responses: { 200: json(slugCheckResponseContract, "Availability"), ...AUTH, 422: error("VALIDATION_FAILED") },
+});

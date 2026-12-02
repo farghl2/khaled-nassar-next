@@ -37,4 +37,12 @@ export const API_ENDPOINTS = {
     uploads: "/media/uploads",
     uploadComplete: (uploadId: string) => `/media/uploads/${uploadId}/complete`,
   },
+  sections: {
+    list: "/sections",
+    detail: (id: string) => `/sections/${id}`,
+    order: "/sections/order",
+  },
+  slugs: {
+    check: "/slugs/check",
+  },
 } as const;

@@ -467,5 +467,82 @@
   },
   "errors": {
     "generic": "Something went wrong, please try again"
+  },
+  "taxonomy": {
+    "nav": {
+      "sections": "Sections",
+      "tags": "Tags"
+    },
+    "optional": "(optional)",
+    "retry": "Try again",
+    "loadError": "We couldn't load this.",
+    "slug": {
+      "label": "Link",
+      "hint": "Lowercase English letters, digits and hyphens between words. Suggested from the English name.",
+      "checking": "Checking the link…",
+      "available": "This link is free",
+      "invalid": "Use lowercase English letters, digits and hyphens between words (2 to 80)",
+      "taken": "This link is already used",
+      "reserved": "This link was used before and now redirects to another page",
+      "changeWarning": "The old link will redirect to the new one, so links people shared keep working."
+    },
+    "errors": {
+      "generic": "Something went wrong. Try again.",
+      "sectionNameTaken": "Another section has this name",
+      "slugTaken": "This link is already used",
+      "slugReserved": "This link was used before; choose another",
+      "invalidSlug": "Use lowercase English letters, digits and hyphens",
+      "sectionHasArticles": "This section has articles; move them to another section first",
+      "sectionOrderStale": "The sections changed; reload the page and try again",
+      "sectionNotFound": "This section doesn't exist",
+      "nameLength": "2 to 40 characters",
+      "descriptionLength": "300 characters at most"
+    },
+    "sections": {
+      "title": "Sections",
+      "subtitle": "The site's sections and their order in the menu.",
+      "new": "New section",
+      "editTitle": "Edit section",
+      "empty": "No sections yet. Add the first one so you can publish.",
+      "counts": "{{ar}} in Arabic · {{en}} in English",
+      "drafts": "{{count}} articles in any state",
+      "moveUp": "Move up",
+      "moveDown": "Move down",
+      "edit": "Edit",
+      "cards": {
+        "name": "Name",
+        "description": "Description",
+        "link": "Link"
+      },
+      "fields": {
+        "nameAr": "Arabic name",
+        "nameEn": "English name",
+        "descriptionAr": "Arabic description",
+        "descriptionEn": "English description"
+      },
+      "descriptionHint": "{{count}} characters. Google shows 120 to 160.",
+      "save": "Save",
+      "saving": "Saving…",
+      "create": "Add section",
+      "creating": "Adding…",
+      "created": "Section added",
+      "updated": "Section saved",
+      "deleted": "Section deleted",
+      "noChanges": "Nothing changed",
+      "backToList": "Sections",
+      "picker": {
+        "label": "Section",
+        "empty": "No sections yet; add one first"
+      },
+      "delete": {
+        "title": "Delete section",
+        "description": "Its link can't be used by another section afterwards.",
+        "button": "Delete section",
+        "confirm": "Are you sure? This can't be undone.",
+        "confirmButton": "Yes, delete",
+        "cancel": "No",
+        "blocked": "{{total}} articles are in this section ({{ar}} published in Arabic, {{en}} in English). Move them to another section before deleting it."
+      }
+    }
   }
 }

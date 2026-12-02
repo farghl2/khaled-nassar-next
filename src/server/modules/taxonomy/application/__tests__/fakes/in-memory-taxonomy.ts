@@ -91,3 +91,20 @@ export class InMemoryArticleTaxonomyUsage implements ArticleTaxonomyUsage {
     return { articleIds: [] };
   }
 }
+
+/** Redirect pairs per kind, as "old -> new"; reserved means some redirect starts at the slug. */
+export class InMemorySlugRedirects {
+  redirects: { kind: string; from: string; to: string }[] = [];
+
+  async add(kind: string, oldSlug: string, newSlug: string): Promise<void> {
+    this.redirects = this.redirects.filter((r) => !(r.kind === kind && r.from === newSlug));
+    for (const r of this.redirects) if (r.kind === kind && r.to === oldSlug) r.to = newSlug;
+    this.redirects = this.redirects.filter((r) => !(r.kind === kind && r.from === oldSlug));
+    this.redirects.push({ kind, from: oldSlug, to: newSlug });
+  }
+
+  async isReserved(kind: string, slug: string, currentSlug?: string): Promise<boolean> {
+    const redirect = this.redirects.find((r) => r.kind === kind && r.from === slug);
+    return Boolean(redirect && redirect.to !== currentSlug);
+  }
+}

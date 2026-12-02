@@ -78,6 +78,15 @@ import { PrismaMediaRepository } from "@/server/modules/media/infrastructure/pri
 import { PrismaMediaUploadRepository } from "@/server/modules/media/infrastructure/prisma-media-upload-repository";
 import { R2FileStorage } from "@/server/modules/media/infrastructure/r2-file-storage";
 
+import { NextPageRevalidator } from "@/server/platform/cache-revalidation/next-page-revalidator";
+import type { PageRevalidator } from "@/server/platform/cache-revalidation/page-revalidator.port";
+import { CheckSlug } from "@/server/modules/taxonomy/application/check-slug.use-case";
+import { CreateSection } from "@/server/modules/taxonomy/application/create-section.use-case";
+import { DeleteSection } from "@/server/modules/taxonomy/application/delete-section.use-case";
+import { GetSection } from "@/server/modules/taxonomy/application/get-section.use-case";
+import { ListSections } from "@/server/modules/taxonomy/application/list-sections.use-case";
+import { ReorderSections } from "@/server/modules/taxonomy/application/reorder-sections.use-case";
+import { UpdateSection } from "@/server/modules/taxonomy/application/update-section.use-case";
 import {
   AssertSectionExists,
   GetSectionBySlug,
@@ -86,6 +95,7 @@ import {
   NullArticleTaxonomyUsage,
   ResolveTags,
   type ArticleTaxonomyUsage,
+  type SlugRedirects,
 } from "@/server/modules/taxonomy";
 import { AddSlugRedirect, FindRedirect, IsSlugReserved } from "@/server/modules/redirects";
 import { PrismaRedirectRepository } from "@/server/modules/redirects/infrastructure/prisma-redirect-repository";
@@ -129,6 +139,12 @@ const articleTaxonomyUsage: ArticleTaxonomyUsage = new NullArticleTaxonomyUsage(
 const redirectRepo = () => new PrismaRedirectRepository(database());
 const addSlugRedirect = () => new AddSlugRedirect(redirectRepo(), ids);
 const isSlugReserved = () => new IsSlugReserved(redirectRepo());
+const pageRevalidator: PageRevalidator = new NextPageRevalidator();
+/** The taxonomy module's view of the redirects module (spec 04 §2.4). */
+const taxonomyRedirects = (): SlugRedirects => ({
+  add: (kind, oldSlug, newSlug, actorId) => addSlugRedirect().execute({ kind, oldSlug, newSlug, actorId }),
+  isReserved: (kind, slug, currentSlug) => isSlugReserved().execute({ kind, slug, ...(currentSlug ? { currentSlug } : {}) }),
+});
 const usesWorker = () => serverEnv().JOB_RUNNER === "pg-boss";
 
 /** Media processing in this process (no worker): sharp for images, JavaScript readers for audio and PDFs. */
@@ -218,6 +234,15 @@ export const useCases = {
   findRedirect: (): FindRedirect => new FindRedirect(redirectRepo()),
   addSlugRedirect,
   isSlugReserved,
+  listSections: (): ListSections => new ListSections(sectionRepo(), articleTaxonomyUsage),
+  getSection: (): GetSection => new GetSection(sectionRepo(), articleTaxonomyUsage),
+  createSection: (): CreateSection =>
+    new CreateSection(sectionRepo(), taxonomyRedirects(), articleTaxonomyUsage, audit(), txRunner(), pageRevalidator, clock, ids),
+  updateSection: (): UpdateSection =>
+    new UpdateSection(sectionRepo(), taxonomyRedirects(), articleTaxonomyUsage, audit(), txRunner(), pageRevalidator, clock),
+  reorderSections: (): ReorderSections => new ReorderSections(sectionRepo(), articleTaxonomyUsage, audit(), txRunner(), pageRevalidator, clock),
+  deleteSection: (): DeleteSection => new DeleteSection(sectionRepo(), articleTaxonomyUsage, audit(), txRunner(), pageRevalidator, clock),
+  checkSlug: (): CheckSlug => new CheckSlug(sectionRepo(), tagRepo(), taxonomyRedirects()),
 };
 
 /**

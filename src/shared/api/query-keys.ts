@@ -28,4 +28,12 @@ export const queryKeys = {
     list: (filters: Record<string, unknown>) => [...queryKeys.media.all, "list", filters] as const,
     detail: (id: string) => [...queryKeys.media.all, "detail", id] as const,
   },
+  sections: {
+    all: ["sections"] as const,
+    list: () => [...queryKeys.sections.all, "list"] as const,
+    detail: (id: string) => [...queryKeys.sections.all, "detail", id] as const,
+  },
+  slugs: {
+    check: (kind: string, slug: string, excludeId?: string) => ["slugs", kind, slug, excludeId ?? null] as const,
+  },
 } as const;

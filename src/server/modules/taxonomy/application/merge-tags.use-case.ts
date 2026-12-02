@@ -46,7 +46,7 @@ export class MergeTags {
       });
       return { kept, merged, articleIds };
     });
-    await this.pages.revalidate([CACHE_TAGS.tag(kept.props.id), CACHE_TAGS.tag(merged.props.id), ...articleIds.map(CACHE_TAGS.article)]);
+    await this.pages.revalidate([CACHE_TAGS.tag(kept.props.id), CACHE_TAGS.tag(merged.props.id), CACHE_TAGS.tags, CACHE_TAGS.redirects, ...articleIds.map(CACHE_TAGS.article)]);
     const keptTag = toTagAdmin(kept, (await this.usage.tagUsage([kept.props.id])).get(kept.props.id));
     return { keptTag, movedArticleCount: articleIds.length };
   }

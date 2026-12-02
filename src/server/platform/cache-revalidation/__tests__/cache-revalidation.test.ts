@@ -11,6 +11,7 @@ describe("cache tags (engineering instructions, Rule 13)", () => {
     expect(CACHE_TAGS.tag("t1")).toBe("tag:t1");
     expect(CACHE_TAGS.sections).toBe("sections");
     expect(CACHE_TAGS.redirects).toBe("redirects");
+    expect(CACHE_TAGS.tags).toBe("tags");
   });
 });
 

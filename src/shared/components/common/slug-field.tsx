@@ -73,8 +73,8 @@ export function SlugField({ id, kind, value, onChange, prefix, check, excludeId,
         ) : null}
       </p>
       {changed && isSlug(slug) ? (
-        <p className="flex items-start gap-1.5 rounded-md bg-warning-soft p-2 text-xs text-warning">
-          <TriangleAlert className="mt-0.5 size-3.5 shrink-0" aria-hidden />
+        <p className="flex items-start gap-1.5 rounded-md bg-warning-soft p-2 text-xs text-foreground">
+          <TriangleAlert className="mt-0.5 size-3.5 shrink-0 text-warning" aria-hidden />
           {t("taxonomy.slug.changeWarning")}
         </p>
       ) : null}

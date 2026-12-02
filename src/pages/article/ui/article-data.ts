@@ -5,14 +5,15 @@ import type { PublishedArticleView } from "@/shared/contracts/public-articles.co
 
 /**
  * The article page's data, cached until a public change expires it (spec 03 §2.5): tagged by slug first
- * (so a slug that isn't published yet refreshes when it is) and by article id.
+ * (so a slug that isn't published yet refreshes when it is), by article id, and by its section and tags,
+ * so renaming one of those refreshes every article page that shows the name (spec 04).
  */
 export async function loadPublishedArticle(language: Language, slug: string): Promise<PublishedArticleView | null> {
   "use cache";
   cacheLife("max");
   cacheTag(`article-slug:${language}:${slug}`);
   const view = await useCases.getPublishedArticle().execute({ language, slug });
-  if (view) cacheTag(`article:${view.articleId}`);
+  if (view) cacheTag(`article:${view.articleId}`, `section:${view.section.id}`, ...view.tags.map((tag) => `tag:${tag.id}`));
   return view;
 }
 

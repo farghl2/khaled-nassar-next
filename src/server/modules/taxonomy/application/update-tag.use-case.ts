@@ -30,6 +30,7 @@ export class UpdateTag {
 
   async execute(actor: Actor, id: string, changes: TagChanges): Promise<TagAdmin> {
     requirePermission(actor, "taxonomy");
+    let slugChanged = false;
     const tag = await this.tx.run(async () => {
       const found = await this.tags.findById(id);
       if (!found?.isLive) throw new TagNotFoundError();
@@ -39,6 +40,7 @@ export class UpdateTag {
       if (slugChange) {
         await assertSlugFree("tags", slugChange.to, this.tags, this.redirects, { id, currentSlug: slugChange.from });
         await this.redirects.add("tags", slugChange.from, slugChange.to, actor.id);
+        slugChanged = true;
       }
       await this.tags.save(found);
       const diff = Object.fromEntries(
@@ -49,7 +51,7 @@ export class UpdateTag {
       await this.audit.record({ actorId: actor.id, action: "tag_updated", entityType: "tag", entityId: id, details: diff });
       return found;
     });
-    await this.pages.revalidate([CACHE_TAGS.tag(id)]);
+    await this.pages.revalidate([CACHE_TAGS.tag(id), CACHE_TAGS.tags, ...(slugChanged ? [CACHE_TAGS.redirects] : [])]);
     return toTagAdmin(tag, (await this.usage.tagUsage([id])).get(id));
   }
 }

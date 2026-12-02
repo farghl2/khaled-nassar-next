@@ -1087,5 +1087,47 @@
     "copyWhatsapp": "Copy WhatsApp text",
     "addDetails": "Add details in the editor",
     "another": "Another breaking item"
+  },
+  "collection": {
+    "sectionLabel": "Section",
+    "sectionsLabel": "Sections",
+    "opinionLabel": "Opinion",
+    "opinionTitle": "Opinion and analysis",
+    "kinds": {
+      "person": "Person",
+      "organisation": "Organisation",
+      "place": "Place",
+      "topic": "Topic"
+    },
+    "filterLabel": "Article type",
+    "groups": {
+      "all": "All",
+      "news": "News",
+      "views": "Opinion and analysis",
+      "indepth": "In depth"
+    },
+    "types": {
+      "news": "News",
+      "breaking": "Breaking",
+      "analysis": "Analysis",
+      "opinion": "Opinion",
+      "interview": "Interview",
+      "report": "Report",
+      "explainer": "Explainer",
+      "investigation": "Investigation"
+    },
+    "loadMore": "Load more",
+    "older": "Looking for something older? Use search.",
+    "emptySection": "Nothing published in this section yet",
+    "emptyOpinion": "No opinion or analysis published yet",
+    "emptyType": "Nothing of this type here",
+    "showAll": "Show all",
+    "backHome": "Back to the home page",
+    "home": "Home",
+    "descriptionSection": "The latest from {{name}}",
+    "descriptionTag": "Everything published about {{name}}",
+    "descriptionOpinion": "Khaled Nassar's opinion and analysis of what is happening in Kuwait and the Gulf",
+    "error": "Something went wrong. Try again.",
+    "tryAgain": "Try again"
   }
 }

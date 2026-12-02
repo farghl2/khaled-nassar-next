@@ -1,6 +1,7 @@
 import { NextResponse, type NextFetchEvent, type NextRequest } from "next/server";
 import { DEFAULT_LANGUAGE, isLanguage } from "@/shared/config/languages";
 import { publishDueOnVisit, resolveArticlePath } from "@/server/composition/article-paths";
+import { isRedirectCandidate, lookupRedirect } from "@/server/composition/redirect-lookup";
 
 const ARTICLE_PATH = /^\/(ar|en)\/articles\/([a-z0-9-]{1,120})$/;
 
@@ -12,7 +13,8 @@ const SESSION_COOKIE = "kn_session";
  * 2. Sends public pages without a language prefix to the Arabic version (R-LANG-02).
  * 3. Article URLs (spec 03 §2.5): an old slug answers 301 to the new one; a removed article answers 410
  *    with the "no longer available" page; one that never existed answers 404 with the same kind of page.
- * 4. Public visits also run the scheduled-publishing backup after the response (spec 03 §2.3).
+ * 4. Answers old section, tag and story-file URLs with a permanent 301 (T-SEO-01, spec 04 §2.4).
+ * 5. Public visits also run the scheduled-publishing backup after the response (spec 03 §2.3).
  */
 export async function proxy(request: NextRequest, event: NextFetchEvent) {
   const { pathname, search } = request.nextUrl;
@@ -30,19 +32,25 @@ export async function proxy(request: NextRequest, event: NextFetchEvent) {
 
   event.waitUntil(publishDueOnVisit());
   const article = ARTICLE_PATH.exec(pathname);
-  if (article) return articleResponse(request, article[1] as "ar" | "en", article[2]!);
+  if (article) return articleResponse(request, article[1] as "ar" | "en", article[2]!, search);
 
   const firstSegment = pathname.split("/")[1] ?? "";
-  if (isLanguage(firstSegment)) return NextResponse.next();
+  if (isLanguage(firstSegment)) {
+    if (isRedirectCandidate(pathname)) {
+      const toPath = await lookupRedirect(pathname);
+      if (toPath) return NextResponse.redirect(new URL(`${toPath}${search}`, request.url), 301);
+    }
+    return NextResponse.next();
+  }
   const url = request.nextUrl.clone();
   url.pathname = `/${DEFAULT_LANGUAGE}${pathname === "/" ? "" : pathname}`;
   return NextResponse.redirect(url);
 }
 
-async function articleResponse(request: NextRequest, language: "ar" | "en", slug: string): Promise<NextResponse> {
+async function articleResponse(request: NextRequest, language: "ar" | "en", slug: string, search: string): Promise<NextResponse> {
   try {
     const path = await resolveArticlePath(language, slug);
-    if (path.kind === "redirect") return NextResponse.redirect(new URL(path.to, request.url), 301);
+    if (path.kind === "redirect") return NextResponse.redirect(new URL(`${path.to}${search}`, request.url), 301);
     if (path.kind === "gone") return await pageWithStatus(request, `/${language}/no-longer-available`, 410);
     if (path.kind === "missing") return await pageWithStatus(request, `/${language}/article-not-found`, 404);
   } catch (error) {

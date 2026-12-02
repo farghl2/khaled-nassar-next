@@ -26,8 +26,8 @@ export function SectionDeleteCard({ section }: { section: SectionAdminDto }) {
       </CardHeader>
       <CardContent className="flex flex-col gap-3">
         {total > 0 ? (
-          <p className="flex items-start gap-2 rounded-md bg-warning-soft p-3 text-sm text-warning">
-            <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden />
+          <p className="flex items-start gap-2 rounded-md bg-warning-soft p-3 text-sm text-foreground">
+            <TriangleAlert className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden />
             {t("taxonomy.sections.delete.blocked", { total, ar: publishedAr, en: publishedEn })}
           </p>
         ) : (

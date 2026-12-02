@@ -15,7 +15,7 @@ export function DashboardTagEditPage() {
   const { data: tag, isPending, isError } = useTag(id);
   return (
     <Can permission="taxonomy" fallback={<NoAccessScreen />}>
-      <main className="mx-auto flex min-h-dvh max-w-3xl flex-col gap-6 px-4 py-10">
+      <main className="mx-auto flex min-h-dvh max-w-3xl flex-col gap-6 px-4 pt-10 pb-28 sm:pb-10">
         <TagsPageHeader
           title={t("taxonomy.tags.editTitle")}
           back={{ href: "/dashboard/tags", label: t("taxonomy.tags.backToList") }}

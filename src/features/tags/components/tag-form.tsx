@@ -54,7 +54,7 @@ export function TagForm({ tag }: { tag?: TagAdminDto }) {
   };
 
   return (
-    <form className="flex flex-col gap-4 pb-24 sm:pb-0" onSubmit={submit} noValidate>
+    <form className="flex flex-col gap-4" onSubmit={submit} noValidate>
       <FormCard title={t("taxonomy.tags.cards.name")} icon={<Type className="size-4 text-primary" aria-hidden />}>
         <TextField id="tag-name-ar" label={t("taxonomy.tags.fields.nameAr")} value={values.nameAr} onChange={set("nameAr")} error={errors.nameAr} />
         <TextField id="tag-name-en" label={t("taxonomy.tags.fields.nameEn")} value={values.nameEn} onChange={set("nameEn")} error={errors.nameEn} ltr />

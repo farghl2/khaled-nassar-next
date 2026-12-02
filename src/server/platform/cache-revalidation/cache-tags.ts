@@ -8,5 +8,7 @@ export const CACHE_TAGS = {
   tag: (id: string) => `tag:${id}`,
   /** The ordered section list: menu, home block, pickers. */
   sections: "sections",
+  /** Tag lookups by slug, including "no such tag" answers. */
+  tags: "tags",
   redirects: "redirects",
 } as const;

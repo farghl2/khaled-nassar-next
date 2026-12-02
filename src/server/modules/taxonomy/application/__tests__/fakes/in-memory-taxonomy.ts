@@ -1,7 +1,7 @@
 import type { Section } from "../../../domain/section";
 import type { SectionRepository } from "../../../domain/section-repository";
 import type { Tag } from "../../../domain/tag";
-import type { TagRepository } from "../../../domain/tag-repository";
+import type { TagListFilter, TagPageRequest, TagRepository, TagSuggestionMatch } from "../../../domain/tag-repository";
 import { NO_ARTICLES, type ArticleCounts, type ArticleTaxonomyUsage } from "../../ports/article-taxonomy-usage.port";
 
 export class InMemorySectionRepository implements SectionRepository {
@@ -57,6 +57,24 @@ export class InMemoryTagRepository implements TagRepository {
   }
   async save(tag: Tag) {
     this.rows.set(tag.props.id, tag);
+  }
+  async findAllLive(filter: TagListFilter) {
+    return [...this.rows.values()].filter((t) => t.isLive && (!filter.kind || t.props.kind === filter.kind) && (!filter.q || t.props.searchText.includes(filter.q)));
+  }
+  async listLive(request: TagPageRequest) {
+    const all = (await this.findAllLive(request)).sort((a, b) =>
+      request.sort === "newest" ? b.props.createdAt.getTime() - a.props.createdAt.getTime() || b.props.id.localeCompare(a.props.id) : a.props.nameEn.localeCompare(b.props.nameEn),
+    );
+    const start = (request.page - 1) * request.pageSize;
+    return { items: all.slice(start, start + request.pageSize), total: all.length };
+  }
+  /** Word start = a word of the search text starts with q; otherwise "similar" = contains q. */
+  async suggest(q: string, limit: number, excludeIds: readonly string[]): Promise<TagSuggestionMatch[]> {
+    return [...this.rows.values()]
+      .filter((t) => t.isLive && !excludeIds.includes(t.props.id) && t.props.searchText.includes(q))
+      .map((tag) => ({ tag, startsWord: tag.props.searchText.split(/[\s-]+/).some((word) => word.startsWith(q)), similarity: 0.5 }))
+      .sort((a, b) => Number(b.startsWord) - Number(a.startsWord))
+      .slice(0, limit);
   }
 }
 

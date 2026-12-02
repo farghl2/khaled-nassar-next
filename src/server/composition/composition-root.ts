@@ -87,6 +87,11 @@ import { GetSection } from "@/server/modules/taxonomy/application/get-section.us
 import { ListSections } from "@/server/modules/taxonomy/application/list-sections.use-case";
 import { ReorderSections } from "@/server/modules/taxonomy/application/reorder-sections.use-case";
 import { UpdateSection } from "@/server/modules/taxonomy/application/update-section.use-case";
+import { CreateTag } from "@/server/modules/taxonomy/application/create-tag.use-case";
+import { GetTag } from "@/server/modules/taxonomy/application/get-tag.use-case";
+import { ListTags } from "@/server/modules/taxonomy/application/list-tags.use-case";
+import { SuggestTags } from "@/server/modules/taxonomy/application/suggest-tags.use-case";
+import { UpdateTag } from "@/server/modules/taxonomy/application/update-tag.use-case";
 import {
   AssertSectionExists,
   GetSectionBySlug,
@@ -242,6 +247,11 @@ export const useCases = {
     new UpdateSection(sectionRepo(), taxonomyRedirects(), articleTaxonomyUsage, audit(), txRunner(), pageRevalidator, clock),
   reorderSections: (): ReorderSections => new ReorderSections(sectionRepo(), articleTaxonomyUsage, audit(), txRunner(), pageRevalidator, clock),
   deleteSection: (): DeleteSection => new DeleteSection(sectionRepo(), articleTaxonomyUsage, audit(), txRunner(), pageRevalidator, clock),
+  listTags: (): ListTags => new ListTags(tagRepo(), articleTaxonomyUsage),
+  suggestTags: (): SuggestTags => new SuggestTags(tagRepo(), articleTaxonomyUsage),
+  getTag: (): GetTag => new GetTag(tagRepo(), articleTaxonomyUsage),
+  createTag: (): CreateTag => new CreateTag(tagRepo(), taxonomyRedirects(), audit(), txRunner(), clock, ids),
+  updateTag: (): UpdateTag => new UpdateTag(tagRepo(), taxonomyRedirects(), articleTaxonomyUsage, audit(), txRunner(), pageRevalidator, clock),
   checkSlug: (): CheckSlug => new CheckSlug(sectionRepo(), tagRepo(), taxonomyRedirects()),
 };
 

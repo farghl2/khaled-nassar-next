@@ -9,6 +9,15 @@ import {
   slugCheckResponseContract,
   updateSectionRequestContract,
 } from "@/shared/contracts/sections.contract";
+import {
+  createTagRequestContract,
+  listTagsQueryContract,
+  suggestTagsQueryContract,
+  tagResponseContract,
+  tagSuggestionsResponseContract,
+  tagsListResponseContract,
+  updateTagRequestContract,
+} from "@/shared/contracts/tags.contract";
 
 const error = (description: string) => ({ description });
 const json = <T extends z.ZodType>(schema: T, description: string) => ({ description, content: { "application/json": { schema } } });
@@ -86,4 +95,60 @@ openApiRegistry.registerPath({
   tags: ["taxonomy"],
   request: { query: slugCheckQueryContract },
   responses: { 200: json(slugCheckResponseContract, "Availability"), ...AUTH, 422: error("VALIDATION_FAILED") },
+});
+
+openApiRegistry.registerPath({
+  method: "get",
+  path: "/api/tags",
+  summary: "Live tags, filtered, sorted and paged, with article counts (taxonomy, draft or viewContent)",
+  tags: ["taxonomy"],
+  request: { query: listTagsQueryContract },
+  responses: { 200: json(tagsListResponseContract, "Tags and paging"), ...AUTH, 422: error("VALIDATION_FAILED") },
+});
+
+openApiRegistry.registerPath({
+  method: "get",
+  path: "/api/tags/suggestions",
+  summary: "Existing tags while typing: word-start matches first, then similar names",
+  tags: ["taxonomy"],
+  request: { query: suggestTagsQueryContract },
+  responses: { 200: json(tagSuggestionsResponseContract, "Suggestions"), ...AUTH, 422: error("VALIDATION_FAILED") },
+});
+
+openApiRegistry.registerPath({
+  method: "post",
+  path: "/api/tags",
+  summary: "Add a tag (taxonomy or draft)",
+  tags: ["taxonomy"],
+  request: { body: { content: { "application/json": { schema: createTagRequestContract } } } },
+  responses: {
+    201: json(tagResponseContract, "Tag created"),
+    ...AUTH,
+    409: error("SLUG_TAKEN, SLUG_RESERVED, or TAG_NAME_TAKEN with meta.existingTag"),
+    422: error("VALIDATION_FAILED, INVALID_SLUG or INVALID_WIKIDATA_ID"),
+  },
+});
+
+openApiRegistry.registerPath({
+  method: "get",
+  path: "/api/tags/{id}",
+  summary: "One tag with article counts",
+  tags: ["taxonomy"],
+  request: { params: idParams },
+  responses: { 200: json(tagResponseContract, "Tag"), ...AUTH, 404: error("TAG_NOT_FOUND") },
+});
+
+openApiRegistry.registerPath({
+  method: "patch",
+  path: "/api/tags/{id}",
+  summary: "Edit a tag; a new slug redirects the old one in both languages (taxonomy)",
+  tags: ["taxonomy"],
+  request: { params: idParams, body: { content: { "application/json": { schema: updateTagRequestContract } } } },
+  responses: {
+    200: json(tagResponseContract, "Tag updated"),
+    ...AUTH,
+    404: error("TAG_NOT_FOUND"),
+    409: error("SLUG_TAKEN, SLUG_RESERVED or TAG_NAME_TAKEN"),
+    422: error("VALIDATION_FAILED, INVALID_SLUG or INVALID_WIKIDATA_ID"),
+  },
 });

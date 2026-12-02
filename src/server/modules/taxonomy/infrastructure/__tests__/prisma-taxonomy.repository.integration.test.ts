@@ -112,4 +112,34 @@ describe("PrismaSectionRepository and PrismaTagRepository (PostgreSQL)", () => {
     expect(await tags.findLiveIdByNameKey("ar", merged.props.nameArKey)).toBeNull();
     expect(await tags.findLiveIdByNameKey("ar", kept.props.nameArKey)).toBe(kept.props.id);
   });
+
+  it("lists live tags by name and newest, filters by kind and text, and suggests by word start then similarity", async () => {
+    const token = ids.newId().slice(-8);
+    const make = (nameEn: string, nameAr: string, slug: string, kind: "topic" | "place") => {
+      const tag = Tag.create({ id: ids.newId(), slug: `${slug}-${token}`, nameAr: `${nameAr} ${token}`, nameEn: `${nameEn} ${token}`, kind, now: new Date() });
+      tagIds.push(tag.props.id);
+      return tag;
+    };
+    const a = make("Housing", "الإسكان", "housing", "topic");
+    const b = make("Youth housing", "إسكان الشباب", "youth-housing", "topic");
+    const c = make("Rehousing", "إعادة توطين", "rehousing", "place");
+    for (const tag of [a, b, c]) await tags.save(tag);
+    const mine = (list: { props: { id: string } }[]) => list.map((t) => t.props.id).filter((id) => [a, b, c].some((t) => t.props.id === id));
+
+    const page = await tags.listLive({ q: token, sort: "name", page: 1, pageSize: 2 });
+    expect(page.total).toBe(3);
+    expect(mine(page.items)).toEqual([a.props.id, c.props.id]);
+    expect(mine((await tags.listLive({ q: token, sort: "newest", page: 1, pageSize: 10 })).items)[0]).toBe(c.props.id);
+    expect(mine(await tags.findAllLive({ q: token, kind: "place" }))).toEqual([c.props.id]);
+
+    const suggestions = await tags.suggest("hous", 50, [b.props.id]);
+    const byId = new Map(suggestions.map((m) => [m.tag.props.id, m]));
+    expect(byId.get(a.props.id)?.startsWord).toBe(true);
+    expect(byId.get(c.props.id)?.startsWord).toBe(false);
+    expect(byId.has(b.props.id)).toBe(false);
+
+    const typo = await tags.suggest("housng", 50, []);
+    expect(typo.some((m) => m.tag.props.id === a.props.id)).toBe(true);
+    expect(await tags.suggest("100%_", 5, [])).toEqual([]);
+  });
 });

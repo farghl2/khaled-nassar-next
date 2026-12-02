@@ -45,13 +45,16 @@ export class SectionNameTakenError extends ConflictError {
   }
 }
 
+/** The live tag that already has a name, so the picker can offer it instead (spec 04 §2.7). */
+export type ExistingTagSummary = { id: string; slug: string; kind: string; nameAr: string; nameEn: string };
+
 export class TagNameTakenError extends ConflictError {
   constructor(
     field: "nameAr" | "nameEn",
-    readonly existingTagId: string,
+    readonly existingTag: ExistingTagSummary,
   ) {
     super("TAG_NAME_TAKEN", "A tag with this name already exists", { [field]: ["taken"] });
-    this.meta = { existingTagId };
+    this.meta = { existingTag };
   }
 }
 

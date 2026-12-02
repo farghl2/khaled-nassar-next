@@ -12,7 +12,7 @@ import { suggestSlug } from "@/shared/vocabulary/slug";
 import { useCreateSection, useUpdateSection } from "../hooks/use-sections";
 import { EMPTY_SECTION_FORM, sectionFormSchema, type SectionFormValues } from "../schemas/section-form.schema";
 import { sectionsService } from "../services/sections.service";
-import { FormCard, TextField } from "./section-form-fields";
+import { FormCard, TextField } from "@/shared/components/common/form-fields";
 import { useSectionFieldErrors } from "./use-section-field-errors";
 
 const DRAFT_KEY = "section:new";

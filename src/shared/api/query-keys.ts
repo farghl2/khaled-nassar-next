@@ -33,6 +33,12 @@ export const queryKeys = {
     list: () => [...queryKeys.sections.all, "list"] as const,
     detail: (id: string) => [...queryKeys.sections.all, "detail", id] as const,
   },
+  tags: {
+    all: ["tags"] as const,
+    list: (filters: Record<string, unknown>) => [...queryKeys.tags.all, "list", filters] as const,
+    detail: (id: string) => [...queryKeys.tags.all, "detail", id] as const,
+    suggestions: (q: string, excludeIds: readonly string[]) => [...queryKeys.tags.all, "suggestions", q, [...excludeIds]] as const,
+  },
   slugs: {
     check: (kind: string, slug: string, excludeId?: string) => ["slugs", kind, slug, excludeId ?? null] as const,
   },

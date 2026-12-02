@@ -23,7 +23,7 @@ describe("taxonomy errors (spec 04 §3.5)", () => {
     [new SlugTakenError(), "conflict", "SLUG_TAKEN", { slug: ["taken"] }],
     [new SlugReservedError(), "conflict", "SLUG_RESERVED", { slug: ["reserved"] }],
     [new SectionNameTakenError("nameAr"), "conflict", "SECTION_NAME_TAKEN", { nameAr: ["taken"] }],
-    [new TagNameTakenError("nameEn", "t-1"), "conflict", "TAG_NAME_TAKEN", { nameEn: ["taken"] }],
+    [new TagNameTakenError("nameEn", { id: "t-1", slug: "kuwait", kind: "place", nameAr: "الكويت", nameEn: "Kuwait" }), "conflict", "TAG_NAME_TAKEN", { nameEn: ["taken"] }],
     [new InvalidWikidataIdError(), "invalid", "INVALID_WIKIDATA_ID", { wikidataId: ["invalid"] }],
     [new SectionHasArticlesError({ total: 3, publishedAr: 2, publishedEn: 0 }), "conflict", "SECTION_HAS_ARTICLES", undefined],
     [new SectionOrderStaleError(), "conflict", "SECTION_ORDER_STALE", undefined],
@@ -37,7 +37,9 @@ describe("taxonomy errors (spec 04 §3.5)", () => {
 
   it("carries the data the 409 and 422 bodies need", () => {
     expect(new TagsNotFoundError(["a", "b"]).missingIds).toEqual(["a", "b"]);
-    expect(new TagNameTakenError("nameAr", "t-9").existingTagId).toBe("t-9");
+    expect(new TagNameTakenError("nameAr", { id: "t-9", slug: "x1", kind: "topic", nameAr: "س", nameEn: "X" }).meta).toEqual({
+      existingTag: { id: "t-9", slug: "x1", kind: "topic", nameAr: "س", nameEn: "X" },
+    });
     expect(new SectionHasArticlesError({ total: 1, publishedAr: 1, publishedEn: 0 }).counts.total).toBe(1);
   });
 });

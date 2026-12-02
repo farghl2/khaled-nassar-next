@@ -23,3 +23,4 @@ export {
   createReorderSectionsHandler,
   createUpdateSectionHandler,
 } from "./http/sections.routes";
+export { createCreateTagHandler, createGetTagHandler, createListTagsHandler, createSuggestTagsHandler, createUpdateTagHandler } from "./http/tags.routes";

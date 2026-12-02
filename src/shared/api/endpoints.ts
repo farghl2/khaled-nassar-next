@@ -42,6 +42,11 @@ export const API_ENDPOINTS = {
     detail: (id: string) => `/sections/${id}`,
     order: "/sections/order",
   },
+  tags: {
+    list: "/tags",
+    detail: (id: string) => `/tags/${id}`,
+    suggestions: "/tags/suggestions",
+  },
   slugs: {
     check: "/slugs/check",
   },

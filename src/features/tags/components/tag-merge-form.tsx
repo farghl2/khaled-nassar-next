@@ -36,8 +36,8 @@ export function TagMergeForm({ tag }: { tag: TagAdminDto }) {
         </div>
         <TagPicker id="merge-keep" mode="single" value={kept} onChange={setKept} excludeIds={[tag.id]} label={t("taxonomy.tags.merge.keep")} allowCreate={false} />
         {target ? (
-          <p className="flex items-start gap-2 rounded-md bg-warning-soft p-3 text-sm text-warning">
-            <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden />
+          <p className="flex items-start gap-2 rounded-md bg-warning-soft p-3 text-sm text-foreground">
+            <TriangleAlert className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden />
             {t("taxonomy.tags.merge.summary", { count: tag.articleCount.total, kept: name(target), from: `/ar/tags/${tag.slug}`, to: `/ar/tags/${keptSlug}` })}
           </p>
         ) : null}

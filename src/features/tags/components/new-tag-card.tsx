@@ -50,7 +50,7 @@ export function NewTagCard({ idPrefix, typed, onCreated, onCancel }: NewTagCardP
       </div>
       <KindChips label={t("taxonomy.tags.fields.kind")} value={kind} onChange={(next) => setKind(next ?? "topic")} />
       {existing ? (
-        <p className="flex flex-wrap items-center gap-2 rounded-md bg-warning-soft p-2 text-sm text-warning" role="alert">
+        <p className="flex flex-wrap items-center gap-2 rounded-md bg-warning-soft p-2 text-sm text-foreground" role="alert">
           {t("taxonomy.tags.picker.existing", { name: i18n.language === "en" ? existing.nameEn : existing.nameAr })}
           <Button type="button" size="sm" variant="outline" className="min-h-11" onClick={() => onCreated({ ...existing, articleCount: 0 })}>
             {t("taxonomy.tags.picker.useExisting")}

@@ -9,7 +9,7 @@ import { useTagSuggestions } from "../hooks/use-tags";
 import { NewTagCard } from "./new-tag-card";
 import { TagSuggestionList } from "./tag-suggestion-list";
 
-export type PickedTag = Pick<TagSuggestionDto, "id" | "nameAr" | "nameEn" | "kind">;
+export type PickedTag = Pick<TagSuggestionDto, "id" | "nameAr" | "nameEn" | "kind"> & { slug?: string };
 
 interface TagPickerProps {
   id: string;

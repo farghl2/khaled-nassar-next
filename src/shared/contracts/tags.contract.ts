@@ -67,3 +67,9 @@ export type TagSuggestionDto = z.infer<typeof tagSuggestionContract>;
 export type CreateTagRequestDto = z.input<typeof createTagRequestContract>;
 export type UpdateTagRequestDto = z.infer<typeof updateTagRequestContract>;
 export type ListTagsQueryDto = z.input<typeof listTagsQueryContract>;
+
+export const mergeTagsRequestContract = z.object({ mergeTagId: z.uuid(), keepTagId: z.uuid() }).meta({ id: "MergeTagsRequest" });
+export const mergeTagsResponseContract = z.object({ data: z.object({ keptTag: tagAdminContract, movedArticleCount: z.number().int().nonnegative() }) });
+export const deleteTagResponseContract = z.object({ data: z.object({ removedFromArticleCount: z.number().int().nonnegative() }) });
+
+export type MergeTagsRequestDto = z.infer<typeof mergeTagsRequestContract>;

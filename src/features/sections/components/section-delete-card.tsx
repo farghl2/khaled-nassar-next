@@ -7,8 +7,9 @@ import { Button } from "@/shared/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/shared/components/ui/card";
 import type { SectionAdminDto } from "@/shared/contracts/sections.contract";
 import { useDeleteSection } from "../hooks/use-sections";
+import { SectionMoveAndDelete } from "./section-move-and-delete";
 
-/** Delete with an in-page confirmation (A-FORM-01); disabled with the counts while articles use the section. */
+/** Delete with an in-page confirmation (A-FORM-01); while articles use the section, plain delete is disabled and "move, then delete" is offered. */
 export function SectionDeleteCard({ section }: { section: SectionAdminDto }) {
   const { t } = useTranslation();
   const [confirming, setConfirming] = useState(false);
@@ -48,6 +49,7 @@ export function SectionDeleteCard({ section }: { section: SectionAdminDto }) {
             {t("taxonomy.sections.delete.button")}
           </Button>
         )}
+        {total > 0 ? <SectionMoveAndDelete section={section} /> : null}
       </CardContent>
     </Card>
   );

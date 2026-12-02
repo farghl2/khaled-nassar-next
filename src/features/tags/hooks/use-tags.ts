@@ -96,3 +96,37 @@ export function useUpdateTag(id: string) {
     },
   });
 }
+
+export function useDeleteTag(id: string) {
+  const queryClient = useQueryClient();
+  const router = useRouter();
+  const { t } = useTranslation();
+  const report = useReport();
+  return useMutation({
+    mutationFn: () => tagsService.remove(id),
+    meta: { silent: true },
+    onError: report,
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: queryKeys.tags.all });
+      toast.success(t("taxonomy.tags.delete.done"));
+      router.push("/dashboard/tags");
+    },
+  });
+}
+
+export function useMergeTags() {
+  const queryClient = useQueryClient();
+  const router = useRouter();
+  const { t } = useTranslation();
+  const report = useReport();
+  return useMutation({
+    mutationFn: (payload: { mergeTagId: string; keepTagId: string }) => tagsService.merge(payload),
+    meta: { silent: true },
+    onError: report,
+    onSuccess: ({ keptTag }) => {
+      void queryClient.invalidateQueries({ queryKey: queryKeys.tags.all });
+      toast.success(t("taxonomy.tags.merge.done"));
+      router.push(`/dashboard/tags/${keptTag.id}/edit`);
+    },
+  });
+}

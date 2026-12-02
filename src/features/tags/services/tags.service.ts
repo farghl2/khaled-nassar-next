@@ -2,7 +2,14 @@ import { API_ENDPOINTS } from "@/shared/api/endpoints";
 import { httpClient } from "@/shared/api/http-client";
 import type { ApiResponse } from "@/shared/contracts/api-envelope";
 import type { SlugCheckDto, SlugCheckQueryDto } from "@/shared/contracts/sections.contract";
-import type { CreateTagRequestDto, ListTagsQueryDto, TagAdminDto, TagSuggestionDto, UpdateTagRequestDto } from "@/shared/contracts/tags.contract";
+import type {
+  CreateTagRequestDto,
+  ListTagsQueryDto,
+  MergeTagsRequestDto,
+  TagAdminDto,
+  TagSuggestionDto,
+  UpdateTagRequestDto,
+} from "@/shared/contracts/tags.contract";
 
 export type TagPage = { items: TagAdminDto[]; meta: { page: number; pageSize: number; total: number } };
 
@@ -30,6 +37,16 @@ export const tagsService = {
 
   async update(id: string, payload: UpdateTagRequestDto): Promise<TagAdminDto> {
     const response = await httpClient.patch<ApiResponse<TagAdminDto>>(API_ENDPOINTS.tags.detail(id), payload);
+    return response.data.data;
+  },
+
+  async remove(id: string): Promise<{ removedFromArticleCount: number }> {
+    const response = await httpClient.delete<ApiResponse<{ removedFromArticleCount: number }>>(API_ENDPOINTS.tags.detail(id));
+    return response.data.data;
+  },
+
+  async merge(payload: MergeTagsRequestDto): Promise<{ keptTag: TagAdminDto; movedArticleCount: number }> {
+    const response = await httpClient.post<ApiResponse<{ keptTag: TagAdminDto; movedArticleCount: number }>>(API_ENDPOINTS.tags.merge, payload);
     return response.data.data;
   },
 

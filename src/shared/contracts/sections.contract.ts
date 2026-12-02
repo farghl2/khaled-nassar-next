@@ -55,3 +55,6 @@ export type CreateSectionRequestDto = z.infer<typeof createSectionRequestContrac
 export type UpdateSectionRequestDto = z.infer<typeof updateSectionRequestContract>;
 export type SlugCheckDto = z.infer<typeof slugCheckContract>;
 export type SlugCheckQueryDto = z.infer<typeof slugCheckQueryContract>;
+
+export const moveAndDeleteSectionRequestContract = z.object({ toSectionId: z.uuid() }).meta({ id: "MoveAndDeleteSectionRequest" });
+export const moveAndDeleteSectionResponseContract = z.object({ data: z.object({ movedArticleCount: z.number().int().nonnegative() }) });

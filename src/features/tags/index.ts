@@ -5,3 +5,5 @@ export { TagKindBadge } from "./components/tag-kind-badge";
 export { TagsSkeleton } from "./components/tags-skeleton";
 export { useTag, useTagFilters, useTags } from "./hooks/use-tags";
 export { tagsService } from "./services/tags.service";
+export { TagDeleteCard } from "./components/tag-delete-card";
+export { TagMergeForm } from "./components/tag-merge-form";

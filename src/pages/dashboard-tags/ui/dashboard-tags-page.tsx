@@ -26,7 +26,7 @@ export function DashboardTagsPage() {
             </Button>
           }
         />
-        <TagsView />
+        <TagsView showMerge />
       </main>
     </Can>
   );

@@ -88,6 +88,9 @@ import { ListSections } from "@/server/modules/taxonomy/application/list-section
 import { ReorderSections } from "@/server/modules/taxonomy/application/reorder-sections.use-case";
 import { UpdateSection } from "@/server/modules/taxonomy/application/update-section.use-case";
 import { CreateTag } from "@/server/modules/taxonomy/application/create-tag.use-case";
+import { DeleteTag } from "@/server/modules/taxonomy/application/delete-tag.use-case";
+import { MergeTags } from "@/server/modules/taxonomy/application/merge-tags.use-case";
+import { MoveArticlesAndDeleteSection } from "@/server/modules/taxonomy/application/move-articles-and-delete-section.use-case";
 import { GetTag } from "@/server/modules/taxonomy/application/get-tag.use-case";
 import { ListTags } from "@/server/modules/taxonomy/application/list-tags.use-case";
 import { SuggestTags } from "@/server/modules/taxonomy/application/suggest-tags.use-case";
@@ -252,6 +255,10 @@ export const useCases = {
   getTag: (): GetTag => new GetTag(tagRepo(), articleTaxonomyUsage),
   createTag: (): CreateTag => new CreateTag(tagRepo(), taxonomyRedirects(), audit(), txRunner(), clock, ids),
   updateTag: (): UpdateTag => new UpdateTag(tagRepo(), taxonomyRedirects(), articleTaxonomyUsage, audit(), txRunner(), pageRevalidator, clock),
+  deleteTag: (): DeleteTag => new DeleteTag(tagRepo(), articleTaxonomyUsage, audit(), txRunner(), pageRevalidator, clock),
+  mergeTags: (): MergeTags => new MergeTags(tagRepo(), taxonomyRedirects(), articleTaxonomyUsage, audit(), txRunner(), pageRevalidator, clock),
+  moveArticlesAndDeleteSection: (): MoveArticlesAndDeleteSection =>
+    new MoveArticlesAndDeleteSection(sectionRepo(), taxonomyRedirects(), articleTaxonomyUsage, audit(), txRunner(), pageRevalidator, clock),
   checkSlug: (): CheckSlug => new CheckSlug(sectionRepo(), tagRepo(), taxonomyRedirects()),
 };
 

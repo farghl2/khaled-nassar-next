@@ -39,6 +39,11 @@ export const sectionsService = {
     await httpClient.delete(API_ENDPOINTS.sections.detail(id));
   },
 
+  async moveAndDelete(id: string, toSectionId: string): Promise<{ movedArticleCount: number }> {
+    const response = await httpClient.post<ApiResponse<{ movedArticleCount: number }>>(API_ENDPOINTS.sections.moveAndDelete(id), { toSectionId });
+    return response.data.data;
+  },
+
   async checkSlug(query: SlugCheckQueryDto): Promise<SlugCheckDto> {
     const response = await httpClient.get<ApiResponse<SlugCheckDto>>(API_ENDPOINTS.slugs.check, { params: query });
     return response.data.data;

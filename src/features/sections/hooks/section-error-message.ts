@@ -16,6 +16,8 @@ export function sectionErrorMessage(t: TFunction, error: unknown): string {
       return t("taxonomy.errors.sectionHasArticles");
     case "SECTION_ORDER_STALE":
       return t("taxonomy.errors.sectionOrderStale");
+    case "INVALID_MOVE_TARGET":
+      return t("taxonomy.errors.invalidMoveTarget");
     case "SECTION_NOT_FOUND":
       return t("taxonomy.errors.sectionNotFound");
     default:

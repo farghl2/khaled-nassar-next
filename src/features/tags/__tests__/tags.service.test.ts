@@ -56,4 +56,18 @@ describe("Service Unit Test: tagsService", () => {
     await tagsService.checkSlug({ kind: "tags", slug: "kuwait" });
     expect(httpClient.get).toHaveBeenCalledWith(API_ENDPOINTS.slugs.check, { params: { kind: "tags", slug: "kuwait" } });
   });
+
+  it("remove and merge call their endpoints and return the counts", async () => {
+    vi.mocked(httpClient.delete).mockResolvedValueOnce({ data: { data: { removedFromArticleCount: 3 } } });
+    expect(await tagsService.remove("t1")).toEqual({ removedFromArticleCount: 3 });
+    expect(httpClient.delete).toHaveBeenCalledWith(API_ENDPOINTS.tags.detail("t1"));
+
+    const result = { keptTag: tag, movedArticleCount: 2 };
+    vi.mocked(httpClient.post).mockResolvedValueOnce({ data: { data: result } });
+    expect(await tagsService.merge({ mergeTagId: "t2", keepTagId: "t1" })).toEqual(result);
+    expect(httpClient.post).toHaveBeenCalledWith(API_ENDPOINTS.tags.merge, { mergeTagId: "t2", keepTagId: "t1" });
+
+    vi.mocked(httpClient.post).mockRejectedValueOnce(new Error("TAG_MERGE_NOT_ALLOWED"));
+    await expect(tagsService.merge({ mergeTagId: "t2", keepTagId: "t1" })).rejects.toThrow("TAG_MERGE_NOT_ALLOWED");
+  });
 });

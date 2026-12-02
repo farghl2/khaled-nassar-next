@@ -87,6 +87,10 @@ export class PrismaTagRepository implements TagRepository {
     await this.db.tag.upsert({ where: { id }, create: { id, createdAt, ...data }, update: data });
   }
 
+  async repointMerged(fromId: string, toId: string): Promise<void> {
+    await this.db.tag.updateMany({ where: { mergedIntoId: fromId }, data: { mergedIntoId: toId } });
+  }
+
   async listLive(request: TagPageRequest): Promise<{ items: Tag[]; total: number }> {
     const where = liveWhere(request);
     const [rows, total] = await Promise.all([

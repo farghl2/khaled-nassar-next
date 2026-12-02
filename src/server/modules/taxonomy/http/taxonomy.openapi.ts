@@ -2,6 +2,8 @@ import { z } from "zod";
 import { openApiRegistry } from "@/server/platform/openapi/openapi-registry";
 import {
   createSectionRequestContract,
+  moveAndDeleteSectionRequestContract,
+  moveAndDeleteSectionResponseContract,
   reorderSectionsRequestContract,
   sectionResponseContract,
   sectionsListResponseContract,
@@ -11,6 +13,9 @@ import {
 } from "@/shared/contracts/sections.contract";
 import {
   createTagRequestContract,
+  deleteTagResponseContract,
+  mergeTagsRequestContract,
+  mergeTagsResponseContract,
   listTagsQueryContract,
   suggestTagsQueryContract,
   tagResponseContract,
@@ -151,4 +156,31 @@ openApiRegistry.registerPath({
     409: error("SLUG_TAKEN, SLUG_RESERVED or TAG_NAME_TAKEN"),
     422: error("VALIDATION_FAILED, INVALID_SLUG or INVALID_WIKIDATA_ID"),
   },
+});
+
+openApiRegistry.registerPath({
+  method: "delete",
+  path: "/api/tags/{id}",
+  summary: "Delete a tag and remove it from every article (taxonomy)",
+  tags: ["taxonomy"],
+  request: { params: idParams },
+  responses: { 200: json(deleteTagResponseContract, "How many articles lost the tag"), ...AUTH, 404: error("TAG_NOT_FOUND") },
+});
+
+openApiRegistry.registerPath({
+  method: "post",
+  path: "/api/tags/merge",
+  summary: "Merge a tag into another: articles move, the old URL redirects (taxonomy; can't be undone)",
+  tags: ["taxonomy"],
+  request: { body: { content: { "application/json": { schema: mergeTagsRequestContract } } } },
+  responses: { 200: json(mergeTagsResponseContract, "Kept tag and moved article count"), ...AUTH, 404: error("TAG_NOT_FOUND"), 409: error("TAG_MERGE_NOT_ALLOWED"), 422: error("VALIDATION_FAILED") },
+});
+
+openApiRegistry.registerPath({
+  method: "post",
+  path: "/api/sections/{id}/move-and-delete",
+  summary: "Move every article to another section, delete this one and redirect its page (taxonomy)",
+  tags: ["taxonomy"],
+  request: { params: idParams, body: { content: { "application/json": { schema: moveAndDeleteSectionRequestContract } } } },
+  responses: { 200: json(moveAndDeleteSectionResponseContract, "How many articles moved"), ...AUTH, 404: error("SECTION_NOT_FOUND"), 422: error("VALIDATION_FAILED or INVALID_MOVE_TARGET") },
 });

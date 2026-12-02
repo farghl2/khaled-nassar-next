@@ -6,6 +6,8 @@ export function tagErrorMessage(t: TFunction, error: unknown): string {
   switch (apiErrorOf(error).code) {
     case "TAG_NAME_TAKEN":
       return t("taxonomy.errors.tagNameTaken");
+    case "TAG_MERGE_NOT_ALLOWED":
+      return t("taxonomy.errors.tagMergeNotAllowed");
     case "TAG_NOT_FOUND":
       return t("taxonomy.errors.tagNotFound");
     case "SLUG_TAKEN":

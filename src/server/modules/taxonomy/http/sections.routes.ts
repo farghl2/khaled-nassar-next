@@ -3,6 +3,7 @@ import { handleRoute } from "@/server/platform/http/handle-route";
 import type { ActorResolver } from "@/server/platform/permissions/actor-resolver.port";
 import {
   createSectionRequestContract,
+  moveAndDeleteSectionRequestContract,
   reorderSectionsRequestContract,
   slugCheckQueryContract,
   updateSectionRequestContract,
@@ -12,6 +13,7 @@ import type { CreateSection } from "../application/create-section.use-case";
 import type { DeleteSection } from "../application/delete-section.use-case";
 import type { GetSection } from "../application/get-section.use-case";
 import type { ListSections } from "../application/list-sections.use-case";
+import type { MoveArticlesAndDeleteSection } from "../application/move-articles-and-delete-section.use-case";
 import type { ReorderSections } from "../application/reorder-sections.use-case";
 import type { UpdateSection } from "../application/update-section.use-case";
 import { NO_STORE, idParamSchema, queryOf, readJson, type IdRouteContext } from "./route-helpers";
@@ -93,5 +95,17 @@ export function createCheckSlugHandler(getUseCase: () => CheckSlug, getResolver:
       const query = slugCheckQueryContract.parse(queryOf(request));
       return jsonOk(await getUseCase().execute(actor, query), { headers: NO_STORE });
     });
+  };
+}
+
+/** POST /api/sections/[id]/move-and-delete: { toSectionId }; moves every article, deletes, redirects. */
+export function createMoveAndDeleteSectionHandler(getUseCase: () => MoveArticlesAndDeleteSection, getResolver: Resolver) {
+  return async function POST(request: Request, context: IdRouteContext): Promise<Response> {
+    return handleRoute(async () => {
+      const actor = await getResolver().resolve(request);
+      const { id } = idParamSchema.parse(await context.params);
+      const body = moveAndDeleteSectionRequestContract.parse(await readJson(request));
+      return jsonOk(await getUseCase().execute(actor, id, body), { headers: NO_STORE });
+    }, request);
   };
 }

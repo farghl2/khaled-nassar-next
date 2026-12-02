@@ -95,3 +95,20 @@ export function useDeleteSection(id: string) {
     },
   });
 }
+
+export function useMoveAndDeleteSection(id: string) {
+  const queryClient = useQueryClient();
+  const router = useRouter();
+  const { t } = useTranslation();
+  const report = useReport();
+  return useMutation({
+    mutationFn: (toSectionId: string) => sectionsService.moveAndDelete(id, toSectionId),
+    meta: { silent: true },
+    onError: report,
+    onSuccess: ({ movedArticleCount }) => {
+      void queryClient.invalidateQueries({ queryKey: queryKeys.sections.all });
+      toast.success(t("taxonomy.sections.delete.moved", { count: movedArticleCount }));
+      router.push("/dashboard/sections");
+    },
+  });
+}

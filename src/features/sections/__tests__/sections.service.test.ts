@@ -51,4 +51,10 @@ describe("Service Unit Test: sectionsService", () => {
     expect(await sectionsService.checkSlug({ kind: "sections", slug: "economy", excludeId: "s1" })).toEqual({ available: true });
     expect(httpClient.get).toHaveBeenCalledWith(API_ENDPOINTS.slugs.check, { params: { kind: "sections", slug: "economy", excludeId: "s1" } });
   });
+
+  it("moveAndDelete posts the target section and returns how many articles moved", async () => {
+    vi.mocked(httpClient.post).mockResolvedValueOnce({ data: { data: { movedArticleCount: 4 } } });
+    expect(await sectionsService.moveAndDelete("s1", "s2")).toEqual({ movedArticleCount: 4 });
+    expect(httpClient.post).toHaveBeenCalledWith(API_ENDPOINTS.sections.moveAndDelete("s1"), { toSectionId: "s2" });
+  });
 });

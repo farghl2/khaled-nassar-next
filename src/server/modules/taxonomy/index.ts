@@ -20,7 +20,8 @@ export {
   createDeleteSectionHandler,
   createGetSectionHandler,
   createListSectionsHandler,
+  createMoveAndDeleteSectionHandler,
   createReorderSectionsHandler,
   createUpdateSectionHandler,
 } from "./http/sections.routes";
-export { createCreateTagHandler, createGetTagHandler, createListTagsHandler, createSuggestTagsHandler, createUpdateTagHandler } from "./http/tags.routes";
+export { createCreateTagHandler, createDeleteTagHandler, createMergeTagsHandler, createGetTagHandler, createListTagsHandler, createSuggestTagsHandler, createUpdateTagHandler } from "./http/tags.routes";

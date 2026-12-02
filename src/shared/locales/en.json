@@ -500,7 +500,9 @@
       "tagNameTaken": "A tag with this name exists",
       "tagNotFound": "This tag doesn't exist",
       "tagNameLength": "2 to 60 characters",
-      "invalidWikidata": "A Wikidata id is Q followed by digits, like Q1234"
+      "invalidWikidata": "A Wikidata id is Q followed by digits, like Q1234",
+      "invalidMoveTarget": "Choose another section",
+      "tagMergeNotAllowed": "This tag was merged or deleted; reload the page"
     },
     "sections": {
       "title": "Sections",
@@ -545,7 +547,13 @@
         "confirm": "Are you sure? This can't be undone.",
         "confirmButton": "Yes, delete",
         "cancel": "No",
-        "blocked": "{{total}} articles are in this section ({{ar}} published in Arabic, {{en}} in English). Move them to another section before deleting it."
+        "blocked": "{{total}} articles are in this section ({{ar}} published in Arabic, {{en}} in English). Move them to another section before deleting it.",
+        "moveTitle": "Move the articles to another section and delete",
+        "moveTarget": "New section for the articles",
+        "moveButton": "Move and delete",
+        "moveConfirm": "{{total}} articles move to “{{target}}”, this section is deleted and its link redirects to the new one. This can't be undone.",
+        "moved": "{{count}} articles moved and the section deleted",
+        "noTarget": "There's no other section to move them to. Add one first."
       }
     },
     "tags": {

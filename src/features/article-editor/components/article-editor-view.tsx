@@ -15,6 +15,7 @@ import { useMarkUpToDate } from "../hooks/use-live-actions";
 import { SeoPane } from "./seo-pane";
 import { SettingsPane } from "./settings-pane";
 import { WritePane } from "./write-pane";
+import { OriginalPane } from "./original-pane";
 
 type Tab = "write" | "settings" | "seo";
 const SETTINGS_FIELDS = new Set(["sectionId", "type", "featuredImageId", "sponsorName"]);
@@ -22,6 +23,8 @@ const SETTINGS_FIELDS = new Set(["sectionId", "type", "featuredImageId", "sponso
 function OpenEditor({ article, translation, renderMediaPicker }: { article: View; translation: EditorTranslation } & EditorSlots) {
   const { t } = useTranslation();
   const [tab, setTab] = useState<Tab>("write");
+  const [showOriginal, setShowOriginal] = useState(false);
+  const original = article.translations.find((item) => item.language !== translation.language);
   const state = useEditorState(article, translation);
   const saveVersion = useSaveVersion(article.id, translation.language);
   const markUpToDate = useMarkUpToDate(article.id, translation.language);
@@ -63,6 +66,7 @@ function OpenEditor({ article, translation, renderMediaPicker }: { article: View
       </div>
       <div className="grid gap-5 min-[1100px]:grid-cols-[minmax(0,1fr)_360px]">
         <div className="flex min-w-0 flex-col gap-5">
+          {showOriginal && original ? <OriginalPane original={original} /> : null}
           <div className={`${pane("write")} flex-col`}>
             <WritePane copy={state.copy} type={article.type} wordCount={state.checks.wordCount} readOnly={state.readOnly} dir={translation.language === "ar" ? "rtl" : "ltr"} onChange={state.change} renderMediaPicker={renderMediaPicker} />
           </div>
@@ -71,7 +75,7 @@ function OpenEditor({ article, translation, renderMediaPicker }: { article: View
           </div>
         </div>
         <div className={`${pane("settings")} flex-col`}>
-          <SettingsPane article={article} checks={state.checks} readOnly={state.readOnly} onJump={jump} renderMediaPicker={renderMediaPicker} />
+          <SettingsPane article={article} language={translation.language} showOriginal={showOriginal} onToggleOriginal={() => setShowOriginal((value) => !value)} checks={state.checks} readOnly={state.readOnly} onJump={jump} renderMediaPicker={renderMediaPicker} />
         </div>
       </div>
     </div>

@@ -11,6 +11,7 @@ import {
   type CorrectionDto,
   type RevisionDto,
 } from "@/shared/contracts/public-articles.contract";
+import type { AddTranslation } from "../application/add-translation.use-case";
 import type { ArchiveArticle } from "../application/archive-article.use-case";
 import type { DuplicateArticle } from "../application/duplicate-article.use-case";
 import type { GetRevision } from "../application/get-revision.use-case";
@@ -122,3 +123,9 @@ export const createDuplicateHandler = (getUseCase: () => DuplicateArticle, actor
 /** POST /api/articles/{id}/archive and /restore (`delete`). */
 export const createArchiveHandler = (getUseCase: () => ArchiveArticle, actors: Resolver, restore: boolean) =>
   write(idParams, actors, (actor, p) => getUseCase().execute(actor, { id: p.id, restore }));
+
+const addTranslationBody = z.object({ language: articleLanguageSchema });
+
+/** POST /api/articles/{id}/translations: add the other language (A-ART-02). */
+export const createAddTranslationHandler = (getUseCase: () => AddTranslation, actors: Resolver) =>
+  write(idParams, actors, (actor, p, raw) => getUseCase().execute(actor, { id: p.id, ...addTranslationBody.parse(raw) }), 201);

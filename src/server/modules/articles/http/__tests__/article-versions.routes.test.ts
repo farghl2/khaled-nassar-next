@@ -24,7 +24,9 @@ import {
   InMemoryRevisionRepository,
 } from "../../application/__tests__/fakes/in-memory-articles";
 import { revisionOf } from "../../application/revision-snapshot";
+import { AddTranslation } from "../../application/add-translation.use-case";
 import {
+  createAddTranslationHandler,
   createArchiveHandler,
   createDuplicateHandler,
   createGetRevisionHandler,
@@ -75,6 +77,7 @@ async function build() {
     reword: createRewordCorrectionHandler(() => new RewordCorrection(articles, corrections, after, audit, tx), a),
     duplicate: createDuplicateHandler(() => new DuplicateArticle(articles, editor, media, audit, tx, ids, clock), a),
     archive: createArchiveHandler(() => new ArchiveArticle(articles, editor, after, audit, tx, clock), a, false),
+    addTranslation: createAddTranslationHandler(() => new AddTranslation(articles, editor, audit, tx, ids, clock), a),
     unarchive: createArchiveHandler(() => new ArchiveArticle(articles, editor, after, audit, tx, clock), a, true),
   };
 }
@@ -125,5 +128,13 @@ describe("live article routes (spec 03 §5, slice 4)", () => {
     expect((await (await routes.unpublish(req("POST", {}), ctx({}))).json()).data.translations[0].status).toBe("unpublished");
     expect((await (await routes.archive(req("POST"), ctx({}))).json()).data.archivedAt).not.toBeNull();
     expect((await (await routes.unarchive(req("POST"), ctx({}))).json()).data.archivedAt).toBeNull();
+  });
+
+  it("adds a translation (201), refuses a bad language (422), a second one (409) and a writer (403)", async () => {
+    const routes = await build();
+    expect((await routes.addTranslation(req("POST", { language: "fr" }), ctx({}))).status).toBe(422);
+    expect((await routes.addTranslation(req("POST", { language: "en" }, "writer"), ctx({}))).status).toBe(403);
+    expect((await routes.addTranslation(req("POST", { language: "en" }), ctx({}))).status).toBe(201);
+    expect((await routes.addTranslation(req("POST", { language: "en" }), ctx({}))).status).toBe(409);
   });
 });

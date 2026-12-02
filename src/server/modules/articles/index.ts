@@ -24,6 +24,7 @@ export {
 export { GetPublishedArticle } from "./application/get-published-article.use-case";
 export { ResolveArticlePath } from "./application/resolve-article-path.use-case";
 export {
+  createAddTranslationHandler,
   createArchiveHandler,
   createDuplicateHandler,
   createGetRevisionHandler,
@@ -34,3 +35,4 @@ export {
   createRewordCorrectionHandler,
   createUnpublishHandler,
 } from "./http/article-versions.routes";
+export { ListRelatedArticles } from "./application/list-related-articles.use-case";

@@ -48,3 +48,5 @@ export function useChangePublishedSlug(id: string) {
     onSuccess: (view) => queryClient.setQueryData<ArticleEditorView>(queryKeys.articles.detail(id), view),
   });
 }
+
+export const useAddTranslation = (id: string) => useViewMutation(id, (language: ArticleLanguage) => articleEditorService.addTranslation(id, language));

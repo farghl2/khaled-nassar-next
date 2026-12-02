@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { createI18n } from "@/shared/i18n/create-i18n";
 import type { Language } from "@/shared/config/languages";
@@ -12,8 +13,9 @@ import { ShareBar } from "./share-bar";
  * The article page (F-R01, T-AI-03), server-rendered: label, headline, byline and times, "What happened"
  * right after the headline, the image, the body, "How we know", tags, corrections. Answer first.
  */
-export function ArticleView({ view, url }: { view: PublishedArticleView; url: string }) {
+export function ArticleView({ view, url, related }: { view: PublishedArticleView; url: string; related?: ReactNode }) {
   const language = view.language as Language;
+  const other: Language = language === "ar" ? "en" : "ar";
   const { t } = createI18n(language);
   return (
     <div className="mx-auto grid max-w-5xl gap-8 px-4 pt-6 pb-28 lg:grid-cols-[56px_minmax(0,720px)] lg:pb-12">
@@ -21,6 +23,17 @@ export function ArticleView({ view, url }: { view: PublishedArticleView; url: st
       <article className="flex min-w-0 flex-col gap-6">
         <header className="flex flex-col gap-3">
           {view.isSponsored && view.sponsorName ? <p className="text-sm font-semibold text-accent-strong">{t("article.sponsoredBy")} {view.sponsorName}</p> : null}
+          {/* R-LANG-01: the switch opens the translation, or says the article is only in this language. */}
+          {view.otherLanguage ? (
+            <Link href={`/${other}/articles/${view.slug}`} hrefLang={other} lang={other} className="inline-flex min-h-11 w-fit items-center text-sm font-semibold text-primary">
+              {t(`article.switchTo.${other}`)}
+            </Link>
+          ) : (
+            <p className="text-sm text-muted-foreground">
+              {t(language === "ar" ? "article.onlyAr" : "article.onlyEn")} ·{" "}
+              <Link href={`/${other}`} hrefLang={other} lang={other} className="font-semibold text-primary">{t(`article.switchTo.${other}`)}</Link>
+            </p>
+          )}
           <p className="flex flex-wrap items-center gap-2 text-sm">
             <span className={view.type === "opinion" ? "rounded-full bg-accent-soft px-2.5 py-0.5 font-bold text-accent-strong" : "font-bold text-primary"}>{ARTICLE_TYPE_LABELS[view.type][language]}</span>
             <span className="text-muted-foreground">{view.section.name}</span>
@@ -57,6 +70,7 @@ export function ArticleView({ view, url }: { view: PublishedArticleView; url: st
             <p>{correction.description}</p>
           </section>
         ))}
+        {related}
       </article>
     </div>
   );

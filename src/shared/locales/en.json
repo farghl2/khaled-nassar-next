@@ -711,7 +711,8 @@
     "cards": {
       "classification": "Classification",
       "featuredImage": "Featured image",
-      "seo": "URL and search"
+      "seo": "URL and search",
+      "translation": "Translation"
     },
     "fields": {
       "title": "Headline",
@@ -875,6 +876,21 @@
     "slugChange": {
       "warning": "Old links (…/{{old}}) will redirect to the new URL in both languages.",
       "confirm": "Change the URL"
+    },
+    "translation": {
+      "sharedSlug": "Both versions share the same URL slug, section, type, tags and image.",
+      "open": {
+        "ar": "Open the Arabic version",
+        "en": "Open the English version"
+      },
+      "add": {
+        "ar": "Add Arabic version",
+        "en": "Add English version"
+      },
+      "none": "No other language yet.",
+      "showOriginal": "Show the other language beside",
+      "hideOriginal": "Hide the other language",
+      "originalLabel": "Other language (read-only)"
     }
   },
   "publishing": {

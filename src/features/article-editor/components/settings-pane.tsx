@@ -7,16 +7,20 @@ import { ClassificationCard } from "./classification-card";
 import { FeaturedImageCard } from "./featured-image-card";
 import { ReadinessCard } from "./readiness-card";
 import { ReadyCard } from "./ready-card";
+import { TranslationCard } from "./translation-card";
 
 interface SettingsPaneProps extends EditorSlots {
   article: ArticleEditorView;
+  language: EditorTranslation["language"];
+  showOriginal: boolean;
+  onToggleOriginal: () => void;
   checks: Pick<EditorTranslation, "requirements" | "answerReadiness">;
   readOnly: boolean;
   onJump: (field: string) => void;
 }
 
 /** The settings panel of collapsible cards (A-ART-12). Shared fields save at once (spec 03 §2.4). */
-export function SettingsPane({ article, checks, readOnly, onJump, renderMediaPicker }: SettingsPaneProps) {
+export function SettingsPane({ article, language, showOriginal, onToggleOriginal, checks, readOnly, onJump, renderMediaPicker }: SettingsPaneProps) {
   const { t } = useTranslation();
   const update = useUpdateSettings(article.id);
   const disabled = readOnly || update.isPending || (article.isLive && !article.can.publish);
@@ -33,6 +37,7 @@ export function SettingsPane({ article, checks, readOnly, onJump, renderMediaPic
         renderMediaPicker={renderMediaPicker}
       />
       <ReadinessCard readiness={checks.answerReadiness} />
+      <TranslationCard article={article} language={language} showOriginal={showOriginal} onToggleOriginal={onToggleOriginal} />
     </div>
   );
 }

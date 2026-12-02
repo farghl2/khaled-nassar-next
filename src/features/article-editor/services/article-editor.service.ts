@@ -112,4 +112,9 @@ export const articleEditorService = {
     const response = await httpClient.post<ApiResponse<ArticleEditorView>>(restore ? API_ENDPOINTS.articles.restore(id) : API_ENDPOINTS.articles.archive(id));
     return response.data.data;
   },
+
+  async addTranslation(id: string, language: ArticleLanguage): Promise<ArticleEditorView> {
+    const response = await httpClient.post<ApiResponse<ArticleEditorView>>(API_ENDPOINTS.articles.translations(id), { language });
+    return response.data.data;
+  },
 };

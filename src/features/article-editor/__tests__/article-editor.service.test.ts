@@ -121,4 +121,10 @@ describe("Service Unit Test: articleEditorService", () => {
     vi.mocked(httpClient.post).mockRejectedValueOnce(new Error("403"));
     await expect(articleEditorService.archive("a-1", false)).rejects.toThrow("403");
   });
+
+  it("addTranslation POSTs the language", async () => {
+    vi.mocked(httpClient.post).mockResolvedValueOnce(ok({ id: "a-1" }));
+    await articleEditorService.addTranslation("a-1", "en");
+    expect(httpClient.post).toHaveBeenCalledWith(API_ENDPOINTS.articles.translations("a-1"), { language: "en" });
+  });
 });

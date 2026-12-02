@@ -130,6 +130,8 @@ import { ListChecklistQuestions } from "@/server/modules/articles/application/li
 import { ListPublishedArticles } from "@/server/modules/articles/application/list-published-articles.use-case";
 import { PublishTranslation } from "@/server/modules/articles/application/publish-translation.use-case";
 import { AfterPublicChange } from "@/server/modules/articles/application/after-public-change";
+import { AddTranslation } from "@/server/modules/articles/application/add-translation.use-case";
+import { ListRelatedArticles } from "@/server/modules/articles/application/list-related-articles.use-case";
 import { ArchiveArticle } from "@/server/modules/articles/application/archive-article.use-case";
 import { DuplicateArticle } from "@/server/modules/articles/application/duplicate-article.use-case";
 import { GetRevision } from "@/server/modules/articles/application/get-revision.use-case";
@@ -416,6 +418,8 @@ export const useCases = {
   restoreRevision: (): RestoreRevision => new RestoreRevision(articleRepo(), revisionRepo(), articleEditor(), audit(), txRunner(), ids, clock),
   rewordCorrection: (): RewordCorrection => new RewordCorrection(articleRepo(), correctionRepo(), afterPublicChange(), audit(), txRunner()),
   duplicateArticle: (): DuplicateArticle => new DuplicateArticle(articleRepo(), articleEditor(), articleMedia(), audit(), txRunner(), ids, clock),
+  addTranslation: (): AddTranslation => new AddTranslation(articleRepo(), articleEditor(), audit(), txRunner(), ids, clock),
+  listRelatedArticles: (): ListRelatedArticles => new ListRelatedArticles(articleRepo(), new ListPublishedArticles(articleRepo(), articleMediaSummaries())),
   archiveArticle: (): ArchiveArticle => new ArchiveArticle(articleRepo(), articleEditor(), afterPublicChange(), audit(), txRunner(), clock),
   listPublishedArticles: (): ListPublishedArticles => new ListPublishedArticles(articleRepo(), articleMediaSummaries()),
   getPublishedArticle: (): GetPublishedArticle =>

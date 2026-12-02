@@ -15,3 +15,11 @@ export async function loadPublishedArticle(language: Language, slug: string): Pr
   if (view) cacheTag(`article:${view.articleId}`);
   return view;
 }
+
+/** Three related articles (R-ART-07), cached with the language's article lists. */
+export async function loadRelatedArticles(language: Language, articleId: string) {
+  "use cache";
+  cacheLife("hours");
+  cacheTag(`articles:list:${language}`, `article:${articleId}`);
+  return useCases.listRelatedArticles().execute({ language, articleId });
+}

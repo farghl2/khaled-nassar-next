@@ -43,6 +43,7 @@ export const API_ENDPOINTS = {
     slug: (id: string) => `/articles/${id}/slug`,
     slugCheck: "/articles/slug-check",
     translation: (id: string, language: string) => `/articles/${id}/translations/${language}`,
+    translations: (id: string) => `/articles/${id}/translations`,
     lock: (id: string, language: string) => `/articles/${id}/translations/${language}/lock`,
     versions: (id: string, language: string) => `/articles/${id}/translations/${language}/versions`,
     publish: (id: string, language: string) => `/articles/${id}/translations/${language}/publish`,

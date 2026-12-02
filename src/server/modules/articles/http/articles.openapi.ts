@@ -261,3 +261,12 @@ for (const [path, summary, status] of [
 ] as const) {
   openApiRegistry.registerPath({ method: "post", path, summary, tags: ["articles"], request: { params: idParams }, responses: { [status]: editorView, ...liveErrors } });
 }
+
+openApiRegistry.registerPath({
+  method: "post",
+  path: "/api/articles/{id}/translations",
+  summary: "Add the other language as a linked draft (same section, type, tags, image and slug)",
+  tags: ["articles"],
+  request: { params: idParams, body: jsonBody(z.object({ language: articleLanguageSchema })) },
+  responses: { 201: editorView, ...liveErrors, 409: error("ARTICLE_TRANSLATION_EXISTS or ARTICLE_ARCHIVED") },
+});

@@ -27,6 +27,7 @@ export class UpdateSection {
 
   async execute(actor: Actor, id: string, changes: SectionChanges): Promise<SectionAdmin> {
     requirePermission(actor, "taxonomy");
+    let slugChanged = false;
     const section = await this.tx.run(async () => {
       const found = await this.sections.findById(id);
       if (!found?.isLive) throw new SectionNotFoundError();
@@ -36,6 +37,7 @@ export class UpdateSection {
       if (slugChange) {
         await assertSlugFree("sections", slugChange.to, this.sections, this.redirects, { id, currentSlug: slugChange.from });
         await this.redirects.add("sections", slugChange.from, slugChange.to, actor.id);
+        slugChanged = true;
       }
       await this.sections.save(found);
       const diff = Object.fromEntries(
@@ -46,7 +48,7 @@ export class UpdateSection {
       await this.audit.record({ actorId: actor.id, action: "section_updated", entityType: "section", entityId: id, details: diff });
       return found;
     });
-    await this.pages.revalidate([CACHE_TAGS.sections, CACHE_TAGS.section(id)]);
+    await this.pages.revalidate([CACHE_TAGS.sections, CACHE_TAGS.section(id), ...(slugChanged ? [CACHE_TAGS.redirects] : [])]);
     return toSectionAdmin(section, await this.usage.sectionUsage(id));
   }
 }

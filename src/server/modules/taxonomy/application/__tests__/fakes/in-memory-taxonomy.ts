@@ -108,8 +108,9 @@ export class InMemoryArticleTaxonomyUsage implements ArticleTaxonomyUsage {
   async tagUsage(tagIds: readonly string[]) {
     return new Map(tagIds.flatMap((id) => (this.tags.has(id) ? [[id, this.tags.get(id)!] as const] : [])));
   }
-  async lastPublishedAt() {
-    return new Map<string, Date>();
+  lastPublished = { section: new Map<string, Date>(), tag: new Map<string, Date>() };
+  async lastPublishedAt(kind: "section" | "tag") {
+    return new Map(this.lastPublished[kind]);
   }
   async moveTagLinks(input: { fromTagId: string; toTagId: string }) {
     return this.write(`moveTagLinks:${input.fromTagId}->${input.toTagId}`);

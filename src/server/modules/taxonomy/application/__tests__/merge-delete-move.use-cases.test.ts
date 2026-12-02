@@ -38,7 +38,7 @@ describe("MergeTags (A-TAX-02)", () => {
     expect(k.tags.rows.get(merged.id)?.props.mergedIntoId).toBe(kept.id);
     expect(k.redirects.redirects).toEqual([{ kind: "tags", from: "state-of-kuwait", to: "kuwait" }]);
     expect(k.audit.entries.at(-1)).toMatchObject({ action: "tags_merged", entityId: merged.id, details: { keptTagId: kept.id, movedArticleCount: 2 } });
-    expect(k.pages.tags).toEqual(expect.arrayContaining([`tag:${kept.id}`, `tag:${merged.id}`, "article:a1", "article:a2"]));
+    expect(k.pages.tags).toEqual(expect.arrayContaining([`tag:${kept.id}`, `tag:${merged.id}`, "tags", "redirects", "article:a1", "article:a2"]));
   });
 
   it("re-points earlier merges so ResolveTags never chains", async () => {
@@ -83,7 +83,7 @@ describe("DeleteTag", () => {
     expect(k.tags.rows.get(merged.id)?.isLive).toBe(false);
     expect(await k.tags.slugExists("state-of-kuwait")).toBe(true);
     expect(k.audit.entries.at(-1)).toMatchObject({ action: "tag_deleted", details: { removedFromArticleCount: 1 } });
-    expect(k.pages.tags).toEqual(expect.arrayContaining([`tag:${merged.id}`, "article:a1"]));
+    expect(k.pages.tags).toEqual(expect.arrayContaining([`tag:${merged.id}`, "tags", "article:a1"]));
     await expect(u.deleteTag.execute(editor, merged.id)).rejects.toThrow(TagNotFoundError);
   });
 });
@@ -100,7 +100,7 @@ describe("MoveArticlesAndDeleteSection (spec 04 §2.6)", () => {
     expect(k.sections.rows.get(from.id)?.isLive).toBe(false);
     expect(k.redirects.redirects).toEqual([{ kind: "sections", from: "economy", to: "society" }]);
     expect(k.audit.entries.at(-1)).toMatchObject({ action: "section_deleted", details: { movedTo: to.id, movedArticleCount: 3 } });
-    expect(k.pages.tags).toEqual(expect.arrayContaining(["sections", `section:${from.id}`, `section:${to.id}`, "article:a3"]));
+    expect(k.pages.tags).toEqual(expect.arrayContaining(["sections", "redirects", `section:${from.id}`, `section:${to.id}`, "article:a3"]));
   });
 
   it("refuses the same, an unknown or a deleted target, and leaves everything as it was when the articles module fails", async () => {

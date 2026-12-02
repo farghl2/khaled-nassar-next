@@ -65,7 +65,7 @@ describe("UpdateTag", () => {
     expect(updated).toMatchObject({ slug: "housing-welfare", kind: "organisation", wikidataId: "Q42" });
     expect(k.redirects.redirects).toEqual([{ kind: "tags", from: "housing", to: "housing-welfare" }]);
     expect(k.audit.entries.at(-1)).toMatchObject({ action: "tag_updated", details: { slug: { from: "housing", to: "housing-welfare" } } });
-    expect(k.pages.tags).toContain(`tag:${tag.id}`);
+    expect(k.pages.tags).toEqual(expect.arrayContaining([`tag:${tag.id}`, "tags", "redirects"]));
   });
 
   it("refuses another live tag's name and an unknown tag", async () => {

@@ -7,6 +7,7 @@ export { ResolveTags } from "./application/resolve-tags.use-case";
 export { GetSectionBySlug } from "./application/get-section-by-slug.use-case";
 export { GetTagBySlug } from "./application/get-tag-by-slug.use-case";
 export { ListPublicSections } from "./application/list-public-sections.use-case";
+export { ListTaxonomySitemapEntries, type SitemapEntry } from "./application/list-taxonomy-sitemap-entries.use-case";
 export type { SectionView, SectionDetailView, TagView, PublicSection } from "./application/taxonomy-views";
 // The articles module implements this port (spec 04 §2.3); until it does, NullArticleTaxonomyUsage stands in.
 export type { ArticleTaxonomyUsage, ArticleCounts } from "./application/ports/article-taxonomy-usage.port";

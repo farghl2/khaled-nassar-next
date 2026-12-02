@@ -83,7 +83,7 @@ describe("UpdateSection", () => {
     expect(updated.slug).toBe("economy-and-money");
     expect(k.redirects.redirects).toEqual([{ kind: "sections", from: "economy", to: "economy-and-money" }]);
     expect(k.audit.entries.at(-1)).toMatchObject({ action: "section_updated", details: { slug: { from: "economy", to: "economy-and-money" } } });
-    expect(k.pages.tags).toEqual(expect.arrayContaining(["sections", `section:${section.id}`]));
+    expect(k.pages.tags).toEqual(expect.arrayContaining(["sections", `section:${section.id}`, "redirects"]));
   });
 
   it("lets a section take back its own earlier slug", async () => {

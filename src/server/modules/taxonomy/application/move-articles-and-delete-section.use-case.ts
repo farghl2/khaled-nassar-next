@@ -44,7 +44,7 @@ export class MoveArticlesAndDeleteSection {
       });
       return articleIds;
     });
-    await this.pages.revalidate([CACHE_TAGS.sections, CACHE_TAGS.section(id), CACHE_TAGS.section(input.toSectionId), ...articleIds.map(CACHE_TAGS.article)]);
+    await this.pages.revalidate([CACHE_TAGS.sections, CACHE_TAGS.redirects, CACHE_TAGS.section(id), CACHE_TAGS.section(input.toSectionId), ...articleIds.map(CACHE_TAGS.article)]);
     return { movedArticleCount: articleIds.length };
   }
 }

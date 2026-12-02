@@ -647,5 +647,47 @@
         "done": "انحذف الوسم"
       }
     }
+  },
+  "collection": {
+    "sectionLabel": "القسم",
+    "sectionsLabel": "الأقسام",
+    "opinionLabel": "الرأي",
+    "opinionTitle": "رأي وتحليل",
+    "kinds": {
+      "person": "شخص",
+      "organisation": "جهة",
+      "place": "مكان",
+      "topic": "موضوع"
+    },
+    "filterLabel": "نوع المقالات",
+    "groups": {
+      "all": "الكل",
+      "news": "أخبار",
+      "views": "رأي وتحليل",
+      "indepth": "تعمّق"
+    },
+    "types": {
+      "news": "خبر",
+      "breaking": "عاجل",
+      "analysis": "تحليل",
+      "opinion": "رأي",
+      "interview": "حوار",
+      "report": "تقرير",
+      "explainer": "شرح",
+      "investigation": "تحقيق"
+    },
+    "loadMore": "شوف أكثر",
+    "older": "تدوّر على شي أقدم؟ استخدم البحث.",
+    "emptySection": "ما في شي منشور بهالقسم للحين",
+    "emptyOpinion": "ما في رأي أو تحليل منشور للحين",
+    "emptyType": "ما في شي من هالنوع هني",
+    "showAll": "شوف الكل",
+    "backHome": "ارجع للرئيسية",
+    "home": "الرئيسية",
+    "descriptionSection": "آخر ما نُشر في قسم {{name}}",
+    "descriptionTag": "كل ما نُشر عن {{name}}",
+    "descriptionOpinion": "رأي خالد نصار وتحليله للي قاعد يصير في الكويت والخليج",
+    "error": "صار خلل، جرّب مرة ثانية",
+    "tryAgain": "جرّب مرة ثانية"
   }
 }

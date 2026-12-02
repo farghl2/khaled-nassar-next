@@ -30,7 +30,7 @@ export class DeleteTag {
       await this.audit.record({ actorId: actor.id, action: "tag_deleted", entityType: "tag", entityId: id, details: { slug: tag.props.slug, removedFromArticleCount: articleIds.length } });
       return articleIds;
     });
-    await this.pages.revalidate([CACHE_TAGS.tag(id), ...articleIds.map(CACHE_TAGS.article)]);
+    await this.pages.revalidate([CACHE_TAGS.tag(id), CACHE_TAGS.tags, ...articleIds.map(CACHE_TAGS.article)]);
     return { removedFromArticleCount: articleIds.length };
   }
 }

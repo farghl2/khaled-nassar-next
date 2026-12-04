@@ -56,6 +56,8 @@ export const publishedArticleViewSchema = z.object({
   section: z.object({ id: z.uuid(), slug: z.string(), name: z.string() }),
   tags: z.array(z.object({ id: z.uuid(), slug: z.string(), kind: z.string(), name: z.string(), wikidataId: z.string().nullable() })),
   authors: z.array(z.object({ name: z.string() })),
+  /** The story files the article is in, in order (spec 05); the page asks which are listed. */
+  storyFileIds: z.array(z.uuid()),
   publishedAt: z.iso.datetime(),
   updatedAt: z.iso.datetime().nullable(),
   readingMinutes: z.number().int(),

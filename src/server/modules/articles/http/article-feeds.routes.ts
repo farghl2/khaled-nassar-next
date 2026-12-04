@@ -1,11 +1,10 @@
+import { buildRssFeed, escapeXml as escape, RSS_HEADERS, XML_HEADERS as XML } from "@/server/platform/feeds/rss-feed";
 import type { PublishedArticleCard } from "@/shared/contracts/public-articles.contract";
 import type { ListPublishedArticles } from "../application/list-published-articles.use-case";
 
 const PAGE = 200;
 const MAX_PAGES = 50;
 const NEWS_WINDOW_MS = 48 * 60 * 60 * 1000;
-const XML = { "Content-Type": "application/xml; charset=utf-8", "Cache-Control": "public, max-age=300, s-maxage=300" };
-const escape = (text: string) => text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 type Ctx = { params: Promise<{ language: string }> };
 
 async function* published(list: ListPublishedArticles, language: "ar" | "en"): AsyncGenerator<PublishedArticleCard> {
@@ -21,14 +20,21 @@ const languageOf = async (context: Ctx) => {
   return language === "ar" || language === "en" ? language : null;
 };
 
-/** /{language}/sitemap.xml: every published article in the language (T-SEO-01). */
-export function createArticleSitemapHandler(getUseCase: () => ListPublishedArticles, siteUrl: () => string) {
+/** More pages for a language's sitemap, from other modules (spec 05: story files). */
+export type ExtraSitemapEntries = (language: "ar" | "en") => Promise<{ path: string; lastModified: Date | null }[]>;
+
+/** /{language}/sitemap.xml: every published article in the language, then other modules' pages (T-SEO-01). */
+export function createArticleSitemapHandler(getUseCase: () => ListPublishedArticles, siteUrl: () => string, extra?: ExtraSitemapEntries) {
   return async function GET(_request: Request, context: Ctx): Promise<Response> {
     const language = await languageOf(context);
     if (!language) return new Response("Not found", { status: 404 });
     const urls: string[] = [];
     for await (const card of published(getUseCase(), language)) {
       urls.push(`<url><loc>${escape(new URL(`/${language}/articles/${card.slug}`, siteUrl()).toString())}</loc><lastmod>${card.updatedAt ?? card.publishedAt}</lastmod></url>`);
+    }
+    for (const entry of extra ? await extra(language) : []) {
+      const lastmod = entry.lastModified ? `<lastmod>${entry.lastModified.toISOString()}</lastmod>` : "";
+      urls.push(`<url><loc>${escape(new URL(entry.path, siteUrl()).toString())}</loc>${lastmod}</url>`);
     }
     return new Response(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.join("")}</urlset>`, { headers: XML });
   };
@@ -50,19 +56,20 @@ export function createNewsSitemapHandler(getUseCase: () => ListPublishedArticles
   };
 }
 
-/** /{language}/feed.xml: the latest 50 articles as RSS (T-AI-04). Per section: spec 04; per story file: spec 05. */
+/** /{language}/feed.xml: the latest 50 articles as RSS (T-AI-04). Per story file: spec 05's feed route. */
 export function createArticleFeedHandler(getUseCase: () => ListPublishedArticles, siteUrl: () => string, siteName: (language: "ar" | "en") => string) {
   return async function GET(_request: Request, context: Ctx): Promise<Response> {
     const language = await languageOf(context);
     if (!language) return new Response("Not found", { status: 404 });
     const { items } = await getUseCase().execute({ language, pageSize: 50 });
-    const home = new URL(`/${language}`, siteUrl()).toString();
-    const entries = items.map((card) => {
-      const link = escape(new URL(`/${language}/articles/${card.slug}`, siteUrl()).toString());
-      return `<item><title>${escape(card.title)}</title><link>${link}</link><guid isPermaLink="true">${link}</guid><pubDate>${new Date(card.publishedAt).toUTCString()}</pubDate>${card.firstPoint ? `<description>${escape(card.firstPoint)}</description>` : ""}</item>`;
+    const xml = buildRssFeed({
+      title: siteName(language),
+      link: new URL(`/${language}`, siteUrl()).toString(),
+      description: siteName(language),
+      language,
+      items: items.map((card) => ({ title: card.title, link: new URL(`/${language}/articles/${card.slug}`, siteUrl()).toString(), publishedAt: card.publishedAt, description: card.firstPoint })),
     });
-    const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>${escape(siteName(language))}</title><link>${escape(home)}</link><description>${escape(siteName(language))}</description><language>${language === "ar" ? "ar-KW" : "en-US"}</language>${entries.join("")}</channel></rss>`;
-    return new Response(xml, { headers: { ...XML, "Content-Type": "application/rss+xml; charset=utf-8" } });
+    return new Response(xml, { headers: RSS_HEADERS });
   };
 }
 

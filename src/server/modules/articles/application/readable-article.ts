@@ -58,6 +58,7 @@ export class ReadableArticle {
       images: Object.fromEntries(bodyIds.flatMap((id) => (image(id) ? [[id, image(id)!]] : []))),
       section: { id: section.id, slug: section.slug, name: name(section.nameAr, section.nameEn) },
       tags: tags.map((tag) => ({ id: tag.id, slug: tag.slug, kind: tag.kind, name: name(tag.nameAr, tag.nameEn), wikidataId: tag.wikidataId })),
+      storyFileIds: [...props.storyFileIds],
       authors: props.authorIds.map((id) => ({ name: names.get(id) ?? "" })).filter((author) => author.name),
       publishedAt: publishedAt.toISOString(),
       updatedAt: translation.props.visibleUpdatedAt?.toISOString() ?? null,

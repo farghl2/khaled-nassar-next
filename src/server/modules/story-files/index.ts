@@ -29,3 +29,16 @@ export {
   ResolveStoryFilesForLinking,
   SyncArticleTimelineEvents,
 } from "./application/for-articles.use-cases";
+export { createStoryFileFeedHandler, type FileArticles } from "./http/story-file-feed.routes";
+export {
+  GetPublicStoryFile,
+  ListActiveStoryFiles,
+  ListPublicStoryFiles,
+  ListStoryFileArticleIds,
+  ListStoryFileSitemapEntries,
+  type GetPublicStoryFileResult,
+  type PublicKeyQuestion,
+  type PublicStoryFileCard,
+  type PublicStoryFileView,
+  type PublicTimelineEntry,
+} from "./application/public.use-cases";

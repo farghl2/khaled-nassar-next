@@ -13,7 +13,8 @@ import { ShareBar } from "./share-bar";
  * The article page (F-R01, T-AI-03), server-rendered: label, headline, byline and times, "What happened"
  * right after the headline, the image, the body, "How we know", tags, corrections. Answer first.
  */
-export function ArticleView({ view, url, related }: { view: PublishedArticleView; url: string; related?: ReactNode }) {
+/** `partOf` sits under the headline and `afterBody` before related articles: spec 05's story file pieces, passed in by the page. */
+export function ArticleView({ view, url, related, partOf, afterBody }: { view: PublishedArticleView; url: string; related?: ReactNode; partOf?: ReactNode; afterBody?: ReactNode }) {
   const language = view.language as Language;
   const other: Language = language === "ar" ? "en" : "ar";
   const { t } = createI18n(language);
@@ -40,6 +41,7 @@ export function ArticleView({ view, url, related }: { view: PublishedArticleView
           </p>
           <h1 className="font-display text-3xl leading-tight font-bold sm:text-4xl">{view.title}</h1>
           {view.subheadline ? <p className="text-lg text-muted-foreground">{view.subheadline}</p> : null}
+          {partOf}
           <p className="text-sm text-muted-foreground">
             {view.authors.map((author) => author.name).join("، ")}
             {" · "}<span>{t("article.published")} <time dateTime={view.publishedAt}>{formatDateTime(view.publishedAt, language)}</time></span>
@@ -70,6 +72,7 @@ export function ArticleView({ view, url, related }: { view: PublishedArticleView
             <p>{correction.description}</p>
           </section>
         ))}
+        {afterBody}
         {related}
       </article>
     </div>

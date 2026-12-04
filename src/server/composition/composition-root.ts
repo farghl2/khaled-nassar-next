@@ -127,6 +127,13 @@ import { GetStoryFileForEditing } from "@/server/modules/story-files/application
 import { AddKeyQuestion, DeleteKeyQuestion, ReorderKeyQuestions, UpdateKeyQuestion } from "@/server/modules/story-files/application/key-questions.use-cases";
 import { ListStoryFileOptions, ListStoryFilesForDashboard } from "@/server/modules/story-files/application/list-story-files.use-case";
 import { StoryFileReader } from "@/server/modules/story-files/application/story-file-reader";
+import {
+  GetPublicStoryFile,
+  ListActiveStoryFiles,
+  ListPublicStoryFiles,
+  ListStoryFileArticleIds,
+  ListStoryFileSitemapEntries,
+} from "@/server/modules/story-files/application/public.use-cases";
 import { ChangeStoryFileSlug, CheckStoryFileSlug } from "@/server/modules/story-files/application/story-file-slug.use-cases";
 import { CloseStoryFile, MakeStoryFilePublic, ReopenStoryFile, RetryStoryFileRefresh } from "@/server/modules/story-files/application/story-file-status.use-cases";
 import { StoryFileEditor } from "@/server/modules/story-files/application/story-file-support";
@@ -468,6 +475,13 @@ export const useCases = {
   findRedirect: (): FindRedirect => new FindRedirect(redirectRepo()),
   addSlugRedirect,
   isSlugReserved,
+  // Story files, public reads (spec 05 §4); cached by tag in public-story-files.ts.
+  listPublicStoryFiles: (): ListPublicStoryFiles => new ListPublicStoryFiles(storyFileRepo(), storyFileReader(), storyFileMedia()),
+  listActiveStoryFiles: (): ListActiveStoryFiles => new ListActiveStoryFiles(storyFileRepo(), storyFileReader(), storyFileMedia()),
+  listStoryFileSitemapEntries: (): ListStoryFileSitemapEntries => new ListStoryFileSitemapEntries(storyFileRepo(), storyFileReader()),
+  getPublicStoryFile: (): GetPublicStoryFile => new GetPublicStoryFile(storyFileRepo(), keyQuestionRepo(), storyFileReader(), storyFileMedia(), storyFileRedirects()),
+  listStoryFileArticleIds: (): ListStoryFileArticleIds => new ListStoryFileArticleIds(storyFileReader(), storyFileRepo()),
+  getArticleStoryFileContext: (): GetArticleStoryFileContext => new GetArticleStoryFileContext(storyFileRepo(), storyFileReader()),
   listStoryFiles: (): ListStoryFilesForDashboard => new ListStoryFilesForDashboard(storyFileRepo(), storyFileReader(), storyFileMedia()),
   storyFileOptions: (): ListStoryFileOptions => new ListStoryFileOptions(storyFileRepo()),
   createStoryFile: (): CreateStoryFile =>

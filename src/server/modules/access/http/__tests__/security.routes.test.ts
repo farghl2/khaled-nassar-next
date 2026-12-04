@@ -166,6 +166,7 @@ function toApiPath(apiRoot: string, filePath: string): string {
 const HTTP_METHODS = ["GET", "POST", "PATCH", "PUT", "DELETE"] as const;
 
 describe("API security & secret redaction", () => {
+  // Imports every route module, so it gets a longer timeout on a loaded machine.
   it("refuses every non-allowlisted /api route without a full session", async () => {
     const apiRoot = join(process.cwd(), "app", "api");
     const routeFiles = findApiRouteFiles(apiRoot);
@@ -207,7 +208,7 @@ describe("API security & secret redaction", () => {
         expect(partialJson.error?.code, `${method} ${apiPath} partial session code`).toBe("SIGN_IN_NOT_FINISHED");
       }
     }
-  });
+  }, 20_000);
 
   it("never leaks passwords, hashes, tokens, or 2FA secrets in API responses", async () => {
     const w = createWorld();

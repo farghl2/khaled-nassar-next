@@ -1,4 +1,3 @@
-import { Suspense } from "react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -7,8 +6,9 @@ import { ChevronDown, Rss } from "lucide-react";
 import { loadPublicStoryFile, loadStoryFileArticles } from "@/server/composition/public-story-files";
 import { ArticleCardList } from "@/features/article-cards";
 import { KeyQuestions, keyQuestionsJsonLd, storyFileJsonLd, StoryTimeline, WhereThingsStand } from "@/features/story-files-public";
-import { CollectionSkeleton, JsonLd } from "@/features/taxonomy-pages";
+import { JsonLd } from "@/features/taxonomy-pages";
 import { collectionMetadata } from "@/shared/collection/collection-seo";
+import { QueryView } from "@/shared/collection/query-view";
 import { publicEnv } from "@/shared/config/env";
 import type { Language } from "@/shared/config/languages";
 import { createI18n } from "@/shared/i18n/create-i18n";
@@ -32,18 +32,14 @@ async function resolveFile(params: FileParams) {
 export function StoryFilePage(props: Props) {
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-3xl flex-col gap-6 px-4 py-8">
-      <Suspense fallback={<CollectionSkeleton />}>
-        <StoryFileContent {...props} />
-      </Suspense>
+      <StoryFileContent {...props} />
     </main>
   );
 }
 
 async function StoryFileContent({ params, searchParams }: Props) {
   const { language, file } = await resolveFile(params);
-  const page = pageParam(await searchParams, "page");
   const { t } = createI18n(language);
-  const articles = await loadStoryFileArticles(language, file.id, ARTICLES_PER_PAGE * page);
   const path = `/${language}/files/${file.slug}`;
   const faq = keyQuestionsJsonLd(file.questions);
 
@@ -78,19 +74,31 @@ async function StoryFileContent({ params, searchParams }: Props) {
       <WhereThingsStand file={file} language={language} labels={{ title: t("site.storyFiles.where"), lastUpdated: t("site.storyFiles.lastUpdated") }} />
       <KeyQuestions questions={file.questions} language={language} labels={{ title: t("site.storyFiles.keyQuestions"), source: t("site.storyFiles.source") }} />
       <StoryTimeline entries={file.timeline} language={language} labels={{ title: t("site.storyFiles.timeline"), key: t("site.storyFiles.key"), source: t("site.storyFiles.timelineSource") }} />
-      {articles.items.length > 0 ? (
-        <section className="flex flex-col gap-2" aria-labelledby="file-articles">
-          <h2 id="file-articles" className="text-xl font-bold">{t("site.storyFiles.everything")}</h2>
-          <ArticleCardList cards={articles.items} labels={{ minRead: (count) => t("article.minRead", { count }), sponsoredBy: t("article.sponsoredBy") }} />
-          {articles.items.length < articles.meta.total && page < 20 ? (
-            <Link href={`${path}?page=${page + 1}`} scroll={false} className="inline-flex min-h-11 items-center gap-2 self-center rounded-full border border-border px-6 font-semibold hover:border-primary">
-              <ChevronDown className="size-4" aria-hidden />
-              {t("site.storyFiles.loadMoreArticles")}
-            </Link>
-          ) : null}
-        </section>
-      ) : null}
+      <QueryView searchParams={searchParams} parse={articlesPage}>
+        {(page) => <FileArticles language={language} fileId={file.id} path={path} page={page} />}
+      </QueryView>
     </>
+  );
+}
+
+const articlesPage = (search: Record<string, string | string[] | undefined>) => pageParam(search, "page");
+
+/** "Everything in this file": the first 10 × `page` articles, newest first, with "Load more". */
+async function FileArticles({ language, fileId, path, page }: { language: Language; fileId: string; path: string; page: number }) {
+  const articles = await loadStoryFileArticles(language, fileId, ARTICLES_PER_PAGE * page);
+  if (articles.items.length === 0) return null;
+  const { t } = createI18n(language);
+  return (
+    <section className="flex flex-col gap-2" aria-labelledby="file-articles">
+      <h2 id="file-articles" className="text-xl font-bold">{t("site.storyFiles.everything")}</h2>
+      <ArticleCardList cards={articles.items} labels={{ minRead: (count) => t("article.minRead", { count }), sponsoredBy: t("article.sponsoredBy") }} />
+      {articles.items.length < articles.meta.total && page < 20 ? (
+        <Link href={`${path}?page=${page + 1}`} scroll={false} className="inline-flex min-h-11 items-center gap-2 self-center rounded-full border border-border px-6 font-semibold hover:border-primary">
+          <ChevronDown className="size-4" aria-hidden />
+          {t("site.storyFiles.loadMoreArticles")}
+        </Link>
+      ) : null}
+    </section>
   );
 }
 

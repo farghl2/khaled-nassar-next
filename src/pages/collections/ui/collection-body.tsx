@@ -2,6 +2,7 @@ import { CollectionArticleList, CollectionEmpty, LoadMoreLink, TypeFilterChips, 
 import type { TypeGroup } from "@/shared/collection/collection-params";
 import type { Language } from "@/shared/config/languages";
 import { createI18n } from "@/shared/i18n/create-i18n";
+import { loadCollection, type Scope } from "../model/collection-data";
 
 interface CollectionBodyProps {
   language: Language;
@@ -33,4 +34,10 @@ export function CollectionBody({ language, basePath, page, group, articles, tota
       <LoadMoreLink language={language} basePath={basePath} page={page} group={group} shown={articles.length} total={total} />
     </>
   );
+}
+
+/** Loads one view of a collection (page and type group) and renders it; `withFilter` false hides the chips. */
+export async function CollectionList({ language, filter, basePath, page, group, emptyMessage, withFilter = true }: { language: Language; filter: Scope; basePath: string; page: number; group: TypeGroup; emptyMessage: string; withFilter?: boolean }) {
+  const { articles, total, available } = await loadCollection(language, filter, page, group);
+  return <CollectionBody language={language} basePath={basePath} page={page} group={group} articles={articles} total={total} available={withFilter ? available : null} emptyMessage={emptyMessage} />;
 }

@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { ArticleView, articleJsonLd, articleMetadata } from "@/features/article-reader";
 import { LatestInFile, PartOfStrip } from "@/features/story-files-public";
@@ -40,12 +39,10 @@ async function ArticleContent({ language, slug }: Params) {
 }
 
 /** The public article page (F-R01). Cached per URL after the first visit; proxy.ts answers 301, 404 and 410 first. */
-export function ArticlePage({ params }: { params: Promise<Params> }) {
+export async function ArticlePage({ params }: { params: Promise<Params> }) {
   return (
     <main>
-      <Suspense fallback={<div className="mx-auto h-dvh max-w-3xl animate-pulse px-4 py-8" aria-busy="true" />}>
-        {params.then((value) => <ArticleContent {...value} />)}
-      </Suspense>
+      <ArticleContent {...await params} />
     </main>
   );
 }

@@ -1,16 +1,16 @@
-import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { MessageSquareQuote } from "lucide-react";
-import { CollectionHeader, CollectionSkeleton, JsonLd } from "@/features/taxonomy-pages";
+import { CollectionHeader, JsonLd } from "@/features/taxonomy-pages";
 import { loadPublicSections } from "@/server/composition/public-collections";
 import { TYPE_GROUPS, collectionParams } from "@/shared/collection/collection-params";
 import { collectionJsonLd, collectionMetadata } from "@/shared/collection/collection-seo";
 import { publicEnv } from "@/shared/config/env";
 import { createI18n } from "@/shared/i18n/create-i18n";
-import { hasArticlesIn, loadCollection, otherLanguage } from "../model/collection-data";
+import { QueryView } from "@/shared/collection/query-view";
+import { hasArticlesIn, otherLanguage } from "../model/collection-data";
 import { resolveLanguage } from "../model/resolve";
-import { CollectionBody } from "./collection-body";
+import { CollectionList } from "./collection-body";
 
 type Props = { params: Promise<{ language: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> };
 const VIEWS = { types: TYPE_GROUPS.views };
@@ -19,19 +19,16 @@ const VIEWS = { types: TYPE_GROUPS.views };
 export function OpinionPage(props: Props) {
   return (
     <main className="mx-auto flex min-h-dvh max-w-5xl flex-col gap-6 px-4 py-8">
-      <Suspense fallback={<CollectionSkeleton />}>
-        <OpinionContent {...props} />
-      </Suspense>
+      <OpinionContent {...props} />
     </main>
   );
 }
 
 async function OpinionContent({ params, searchParams }: Props) {
   const language = await resolveLanguage((await params).language);
-  const { page } = collectionParams(await searchParams);
   const { t } = createI18n(language);
   const path = `/${language}/opinion`;
-  const [{ articles, total }, sections] = await Promise.all([loadCollection(language, VIEWS, page, "all"), loadPublicSections(language)]);
+  const sections = await loadPublicSections(language);
   const withArticles = sections.filter((section) => section.hasArticles);
   return (
     <>
@@ -50,7 +47,9 @@ async function OpinionContent({ params, searchParams }: Props) {
           </ul>
         </nav>
       ) : null}
-      <CollectionBody language={language} basePath={path} page={page} group="all" articles={articles} total={total} available={null} emptyMessage={t("collection.emptyOpinion")} />
+      <QueryView searchParams={searchParams} parse={collectionParams}>
+        {({ page }) => <CollectionList language={language} filter={VIEWS} basePath={path} page={page} group="all" withFilter={false} emptyMessage={t("collection.emptyOpinion")} />}
+      </QueryView>
     </>
   );
 }

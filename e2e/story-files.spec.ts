@@ -148,7 +148,7 @@ test.describe("F-J09 · Manage a story file", () => {
 });
 
 test.describe("F-R06 · Story file pages", () => {
-  test("lists active files first and closed ones below, and sends them in the server HTML", async ({ page, request, baseURL }, info) => {
+  test("lists active files first and closed ones below, and works without JavaScript", async ({ page, browser, request, baseURL }, info) => {
     const me = await owner();
     const api = await staffApi(baseURL!, me.token);
     const w = word(info.project.name);
@@ -156,11 +156,20 @@ test.describe("F-R06 · Story file pages", () => {
     await publicFile(api, baseURL!, { ownerId: me.id, slug: `e2e-closed-${w}`, nameAr: `مغلق ${w}`, whereAr: `خلص ${w}`, eventAr: `آخر حدث ${w}`, day: "2026-10-01", close: true });
     await api.dispose();
 
-    // Readers without JavaScript and crawlers get the list in the HTML itself, active files first.
-    // (A browser with JavaScript off keeps streamed Suspense content hidden, so this reads the HTML.)
-    const html = await (await request.get("/ar/files")).text();
-    expect(html.indexOf(`نشط ${w}`)).toBeGreaterThan(-1);
-    expect(html.indexOf(`مغلق ${w}`)).toBeGreaterThan(html.indexOf(`نشط ${w}`));
+    // The first view of every public page is complete HTML: readable with JavaScript off.
+    const noScript = await browser.newContext({ baseURL, javaScriptEnabled: false });
+    const plain = await noScript.newPage();
+    await expect(async () => {
+      await plain.goto("/ar/files");
+      await expect(plain.getByRole("link", { name: new RegExp(`نشط ${w}`) })).toBeVisible({ timeout: 2_000 });
+    }).toPass({ timeout: 30_000 });
+    await expect(plain.getByRole("link", { name: new RegExp(`مغلق ${w}`) })).toBeVisible();
+    await plain.goto(`/ar/files/e2e-active-${w}`);
+    await expect(plain.getByRole("heading", { level: 1, name: `نشط ${w}` })).toBeVisible();
+    await expect(plain.getByText(`حدث ${w}`)).toBeVisible();
+    await noScript.close();
+    // A file that doesn't exist answers a real 404.
+    expect((await request.get(`/ar/files/e2e-missing-${w}`)).status()).toBe(404);
 
     await page.goto("/ar/files");
     const active = page.getByRole("link", { name: new RegExp(`نشط ${w}`) });

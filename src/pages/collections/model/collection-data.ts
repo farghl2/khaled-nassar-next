@@ -3,7 +3,7 @@ import { loadArticles } from "@/server/composition/public-collections";
 import { COLLECTION_PAGE_SIZE, TYPE_GROUPS, typesOf, type TypeGroup } from "@/shared/collection/collection-params";
 import type { Language } from "@/shared/config/languages";
 
-type Scope = { sectionId?: string; tagId?: string; types?: readonly string[] };
+export type Scope = { sectionId?: string; tagId?: string; types?: readonly string[] };
 
 /** Articles for page N (the first 10 × N, spec 04 §8) and which type groups have any articles here. */
 export async function loadCollection(language: Language, scope: Scope, page: number, group: TypeGroup) {

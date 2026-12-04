@@ -1,11 +1,12 @@
-import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ChevronDown, FolderOpen } from "lucide-react";
 import { loadPublicStoryFiles } from "@/server/composition/public-story-files";
 import { StoryFileCard } from "@/features/story-files-public";
-import { CollectionHeader, CollectionSkeleton } from "@/features/taxonomy-pages";
+import { CollectionHeader } from "@/features/taxonomy-pages";
 import { collectionMetadata } from "@/shared/collection/collection-seo";
+import { QueryView } from "@/shared/collection/query-view";
+import type { Language } from "@/shared/config/languages";
 import { createI18n } from "@/shared/i18n/create-i18n";
 import { languageOrNotFound, pageParam, type FileSearch, type FilesParams } from "../model/params";
 
@@ -15,23 +16,34 @@ type Props = { params: FilesParams; searchParams: FileSearch };
 export function StoryFilesPage(props: Props) {
   return (
     <main className="mx-auto flex min-h-dvh max-w-5xl flex-col gap-6 px-4 py-8">
-      <Suspense fallback={<CollectionSkeleton />}>
-        <StoryFilesContent {...props} />
-      </Suspense>
+      <StoryFilesContent {...props} />
     </main>
   );
 }
 
+const closedParam = (search: Record<string, string | string[] | undefined>) => pageParam(search, "closed");
+
 async function StoryFilesContent({ params, searchParams }: Props) {
   const language = languageOrNotFound((await params).language);
-  const closedPage = pageParam(await searchParams, "closed");
+  const { t } = createI18n(language);
+  return (
+    <>
+      <CollectionHeader label={t("site.storyFiles.label")} icon={FolderOpen} title={t("site.storyFiles.title")} description={t("site.storyFiles.intro")} />
+      <QueryView searchParams={searchParams} parse={closedParam}>
+        {(closedPage) => <StoryFilesList language={language} closedPage={closedPage} />}
+      </QueryView>
+    </>
+  );
+}
+
+/** Active files, then the first 12 × `closedPage` closed files with "Load more". */
+async function StoryFilesList({ language, closedPage }: { language: Language; closedPage: number }) {
   const { active, closed, closedMeta } = await loadPublicStoryFiles(language, closedPage);
   const { t } = createI18n(language);
   const labels = { active: t("site.storyFiles.active"), closed: t("site.storyFiles.closed"), updates: (count: number) => t("site.storyFiles.updates", { count }) };
 
   return (
     <>
-      <CollectionHeader label={t("site.storyFiles.label")} icon={FolderOpen} title={t("site.storyFiles.title")} description={t("site.storyFiles.intro")} />
       {active.length === 0 && closed.length === 0 ? (
         <div className="flex flex-col items-center gap-4 rounded-lg border border-dashed border-border p-10 text-center">
           <p className="text-muted-foreground">{t("site.storyFiles.empty")}</p>

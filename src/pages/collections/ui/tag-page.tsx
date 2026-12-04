@@ -1,15 +1,15 @@
-import { Suspense } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Hash } from "lucide-react";
-import { CollectionHeader, CollectionSkeleton, JsonLd } from "@/features/taxonomy-pages";
+import { CollectionHeader, JsonLd } from "@/features/taxonomy-pages";
 import { collectionParams } from "@/shared/collection/collection-params";
 import { collectionJsonLd, collectionMetadata } from "@/shared/collection/collection-seo";
 import { publicEnv } from "@/shared/config/env";
 import { createI18n } from "@/shared/i18n/create-i18n";
-import { hasArticlesIn, loadCollection, otherLanguage } from "../model/collection-data";
+import { QueryView } from "@/shared/collection/query-view";
+import { hasArticlesIn, otherLanguage } from "../model/collection-data";
 import { resolveTag, type CollectionParams, type CollectionSearch } from "../model/resolve";
-import { CollectionBody } from "./collection-body";
+import { CollectionList } from "./collection-body";
 
 type Props = { params: CollectionParams; searchParams: CollectionSearch };
 
@@ -17,18 +17,15 @@ type Props = { params: CollectionParams; searchParams: CollectionSearch };
 export function TagPage(props: Props) {
   return (
     <main className="mx-auto flex min-h-dvh max-w-5xl flex-col gap-6 px-4 py-8">
-      <Suspense fallback={<CollectionSkeleton />}>
-        <TagContent {...props} />
-      </Suspense>
+      <TagContent {...props} />
     </main>
   );
 }
 
 async function TagContent({ params, searchParams }: Props) {
   const { language, tag } = await resolveTag(params);
-  const { page, group } = collectionParams(await searchParams);
-  const { articles, total, available } = await loadCollection(language, { tagId: tag.id }, page, group);
-  if (group === "all" && total === 0) notFound();
+  // A tag page exists in a language only with a published article there (spec 04 §2.10).
+  if (!(await hasArticlesIn(language, { tagId: tag.id }))) notFound();
   const { t } = createI18n(language);
   const name = language === "en" ? tag.nameEn : tag.nameAr;
   const path = `/${language}/tags/${tag.slug}`;
@@ -47,7 +44,9 @@ async function TagContent({ params, searchParams }: Props) {
         })}
       />
       <CollectionHeader label={t(`collection.kinds.${tag.kind}`)} icon={Hash} title={name} />
-      <CollectionBody language={language} basePath={path} page={page} group={group} articles={articles} total={total} available={available} emptyMessage={t("collection.emptyType")} />
+      <QueryView searchParams={searchParams} parse={collectionParams}>
+        {({ page, group }) => <CollectionList language={language} filter={{ tagId: tag.id }} basePath={path} page={page} group={group} emptyMessage={t("collection.emptyType")} />}
+      </QueryView>
     </>
   );
 }

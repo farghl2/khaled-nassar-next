@@ -213,8 +213,8 @@ test.describe("F-J11 · Media library, upload, details, and usage protection", (
     await page.getByRole("button", { name: "English" }).click();
     await expect(page.getByRole("heading", { name: "My account" })).toBeVisible();
 
-    await page.getByRole("link", { name: "Back to dashboard" }).click();
-    await page.getByRole("link", { name: "Media" }).click();
+    // The dashboard frame's navigation: the sidebar on desktop, the bottom bar on phones.
+    await page.getByRole("navigation", { name: "Dashboard navigation" }).getByRole("link", { name: "Media library" }).click();
     await expect(page.getByRole("heading", { name: "Media library" })).toBeVisible();
     await expectAccessibleAndNoOverflow(page);
 

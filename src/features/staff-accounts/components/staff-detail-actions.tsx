@@ -38,14 +38,16 @@ export function StaffDetailActions({ member, actorIsOwner }: { member: StaffMemb
   }
 
   async function handleConfirmAction() {
-    if (confirming === "reset2fa") await resetTwoFactor.mutateAsync();
-    else if (confirming === "suspend") await suspend.mutateAsync();
-    else if (confirming === "reactivate") await reactivate.mutateAsync();
-    else if (confirming === "remove") {
+    const action = confirming;
+    if (action === "reset2fa") await resetTwoFactor.mutateAsync();
+    else if (action === "suspend") await suspend.mutateAsync();
+    else if (action === "reactivate") await reactivate.mutateAsync();
+    else if (action === "remove") {
       await remove.mutateAsync();
       router.push("/dashboard/team");
     }
-    setConfirming(null);
+    // The new status shows before the refetch ends, so the next action may already be open: close only this one.
+    setConfirming((current) => (current === action ? null : current));
   }
 
   return (

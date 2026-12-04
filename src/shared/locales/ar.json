@@ -27,13 +27,29 @@
       "roles": "الأدوار والصلاحيات",
       "media": "مكتبة الوسائط",
       "settings": "إعدادات الموقع",
-      "account": "حسابي"
+      "account": "حسابي",
+      "upload": "رفع"
     },
     "noAccess": {
       "title": "ما عندك صلاحية لهذا القسم",
       "description": "ما عندك صلاحية تدخل هنا. اسأل السوبر أدمن.",
       "backHome": "العودة للوحة التحكم"
-    }
+    },
+    "shell": {
+      "groups": {
+        "overview": "نظرة عامة",
+        "content": "المحتوى",
+        "people": "الفريق والصلاحيات"
+      },
+      "viewSite": "عرض الموقع",
+      "more": "المزيد",
+      "openUserMenu": "قائمة الحساب",
+      "skipToContent": "تخطى إلى المحتوى",
+      "navigation": "تنقل لوحة التحكم",
+      "brandMark": "خ ن"
+    },
+    "shortcuts": "اختصارات",
+    "welcomeTitle": "هلا {{name}}"
   },
   "roles": {
     "title": "الأدوار والصلاحيات",

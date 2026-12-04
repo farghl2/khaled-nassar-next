@@ -27,13 +27,29 @@
       "roles": "Roles & permissions",
       "media": "Media library",
       "settings": "Site settings",
-      "account": "My account"
+      "account": "My account",
+      "upload": "Upload"
     },
     "noAccess": {
       "title": "You don't have access to this",
       "description": "You don't have access to this. Ask the owner.",
       "backHome": "Back to dashboard"
-    }
+    },
+    "shell": {
+      "groups": {
+        "overview": "Overview",
+        "content": "Content",
+        "people": "Team and access"
+      },
+      "viewSite": "View site",
+      "more": "More",
+      "openUserMenu": "Account menu",
+      "skipToContent": "Skip to content",
+      "navigation": "Dashboard navigation",
+      "brandMark": "KN"
+    },
+    "shortcuts": "Shortcuts",
+    "welcomeTitle": "Welcome, {{name}}"
   },
   "roles": {
     "title": "Roles & permissions",

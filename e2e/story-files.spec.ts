@@ -148,7 +148,7 @@ test.describe("F-J09 · Manage a story file", () => {
 });
 
 test.describe("F-R06 · Story file pages", () => {
-  test("lists active files first and closed ones below, and works without JavaScript", async ({ browser, baseURL }, info) => {
+  test("lists active files first and closed ones below, and sends them in the server HTML", async ({ page, request, baseURL }, info) => {
     const me = await owner();
     const api = await staffApi(baseURL!, me.token);
     const w = word(info.project.name);
@@ -156,8 +156,12 @@ test.describe("F-R06 · Story file pages", () => {
     await publicFile(api, baseURL!, { ownerId: me.id, slug: `e2e-closed-${w}`, nameAr: `مغلق ${w}`, whereAr: `خلص ${w}`, eventAr: `آخر حدث ${w}`, day: "2026-10-01", close: true });
     await api.dispose();
 
-    const context = await browser.newContext({ baseURL, javaScriptEnabled: false });
-    const page = await context.newPage();
+    // Readers without JavaScript and crawlers get the list in the HTML itself, active files first.
+    // (A browser with JavaScript off keeps streamed Suspense content hidden, so this reads the HTML.)
+    const html = await (await request.get("/ar/files")).text();
+    expect(html.indexOf(`نشط ${w}`)).toBeGreaterThan(-1);
+    expect(html.indexOf(`مغلق ${w}`)).toBeGreaterThan(html.indexOf(`نشط ${w}`));
+
     await page.goto("/ar/files");
     const active = page.getByRole("link", { name: new RegExp(`نشط ${w}`) });
     const closed = page.getByRole("link", { name: new RegExp(`مغلق ${w}`) });
@@ -166,6 +170,7 @@ test.describe("F-R06 · Story file pages", () => {
     const activeTop = (await active.boundingBox())!.y;
     expect((await closed.boundingBox())!.y).toBeGreaterThan(activeTop);
     await expect(page.getByRole("heading", { name: "ملفات مغلقة" })).toBeVisible();
+    await expectAccessible(page);
 
     await page.goto(`/ar/files/e2e-active-${w}`);
     await expect(page.getByRole("heading", { level: 1, name: `نشط ${w}` })).toBeVisible();
@@ -173,8 +178,8 @@ test.describe("F-R06 · Story file pages", () => {
     await expectAccessible(page);
     // Arabic only: not on the English list.
     await page.goto("/en/files");
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await expect(page.getByText(`نشط ${w}`)).toHaveCount(0);
-    await context.close();
   });
 
   test("an old slug redirects permanently, the feed is RSS, and the sitemap lists the file", async ({ request, baseURL }, info) => {

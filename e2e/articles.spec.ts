@@ -8,7 +8,10 @@ import { Pool } from "pg";
  * and a 390px phone. Staff sessions and a ready image are seeded in the database, as in the media E2E.
  */
 const sha256 = (value: string) => crypto.createHash("sha256").update(value).digest("hex");
-const pool = new Pool({ connectionString: process.env.DATABASE_URL ?? "postgresql://postgres:postgres@localhost:5442/khaled_nassar?schema=public" });
+const DATABASE_URL = process.env.DATABASE_URL ?? "postgresql://postgres:postgres@localhost:5442/khaled_nassar?schema=public";
+// One pool per worker file run: a worker can run this file again (another project) after afterAll closed it.
+let openPool: Pool | null = null;
+const pool = { query: ((...args: Parameters<Pool["query"]>) => (openPool ??= new Pool({ connectionString: DATABASE_URL })).query(...args)) as Pool["query"] };
 
 async function staff(role: "owner" | "writer", language: "ar" | "en" = "ar"): Promise<{ id: string; token: string }> {
   const roleId = (await pool.query<{ id: string }>("SELECT id FROM role WHERE key = $1", [role])).rows[0]!.id;
@@ -63,7 +66,10 @@ async function expectAccessible(page: Page) {
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
 }
 
-test.afterAll(async () => pool.end());
+test.afterAll(async () => {
+  await openPool?.end();
+  openPool = null;
+});
 
 test("F-J02 → F-R01 → F-J06: write, publish with the checklist, correct, re-slug and unpublish", async ({ page, context, baseURL }) => {
   test.setTimeout(240_000);

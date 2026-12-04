@@ -32,7 +32,7 @@ export function WritePane({ copy, type, wordCount, readOnly, dir, onChange, rend
           <Input id="subheadline" dir="auto" maxLength={200} readOnly={readOnly} value={copy.subheadline ?? ""} className="min-h-11" onChange={(e) => onChange({ subheadline: e.target.value || null })} />
         </Field>
         <PointsField points={copy.whatHappened} readOnly={readOnly} onChange={(whatHappened) => onChange({ whatHappened })} />
-        <BodyEditor blocks={copy.body} readOnly={readOnly} wordCount={wordCount} onChange={(body) => onChange({ body })} renderMediaPicker={renderMediaPicker} />
+        <BodyEditor blocks={copy.body} readOnly={readOnly} wordCount={wordCount} dir={dir} onChange={(body) => onChange({ body })} renderMediaPicker={renderMediaPicker} />
       </section>
       <SourcesField sources={copy.sources} required={type !== null && TYPES_NEEDING_SOURCES.includes(type)} readOnly={readOnly} onChange={(sources) => onChange({ sources })} />
     </div>

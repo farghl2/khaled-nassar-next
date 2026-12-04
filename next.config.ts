@@ -9,7 +9,8 @@ const nextConfig: NextConfig = {
     loaderFile: "./src/shared/media/image-loader.ts",
     deviceSizes: [320, 480, 640, 800, 1080, 1280, 1600],
   },
-  // Share cards read their bundled fonts at run time (spec 03 §2.7).
+  // Share cards (spec 03 §2.7): the canvas native addon is loaded by Node, not bundled, and the bundled fonts are read at run time.
+  serverExternalPackages: ["@napi-rs/canvas"],
   outputFileTracingIncludes: {
     "/[language]/articles/[slug]/card/[size]": ["./src/server/modules/articles/infrastructure/fonts/**"],
   },

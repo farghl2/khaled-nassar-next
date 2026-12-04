@@ -738,7 +738,8 @@
       "slugLocked": "Changing it sends the old links to the new one (both languages).",
       "metaDescription": "If empty we use the subheadline or the points.",
       "tagsSoon": "Tags are added with the tag picker (sections and tags).",
-      "liveSettings": "This article is live: changing these needs the Publish permission."
+      "liveSettings": "This article is live: changing these needs the Publish permission.",
+      "addBlock": "Choose what to add to the body"
     },
     "placeholders": {
       "point": "One clear sentence",
@@ -899,6 +900,20 @@
       "copy": "Copy",
       "until": "Valid until {{time}}",
       "revoke": "Stop this link"
+    },
+    "format": {
+      "label": "Text formatting",
+      "bold": "Bold",
+      "italic": "Italic",
+      "link": "Link",
+      "linkUrl": "Link address",
+      "applyLink": "Add link",
+      "removeLink": "Remove link",
+      "heading2": "Heading",
+      "heading3": "Subheading",
+      "bulletList": "Bulleted list",
+      "orderedList": "Numbered list",
+      "quote": "Quote"
     }
   },
   "publishing": {

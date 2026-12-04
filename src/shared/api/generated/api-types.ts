@@ -4,6 +4,2694 @@
  */
 
 export interface paths {
+    "/api/articles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List articles for the dashboard (A-ART-10) */
+        get: {
+            parameters: {
+                query?: {
+                    q?: string;
+                    status?: components["schemas"]["TranslationStatus"] | "archived";
+                    language?: components["schemas"]["ArticleLanguage"];
+                    sectionId?: string;
+                    type?: components["schemas"]["ArticleType"];
+                    missingTranslation?: "true" | "false";
+                    waitingForReview?: "true" | "false";
+                    from?: string;
+                    to?: string;
+                    page?: number;
+                    pageSize?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Articles, newest change first */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["ArticleListItem"][];
+                            meta: {
+                                page: number;
+                                pageSize: number;
+                                total: number;
+                                waitingForReview: number;
+                            };
+                        };
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description VALIDATION_FAILED */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        /** Create a draft article in one language */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        language: components["schemas"]["ArticleLanguage"];
+                        type?: components["schemas"]["ArticleType"];
+                        /** Format: uuid */
+                        sectionId?: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description The article as the editor shows it */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["ArticleEditorView"];
+                            message?: string;
+                        };
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description VALIDATION_FAILED or ARTICLE_SECTION_NOT_FOUND */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/articles/checklist-questions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The pre-publish checklist questions */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Questions in order, with risky answers */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["ChecklistQuestion"][];
+                            message?: string;
+                        };
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        /** Replace the pre-publish checklist (owner only); questions left out become inactive */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        questions: components["schemas"]["ChecklistQuestion"][];
+                    };
+                };
+            };
+            responses: {
+                /** @description The questions */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["ChecklistQuestion"][];
+                            message?: string;
+                        };
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description VALIDATION_FAILED */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/articles/quick": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Publish breaking news from a phone; the phone's clientId makes retries safe (201 new, 200 already sent) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        checklist: {
+                            /** Format: uuid */
+                            questionId: string;
+                            answer: boolean;
+                        }[];
+                        confirmRisky?: boolean;
+                        /** Format: uuid */
+                        clientId: string;
+                        language: components["schemas"]["ArticleLanguage"];
+                        headline: string;
+                        twoLines?: string;
+                        /** Format: uuid */
+                        imageId?: string;
+                        /** Format: uuid */
+                        sectionId: string;
+                        slug: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description The article as the editor shows it */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["ArticleEditorView"];
+                            message?: string;
+                        };
+                    };
+                };
+                /** @description The article as the editor shows it */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["ArticleEditorView"];
+                            message?: string;
+                        };
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description ARTICLE_SLUG_TAKEN or ARTICLE_SLUG_RESERVED */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description VALIDATION_FAILED, ARTICLE_SECTION_NOT_FOUND, ARTICLE_MEDIA_NOT_USABLE or a checklist error */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/articles/section-options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Live sections for article forms */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Sections in menu order */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                /** Format: uuid */
+                                id: string;
+                                nameAr: string;
+                                nameEn: string;
+                            }[];
+                            message?: string;
+                        };
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/articles/slug-check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Check a slug and suggest a free one */
+        get: {
+            parameters: {
+                query: {
+                    slug: string;
+                    articleId?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The normalised slug and its availability */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["SlugCheck"];
+                            message?: string;
+                        };
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description ARTICLE_SLUG_INVALID */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/articles/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The editor view of an article */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The article as the editor shows it */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["ArticleEditorView"];
+                            message?: string;
+                        };
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description ARTICLE_NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Change the fields both languages share (type, section, tags, featured image) */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        type?: components["schemas"]["ArticleType"];
+                        /** Format: uuid */
+                        sectionId?: string | null;
+                        tagIds?: string[];
+                        /** Format: uuid */
+                        featuredImageId?: string | null;
+                        isSponsored?: boolean;
+                        sponsorName?: string | null;
+                        adsDisabled?: boolean;
+                    };
+                };
+            };
+            responses: {
+                /** @description The article as the editor shows it */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["ArticleEditorView"];
+                            message?: string;
+                        };
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description ARTICLE_NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description ARTICLE_ARCHIVED */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description ARTICLE_SECTION_NOT_FOUND, ARTICLE_TAGS_NOT_FOUND or ARTICLE_MEDIA_NOT_USABLE */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/api/articles/{id}/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Archive: every language goes offline */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The article as the editor shows it */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["ArticleEditorView"];
+                            message?: string;
+                        };
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description ARTICLE_NOT_FOUND or ARTICLE_TRANSLATION_NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description ARTICLE_STATUS_CONFLICT or ARTICLE_ARCHIVED */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/articles/{id}/duplicate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Duplicate as a new draft (no slug, no versions) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The article as the editor shows it */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["ArticleEditorView"];
+                            message?: string;
+                        };
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description ARTICLE_NOT_FOUND or ARTICLE_TRANSLATION_NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description ARTICLE_STATUS_CONFLICT or ARTICLE_ARCHIVED */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/articles/{id}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Restore an archived article */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The article as the editor shows it */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["ArticleEditorView"];
+                            message?: string;
+                        };
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description ARTICLE_NOT_FOUND or ARTICLE_TRANSLATION_NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description ARTICLE_STATUS_CONFLICT or ARTICLE_ARCHIVED */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/articles/{id}/slug": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Set the English slug shared by both languages */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        slug: string;
+                        confirmRedirect?: boolean;
+                    };
+                };
+            };
+            responses: {
+                /** @description The article as the editor shows it */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["ArticleEditorView"];
+                            message?: string;
+                        };
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description ARTICLE_SLUG_TAKEN, ARTICLE_SLUG_RESERVED or ARTICLE_STATUS_CONFLICT */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description ARTICLE_SLUG_INVALID or ARTICLE_SLUG_CHANGE_NOT_CONFIRMED */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/articles/{id}/translations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add the other language as a linked draft (same section, type, tags, image and slug) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        language: components["schemas"]["ArticleLanguage"];
+                    };
+                };
+            };
+            responses: {
+                /** @description The article as the editor shows it */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["ArticleEditorView"];
+                            message?: string;
+                        };
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description ARTICLE_NOT_FOUND or ARTICLE_TRANSLATION_NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description ARTICLE_TRANSLATION_EXISTS or ARTICLE_ARCHIVED */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/articles/{id}/translations/{language}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Autosave the working copy of one language (readers never see it) */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                    language: components["schemas"]["ArticleLanguage"];
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        baseVersion: number;
+                        lockToken: string;
+                        title?: string;
+                        subheadline?: string | null;
+                        whatHappened?: string[];
+                        body?: components["schemas"]["BodyBlock"][];
+                        sources?: components["schemas"]["ArticleSource"][];
+                        metaTitle?: string | null;
+                        metaDescription?: string | null;
+                    };
+                };
+            };
+            responses: {
+                /** @description Saved; with the server's requirement and readiness checks */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["SaveWorkingCopyResult"];
+                            message?: string;
+                        };
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description ARTICLE_NOT_FOUND or ARTICLE_TRANSLATION_NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description ARTICLE_EDIT_CONFLICT or ARTICLE_ARCHIVED */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description VALIDATION_FAILED, ARTICLE_VIDEO_URL_NOT_ALLOWED or ARTICLE_MEDIA_NOT_USABLE */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description ARTICLE_OPENED_ELSEWHERE */
+                423: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/api/articles/{id}/translations/{language}/cancel-schedule": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel a scheduled publish */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                    language: components["schemas"]["ArticleLanguage"];
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The article as the editor shows it */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["ArticleEditorView"];
+                            message?: string;
+                        };
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description ARTICLE_NOT_FOUND or ARTICLE_TRANSLATION_NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description ARTICLE_STATUS_CONFLICT or ARTICLE_ARCHIVED */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description VALIDATION_FAILED, ARTICLE_REASON_REQUIRED, ARTICLE_SCHEDULE_TIME_INVALID, requirements or checklist errors */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/articles/{id}/translations/{language}/card-line": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** The line on the share card (empty = first point, else headline) */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                    language: components["schemas"]["ArticleLanguage"];
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        line: string | null;
+                    };
+                };
+            };
+            responses: {
+                /** @description Saved */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                cardLine: string | null;
+                            };
+                            message?: string;
+                        };
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description ARTICLE_NOT_FOUND or ARTICLE_TRANSLATION_NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description ARTICLE_STATUS_CONFLICT or ARTICLE_ARCHIVED */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/articles/{id}/translations/{language}/corrections/{correctionId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Reword a correction (corrections are never deleted) */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                    language: components["schemas"]["ArticleLanguage"];
+                    correctionId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        description: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description The reworded correction */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["ArticleCorrection"];
+                            message?: string;
+                        };
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description ARTICLE_NOT_FOUND or ARTICLE_TRANSLATION_NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description ARTICLE_STATUS_CONFLICT or ARTICLE_ARCHIVED */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description ARTICLE_CORRECTION_DESCRIPTION_REQUIRED */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/api/articles/{id}/translations/{language}/lock": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Take or renew this tab's edit lock (2 minutes) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                    language: components["schemas"]["ArticleLanguage"];
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        lockToken: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Lock held */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["EditLock"];
+                            message?: string;
+                        };
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description ARTICLE_OPENED_ELSEWHERE */
+                423: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        /** Release this tab's edit lock */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                    language: components["schemas"]["ArticleLanguage"];
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        lockToken: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Released */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description ARTICLE_OPENED_ELSEWHERE */
+                423: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/articles/{id}/translations/{language}/mark-up-to-date": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Clear the 'original updated since translation' flag */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                    language: components["schemas"]["ArticleLanguage"];
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The article as the editor shows it */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["ArticleEditorView"];
+                            message?: string;
+                        };
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description ARTICLE_NOT_FOUND or ARTICLE_TRANSLATION_NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description ARTICLE_STATUS_CONFLICT or ARTICLE_ARCHIVED */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/articles/{id}/translations/{language}/preview-links": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Active preview links */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                    language: components["schemas"]["ArticleLanguage"];
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Links without their tokens */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                /** Format: uuid */
+                                id: string;
+                                /** Format: date-time */
+                                expiresAt: string;
+                                /** Format: date-time */
+                                createdAt: string;
+                            }[];
+                            message?: string;
+                        };
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description ARTICLE_NOT_FOUND or ARTICLE_TRANSLATION_NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description ARTICLE_STATUS_CONFLICT or ARTICLE_ARCHIVED */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        /** Create a 24-hour secret preview link (the URL is shown once) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                    language: components["schemas"]["ArticleLanguage"];
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The link */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                /** Format: uuid */
+                                id: string;
+                                url: string;
+                                /** Format: date-time */
+                                expiresAt: string;
+                            };
+                            message?: string;
+                        };
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description ARTICLE_NOT_FOUND or ARTICLE_TRANSLATION_NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description ARTICLE_STATUS_CONFLICT or ARTICLE_ARCHIVED */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/articles/{id}/translations/{language}/preview-links/{linkId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Stop a preview link */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                    language: components["schemas"]["ArticleLanguage"];
+                    linkId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Revoked */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description ARTICLE_NOT_FOUND or ARTICLE_TRANSLATION_NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description ARTICLE_STATUS_CONFLICT or ARTICLE_ARCHIVED */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/articles/{id}/translations/{language}/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Publish one language now, with the pre-publish checklist */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                    language: components["schemas"]["ArticleLanguage"];
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        checklist: {
+                            /** Format: uuid */
+                            questionId: string;
+                            answer: boolean;
+                        }[];
+                        confirmRisky?: boolean;
+                    };
+                };
+            };
+            responses: {
+                /** @description The article as the editor shows it */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["ArticleEditorView"];
+                            message?: string;
+                        };
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description ARTICLE_NOT_FOUND or ARTICLE_TRANSLATION_NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description ARTICLE_STATUS_CONFLICT or ARTICLE_ARCHIVED */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description ARTICLE_REQUIREMENTS_MISSING, ARTICLE_CHECKLIST_INCOMPLETE or ARTICLE_CHECKLIST_RISKY_NOT_CONFIRMED */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/articles/{id}/translations/{language}/publish-changes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Publish the working copy of a live article as a minor fix, an update or a correction */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                    language: components["schemas"]["ArticleLanguage"];
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        kind: "minor" | "update" | "correction";
+                        correctionDescription?: string;
+                        checklist?: {
+                            /** Format: uuid */
+                            questionId: string;
+                            answer: boolean;
+                        }[];
+                        confirmRisky?: boolean;
+                    };
+                };
+            };
+            responses: {
+                /** @description The article as the editor shows it */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["ArticleEditorView"];
+                            message?: string;
+                        };
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description ARTICLE_NOT_FOUND or ARTICLE_TRANSLATION_NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description ARTICLE_STATUS_CONFLICT or ARTICLE_ARCHIVED */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description ARTICLE_CORRECTION_DESCRIPTION_REQUIRED, ARTICLE_REQUIREMENTS_MISSING or a checklist error */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/articles/{id}/translations/{language}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reject a submission with a reason */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                    language: components["schemas"]["ArticleLanguage"];
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        reason: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description The article as the editor shows it */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["ArticleEditorView"];
+                            message?: string;
+                        };
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description ARTICLE_NOT_FOUND or ARTICLE_TRANSLATION_NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description ARTICLE_STATUS_CONFLICT or ARTICLE_ARCHIVED */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description VALIDATION_FAILED, ARTICLE_REASON_REQUIRED, ARTICLE_SCHEDULE_TIME_INVALID, requirements or checklist errors */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/articles/{id}/translations/{language}/republish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Publish an unpublished language again, with the checklist */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                    language: components["schemas"]["ArticleLanguage"];
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        checklist: {
+                            /** Format: uuid */
+                            questionId: string;
+                            answer: boolean;
+                        }[];
+                        confirmRisky?: boolean;
+                    };
+                };
+            };
+            responses: {
+                /** @description The article as the editor shows it */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["ArticleEditorView"];
+                            message?: string;
+                        };
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description ARTICLE_NOT_FOUND or ARTICLE_TRANSLATION_NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description ARTICLE_STATUS_CONFLICT or ARTICLE_ARCHIVED */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description ARTICLE_REQUIREMENTS_MISSING or a checklist error */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/articles/{id}/translations/{language}/schedule": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Schedule publishing (checklist answered now, text frozen) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                    language: components["schemas"]["ArticleLanguage"];
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        checklist: {
+                            /** Format: uuid */
+                            questionId: string;
+                            answer: boolean;
+                        }[];
+                        confirmRisky?: boolean;
+                        /** Format: date-time */
+                        publishAt: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description The article as the editor shows it */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["ArticleEditorView"];
+                            message?: string;
+                        };
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description ARTICLE_NOT_FOUND or ARTICLE_TRANSLATION_NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description ARTICLE_STATUS_CONFLICT or ARTICLE_ARCHIVED */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description VALIDATION_FAILED, ARTICLE_REASON_REQUIRED, ARTICLE_SCHEDULE_TIME_INVALID, requirements or checklist errors */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/articles/{id}/translations/{language}/share-text": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** WhatsApp channel text with the UTM link, and the share card URLs */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                    language: components["schemas"]["ArticleLanguage"];
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Ready to copy */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                text: string;
+                                link: string;
+                                articleUrl: string;
+                                cards: {
+                                    landscape: string;
+                                    portrait: string;
+                                };
+                            };
+                            message?: string;
+                        };
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description ARTICLE_NOT_FOUND or ARTICLE_TRANSLATION_NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description ARTICLE_STATUS_CONFLICT or ARTICLE_ARCHIVED */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/articles/{id}/translations/{language}/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Submit for review (people without publish) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                    language: components["schemas"]["ArticleLanguage"];
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The article as the editor shows it */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["ArticleEditorView"];
+                            message?: string;
+                        };
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description ARTICLE_NOT_FOUND or ARTICLE_TRANSLATION_NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description ARTICLE_STATUS_CONFLICT or ARTICLE_ARCHIVED */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description VALIDATION_FAILED, ARTICLE_REASON_REQUIRED, ARTICLE_SCHEDULE_TIME_INVALID, requirements or checklist errors */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/articles/{id}/translations/{language}/unpublish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Take one language (or both) off the site; its URL answers 410 */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                    language: components["schemas"]["ArticleLanguage"];
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        alsoOtherLanguage?: boolean;
+                    };
+                };
+            };
+            responses: {
+                /** @description The article as the editor shows it */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["ArticleEditorView"];
+                            message?: string;
+                        };
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description ARTICLE_NOT_FOUND or ARTICLE_TRANSLATION_NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description ARTICLE_STATUS_CONFLICT or ARTICLE_ARCHIVED */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/articles/{id}/translations/{language}/versions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Versions of one language, newest first */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                    language: components["schemas"]["ArticleLanguage"];
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Versions with their snapshots */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["ArticleRevision"][];
+                            message?: string;
+                        };
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description ARTICLE_NOT_FOUND or ARTICLE_TRANSLATION_NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description ARTICLE_STATUS_CONFLICT or ARTICLE_ARCHIVED */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        /** Save a version of the working copy (the Save button) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                    language: components["schemas"]["ArticleLanguage"];
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        note?: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description The saved version */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["RevisionSummary"];
+                            message?: string;
+                        };
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description ARTICLE_ARCHIVED */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/articles/{id}/translations/{language}/versions/{revisionId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One version with its snapshot and checklist answers */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                    language: components["schemas"]["ArticleLanguage"];
+                    revisionId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The version */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["ArticleRevision"];
+                            message?: string;
+                        };
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description ARTICLE_NOT_FOUND or ARTICLE_TRANSLATION_NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description ARTICLE_STATUS_CONFLICT or ARTICLE_ARCHIVED */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/articles/{id}/translations/{language}/versions/{revisionId}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Bring a version back into the working copy (the current copy is saved first) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                    language: components["schemas"]["ArticleLanguage"];
+                    revisionId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The article as the editor shows it */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["ArticleEditorView"];
+                            message?: string;
+                        };
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description ARTICLE_NOT_FOUND or ARTICLE_TRANSLATION_NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description ARTICLE_STATUS_CONFLICT or ARTICLE_ARCHIVED */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/articles/{id}/translations/{language}/withdraw": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Take a submission back to draft */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                    language: components["schemas"]["ArticleLanguage"];
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The article as the editor shows it */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["ArticleEditorView"];
+                            message?: string;
+                        };
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description ARTICLE_NOT_FOUND or ARTICLE_TRANSLATION_NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description ARTICLE_STATUS_CONFLICT or ARTICLE_ARCHIVED */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description VALIDATION_FAILED, ARTICLE_REASON_REQUIRED, ARTICLE_SCHEDULE_TIME_INVALID, requirements or checklist errors */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/auth/backup-codes": {
         parameters: {
             query?: never;
@@ -1580,6 +4268,491 @@ export interface paths {
         };
         trace?: never;
     };
+    "/api/sections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Live sections in menu order with article counts (taxonomy, draft or viewContent) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Sections */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["SectionAdmin"][];
+                        };
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        /** Add a section at the end of the menu order (taxonomy) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["CreateSectionRequest"];
+                };
+            };
+            responses: {
+                /** @description Section created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["SectionAdmin"];
+                        };
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description SLUG_TAKEN, SLUG_RESERVED or SECTION_NAME_TAKEN */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description VALIDATION_FAILED or INVALID_SLUG */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/sections/order": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Save the menu order of every live section (taxonomy) */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["ReorderSectionsRequest"];
+                };
+            };
+            responses: {
+                /** @description Sections in the new order */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["SectionAdmin"][];
+                        };
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description SECTION_ORDER_STALE */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description VALIDATION_FAILED */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/sections/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One section with article counts */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Section */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["SectionAdmin"];
+                        };
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description SECTION_NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        /** Delete a section with no articles (taxonomy) */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Deleted */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description SECTION_NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description SECTION_HAS_ARTICLES, counts in meta */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        /** Edit a section; a new slug redirects the old one in both languages (taxonomy) */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["UpdateSectionRequest"];
+                };
+            };
+            responses: {
+                /** @description Section updated */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["SectionAdmin"];
+                        };
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description SECTION_NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description SLUG_TAKEN, SLUG_RESERVED or SECTION_NAME_TAKEN */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description VALIDATION_FAILED or INVALID_SLUG */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/api/sections/{id}/move-and-delete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Move every article to another section, delete this one and redirect its page (taxonomy) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["MoveAndDeleteSectionRequest"];
+                };
+            };
+            responses: {
+                /** @description How many articles moved */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                movedArticleCount: number;
+                            };
+                        };
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description SECTION_NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description VALIDATION_FAILED or INVALID_MOVE_TARGET */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/slugs/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Whether a section or tag slug can be used (taxonomy or draft) */
+        get: {
+            parameters: {
+                query: {
+                    kind: "sections" | "tags";
+                    slug: string;
+                    excludeId?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Availability */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["SlugCheck"];
+                        };
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description VALIDATION_FAILED */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/staff": {
         parameters: {
             query?: never;
@@ -2312,13 +5485,692 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/tags": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Live tags, filtered, sorted and paged, with article counts (taxonomy, draft or viewContent) */
+        get: {
+            parameters: {
+                query?: {
+                    q?: string;
+                    kind?: components["schemas"]["TagKind"];
+                    sort?: "name" | "mostUsed" | "newest";
+                    page?: number;
+                    pageSize?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Tags and paging */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["TagAdmin"][];
+                            meta: {
+                                page: number;
+                                pageSize: number;
+                                total: number;
+                            };
+                        };
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description VALIDATION_FAILED */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        /** Add a tag (taxonomy or draft) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["CreateTagRequest"];
+                };
+            };
+            responses: {
+                /** @description Tag created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["TagAdmin"];
+                        };
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description SLUG_TAKEN, SLUG_RESERVED, or TAG_NAME_TAKEN with meta.existingTag */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description VALIDATION_FAILED, INVALID_SLUG or INVALID_WIKIDATA_ID */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tags/merge": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Merge a tag into another: articles move, the old URL redirects (taxonomy; can't be undone) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["MergeTagsRequest"];
+                };
+            };
+            responses: {
+                /** @description Kept tag and moved article count */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                keptTag: components["schemas"]["TagAdmin"];
+                                movedArticleCount: number;
+                            };
+                        };
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description TAG_NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description TAG_MERGE_NOT_ALLOWED */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description VALIDATION_FAILED */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tags/suggestions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Existing tags while typing: word-start matches first, then similar names */
+        get: {
+            parameters: {
+                query: {
+                    q: string;
+                    limit?: number;
+                    excludeIds?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Suggestions */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["TagSuggestion"][];
+                        };
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description VALIDATION_FAILED */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tags/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One tag with article counts */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Tag */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["TagAdmin"];
+                        };
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description TAG_NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        /** Delete a tag and remove it from every article (taxonomy) */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description How many articles lost the tag */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                removedFromArticleCount: number;
+                            };
+                        };
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description TAG_NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        /** Edit a tag; a new slug redirects the old one in both languages (taxonomy) */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["UpdateTagRequest"];
+                };
+            };
+            responses: {
+                /** @description Tag updated */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["TagAdmin"];
+                        };
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description TAG_NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description SLUG_TAKEN, SLUG_RESERVED or TAG_NAME_TAKEN */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description VALIDATION_FAILED, INVALID_SLUG or INVALID_WIKIDATA_ID */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        AnswerReadiness: {
+            passed: number;
+            total: number;
+            items: {
+                code: string;
+                ok: boolean;
+            }[];
+        };
+        ArticleCorrection: {
+            /** Format: uuid */
+            id: string;
+            description: string;
+            /** Format: date-time */
+            correctedAt: string;
+            /** Format: uuid */
+            revisionId: string;
+        };
+        ArticleEditorTranslation: {
+            /** Format: uuid */
+            id: string;
+            language: components["schemas"]["ArticleLanguage"];
+            status: components["schemas"]["TranslationStatus"];
+            copy: {
+                title: string;
+                subheadline: string | null;
+                whatHappened: string[];
+                body: components["schemas"]["BodyBlock"][];
+                sources: components["schemas"]["ArticleSource"][];
+                metaTitle: string | null;
+                metaDescription: string | null;
+            };
+            prefill: {
+                metaTitle: string;
+                metaDescription: string;
+            };
+            cardLine: string | null;
+            workingVersion: number;
+            hasUnpublishedChanges: boolean;
+            /** Format: date-time */
+            scheduledAt: string | null;
+            /** Format: date-time */
+            firstPublishedAt: string | null;
+            /** Format: date-time */
+            visibleUpdatedAt: string | null;
+            rejectionReason: string | null;
+            /** Format: date-time */
+            originalChangedAt: string | null;
+            refreshFailed: boolean;
+            wordCount: number;
+            readingMinutes: number;
+            lock: {
+                userName: string;
+                /** Format: date-time */
+                until: string;
+                mine: boolean;
+            } | null;
+            requirements: components["schemas"]["ArticleRequirement"][];
+            answerReadiness: components["schemas"]["AnswerReadiness"];
+        };
+        ArticleEditorView: {
+            /** Format: uuid */
+            id: string;
+            slug: string | null;
+            originalLanguage: components["schemas"]["ArticleLanguage"];
+            type: components["schemas"]["ArticleType"];
+            /** Format: uuid */
+            sectionId: string | null;
+            tagIds: string[];
+            /** Format: uuid */
+            featuredImageId: string | null;
+            isSponsored: boolean;
+            sponsorName: string | null;
+            adsDisabled: boolean;
+            /** Format: date-time */
+            archivedAt: string | null;
+            isLive: boolean;
+            wasEverPublished: boolean;
+            translations: components["schemas"]["ArticleEditorTranslation"][];
+            tags: {
+                /** Format: uuid */
+                id: string;
+                /** @enum {string} */
+                kind: "person" | "organisation" | "place" | "topic";
+                nameAr: string;
+                nameEn: string;
+            }[];
+            options: {
+                sections: {
+                    /** Format: uuid */
+                    id: string;
+                    nameAr: string;
+                    nameEn: string;
+                }[];
+            };
+            can: {
+                edit: boolean;
+                publish: boolean;
+                submit: boolean;
+                correct: boolean;
+                translate: boolean;
+                archive: boolean;
+                breaking: boolean;
+            };
+            warnings: string[];
+        };
+        /** @enum {string} */
+        ArticleLanguage: "ar" | "en";
+        ArticleListItem: {
+            /** Format: uuid */
+            id: string;
+            slug: string | null;
+            type: components["schemas"]["ArticleType"];
+            /** Format: uuid */
+            sectionId: string | null;
+            /** Format: date-time */
+            archivedAt: string | null;
+            translations: {
+                language: components["schemas"]["ArticleLanguage"];
+                status: components["schemas"]["TranslationStatus"];
+                title: string;
+                /** Format: date-time */
+                firstPublishedAt: string | null;
+                /** Format: date-time */
+                scheduledAt: string | null;
+                hasUnpublishedChanges: boolean;
+                /** Format: date-time */
+                originalChangedAt: string | null;
+            }[];
+            views7d: number | null;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        ArticleRequirement: {
+            code: string;
+            field: string;
+        };
+        ArticleRevision: {
+            /** Format: uuid */
+            id: string;
+            version: number;
+            /** @enum {string} */
+            kind: "draft" | "first_publish" | "minor" | "update" | "correction";
+            note: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: uuid */
+            createdBy: string;
+            riskyConfirmed: boolean;
+            checklist: {
+                /** Format: uuid */
+                questionId: string;
+                answer: boolean;
+                questionTextAr: string;
+                questionTextEn: string;
+            }[];
+            snapshot: {
+                title: string;
+                subheadline: string | null;
+                whatHappened: string[];
+                body: components["schemas"]["BodyBlock"][];
+                sources: {
+                    description: string;
+                    url: string | null;
+                }[];
+                metaTitle: string | null;
+                metaDescription: string | null;
+                slug: string | null;
+            };
+        };
+        ArticleSource: {
+            description: string;
+            url: string | null;
+        };
+        /** @enum {string|null} */
+        ArticleType: "news" | "breaking" | "analysis" | "opinion" | "interview" | "report" | "investigation" | "explainer" | null;
+        BodyBlock: {
+            /** @enum {string} */
+            type: "paragraph";
+            content: components["schemas"]["InlineRun"][];
+        } | {
+            /** @enum {string} */
+            type: "heading";
+            level: 2 | 3;
+            content: components["schemas"]["InlineRun"][];
+        } | {
+            /** @enum {string} */
+            type: "list";
+            ordered: boolean;
+            items: components["schemas"]["InlineRun"][][];
+        } | {
+            /** @enum {string} */
+            type: "quote";
+            content: components["schemas"]["InlineRun"][];
+            cite?: string;
+        } | {
+            /** @enum {string} */
+            type: "why_it_matters";
+            content: components["schemas"]["InlineRun"][];
+        } | {
+            /** @enum {string} */
+            type: "my_take";
+            content: components["schemas"]["InlineRun"][];
+        } | {
+            /** @enum {string} */
+            type: "image";
+            /** Format: uuid */
+            mediaId: string;
+            caption?: string;
+        } | {
+            /** @enum {string} */
+            type: "gallery";
+            mediaIds: string[];
+            caption?: string;
+        } | {
+            /** @enum {string} */
+            type: "video";
+            url: string;
+            caption?: string;
+        } | {
+            /** @enum {string} */
+            type: "pull_quote";
+            text: string;
+            by?: string;
+        } | {
+            /** @enum {string} */
+            type: "table";
+            caption?: string;
+            head: string[];
+            rows: string[][];
+        };
         ChangePasswordRequest: {
             currentPassword?: string;
             newPassword: string;
+        };
+        ChecklistQuestion: {
+            /** Format: uuid */
+            id: string;
+            textAr: string;
+            textEn: string;
+            /** @enum {string|null} */
+            riskyAnswer: "yes" | "no" | null;
+            inBreakingChecklist: boolean;
+            isActive: boolean;
+            position: number;
         };
         CompleteUploadRequest: {
             altAr?: string | null;
@@ -2337,7 +6189,14 @@ export interface components {
             descriptionAr?: string | null;
             descriptionEn?: string | null;
             /** @default [] */
-            permissions: ("draft" | "editOwn" | "editOthers" | "publish" | "breaking" | "delete" | "corrections" | "translate" | "longreads" | "files" | "brief" | "live" | "media" | "viewContent" | "shareCards" | "messages" | "questions" | "requests" | "worksEdit" | "reviewsEdit" | "reviewsShow" | "analytics" | "export" | "followers" | "siteIdentity" | "siteAbout" | "siteNav" | "sitePages" | "siteSeo" | "siteSocial" | "siteAi" | "siteIntegrations" | "adsManage" | "adsApprove" | "adsReports" | "adsMoney" | "people")[];
+            permissions: ("draft" | "editOwn" | "editOthers" | "publish" | "breaking" | "delete" | "corrections" | "translate" | "longreads" | "files" | "taxonomy" | "brief" | "live" | "media" | "viewContent" | "shareCards" | "messages" | "questions" | "requests" | "worksEdit" | "reviewsEdit" | "reviewsShow" | "analytics" | "export" | "followers" | "siteIdentity" | "siteAbout" | "siteNav" | "sitePages" | "siteSeo" | "siteSocial" | "siteAi" | "siteIntegrations" | "adsManage" | "adsApprove" | "adsReports" | "adsMoney" | "people")[];
+        };
+        CreateSectionRequest: {
+            nameAr: string;
+            nameEn: string;
+            descriptionAr?: string | null;
+            descriptionEn?: string | null;
+            slug: string;
         };
         CreateStaffRequest: {
             name: string;
@@ -2350,6 +6209,13 @@ export interface components {
             /** @default true */
             mustChangePassword: boolean;
         };
+        CreateTagRequest: {
+            nameAr: string;
+            nameEn: string;
+            kind?: components["schemas"]["TagKind"];
+            slug: string;
+            wikidataId?: string | null;
+        };
         CurrentActor: {
             /** Format: uuid */
             id: string;
@@ -2361,9 +6227,13 @@ export interface components {
                 nameEn: string;
             };
             isOwner: boolean;
-            permissions: ("draft" | "editOwn" | "editOthers" | "publish" | "breaking" | "delete" | "corrections" | "translate" | "longreads" | "files" | "brief" | "live" | "media" | "viewContent" | "shareCards" | "messages" | "questions" | "requests" | "worksEdit" | "reviewsEdit" | "reviewsShow" | "analytics" | "export" | "followers" | "siteIdentity" | "siteAbout" | "siteNav" | "sitePages" | "siteSeo" | "siteSocial" | "siteAi" | "siteIntegrations" | "adsManage" | "adsApprove" | "adsReports" | "adsMoney" | "people")[];
+            permissions: ("draft" | "editOwn" | "editOthers" | "publish" | "breaking" | "delete" | "corrections" | "translate" | "longreads" | "files" | "taxonomy" | "brief" | "live" | "media" | "viewContent" | "shareCards" | "messages" | "questions" | "requests" | "worksEdit" | "reviewsEdit" | "reviewsShow" | "analytics" | "export" | "followers" | "siteIdentity" | "siteAbout" | "siteNav" | "sitePages" | "siteSeo" | "siteSocial" | "siteAi" | "siteIntegrations" | "adsManage" | "adsApprove" | "adsReports" | "adsMoney" | "people")[];
             /** @enum {string} */
             dashboardLanguage: "ar" | "en";
+        };
+        EditLock: {
+            /** Format: date-time */
+            lockedUntil: string;
         };
         HealthReport: {
             /** @enum {string} */
@@ -2375,6 +6245,11 @@ export interface components {
             version: string;
             /** Format: date-time */
             checkedAt: string;
+        };
+        InlineRun: {
+            text: string;
+            marks?: ("bold" | "italic")[];
+            link?: string;
         };
         Media: {
             /** Format: uuid */
@@ -2429,6 +6304,16 @@ export interface components {
             title?: string;
             href?: string;
         };
+        MergeTagsRequest: {
+            /** Format: uuid */
+            mergeTagId: string;
+            /** Format: uuid */
+            keepTagId: string;
+        };
+        MoveAndDeleteSectionRequest: {
+            /** Format: uuid */
+            toSectionId: string;
+        };
         MySession: {
             /** Format: uuid */
             id: string;
@@ -2442,7 +6327,7 @@ export interface components {
         };
         PermissionCatalogItem: {
             /** @enum {string} */
-            key: "draft" | "editOwn" | "editOthers" | "publish" | "breaking" | "delete" | "corrections" | "translate" | "longreads" | "files" | "brief" | "live" | "media" | "viewContent" | "shareCards" | "messages" | "questions" | "requests" | "worksEdit" | "reviewsEdit" | "reviewsShow" | "analytics" | "export" | "followers" | "siteIdentity" | "siteAbout" | "siteNav" | "sitePages" | "siteSeo" | "siteSocial" | "siteAi" | "siteIntegrations" | "adsManage" | "adsApprove" | "adsReports" | "adsMoney" | "people";
+            key: "draft" | "editOwn" | "editOthers" | "publish" | "breaking" | "delete" | "corrections" | "translate" | "longreads" | "files" | "taxonomy" | "brief" | "live" | "media" | "viewContent" | "shareCards" | "messages" | "questions" | "requests" | "worksEdit" | "reviewsEdit" | "reviewsShow" | "analytics" | "export" | "followers" | "siteIdentity" | "siteAbout" | "siteNav" | "sitePages" | "siteSeo" | "siteSocial" | "siteAi" | "siteIntegrations" | "adsManage" | "adsApprove" | "adsReports" | "adsMoney" | "people";
             /** @enum {string} */
             group: "content" | "audience" | "works" | "analytics" | "site" | "ads" | "people";
             nameAr: string;
@@ -2450,7 +6335,7 @@ export interface components {
             descriptionAr: string;
             descriptionEn: string;
             sensitive: boolean;
-            requires: ("draft" | "editOwn" | "editOthers" | "publish" | "breaking" | "delete" | "corrections" | "translate" | "longreads" | "files" | "brief" | "live" | "media" | "viewContent" | "shareCards" | "messages" | "questions" | "requests" | "worksEdit" | "reviewsEdit" | "reviewsShow" | "analytics" | "export" | "followers" | "siteIdentity" | "siteAbout" | "siteNav" | "sitePages" | "siteSeo" | "siteSocial" | "siteAi" | "siteIntegrations" | "adsManage" | "adsApprove" | "adsReports" | "adsMoney" | "people")[];
+            requires: ("draft" | "editOwn" | "editOthers" | "publish" | "breaking" | "delete" | "corrections" | "translate" | "longreads" | "files" | "taxonomy" | "brief" | "live" | "media" | "viewContent" | "shareCards" | "messages" | "questions" | "requests" | "worksEdit" | "reviewsEdit" | "reviewsShow" | "analytics" | "export" | "followers" | "siteIdentity" | "siteAbout" | "siteNav" | "sitePages" | "siteSeo" | "siteSocial" | "siteAi" | "siteIntegrations" | "adsManage" | "adsApprove" | "adsReports" | "adsMoney" | "people")[];
             position: number;
         };
         PermissionGroupCatalog: {
@@ -2461,8 +6346,20 @@ export interface components {
         RegenerateBackupCodesRequest: {
             code: string;
         };
+        ReorderSectionsRequest: {
+            sectionIds: string[];
+        };
         ResetStaffPasswordRequest: {
             password: string;
+        };
+        RevisionSummary: {
+            /** Format: uuid */
+            id: string;
+            version: number;
+            kind: string;
+            note: string | null;
+            /** Format: date-time */
+            createdAt: string;
         };
         Role: {
             /** Format: uuid */
@@ -2475,7 +6372,32 @@ export interface components {
             isSystem: boolean;
             isFixed: boolean;
             memberCount: number;
-            permissions: ("draft" | "editOwn" | "editOthers" | "publish" | "breaking" | "delete" | "corrections" | "translate" | "longreads" | "files" | "brief" | "live" | "media" | "viewContent" | "shareCards" | "messages" | "questions" | "requests" | "worksEdit" | "reviewsEdit" | "reviewsShow" | "analytics" | "export" | "followers" | "siteIdentity" | "siteAbout" | "siteNav" | "sitePages" | "siteSeo" | "siteSocial" | "siteAi" | "siteIntegrations" | "adsManage" | "adsApprove" | "adsReports" | "adsMoney" | "people")[];
+            permissions: ("draft" | "editOwn" | "editOthers" | "publish" | "breaking" | "delete" | "corrections" | "translate" | "longreads" | "files" | "taxonomy" | "brief" | "live" | "media" | "viewContent" | "shareCards" | "messages" | "questions" | "requests" | "worksEdit" | "reviewsEdit" | "reviewsShow" | "analytics" | "export" | "followers" | "siteIdentity" | "siteAbout" | "siteNav" | "sitePages" | "siteSeo" | "siteSocial" | "siteAi" | "siteIntegrations" | "adsManage" | "adsApprove" | "adsReports" | "adsMoney" | "people")[];
+        };
+        SaveWorkingCopyResult: {
+            workingVersion: number;
+            /** Format: date-time */
+            savedAt: string;
+            hasUnpublishedChanges: boolean;
+            wordCount: number;
+            readingMinutes: number;
+            requirements: components["schemas"]["ArticleRequirement"][];
+            answerReadiness: components["schemas"]["AnswerReadiness"];
+        };
+        SectionAdmin: {
+            /** Format: uuid */
+            id: string;
+            slug: string;
+            nameAr: string;
+            nameEn: string;
+            descriptionAr: string | null;
+            descriptionEn: string | null;
+            menuPosition: number;
+            articleCount: components["schemas"]["TaxonomyArticleCount"];
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
         };
         SignInRequest: {
             email: string;
@@ -2483,6 +6405,11 @@ export interface components {
         };
         /** @enum {string} */
         SignInStep: "change_password" | "setup_two_factor" | "verify_two_factor" | "done";
+        SlugCheck: {
+            slug: string;
+            available: boolean;
+            suggestion?: string;
+        };
         StaffActivityEntry: {
             /** Format: uuid */
             id: string;
@@ -2563,6 +6490,38 @@ export interface components {
             contentType: string;
             bytes: number;
         };
+        TagAdmin: {
+            /** Format: uuid */
+            id: string;
+            slug: string;
+            kind: components["schemas"]["TagKind"];
+            nameAr: string;
+            nameEn: string;
+            wikidataId: string | null;
+            articleCount: components["schemas"]["TaxonomyArticleCount"];
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        /** @enum {string} */
+        TagKind: "person" | "organisation" | "place" | "topic";
+        TagSuggestion: {
+            /** Format: uuid */
+            id: string;
+            slug: string;
+            kind: components["schemas"]["TagKind"];
+            nameAr: string;
+            nameEn: string;
+            articleCount: number;
+        };
+        TaxonomyArticleCount: {
+            total: number;
+            publishedAr: number;
+            publishedEn: number;
+        };
+        /** @enum {string} */
+        TranslationStatus: "draft" | "ready_for_review" | "rejected" | "scheduled" | "published" | "unpublished";
         TwoFactorConfirmRequest: {
             code: string;
         };
@@ -2593,7 +6552,14 @@ export interface components {
             nameEn?: string;
             descriptionAr?: string | null;
             descriptionEn?: string | null;
-            permissions?: ("draft" | "editOwn" | "editOthers" | "publish" | "breaking" | "delete" | "corrections" | "translate" | "longreads" | "files" | "brief" | "live" | "media" | "viewContent" | "shareCards" | "messages" | "questions" | "requests" | "worksEdit" | "reviewsEdit" | "reviewsShow" | "analytics" | "export" | "followers" | "siteIdentity" | "siteAbout" | "siteNav" | "sitePages" | "siteSeo" | "siteSocial" | "siteAi" | "siteIntegrations" | "adsManage" | "adsApprove" | "adsReports" | "adsMoney" | "people")[];
+            permissions?: ("draft" | "editOwn" | "editOthers" | "publish" | "breaking" | "delete" | "corrections" | "translate" | "longreads" | "files" | "taxonomy" | "brief" | "live" | "media" | "viewContent" | "shareCards" | "messages" | "questions" | "requests" | "worksEdit" | "reviewsEdit" | "reviewsShow" | "analytics" | "export" | "followers" | "siteIdentity" | "siteAbout" | "siteNav" | "sitePages" | "siteSeo" | "siteSocial" | "siteAi" | "siteIntegrations" | "adsManage" | "adsApprove" | "adsReports" | "adsMoney" | "people")[];
+        };
+        UpdateSectionRequest: {
+            nameAr?: string;
+            nameEn?: string;
+            descriptionAr?: string | null;
+            descriptionEn?: string | null;
+            slug?: string;
         };
         UpdateStaffRequest: {
             name?: string;
@@ -2601,6 +6567,13 @@ export interface components {
             roleId?: string;
             /** Format: date-time */
             accessEndsAt?: string | null;
+        };
+        UpdateTagRequest: {
+            nameAr?: string;
+            nameEn?: string;
+            kind?: components["schemas"]["TagKind"];
+            slug?: string;
+            wikidataId?: string | null;
         };
     };
     responses: never;

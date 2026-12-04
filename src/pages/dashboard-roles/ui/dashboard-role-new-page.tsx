@@ -1,32 +1,18 @@
 "use client";
 
-import Link from "next/link";
-import { ArrowRight, ShieldPlus } from "lucide-react";
+import { ShieldPlus } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Can, NoAccessScreen } from "@/features/current-actor";
 import { RoleNewForm } from "@/features/roles";
-import { Button } from "@/shared/components/ui/button";
+import { PageHeader } from "@/shared/components/common/page-header";
 
 export function DashboardRoleNewPage() {
   const { t } = useTranslation();
 
   return (
     <Can permission="people" fallback={<NoAccessScreen />}>
-      <main className="mx-auto flex min-h-dvh max-w-4xl flex-col gap-6 px-4 py-10">
-        <header className="flex flex-wrap items-center justify-between gap-4 border-b border-border pb-4">
-          <h1 className="flex items-center gap-2.5 font-display text-2xl font-bold sm:text-3xl">
-            <ShieldPlus className="size-7 text-primary" aria-hidden />
-            {t("roles.newRole")}
-          </h1>
-          <Button asChild variant="outline" size="sm">
-            <Link href="/dashboard/roles">
-              <ArrowRight className="size-4 rtl:rotate-0 ltr:rotate-180" aria-hidden />
-              {t("roles.backToRoles")}
-            </Link>
-          </Button>
-        </header>
-        <RoleNewForm />
-      </main>
+      <PageHeader icon={ShieldPlus} title={t("roles.newRole")} back={{ href: "/dashboard/roles", label: t("roles.backToRoles") }} />
+      <RoleNewForm />
     </Can>
   );
 }

@@ -136,3 +136,21 @@ describe("handleRoute: Next.js internal errors", () => {
     await expect(handleRoute(async () => notFound())).rejects.toMatchObject({ digest: expect.stringContaining("NEXT_HTTP_ERROR_FALLBACK") });
   });
 });
+
+describe("handleRoute: error meta", () => {
+  it("puts an error's meta next to the error, for 409s that explain what blocks them", async () => {
+    class BlockedError extends ConflictError {
+      constructor() {
+        super("SECTION_HAS_ARTICLES", "Move the articles first");
+        this.meta = { total: 2 };
+      }
+    }
+
+    const response = await handleRoute(async () => {
+      throw new BlockedError();
+    });
+
+    expect(response.status).toBe(409);
+    expect(await response.json()).toEqual({ error: { code: "SECTION_HAS_ARTICLES", message: "Move the articles first" }, meta: { total: 2 } });
+  });
+});

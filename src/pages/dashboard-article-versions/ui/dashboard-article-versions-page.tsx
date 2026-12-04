@@ -1,0 +1,24 @@
+"use client";
+
+import { use } from "react";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { ChevronRight, History } from "lucide-react";
+import { useTranslation } from "react-i18next";
+import { VersionsView } from "@/features/article-editor";
+
+export function DashboardArticleVersionsPage({ params }: { params: Promise<{ id: string; language: string }> }) {
+  const { id, language } = use(params);
+  const { t } = useTranslation();
+  if (language !== "ar" && language !== "en") notFound();
+  return (
+    <div className="mx-auto flex w-full max-w-4xl flex-col gap-6">
+      <Link href={`/dashboard/articles/${id}/${language}`} className="inline-flex min-h-11 w-fit items-center gap-1 text-sm font-semibold text-muted-foreground hover:text-foreground">
+        <ChevronRight className="size-4 ltr:rotate-180" aria-hidden />
+        {t("versions.backToEditor")}
+      </Link>
+      <h1 className="flex items-center gap-2.5 font-display text-2xl font-bold"><History className="size-6 text-primary" aria-hidden />{t("versions.title")}</h1>
+      <VersionsView id={id} language={language} />
+    </div>
+  );
+}

@@ -68,7 +68,7 @@ function errorResponse(error: unknown): Response {
     return jsonError(422, "VALIDATION_FAILED", "Some fields are not valid", fieldErrors as Record<string, string[]>);
   }
   if (error instanceof ApplicationError) {
-    const response = jsonError(STATUS_BY_KIND[error.kind], error.code, error.message, error.fieldErrors);
+    const response = jsonError(STATUS_BY_KIND[error.kind], error.code, error.message, error.fieldErrors, error.meta);
     if (error instanceof LockedError || error instanceof RateLimitedError) {
       response.headers.set("Retry-After", String(Math.ceil(error.retryAfterSeconds)));
     }

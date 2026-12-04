@@ -1,5 +1,5 @@
 import { PermissionDeniedError, ForbiddenError } from "@/server/platform/errors/application-errors";
-import { can, requireOwner, requirePermission, type Actor } from "../actor";
+import { can, requireAnyPermission, requireOwner, requirePermission, type Actor } from "../actor";
 
 const actor = (overrides: Partial<Actor> = {}): Actor => ({
   id: "0193f2d0-0000-7000-8000-000000000001",
@@ -35,5 +35,10 @@ describe("permission checks (A-USER-05)", () => {
     } catch (error) {
       expect((error as ForbiddenError).code).toBe("OWNER_ONLY");
     }
+  });
+
+  it("lets an actor through when they hold any one of several permissions", () => {
+    expect(() => requireAnyPermission(actor(), ["taxonomy", "draft"])).not.toThrow();
+    expect(() => requireAnyPermission(actor(), ["taxonomy", "viewContent"])).toThrow(PermissionDeniedError);
   });
 });

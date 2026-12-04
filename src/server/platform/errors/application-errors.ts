@@ -14,6 +14,8 @@ export type ErrorKind =
 
 export abstract class ApplicationError extends Error {
   abstract readonly kind: ErrorKind;
+  /** Extra data for the response's top-level `meta`, e.g. what blocks a delete (spec 04 §5). */
+  meta?: Record<string, unknown>;
 
   constructor(
     readonly code: string,

@@ -1,35 +1,23 @@
 "use client";
 
-import Link from "next/link";
-import { ArrowRight, Upload } from "lucide-react";
+import { Upload } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Can, NoAccessScreen } from "@/features/current-actor";
 import { MediaUploadView } from "@/features/media-library";
-import { Button } from "@/shared/components/ui/button";
+import { PageHeader } from "@/shared/components/common/page-header";
 
 export function MediaUploadPage() {
   const { t } = useTranslation();
 
   return (
     <Can permission="media" fallback={<NoAccessScreen />}>
-      <main className="mx-auto flex min-h-dvh max-w-4xl flex-col gap-6 px-4 py-10">
-        <header className="flex flex-wrap items-center justify-between gap-4 border-b border-border pb-4">
-          <div>
-            <h1 className="flex items-center gap-2.5 font-display text-2xl font-bold sm:text-3xl">
-              <Upload className="size-7 text-primary" aria-hidden />
-              {t("media.uploadTitle")}
-            </h1>
-            <p className="mt-1 text-sm text-muted-foreground">{t("media.uploadSubtitle")}</p>
-          </div>
-          <Button asChild variant="outline" size="sm">
-            <Link href="/dashboard/media">
-              <ArrowRight className="size-4 rtl:rotate-0 ltr:rotate-180" aria-hidden />
-              {t("media.backToLibrary")}
-            </Link>
-          </Button>
-        </header>
-        <MediaUploadView />
-      </main>
+      <PageHeader
+        icon={Upload}
+        title={t("media.uploadTitle")}
+        description={t("media.uploadSubtitle")}
+        back={{ href: "/dashboard/media", label: t("media.backToLibrary") }}
+      />
+      <MediaUploadView />
     </Can>
   );
 }

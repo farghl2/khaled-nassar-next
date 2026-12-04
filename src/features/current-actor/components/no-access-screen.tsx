@@ -15,7 +15,7 @@ export function NoAccessScreen({ backHref = "/dashboard" }: NoAccessScreenProps)
   const { t } = useTranslation();
 
   return (
-    <main className="mx-auto flex min-h-[60dvh] max-w-xl items-center justify-center px-4 py-12">
+    <div className="mx-auto flex min-h-[50dvh] w-full max-w-xl items-center justify-center py-8">
       <Card className="w-full text-center">
         <CardContent className="flex flex-col items-center gap-4 pt-6">
           <div className="flex size-12 items-center justify-center rounded-full bg-destructive-soft text-destructive">
@@ -33,6 +33,6 @@ export function NoAccessScreen({ backHref = "/dashboard" }: NoAccessScreenProps)
           </Button>
         </CardContent>
       </Card>
-    </main>
+    </div>
   );
 }

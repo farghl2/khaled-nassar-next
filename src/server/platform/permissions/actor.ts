@@ -24,6 +24,11 @@ export function requirePermission(actor: Actor, permission: Permission): void {
   if (!can(actor, permission)) throw new PermissionDeniedError(permission);
 }
 
+/** For routes several roles may use, e.g. reading tags needs any of taxonomy, draft or viewContent. */
+export function requireAnyPermission(actor: Actor, permissions: readonly Permission[]): void {
+  if (!permissions.some((permission) => can(actor, permission))) throw new PermissionDeniedError(permissions.join(" | "));
+}
+
 /** Creating accounts and resetting passwords belong to the owner alone (A-USER-01). */
 export function requireOwner(actor: Actor): void {
   if (!actor.isOwner) throw new ForbiddenError("OWNER_ONLY", "Only the owner can do this");

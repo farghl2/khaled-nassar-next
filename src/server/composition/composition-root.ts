@@ -78,6 +78,111 @@ import { PrismaMediaRepository } from "@/server/modules/media/infrastructure/pri
 import { PrismaMediaUploadRepository } from "@/server/modules/media/infrastructure/prisma-media-upload-repository";
 import { R2FileStorage } from "@/server/modules/media/infrastructure/r2-file-storage";
 
+import { NextPageRevalidator } from "@/server/platform/cache-revalidation/next-page-revalidator";
+import type { PageRevalidator } from "@/server/platform/cache-revalidation/page-revalidator.port";
+import { CheckSlug } from "@/server/modules/taxonomy/application/check-slug.use-case";
+import { CreateSection } from "@/server/modules/taxonomy/application/create-section.use-case";
+import { DeleteSection } from "@/server/modules/taxonomy/application/delete-section.use-case";
+import { GetSection } from "@/server/modules/taxonomy/application/get-section.use-case";
+import { ListSections } from "@/server/modules/taxonomy/application/list-sections.use-case";
+import { ReorderSections } from "@/server/modules/taxonomy/application/reorder-sections.use-case";
+import { UpdateSection } from "@/server/modules/taxonomy/application/update-section.use-case";
+import { CreateTag } from "@/server/modules/taxonomy/application/create-tag.use-case";
+import { DeleteTag } from "@/server/modules/taxonomy/application/delete-tag.use-case";
+import { MergeTags } from "@/server/modules/taxonomy/application/merge-tags.use-case";
+import { MoveArticlesAndDeleteSection } from "@/server/modules/taxonomy/application/move-articles-and-delete-section.use-case";
+import { GetTag } from "@/server/modules/taxonomy/application/get-tag.use-case";
+import { ListTags } from "@/server/modules/taxonomy/application/list-tags.use-case";
+import { SuggestTags } from "@/server/modules/taxonomy/application/suggest-tags.use-case";
+import { UpdateTag } from "@/server/modules/taxonomy/application/update-tag.use-case";
+import {
+  AssertSectionExists,
+  GetSectionBySlug,
+  GetTagBySlug,
+  ListPublicSections,
+  ResolveTags,
+  SectionNotFoundError,
+  TagsNotFoundError,
+  type ArticleTaxonomyUsage,
+  type SlugRedirects,
+} from "@/server/modules/taxonomy";
+import { AddSlugRedirect, FindRedirect, IsSlugReserved } from "@/server/modules/redirects";
+import { PrismaRedirectRepository } from "@/server/modules/redirects/infrastructure/prisma-redirect-repository";
+import { PrismaSectionRepository } from "@/server/modules/taxonomy/infrastructure/prisma-section-repository";
+import { PrismaTagRepository } from "@/server/modules/taxonomy/infrastructure/prisma-tag-repository";
+import { ArticlesTaxonomyUsage } from "@/server/modules/articles";
+import { PrismaArticleRepository } from "@/server/modules/articles/infrastructure/prisma-article-repository";
+import { PrismaRevisionRepository } from "@/server/modules/articles/infrastructure/prisma-revision-repositories";
+import { ArticleEditorAssembler } from "@/server/modules/articles/application/article-editor-view";
+import { ArticleSlugAvailability } from "@/server/modules/articles/application/slug-availability";
+import { ChangeSlug } from "@/server/modules/articles/application/change-slug.use-case";
+import { CheckSlug as CheckArticleSlug } from "@/server/modules/articles/application/check-slug.use-case";
+import { CreateArticle } from "@/server/modules/articles/application/create-article.use-case";
+import { GetArticleForEditing } from "@/server/modules/articles/application/get-article-for-editing.use-case";
+import { HoldEditLock } from "@/server/modules/articles/application/hold-edit-lock.use-case";
+import { ListArticles } from "@/server/modules/articles/application/list-articles.use-case";
+import { ReleaseEditLock } from "@/server/modules/articles/application/release-edit-lock.use-case";
+import { SaveVersion } from "@/server/modules/articles/application/save-version.use-case";
+import { SaveWorkingCopy } from "@/server/modules/articles/application/save-working-copy.use-case";
+import { UpdateArticleSettings } from "@/server/modules/articles/application/update-article-settings.use-case";
+import { GetPublishedArticle } from "@/server/modules/articles/application/get-published-article.use-case";
+import { ListChecklistQuestions } from "@/server/modules/articles/application/list-checklist-questions.use-case";
+import { ListPublishedArticles } from "@/server/modules/articles/application/list-published-articles.use-case";
+import { PublishTranslation } from "@/server/modules/articles/application/publish-translation.use-case";
+import { AfterPublicChange } from "@/server/modules/articles/application/after-public-change";
+import { AddTranslation } from "@/server/modules/articles/application/add-translation.use-case";
+import { CancelSchedule } from "@/server/modules/articles/application/cancel-schedule.use-case";
+import { CreatePreviewLink } from "@/server/modules/articles/application/create-preview-link.use-case";
+import { GetPreview } from "@/server/modules/articles/application/get-preview.use-case";
+import { ListPreviewLinks } from "@/server/modules/articles/application/list-preview-links.use-case";
+import { PublishDueArticles } from "@/server/modules/articles/application/publish-due-articles.use-case";
+import { ReadableArticle } from "@/server/modules/articles/application/readable-article";
+import { RejectTranslation } from "@/server/modules/articles/application/reject-translation.use-case";
+import { ReplaceChecklistQuestions } from "@/server/modules/articles/application/replace-checklist-questions.use-case";
+import { RevokePreviewLink } from "@/server/modules/articles/application/revoke-preview-link.use-case";
+import { ScheduleTranslation } from "@/server/modules/articles/application/schedule-translation.use-case";
+import { SubmitForReview } from "@/server/modules/articles/application/submit-for-review.use-case";
+import { WithdrawFromReview } from "@/server/modules/articles/application/withdraw-from-review.use-case";
+import { NodePreviewTokens } from "@/server/modules/articles/infrastructure/node-preview-tokens";
+import { FetchIndexNowClient } from "@/server/modules/articles/infrastructure/fetch-index-now-client";
+import { CanvasShareCardRenderer } from "@/server/modules/articles/infrastructure/canvas-share-card-renderer";
+import { GetShareText } from "@/server/modules/articles/application/get-share-text.use-case";
+import { QuickPublish } from "@/server/modules/articles/application/quick-publish.use-case";
+import { RenderShareCard } from "@/server/modules/articles/application/render-share-card.use-case";
+import { SetCardLine } from "@/server/modules/articles/application/set-card-line.use-case";
+import { ListSectionOptions } from "@/server/modules/articles/application/list-section-options.use-case";
+import { PrismaPreviewLinkRepository } from "@/server/modules/articles/infrastructure/prisma-preview-link-repository";
+import { ListRelatedArticles } from "@/server/modules/articles/application/list-related-articles.use-case";
+import { ArchiveArticle } from "@/server/modules/articles/application/archive-article.use-case";
+import { DuplicateArticle } from "@/server/modules/articles/application/duplicate-article.use-case";
+import { GetRevision } from "@/server/modules/articles/application/get-revision.use-case";
+import { ListRevisions } from "@/server/modules/articles/application/list-revisions.use-case";
+import { MarkTranslationUpToDate } from "@/server/modules/articles/application/mark-translation-up-to-date.use-case";
+import { PublishChanges } from "@/server/modules/articles/application/publish-changes.use-case";
+import { PublishGate } from "@/server/modules/articles/application/publish-gate";
+import { RestoreRevision } from "@/server/modules/articles/application/restore-revision.use-case";
+import { RewordCorrection } from "@/server/modules/articles/application/reword-correction.use-case";
+import { UnpublishTranslation } from "@/server/modules/articles/application/unpublish-translation.use-case";
+import { ResolveArticlePath } from "@/server/modules/articles/application/resolve-article-path.use-case";
+import { NextArticleRefresh } from "@/server/modules/articles/infrastructure/next-article-refresh";
+import {
+  PrismaChecklistQuestionRepository,
+  PrismaCorrectionRepository,
+} from "@/server/modules/articles/infrastructure/prisma-revision-repositories";
+import { GetMediaSummaries } from "@/server/modules/media";
+import {
+  NoArticleViews,
+  NoBreakingAnnouncements,
+  NoIndexNow,
+  type ArticleRedirects,
+  type MediaSummaries,
+  type StaffNames,
+  type ArticleTaxonomy,
+  type MediaCheck,
+  type MediaGateway,
+} from "@/server/modules/articles/application/ports/article-ports";
+import { ApplicationError } from "@/server/platform/errors/application-errors";
+
 /**
  * Builds use cases with their real adapters (manual dependency injection, ADR 012).
  * Everything is created lazily on first use, so importing a route never needs the database.
@@ -108,6 +213,111 @@ const mediaUploadRepo = () => new PrismaMediaUploadRepository(database());
 const ownerLabels = new NullOwnerLabels();
 const fileStorage = new R2FileStorage(() => requireR2Config());
 const txRunner = () => new PrismaTransactionRunner(database());
+const sectionRepo = () => new PrismaSectionRepository(database());
+const tagRepo = () => new PrismaTagRepository(database());
+const articleRepo = () => new PrismaArticleRepository(database());
+// Spec 04 §2.3: the articles module answers the taxonomy module's questions about articles.
+const articleUsage = () => new ArticlesTaxonomyUsage(articleRepo(), audit());
+// Built on first use, so importing a route never opens the database.
+const articleTaxonomyUsage: ArticleTaxonomyUsage = {
+  sectionUsage: (sectionId) => articleUsage().sectionUsage(sectionId),
+  sectionUsageAll: () => articleUsage().sectionUsageAll(),
+  tagUsage: (tagIds) => articleUsage().tagUsage(tagIds),
+  lastPublishedAt: (kind, language) => articleUsage().lastPublishedAt(kind, language),
+  moveTagLinks: (input) => articleUsage().moveTagLinks(input),
+  removeTagLinks: (input) => articleUsage().removeTagLinks(input),
+  moveSectionArticles: (input) => articleUsage().moveSectionArticles(input),
+};
+const revisionRepo = () => new PrismaRevisionRepository(database());
+
+/** Articles ask the taxonomy module through its public use cases (spec 03 §4, spec 04 §2.12). */
+const articleTaxonomy = (): ArticleTaxonomy => ({
+  async findSection(sectionId) {
+    try {
+      return await new AssertSectionExists(sectionRepo()).execute({ sectionId });
+    } catch (error) {
+      if (error instanceof SectionNotFoundError) return null;
+      throw error;
+    }
+  },
+  async listSections() {
+    return new ListPublicSections(sectionRepo(), articleTaxonomyUsage).execute({ language: "ar" });
+  },
+  async resolveTags(tagIds) {
+    try {
+      return { tags: await new ResolveTags(tagRepo()).execute({ tagIds }), missingIds: [] };
+    } catch (error) {
+      if (error instanceof TagsNotFoundError) return { tags: [], missingIds: [...error.missingIds] };
+      throw error;
+    }
+  },
+});
+
+const MEDIA_REASONS: Record<string, Exclude<MediaCheck, { ok: true }>["reason"]> = {
+  MEDIA_NOT_FOUND: "not_found",
+  MEDIA_NOT_READY: "not_ready",
+  MEDIA_TYPE_NOT_ALLOWED: "wrong_kind",
+};
+
+/** Articles ask the media module through AssertMediaUsable and RecordMediaUsage (spec 02 §4). */
+const articleMedia = (): MediaGateway => ({
+  async check(mediaId, kind, use) {
+    try {
+      return { ok: true, ...(await new AssertMediaUsable(mediaRepo()).execute({ mediaId, kind, use })) };
+    } catch (error) {
+      const reason = error instanceof ApplicationError ? MEDIA_REASONS[error.code] : undefined;
+      if (reason) return { ok: false, reason };
+      throw error;
+    }
+  },
+  async recordUsage(ownerType, ownerId, role, mediaIds) {
+    await new RecordMediaUsage(mediaRepo(), txRunner()).execute({ ownerType, ownerId, role, mediaIds });
+  },
+});
+const articleEditor = () => new ArticleEditorAssembler(articleTaxonomy(), articleMedia());
+const checklistRepo = () => new PrismaChecklistQuestionRepository(database());
+const correctionRepo = () => new PrismaCorrectionRepository(database());
+const articleRefresh = new NextArticleRefresh();
+const articleMediaSummaries = (): MediaSummaries => ({
+  summaries: (mediaIds) => new GetMediaSummaries(mediaRepo(), serverEnv().NEXT_PUBLIC_MEDIA_URL).execute({ mediaIds }),
+});
+/** Article URLs in the redirects module (spec 03 §2.6): kind "articles", both languages. */
+const articleRedirects = (): ArticleRedirects => ({
+  find: async (path) => (await new FindRedirect(redirectRepo()).execute({ path }))?.toPath ?? null,
+  add: (oldSlug, newSlug, actorId) => addSlugRedirect().execute({ kind: "articles", oldSlug, newSlug, actorId }),
+  isReserved: (slug, currentSlug) => isSlugReserved().execute({ kind: "articles", slug, ...(currentSlug ? { currentSlug } : {}) }),
+});
+const publishGate = () => new PublishGate(articleEditor(), checklistRepo());
+const indexNow = () => {
+  const key = serverEnv().INDEXNOW_KEY;
+  return key ? new FetchIndexNowClient(key, serverEnv().NEXT_PUBLIC_SITE_URL) : new NoIndexNow();
+};
+const afterPublicChange = () => new AfterPublicChange(articleRepo(), articleRefresh, clock, indexNow(), serverEnv().NEXT_PUBLIC_SITE_URL);
+const cardRenderer = new CanvasShareCardRenderer();
+const previewLinkRepo = () => new PrismaPreviewLinkRepository(database());
+const previewTokens = new NodePreviewTokens();
+const readableArticle = () => new ReadableArticle(correctionRepo(), articleTaxonomy(), articleMediaSummaries(), staffNames());
+const transitionDeps = () => ({ articles: articleRepo(), editor: articleEditor(), audit: audit(), clock });
+const staffNames = (): StaffNames => ({
+  async names(userIds) {
+    const result = new Map<string, string>();
+    for (const id of new Set(userIds)) {
+      const member = await staff().findById(id);
+      if (member) result.set(id, member.props.name);
+    }
+    return result;
+  },
+});
+const articleSlugs = () => new ArticleSlugAvailability(articleRepo(), (slug) => articleRedirects().isReserved(slug));
+const redirectRepo = () => new PrismaRedirectRepository(database());
+const addSlugRedirect = () => new AddSlugRedirect(redirectRepo(), ids);
+const isSlugReserved = () => new IsSlugReserved(redirectRepo());
+const pageRevalidator: PageRevalidator = new NextPageRevalidator();
+/** The taxonomy module's view of the redirects module (spec 04 §2.4). */
+const taxonomyRedirects = (): SlugRedirects => ({
+  add: (kind, oldSlug, newSlug, actorId) => addSlugRedirect().execute({ kind, oldSlug, newSlug, actorId }),
+  isReserved: (kind, slug, currentSlug) => isSlugReserved().execute({ kind, slug, ...(currentSlug ? { currentSlug } : {}) }),
+});
 const usesWorker = () => serverEnv().JOB_RUNNER === "pg-boss";
 
 /** Media processing in this process (no worker): sharp for images, JavaScript readers for audio and PDFs. */
@@ -189,6 +399,80 @@ export const useCases = {
   recordMediaUsage: (): RecordMediaUsage => new RecordMediaUsage(mediaRepo(), txRunner()),
   assertMediaUsable: (): AssertMediaUsable => new AssertMediaUsable(mediaRepo()),
   createPrivateLink: (): CreatePrivateLink => new CreatePrivateLink(mediaRepo(), fileStorage, clock),
+  assertSectionExists: (): AssertSectionExists => new AssertSectionExists(sectionRepo()),
+  resolveTags: (): ResolveTags => new ResolveTags(tagRepo()),
+  getSectionBySlug: (): GetSectionBySlug => new GetSectionBySlug(sectionRepo()),
+  getTagBySlug: (): GetTagBySlug => new GetTagBySlug(tagRepo()),
+  listPublicSections: (): ListPublicSections => new ListPublicSections(sectionRepo(), articleTaxonomyUsage),
+  findRedirect: (): FindRedirect => new FindRedirect(redirectRepo()),
+  addSlugRedirect,
+  isSlugReserved,
+  listSections: (): ListSections => new ListSections(sectionRepo(), articleTaxonomyUsage),
+  getSection: (): GetSection => new GetSection(sectionRepo(), articleTaxonomyUsage),
+  createSection: (): CreateSection =>
+    new CreateSection(sectionRepo(), taxonomyRedirects(), articleTaxonomyUsage, audit(), txRunner(), pageRevalidator, clock, ids),
+  updateSection: (): UpdateSection =>
+    new UpdateSection(sectionRepo(), taxonomyRedirects(), articleTaxonomyUsage, audit(), txRunner(), pageRevalidator, clock),
+  reorderSections: (): ReorderSections => new ReorderSections(sectionRepo(), articleTaxonomyUsage, audit(), txRunner(), pageRevalidator, clock),
+  deleteSection: (): DeleteSection => new DeleteSection(sectionRepo(), articleTaxonomyUsage, audit(), txRunner(), pageRevalidator, clock),
+  listTags: (): ListTags => new ListTags(tagRepo(), articleTaxonomyUsage),
+  suggestTags: (): SuggestTags => new SuggestTags(tagRepo(), articleTaxonomyUsage),
+  getTag: (): GetTag => new GetTag(tagRepo(), articleTaxonomyUsage),
+  createTag: (): CreateTag => new CreateTag(tagRepo(), taxonomyRedirects(), audit(), txRunner(), clock, ids),
+  updateTag: (): UpdateTag => new UpdateTag(tagRepo(), taxonomyRedirects(), articleTaxonomyUsage, audit(), txRunner(), pageRevalidator, clock),
+  deleteTag: (): DeleteTag => new DeleteTag(tagRepo(), articleTaxonomyUsage, audit(), txRunner(), pageRevalidator, clock),
+  mergeTags: (): MergeTags => new MergeTags(tagRepo(), taxonomyRedirects(), articleTaxonomyUsage, audit(), txRunner(), pageRevalidator, clock),
+  moveArticlesAndDeleteSection: (): MoveArticlesAndDeleteSection =>
+    new MoveArticlesAndDeleteSection(sectionRepo(), taxonomyRedirects(), articleTaxonomyUsage, audit(), txRunner(), pageRevalidator, clock),
+  checkSlug: (): CheckSlug => new CheckSlug(sectionRepo(), tagRepo(), taxonomyRedirects()),
+  listArticles: (): ListArticles => new ListArticles(articleRepo(), new NoArticleViews()),
+  createArticle: (): CreateArticle => new CreateArticle(articleRepo(), articleTaxonomy(), articleEditor(), audit(), txRunner(), ids, clock),
+  getArticleForEditing: (): GetArticleForEditing => new GetArticleForEditing(articleRepo(), articleEditor()),
+  updateArticleSettings: (): UpdateArticleSettings =>
+    new UpdateArticleSettings(articleRepo(), articleTaxonomy(), articleMedia(), articleEditor(), audit(), txRunner(), clock),
+  saveWorkingCopy: (): SaveWorkingCopy => new SaveWorkingCopy(articleRepo(), articleMedia(), articleEditor(), txRunner(), clock),
+  holdEditLock: (): HoldEditLock => new HoldEditLock(articleRepo(), clock),
+  releaseEditLock: (): ReleaseEditLock => new ReleaseEditLock(articleRepo()),
+  saveVersion: (): SaveVersion => new SaveVersion(articleRepo(), revisionRepo(), audit(), txRunner(), ids, clock),
+  changeSlug: (): ChangeSlug =>
+    new ChangeSlug(articleRepo(), articleSlugs(), articleRedirects(), articleEditor(), afterPublicChange(), audit(), txRunner(), clock),
+  checkArticleSlug: (): CheckArticleSlug => new CheckArticleSlug(articleRepo(), articleSlugs()),
+  listChecklistQuestions: (): ListChecklistQuestions => new ListChecklistQuestions(checklistRepo()),
+  publishTranslation: (): PublishTranslation =>
+    new PublishTranslation(articleRepo(), revisionRepo(), publishGate(), articleEditor(), afterPublicChange(), new NoBreakingAnnouncements(), audit(), txRunner(), ids, clock),
+  publishChanges: (): PublishChanges =>
+    new PublishChanges(articleRepo(), revisionRepo(), correctionRepo(), publishGate(), articleEditor(), afterPublicChange(), audit(), txRunner(), ids, clock),
+  unpublishTranslation: (): UnpublishTranslation => new UnpublishTranslation(articleRepo(), articleEditor(), afterPublicChange(), audit(), txRunner(), clock),
+  markTranslationUpToDate: (): MarkTranslationUpToDate => new MarkTranslationUpToDate(articleRepo(), articleEditor(), clock),
+  listRevisions: (): ListRevisions => new ListRevisions(articleRepo(), revisionRepo()),
+  getRevision: (): GetRevision => new GetRevision(articleRepo(), revisionRepo()),
+  restoreRevision: (): RestoreRevision => new RestoreRevision(articleRepo(), revisionRepo(), articleEditor(), audit(), txRunner(), ids, clock),
+  rewordCorrection: (): RewordCorrection => new RewordCorrection(articleRepo(), correctionRepo(), afterPublicChange(), audit(), txRunner()),
+  duplicateArticle: (): DuplicateArticle => new DuplicateArticle(articleRepo(), articleEditor(), articleMedia(), audit(), txRunner(), ids, clock),
+  addTranslation: (): AddTranslation => new AddTranslation(articleRepo(), articleEditor(), audit(), txRunner(), ids, clock),
+  listRelatedArticles: (): ListRelatedArticles => new ListRelatedArticles(articleRepo(), new ListPublishedArticles(articleRepo(), articleMediaSummaries())),
+  archiveArticle: (): ArchiveArticle => new ArchiveArticle(articleRepo(), articleEditor(), afterPublicChange(), audit(), txRunner(), clock),
+  listPublishedArticles: (): ListPublishedArticles => new ListPublishedArticles(articleRepo(), articleMediaSummaries()),
+  getPublishedArticle: (): GetPublishedArticle => new GetPublishedArticle(articleRepo(), revisionRepo(), readableArticle()),
+  submitForReview: (): SubmitForReview => new SubmitForReview(articleRepo(), revisionRepo(), articleEditor(), audit(), txRunner(), ids, clock),
+  withdrawFromReview: (): WithdrawFromReview => new WithdrawFromReview(transitionDeps()),
+  rejectTranslation: (): RejectTranslation => new RejectTranslation(transitionDeps()),
+  cancelSchedule: (): CancelSchedule => new CancelSchedule(transitionDeps()),
+  scheduleTranslation: (): ScheduleTranslation => new ScheduleTranslation(articleRepo(), revisionRepo(), publishGate(), articleEditor(), audit(), txRunner(), ids, clock),
+  publishDueArticles: (): PublishDueArticles => new PublishDueArticles(articleRepo(), afterPublicChange(), new NoBreakingAnnouncements(), audit(), txRunner(), clock),
+  createPreviewLink: (): CreatePreviewLink =>
+    new CreatePreviewLink(articleRepo(), previewLinkRepo(), previewTokens, audit(), ids, clock, serverEnv().NEXT_PUBLIC_SITE_URL),
+  listPreviewLinks: (): ListPreviewLinks => new ListPreviewLinks(articleRepo(), previewLinkRepo(), clock),
+  revokePreviewLink: (): RevokePreviewLink => new RevokePreviewLink(articleRepo(), previewLinkRepo()),
+  getPreview: (): GetPreview => new GetPreview(articleRepo(), previewLinkRepo(), previewTokens, readableArticle(), clock),
+  quickPublish: (): QuickPublish =>
+    new QuickPublish(articleRepo(), revisionRepo(), articleTaxonomy(), articleMedia(), articleSlugs(), articleRedirects(), publishGate(), articleEditor(), afterPublicChange(), new NoBreakingAnnouncements(), audit(), txRunner(), ids, clock),
+  listSectionOptions: (): ListSectionOptions => new ListSectionOptions(articleTaxonomy()),
+  getShareText: (): GetShareText => new GetShareText(articleRepo(), revisionRepo(), serverEnv().NEXT_PUBLIC_SITE_URL),
+  setCardLine: (): SetCardLine => new SetCardLine(articleRepo(), afterPublicChange(), clock),
+  renderShareCard: (): RenderShareCard => new RenderShareCard(articleRepo(), revisionRepo(), staffNames(), cardRenderer, serverEnv().NEXT_PUBLIC_SITE_URL),
+  replaceChecklistQuestions: (): ReplaceChecklistQuestions => new ReplaceChecklistQuestions(checklistRepo(), audit(), txRunner()),
+  resolveArticlePath: (): ResolveArticlePath => new ResolveArticlePath(articleRepo(), articleRedirects()),
 };
 
 /**
@@ -200,9 +484,20 @@ export const nightlyJobs = {
   cleanExpiredSessions: () => useCases.cleanExpiredSessions().execute(),
   cleanAbandonedUploads: () => new CleanAbandonedUploads(mediaUploadRepo(), fileStorage, clock).execute(),
   failStuckMedia: () => new FailStuckMedia(mediaRepo(), clock, INLINE_PROCESSING_TIMEOUT_MS).execute(),
+  // Spec 03 §2.3: the safety sweep; the external cron calls /api/cron/publish-due every minute.
+  publishDueArticles: () => useCases.publishDueArticles().execute(),
+  cleanPreviewLinks: () => previewLinkRepo().deleteExpiredBefore(new Date(clock.now().getTime() - 7 * 24 * 60 * 60 * 1000)),
+};
+
+/** GET /api/cron/publish-due, called every minute by an external cron (spec 03 §2.3). */
+export const publishDueJobs = {
+  publishDueArticles: () => useCases.publishDueArticles().execute(),
 };
 
 export const cronSecret = (): string | undefined => serverEnv().CRON_SECRET;
 
 /** Every module's routes use this to find the signed-in staff member. */
 export const actorResolver = (): ActorResolver => new CookieActorResolver(useCases.getCurrentActor);
+
+export const siteUrl = (): string => serverEnv().NEXT_PUBLIC_SITE_URL;
+export const indexNowKey = (): string | undefined => serverEnv().INDEXNOW_KEY;

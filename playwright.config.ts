@@ -3,6 +3,13 @@ import { defineConfig, devices } from "@playwright/test";
 const port = Number(process.env.E2E_PORT ?? 3100);
 
 /**
+ * One database for the tests and the server. The tests seed sessions straight into it, and Playwright
+ * doesn't read `.env`, so the server must not fall back to `.env` either (locally it points at Neon).
+ */
+const databaseUrl = process.env.DATABASE_URL ?? "postgresql://postgres:postgres@localhost:5442/khaled_nassar?schema=public";
+process.env.DATABASE_URL = databaseUrl;
+
+/**
  * End-to-end tests run against a production build (docs: 03-architecture/testing-and-ci.md).
  * Every flow runs on a desktop browser and on a 390px phone, because the site is mobile first.
  */
@@ -10,7 +17,10 @@ export default defineConfig({
   testDir: "e2e",
   fullyParallel: true,
   forbidOnly: Boolean(process.env.CI),
-  retries: process.env.CI ? 2 : 0,
+  // One retry shows flakiness without tripling the time of a test that is simply broken.
+  retries: process.env.CI ? 1 : 0,
+  // The whole suite stops after 25 minutes in CI (the job's limit is 30), with a report.
+  globalTimeout: process.env.CI ? 25 * 60_000 : undefined,
   reporter: process.env.CI ? [["github"], ["html", { open: "never" }]] : "list",
   use: {
     baseURL: `http://localhost:${port}`,
@@ -20,8 +30,11 @@ export default defineConfig({
     { name: "desktop", use: { ...devices["Desktop Chrome"] } },
     { name: "phone", use: { ...devices["iPhone 13"], viewport: { width: 390, height: 844 } } },
   ],
+  // Refuses to start against a database that isn't local: E2E tests write test data.
+  globalSetup: "./e2e/global-setup.ts",
   webServer: {
     command: `pnpm build && pnpm start --port ${port}`,
+    env: { DATABASE_URL: databaseUrl },
     url: `http://localhost:${port}/api/health`,
     reuseExistingServer: !process.env.CI,
     timeout: 240_000,

@@ -1,20 +1,68 @@
-import { Images, LayoutDashboard, Shield, UserCog, type LucideIcon } from "lucide-react";
+import { FolderTree, Images, LayoutDashboard, ListChecks, Newspaper, Shield, Tags, Upload, UserCog, Users, Zap, type LucideIcon } from "lucide-react";
 import type { CurrentActorDto } from "@/shared/contracts/auth.contract";
 import type { Permission } from "@/shared/vocabulary/permissions";
+
+export type DashboardNavGroup = "overview" | "content" | "people";
 
 export type DashboardNavItem = {
   key: string;
   href: string;
-  labelKey: "dashboard.nav.home" | "dashboard.nav.media" | "dashboard.nav.roles" | "dashboard.nav.account";
+  labelKey:
+    | "dashboard.nav.home"
+    | "dashboard.nav.articles"
+    | "dashboard.nav.quickPublish"
+    | "dashboard.nav.checklist"
+    | "dashboard.nav.sections"
+    | "dashboard.nav.tags"
+    | "dashboard.nav.media"
+    | "dashboard.nav.upload"
+    | "dashboard.nav.team"
+    | "dashboard.nav.roles"
+    | "dashboard.nav.account";
   icon: LucideIcon;
+  /** Sidebar group; items without one (My account) live in the account menu instead. */
+  group?: DashboardNavGroup;
+  /** Shown in the phone's bottom bar (at most four; the rest are under "More"). */
+  inBottomBar?: boolean;
+  /** The main action of the bottom bar, shown in the accent colour. */
+  highlighted?: boolean;
   /** Visible when the actor holds any of these permissions (omit for always visible). */
   anyPermission?: readonly Permission[];
+  /** Only the owner (super admin) sees it, e.g. the publishing checklist questions. */
+  ownerOnly?: boolean;
 };
 
+export const DASHBOARD_NAV_GROUPS: readonly DashboardNavGroup[] = ["overview", "content", "people"];
+
+/** One list for the sidebar, the phone's bottom bar and "More". New modules add their entries here. */
 export const DASHBOARD_NAV_ITEMS: readonly DashboardNavItem[] = [
-  { key: "home", href: "/dashboard", labelKey: "dashboard.nav.home", icon: LayoutDashboard },
-  { key: "media", href: "/dashboard/media", labelKey: "dashboard.nav.media", icon: Images, anyPermission: ["media"] },
-  { key: "roles", href: "/dashboard/roles", labelKey: "dashboard.nav.roles", icon: Shield, anyPermission: ["people"] },
+  { key: "home", href: "/dashboard", labelKey: "dashboard.nav.home", icon: LayoutDashboard, group: "overview", inBottomBar: true },
+  {
+    key: "articles",
+    href: "/dashboard/articles",
+    labelKey: "dashboard.nav.articles",
+    icon: Newspaper,
+    group: "content",
+    inBottomBar: true,
+    anyPermission: ["viewContent", "draft", "editOwn", "editOthers", "publish"],
+  },
+  {
+    key: "quickPublish",
+    href: "/dashboard/articles/quick",
+    labelKey: "dashboard.nav.quickPublish",
+    icon: Zap,
+    group: "content",
+    inBottomBar: true,
+    highlighted: true,
+    anyPermission: ["breaking"],
+  },
+  { key: "media", href: "/dashboard/media", labelKey: "dashboard.nav.media", icon: Images, group: "content", inBottomBar: true, anyPermission: ["media"] },
+  { key: "upload", href: "/dashboard/media/new", labelKey: "dashboard.nav.upload", icon: Upload, group: "content", anyPermission: ["media"] },
+  { key: "sections", href: "/dashboard/sections", labelKey: "dashboard.nav.sections", icon: FolderTree, group: "content", anyPermission: ["taxonomy"] },
+  { key: "tags", href: "/dashboard/tags", labelKey: "dashboard.nav.tags", icon: Tags, group: "content", anyPermission: ["taxonomy"] },
+  { key: "checklist", href: "/dashboard/articles/checklist", labelKey: "dashboard.nav.checklist", icon: ListChecks, group: "content", ownerOnly: true },
+  { key: "team", href: "/dashboard/team", labelKey: "dashboard.nav.team", icon: Users, group: "people", anyPermission: ["people"] },
+  { key: "roles", href: "/dashboard/roles", labelKey: "dashboard.nav.roles", icon: Shield, group: "people", anyPermission: ["people"] },
   { key: "account", href: "/dashboard/account", labelKey: "dashboard.nav.account", icon: UserCog },
 ];
 
@@ -24,8 +72,16 @@ export function filterNavByPermissions(
 ): DashboardNavItem[] {
   if (!actor) return [];
   return items.filter((item) => {
+    if (item.ownerOnly) return actor.isOwner;
     if (!item.anyPermission || item.anyPermission.length === 0) return true;
     if (actor.isOwner) return true;
     return item.anyPermission.some((perm) => actor.permissions.includes(perm));
   });
+}
+
+/** The item for the current page: the one whose address matches the longest part of the path. */
+export function activeNavItem(pathname: string, items: readonly DashboardNavItem[] = DASHBOARD_NAV_ITEMS): DashboardNavItem | undefined {
+  return items
+    .filter((item) => pathname === item.href || (item.href !== "/dashboard" && pathname.startsWith(`${item.href}/`)))
+    .sort((a, b) => b.href.length - a.href.length)[0];
 }

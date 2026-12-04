@@ -52,4 +52,38 @@ describe("SyncPermissionCatalog (runs on every deploy)", () => {
 
     expect(new Set(store.roles.get("owner")?.permissions)).toEqual(new Set(ALL_PERMISSIONS));
   });
+
+  it("gives the ready-made Editor role the taxonomy permission (spec 04 §2.1)", async () => {
+    const store = new InMemoryAccessCatalog();
+    await new SyncPermissionCatalog(store).execute();
+
+    expect(store.roles.get("editor")?.permissions).toContain("taxonomy");
+    expect(store.roles.get("writer")?.permissions).not.toContain("taxonomy");
+  });
+
+  it("adds taxonomy once to an Editor role seeded before it existed, only if it still has editOthers", async () => {
+    const store = new InMemoryAccessCatalog();
+    store.markEverSeeded("editor");
+    store.roles.set("editor", { key: "editor", isFixed: false, permissions: ["draft", "editOwn", "editOthers"] });
+
+    const first = await new SyncPermissionCatalog(store).execute();
+    expect(store.roles.get("editor")?.permissions).toContain("taxonomy");
+    expect(first.grantsApplied).toEqual(["taxonomy-to-editor"]);
+
+    store.roles.set("editor", { key: "editor", isFixed: false, permissions: ["draft", "editOwn", "editOthers"] });
+    const second = await new SyncPermissionCatalog(store).execute();
+    expect(store.roles.get("editor")?.permissions).not.toContain("taxonomy");
+    expect(second.grantsApplied).toEqual([]);
+  });
+
+  it("doesn't add taxonomy to an Editor role the owner trimmed down", async () => {
+    const store = new InMemoryAccessCatalog();
+    store.markEverSeeded("editor");
+    store.roles.set("editor", { key: "editor", isFixed: false, permissions: ["draft"] });
+
+    const result = await new SyncPermissionCatalog(store).execute();
+
+    expect(store.roles.get("editor")?.permissions).toEqual(["draft"]);
+    expect(result.grantsApplied).toEqual([]);
+  });
 });

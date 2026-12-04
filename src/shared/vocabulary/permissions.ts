@@ -17,6 +17,7 @@ export const PERMISSIONS = {
     "translate",
     "longreads",
     "files",
+    "taxonomy",
     "brief",
     "live",
     "media",

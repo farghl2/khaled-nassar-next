@@ -28,4 +28,30 @@ export const queryKeys = {
     list: (filters: Record<string, unknown>) => [...queryKeys.media.all, "list", filters] as const,
     detail: (id: string) => [...queryKeys.media.all, "detail", id] as const,
   },
+  articles: {
+    all: ["articles"] as const,
+    list: (filters: Record<string, unknown>) => [...queryKeys.articles.all, "list", filters] as const,
+    detail: (id: string) => [...queryKeys.articles.all, "detail", id] as const,
+    slugCheck: (slug: string, articleId?: string) => [...queryKeys.articles.all, "slug-check", slug, articleId ?? ""] as const,
+    checklistQuestions: () => [...queryKeys.articles.all, "checklist-questions"] as const,
+    shareText: (id: string, language: string) => [...queryKeys.articles.all, "share-text", id, language] as const,
+    sectionOptions: () => [...queryKeys.articles.all, "section-options"] as const,
+    previewLinks: (id: string, language: string) => [...queryKeys.articles.all, "preview-links", id, language] as const,
+    versions: (id: string, language: string) => [...queryKeys.articles.all, "versions", id, language] as const,
+    version: (id: string, language: string, revisionId: string) => [...queryKeys.articles.all, "version", id, language, revisionId] as const,
+  },
+  sections: {
+    all: ["sections"] as const,
+    list: () => [...queryKeys.sections.all, "list"] as const,
+    detail: (id: string) => [...queryKeys.sections.all, "detail", id] as const,
+  },
+  tags: {
+    all: ["tags"] as const,
+    list: (filters: Record<string, unknown>) => [...queryKeys.tags.all, "list", filters] as const,
+    detail: (id: string) => [...queryKeys.tags.all, "detail", id] as const,
+    suggestions: (q: string, excludeIds: readonly string[]) => [...queryKeys.tags.all, "suggestions", q, [...excludeIds]] as const,
+  },
+  slugs: {
+    check: (kind: string, slug: string, excludeId?: string) => ["slugs", kind, slug, excludeId ?? null] as const,
+  },
 } as const;

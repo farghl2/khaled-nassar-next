@@ -35,4 +35,27 @@ describe("PrismaAccessCatalog (PostgreSQL)", () => {
 
     await prisma.rolePermission.create({ data: { roleId: writer.id, permissionKey: "media" } });
   });
+
+  it("applies a one-time grant once, only to a role that still holds the condition permission", async () => {
+    await sync.execute();
+    const ids = new UuidV7Generator();
+    const catalog = new PrismaAccessCatalog(prisma, ids);
+    const run = ids.newId().slice(-8);
+    const roleId = ids.newId();
+    await prisma.role.create({
+      data: { id: roleId, key: `test-grant-${run}`, nameAr: "تجربة", nameEn: "Test", permissions: { create: [{ permissionKey: "editOthers" }] } },
+    });
+    const grant = { key: `test-${run}`, roleKey: `test-grant-${run}`, permission: "taxonomy" as const, onlyIfRoleHas: "editOthers" as const };
+
+    try {
+      expect(await catalog.applyGrantOnce(grant)).toBe(true);
+      await prisma.rolePermission.delete({ where: { roleId_permissionKey: { roleId, permissionKey: "taxonomy" } } });
+      expect(await catalog.applyGrantOnce(grant)).toBe(false);
+      const keys = (await prisma.rolePermission.findMany({ where: { roleId } })).map((row) => row.permissionKey);
+      expect(keys).toEqual(["editOthers"]);
+    } finally {
+      await prisma.role.delete({ where: { id: roleId } });
+      await prisma.seededRole.delete({ where: { key: `grant:test-${run}` } });
+    }
+  });
 });

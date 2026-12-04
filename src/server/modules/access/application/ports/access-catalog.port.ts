@@ -1,6 +1,6 @@
 import type { Permission } from "@/shared/vocabulary/permissions";
 import type { PermissionCatalogEntry } from "../../domain/permission-catalog";
-import type { RoleDefinition } from "../../domain/ready-made-roles";
+import type { OneTimeGrant, RoleDefinition } from "../../domain/ready-made-roles";
 
 export type PermissionRequirementPair = { permissionKey: Permission; requiresKey: Permission };
 
@@ -16,4 +16,9 @@ export interface AccessCatalogStore {
    * deletions survive later deploys. Returns true when it created the role.
    */
   createRoleIfNeverSeeded(role: RoleDefinition): Promise<boolean>;
+  /**
+   * Applies a grant the first time it is seen (and remembers it, applied or not): adds the permission
+   * to the role if the role exists and holds `onlyIfRoleHas`. Returns true when it added the permission.
+   */
+  applyGrantOnce(grant: OneTimeGrant): Promise<boolean>;
 }

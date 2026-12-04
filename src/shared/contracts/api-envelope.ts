@@ -11,4 +11,6 @@ export interface ApiErrorBody {
     message: string;
     fieldErrors?: Record<string, string[]>;
   };
+  /** Data that explains the error, e.g. the articles blocking a delete. */
+  meta?: Record<string, unknown>;
 }

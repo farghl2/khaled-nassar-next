@@ -1,57 +1,50 @@
 "use client";
 
 import Link from "next/link";
-import { LayoutDashboard, LogOut } from "lucide-react";
+import { ChevronLeft, LayoutDashboard } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { filterNavByPermissions, useCurrentActor, useSignOut } from "@/features/current-actor";
+import { filterNavByPermissions, useCurrentActor } from "@/features/current-actor";
 import { SystemHealthCard } from "@/features/system-health";
-import { Badge } from "@/shared/components/ui/badge";
-import { Button } from "@/shared/components/ui/button";
-import { Skeleton } from "@/shared/components/ui/skeleton";
+import { PageHeader } from "@/shared/components/common/page-header";
+import { Card } from "@/shared/components/ui/card";
 
-/** Dashboard start page, protected behind a full signed-in session. */
+/** Overview: a welcome, shortcuts to the pages this staff member can open, and the system status. */
 export function DashboardHomePage() {
-  const { t, i18n } = useTranslation();
-  const { data: actor, isPending } = useCurrentActor();
-  const signOut = useSignOut();
-
-  const roleName = actor ? (i18n.language === "en" ? actor.role.nameEn : actor.role.nameAr) : "";
-  const navItems = filterNavByPermissions(actor).filter((item) => item.key !== "home");
+  const { t } = useTranslation();
+  const { data: actor } = useCurrentActor();
+  const shortcuts = filterNavByPermissions(actor).filter((item) => item.key !== "home" && item.group);
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-4xl flex-col gap-6 px-4 py-10">
-      <header className="flex flex-wrap items-center justify-between gap-4 border-b border-border pb-4">
-        <div className="flex items-center gap-3">
-          <LayoutDashboard className="size-7 text-primary" aria-hidden />
-          <h1 className="font-display text-3xl font-bold">{t("dashboard.title")}</h1>
-          {roleName ? <Badge variant="secondary">{roleName}</Badge> : null}
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          {navItems.map((item) => {
-            const Icon = item.icon;
-            return (
-              <Button key={item.key} asChild variant="outline" size="sm">
-                <Link href={item.href}>
-                  <Icon className="size-4" aria-hidden />
-                  {t(item.labelKey)}
-                </Link>
-              </Button>
-            );
-          })}
-          <Button type="button" variant="outline" size="sm" disabled={signOut.isPending} onClick={() => signOut.mutate()}>
-            <LogOut className="size-4" aria-hidden />
-            {t("dashboard.signOut")}
-          </Button>
-        </div>
-      </header>
+    <>
+      <PageHeader icon={LayoutDashboard} title={t("dashboard.title")} description={t("dashboard.welcome", { name: actor?.name ?? "" })} />
 
-      {isPending ? (
-        <Skeleton className="h-6 w-64" />
-      ) : (
-        <p className="text-muted-foreground">{t("dashboard.welcome", { name: actor?.name ?? "" })}</p>
-      )}
+      {shortcuts.length > 0 ? (
+        <section aria-labelledby="shortcuts-title" className="flex flex-col gap-3">
+          <h2 id="shortcuts-title" className="text-sm font-bold text-muted-foreground">
+            {t("dashboard.shortcuts")}
+          </h2>
+          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {shortcuts.map((item) => {
+              const Icon = item.icon;
+              return (
+                <li key={item.key}>
+                  <Card className="p-0 transition-colors hover:border-primary/40">
+                    <Link href={item.href} className="flex min-h-16 items-center gap-3 rounded-xl px-4 py-3">
+                      <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-primary-soft text-primary">
+                        <Icon className="size-5" aria-hidden />
+                      </span>
+                      <span className="min-w-0 flex-1 truncate font-semibold">{t(item.labelKey)}</span>
+                      <ChevronLeft className="size-4 text-muted-foreground ltr:rotate-180" aria-hidden />
+                    </Link>
+                  </Card>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      ) : null}
 
       <SystemHealthCard />
-    </main>
+    </>
   );
 }

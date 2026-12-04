@@ -27,13 +27,33 @@
       "roles": "Roles & permissions",
       "media": "Media library",
       "settings": "Site settings",
-      "account": "My account"
+      "account": "My account",
+      "upload": "Upload",
+      "quickPublish": "Breaking",
+      "checklist": "Publishing checklist",
+      "sections": "Sections",
+      "tags": "Tags"
     },
     "noAccess": {
       "title": "You don't have access to this",
       "description": "You don't have access to this. Ask the owner.",
       "backHome": "Back to dashboard"
-    }
+    },
+    "shell": {
+      "groups": {
+        "overview": "Overview",
+        "content": "Content",
+        "people": "Team and access"
+      },
+      "viewSite": "View site",
+      "more": "More",
+      "openUserMenu": "Account menu",
+      "skipToContent": "Skip to content",
+      "navigation": "Dashboard navigation",
+      "brandMark": "KN"
+    },
+    "shortcuts": "Shortcuts",
+    "welcomeTitle": "Welcome, {{name}}"
   },
   "roles": {
     "title": "Roles & permissions",
@@ -467,5 +487,682 @@
   },
   "errors": {
     "generic": "Something went wrong, please try again"
+  },
+  "taxonomy": {
+    "nav": {
+      "sections": "Sections",
+      "tags": "Tags"
+    },
+    "optional": "(optional)",
+    "retry": "Try again",
+    "loadError": "We couldn't load this.",
+    "slug": {
+      "label": "Link",
+      "hint": "Lowercase English letters, digits and hyphens between words. Suggested from the English name.",
+      "checking": "Checking the link…",
+      "available": "This link is free",
+      "invalid": "Use lowercase English letters, digits and hyphens between words (2 to 80)",
+      "taken": "This link is already used",
+      "reserved": "This link was used before and now redirects to another page",
+      "changeWarning": "The old link will redirect to the new one, so links people shared keep working."
+    },
+    "errors": {
+      "generic": "Something went wrong. Try again.",
+      "sectionNameTaken": "Another section has this name",
+      "slugTaken": "This link is already used",
+      "slugReserved": "This link was used before; choose another",
+      "invalidSlug": "Use lowercase English letters, digits and hyphens",
+      "sectionHasArticles": "This section has articles; move them to another section first",
+      "sectionOrderStale": "The sections changed; reload the page and try again",
+      "sectionNotFound": "This section doesn't exist",
+      "nameLength": "2 to 40 characters",
+      "descriptionLength": "300 characters at most",
+      "tagNameTaken": "A tag with this name exists",
+      "tagNotFound": "This tag doesn't exist",
+      "tagNameLength": "2 to 60 characters",
+      "invalidWikidata": "A Wikidata id is Q followed by digits, like Q1234",
+      "invalidMoveTarget": "Choose another section",
+      "tagMergeNotAllowed": "This tag was merged or deleted; reload the page"
+    },
+    "sections": {
+      "title": "Sections",
+      "subtitle": "The site's sections and their order in the menu.",
+      "new": "New section",
+      "editTitle": "Edit section",
+      "empty": "No sections yet. Add the first one so you can publish.",
+      "counts": "{{ar}} in Arabic · {{en}} in English",
+      "drafts": "{{count}} articles in any state",
+      "moveUp": "Move up",
+      "moveDown": "Move down",
+      "edit": "Edit",
+      "cards": {
+        "name": "Name",
+        "description": "Description",
+        "link": "Link"
+      },
+      "fields": {
+        "nameAr": "Arabic name",
+        "nameEn": "English name",
+        "descriptionAr": "Arabic description",
+        "descriptionEn": "English description"
+      },
+      "descriptionHint": "{{count}} characters. Google shows 120 to 160.",
+      "save": "Save",
+      "saving": "Saving…",
+      "create": "Add section",
+      "creating": "Adding…",
+      "created": "Section added",
+      "updated": "Section saved",
+      "deleted": "Section deleted",
+      "noChanges": "Nothing changed",
+      "backToList": "Sections",
+      "picker": {
+        "label": "Section",
+        "empty": "No sections yet; add one first"
+      },
+      "delete": {
+        "title": "Delete section",
+        "description": "Its link can't be used by another section afterwards.",
+        "button": "Delete section",
+        "confirm": "Are you sure? This can't be undone.",
+        "confirmButton": "Yes, delete",
+        "cancel": "No",
+        "blocked": "{{total}} articles are in this section ({{ar}} published in Arabic, {{en}} in English). Move them to another section before deleting it.",
+        "moveTitle": "Move the articles to another section and delete",
+        "moveTarget": "New section for the articles",
+        "moveButton": "Move and delete",
+        "moveConfirm": "{{total}} articles move to “{{target}}”, this section is deleted and its link redirects to the new one. This can't be undone.",
+        "moved": "{{count}} articles moved and the section deleted",
+        "noTarget": "There's no other section to move them to. Add one first."
+      }
+    },
+    "tags": {
+      "title": "Tags",
+      "subtitle": "The people, organisations, places and topics that link articles together.",
+      "new": "New tag",
+      "editTitle": "Edit tag",
+      "empty": "No tags yet. Add them here or while writing an article.",
+      "noResults": "Nothing matches",
+      "clearFilters": "Clear filters",
+      "search": "tag",
+      "all": "All",
+      "kinds": {
+        "person": "Person",
+        "organisation": "Organisation",
+        "place": "Place",
+        "topic": "Topic"
+      },
+      "kindsPlural": {
+        "person": "People",
+        "organisation": "Organisations",
+        "place": "Places",
+        "topic": "Topics"
+      },
+      "sort": {
+        "label": "Sort",
+        "name": "By name",
+        "mostUsed": "Most used",
+        "newest": "Newest"
+      },
+      "count": "{{count}} articles",
+      "edit": "Edit",
+      "pagination": {
+        "previous": "Previous",
+        "next": "Next",
+        "page": "Page {{page}} of {{pages}}"
+      },
+      "cards": {
+        "name": "Name",
+        "kind": "Kind",
+        "link": "Link",
+        "wikidata": "Wikidata"
+      },
+      "fields": {
+        "nameAr": "Arabic name",
+        "nameEn": "English name",
+        "kind": "Kind",
+        "wikidataId": "Wikidata id"
+      },
+      "wikidataHint": "Like Q1234. Helps Google know exactly who or what this is.",
+      "save": "Save",
+      "saving": "Saving…",
+      "create": "Add tag",
+      "creating": "Adding…",
+      "created": "Tag added",
+      "updated": "Tag saved",
+      "backToList": "Tags",
+      "picker": {
+        "label": "Tags",
+        "hint": "Type and press Enter. People, organisations, places.",
+        "placeholder": "New tag…",
+        "remove": "Remove",
+        "noMatch": "No tag with this name",
+        "addNew": "Add “{{name}}” as a new tag",
+        "newTitle": "New tag",
+        "existing": "This tag exists: “{{name}}”",
+        "useExisting": "Use it",
+        "cancel": "Cancel",
+        "articles": "{{count}} articles"
+      },
+      "merge": {
+        "action": "Merge",
+        "title": "Merge tag",
+        "description": "Every article with this tag moves to the tag you choose, and its link redirects there.",
+        "keep": "Tag to keep",
+        "choose": "Choose the tag to keep",
+        "summary": "{{count}} articles move to “{{kept}}”, and {{from}} redirects to {{to}}. A merge can't be undone.",
+        "button": "Merge",
+        "merging": "Merging…",
+        "done": "Tags merged",
+        "notAllowed": "This tag was merged or deleted; reload the page",
+        "merged": "Tag being merged"
+      },
+      "delete": {
+        "title": "Delete tag",
+        "description": "It will be removed from {{count}} articles, and its link can't be used again.",
+        "button": "Delete tag",
+        "confirm": "Are you sure? This can't be undone.",
+        "confirmButton": "Yes, delete",
+        "cancel": "No",
+        "done": "Tag deleted"
+      }
+    }
+  },
+  "articles": {
+    "title": "Articles",
+    "subtitle": "Every article in both languages, with its status.",
+    "newTitle": "New article",
+    "newSubtitle": "Choose the language first. You can add the other language later.",
+    "untitled": "Untitled",
+    "optional": "(optional)",
+    "views7d": "Platform views, last 7 days",
+    "missingOther": "{{language}} —",
+    "waitingForReview": "{{count}} waiting for review",
+    "pagination": "Pages",
+    "previous": "Previous page",
+    "next": "Next page",
+    "pageOf": "Page {{page}} of {{pages}}",
+    "statuses": {
+      "draft": "Draft",
+      "ready_for_review": "Waiting for review",
+      "rejected": "Rejected",
+      "scheduled": "Scheduled",
+      "published": "Published",
+      "unpublished": "Unpublished",
+      "archived": "Archived"
+    },
+    "languages": {
+      "ar": "Arabic",
+      "en": "English"
+    },
+    "fields": {
+      "language": "Language",
+      "type": "Type"
+    },
+    "filters": {
+      "search": "Search by headline…",
+      "all": "All",
+      "status": "Status",
+      "missingTranslation": "Missing translation"
+    },
+    "states": {
+      "empty": "No articles yet",
+      "noResults": "No articles match these filters",
+      "error": "Couldn't load the articles."
+    },
+    "actions": {
+      "new": "New article",
+      "edit": "Edit",
+      "retry": "Try again",
+      "clearFilters": "Clear filters",
+      "startWriting": "Start writing",
+      "starting": "Opening…"
+    }
+  },
+  "editor": {
+    "optional": "(optional)",
+    "words": "{{count}} words",
+    "noTranslation": "This article has no version in this language yet.",
+    "tabs": {
+      "write": "Write",
+      "settings": "Settings",
+      "seo": "SEO"
+    },
+    "cards": {
+      "classification": "Classification",
+      "featuredImage": "Featured image",
+      "seo": "URL and search",
+      "translation": "Translation"
+    },
+    "fields": {
+      "title": "Headline",
+      "subheadline": "Subheadline",
+      "whatHappened": "What happened",
+      "body": "Article body",
+      "sources": "How we know",
+      "sourceDescription": "Source description",
+      "sourceLink": "Link",
+      "type": "Type",
+      "section": "Section",
+      "tags": "Tags",
+      "slug": "English URL (slug)",
+      "metaTitle": "Meta title",
+      "metaDescription": "Meta description"
+    },
+    "hints": {
+      "title": "Name the topic plainly: who, what, where.",
+      "whatHappened": "2 to 4 points. The first one answers the main question.",
+      "sourcesRequired": "Required for this type",
+      "emptyBody": "Add the first block with “Add block”.",
+      "slug": "Lowercase Latin letters, digits and hyphens. Shared by Arabic and English.",
+      "slugLocked": "Changing it sends the old links to the new one (both languages).",
+      "metaDescription": "If empty we use the subheadline or the points.",
+      "tagsSoon": "Tags are added with the tag picker (sections and tags).",
+      "liveSettings": "This article is live: changing these needs the Publish permission.",
+      "addBlock": "Choose what to add to the body"
+    },
+    "placeholders": {
+      "point": "One clear sentence",
+      "caption": "Caption",
+      "quoteBy": "Who said it"
+    },
+    "actions": {
+      "addPoint": "Add point",
+      "removePoint": "Remove point",
+      "addSource": "Add source",
+      "removeSource": "Remove source",
+      "addBlock": "Add block",
+      "removeBlock": "Remove block",
+      "moveUp": "Move up",
+      "moveDown": "Move down",
+      "saveVersion": "Save",
+      "loadTheirs": "Load the latest",
+      "restoreBackup": "Restore",
+      "more": "More actions",
+      "versions": "Versions",
+      "duplicate": "Duplicate as draft",
+      "unpublish": "Unpublish",
+      "archive": "Archive",
+      "restore": "Restore",
+      "markUpToDate": "Mark as up to date"
+    },
+    "blocks": {
+      "paragraph": {
+        "label": "Paragraph",
+        "help": "Plain text"
+      },
+      "heading": {
+        "label": "Subheading",
+        "help": "Splits the article into parts"
+      },
+      "list": {
+        "label": "List",
+        "help": "One item per line"
+      },
+      "quote": {
+        "label": "Quote",
+        "help": "Words someone said or wrote"
+      },
+      "why_it_matters": {
+        "label": "Why it matters",
+        "help": "Why the reader should care"
+      },
+      "my_take": {
+        "label": "My take",
+        "help": "Your view, clearly separate"
+      },
+      "image": {
+        "label": "Image",
+        "help": "Image with caption and credit"
+      },
+      "gallery": {
+        "label": "Gallery",
+        "help": "Several images that swipe"
+      },
+      "video": {
+        "label": "Video",
+        "help": "YouTube, X or Instagram link"
+      },
+      "pull_quote": {
+        "label": "Pull quote",
+        "help": "A key line and who said it"
+      },
+      "table": {
+        "label": "Table",
+        "help": "Paste from a spreadsheet; the first row is the header"
+      }
+    },
+    "banners": {
+      "archived": "This article is archived. Restore it to edit.",
+      "openedElsewhere": "{{name}} — opened elsewhere. This tab is read-only.",
+      "conflict": "This article changed in another tab or by someone else. Your last change wasn't saved.",
+      "backup": "Changes saved on this device weren't sent yet.",
+      "drift": "Original updated since translation.",
+      "refreshFailed": "Readers may still see the old version. It will refresh on the next change."
+    },
+    "save": {
+      "saved": "Saved",
+      "savedAgo": "Saved {{count}} seconds ago",
+      "saving": "Saving…",
+      "offline": "Offline, saved on this device",
+      "conflict": "Not saved: changed elsewhere",
+      "error": "Couldn't save"
+    },
+    "ready": {
+      "title": "Ready to publish?",
+      "missing": "{{count}} missing",
+      "allSet": "Ready",
+      "allSetHint": "Everything needed to publish is filled."
+    },
+    "requirements": {
+      "HEADLINE": "Headline",
+      "WHAT_HAPPENED": "At least 2 “What happened” points",
+      "SECTION": "Section",
+      "TYPE": "Type",
+      "FEATURED_IMAGE": "Featured image (ready in the library)",
+      "SLUG": "English URL",
+      "SOURCES": "A source (required for reports and investigations)",
+      "SPONSOR": "Sponsor name",
+      "MEDIA_READY": "An image in the body is still processing"
+    },
+    "readiness": {
+      "title": "Answer readiness (AEO/GEO)",
+      "hint": "Never blocks publishing. Helps Google and AI cite you.",
+      "pass": "passes",
+      "improve": "could be better",
+      "items": {
+        "HEADLINE_NAMES_TOPIC": "The headline names the topic plainly",
+        "FIRST_POINT_ONE_SENTENCE": "The first point answers the main question in one sentence",
+        "SOURCE_WITH_LINK": "At least one source with a link",
+        "ENTITY_TAG": "People, organisations or places are tagged",
+        "META_DESCRIPTION": "A meta description is written",
+        "QUESTION_HEADING": "A question-style subheading (explainers)"
+      }
+    },
+    "featured": {
+      "choose": "Choose from the library",
+      "change": "Change image",
+      "chosen": "Image chosen",
+      "remove": "Remove image",
+      "tooNarrow": "This image is narrower than 1200 px; it may look soft when shared."
+    },
+    "previews": {
+      "google": "Google preview",
+      "whatsapp": "WhatsApp preview"
+    },
+    "errors": {
+      "slugTaken": "Slug taken. Try {{suggestion}}",
+      "slugInvalid": "Write a short English slug that describes the article."
+    },
+    "slugChange": {
+      "warning": "Old links (…/{{old}}) will redirect to the new URL in both languages.",
+      "confirm": "Change the URL"
+    },
+    "translation": {
+      "sharedSlug": "Both versions share the same URL slug, section, type, tags and image.",
+      "open": {
+        "ar": "Open the Arabic version",
+        "en": "Open the English version"
+      },
+      "add": {
+        "ar": "Add Arabic version",
+        "en": "Add English version"
+      },
+      "none": "No other language yet.",
+      "showOriginal": "Show the other language beside",
+      "hideOriginal": "Hide the other language",
+      "originalLabel": "Other language (read-only)"
+    },
+    "preview": {
+      "title": "Preview link",
+      "hint": "A secret link valid for 24 hours, to send to a reviewer.",
+      "create": "Create a preview link",
+      "copy": "Copy",
+      "until": "Valid until {{time}}",
+      "revoke": "Stop this link"
+    },
+    "format": {
+      "label": "Text formatting",
+      "bold": "Bold",
+      "italic": "Italic",
+      "link": "Link",
+      "linkUrl": "Link address",
+      "applyLink": "Add link",
+      "removeLink": "Remove link",
+      "heading2": "Heading",
+      "heading3": "Subheading",
+      "bulletList": "Bulleted list",
+      "orderedList": "Numbered list",
+      "quote": "Quote"
+    }
+  },
+  "publishing": {
+    "checklist": {
+      "title": "Pre-publish checklist",
+      "hint": "Answer every question.",
+      "yes": "Yes",
+      "no": "No",
+      "riskyWarning": "One answer needs care. Publish anyway?"
+    },
+    "actions": {
+      "publish": "Publish",
+      "confirmPublish": "Confirm publish",
+      "cancel": "Cancel",
+      "publishChanges": "Publish changes",
+      "republish": "Publish again"
+    },
+    "published": "Published",
+    "missingBeforePublish": "{{count}} missing before publishing",
+    "statusLine": {
+      "published": "Published. Changes you make now stay in this draft until you publish them.",
+      "scheduled": "Scheduled.",
+      "ready_for_review": "Waiting for review.",
+      "rejected": "Rejected",
+      "unpublished": "Unpublished: readers see “no longer available”.",
+      "draft": "Draft"
+    },
+    "changesPublished": "Changes published",
+    "changes": {
+      "title": "Publish changes",
+      "hint": "Readers see the new text once you publish it.",
+      "kind": "Type of change",
+      "kinds": {
+        "minor": {
+          "label": "Minor fix",
+          "help": "A typo; readers aren't told."
+        },
+        "update": {
+          "label": "Update",
+          "help": "New information; the Updated time changes."
+        },
+        "correction": {
+          "label": "Correction",
+          "help": "Something was wrong; shown on the article and the corrections log."
+        }
+      },
+      "correctionLabel": "What was corrected",
+      "correctionTooShort": "Describe the correction in at least 10 characters."
+    },
+    "unpublish": {
+      "title": "Unpublish this version?",
+      "hint": "Its link will show “This article is no longer available”.",
+      "alsoOther": "Also unpublish the other language",
+      "done": "Unpublished"
+    },
+    "review": {
+      "submit": "Submit for review",
+      "withdraw": "Withdraw",
+      "reject": "Reject",
+      "rejectTitle": "Reject this article?",
+      "rejectHint": "Tell the writer what to change. They see this reason.",
+      "reason": "Reason",
+      "submitted": "Submitted · editors can see it now"
+    },
+    "schedule": {
+      "when": "When?",
+      "now": "Publish now",
+      "later": "Schedule",
+      "at": "Publish time (Kuwait time)",
+      "confirm": "Schedule",
+      "done": "Scheduled",
+      "cancel": "Cancel schedule",
+      "scheduledFor": "Scheduled for {{time}} (Kuwait time). Edits made now won't be published; schedule again to include them."
+    }
+  },
+  "article": {
+    "what": "What happened",
+    "why": "Why it matters",
+    "take": "My take",
+    "how": "How we know",
+    "correction": "Correction",
+    "updated": "Updated",
+    "published": "Published",
+    "minRead": "{{count}} min read",
+    "share": "Share",
+    "copy": "Copy link",
+    "copied": "Link copied",
+    "whatsapp": "WhatsApp",
+    "related": "Related",
+    "tags": "Tags",
+    "sponsoredBy": "Sponsored by",
+    "opinion": "Opinion",
+    "onlyAr": "This article is available in Arabic only",
+    "onlyEn": "This article is available in English only",
+    "switchTo": {
+      "ar": "عربي",
+      "en": "English"
+    },
+    "videoLink": "Watch the video",
+    "gone": {
+      "title": "This article is no longer available",
+      "text": "It was unpublished or archived. Try the latest articles or search.",
+      "home": "Home",
+      "latest": "Latest articles"
+    },
+    "missing": {
+      "title": "Nothing found",
+      "text": "There is no article at this link. Try the latest articles.",
+      "home": "Home",
+      "latest": "Latest articles"
+    },
+    "preview": {
+      "ribbon": "Preview: readers can't see this yet",
+      "expired": "This preview link has expired."
+    }
+  },
+  "versions": {
+    "title": "Versions",
+    "backToEditor": "Back to the editor",
+    "empty": "No saved versions yet.",
+    "pickTwo": "Tick two versions to compare them.",
+    "version": "Version {{n}}",
+    "kinds": {
+      "draft": "Saved",
+      "first_publish": "First publish",
+      "minor": "Minor fix",
+      "update": "Update",
+      "correction": "Correction"
+    },
+    "restore": "Restore",
+    "confirmRestore": "Bring this text back into the editor?",
+    "compare": "Version {{a}} → version {{b}}",
+    "legend": "Underlined: added. Struck through: removed."
+  },
+  "checklist": {
+    "title": "Pre-publish checklist",
+    "subtitle": "The questions asked before every publish. Old answers keep the wording they were given.",
+    "textAr": "Arabic wording",
+    "textEn": "English wording",
+    "risky": "Answer that needs a second confirmation",
+    "riskyYes": "Yes is risky",
+    "riskyNo": "No is risky",
+    "riskyNone": "Neither",
+    "breaking": "Also in the breaking list (3 questions)",
+    "active": "Asked",
+    "add": "Add question",
+    "save": "Save the checklist",
+    "saved": "Checklist saved"
+  },
+  "distribution": {
+    "title": "Distribute",
+    "open": "Open the article",
+    "cards": "Share cards",
+    "portrait": "Portrait card for Snapchat and Status",
+    "landscape": "Landscape card for links",
+    "download": {
+      "portrait": "Download 9:16 card",
+      "landscape": "Download landscape card"
+    },
+    "cardLine": "Line on the card",
+    "cardLineHint": "Empty: the first “What happened” point",
+    "updateCards": "Update cards",
+    "whatsapp": "WhatsApp channel text",
+    "copy": "Copy",
+    "copied": "Copied",
+    "copyFailed": "Couldn't copy. Select the text and copy it.",
+    "notPublished": "Publish the article first; cards and text are made from the published version."
+  },
+  "quickPublish": {
+    "title": "Breaking",
+    "breaking": "Breaking",
+    "underAMinute": "Under a minute from here to live",
+    "twoLines": "Two lines",
+    "photo": "Photo",
+    "camera": "Camera",
+    "gallery": "Gallery",
+    "credit": "Credit: your name",
+    "slugHint": "Lowercase Latin letters and hyphens.",
+    "ready": "Ready",
+    "required": "Headline and slug required",
+    "publish": "Publish breaking",
+    "waiting": "Waiting to send: it goes out once the connection is back.",
+    "failed": "Couldn't publish. Check the fields and try again.",
+    "live": "Breaking is live",
+    "downloadCard": "Download card",
+    "copyWhatsapp": "Copy WhatsApp text",
+    "addDetails": "Add details in the editor",
+    "another": "Another breaking item"
+  },
+  "collection": {
+    "sectionLabel": "Section",
+    "sectionsLabel": "Sections",
+    "opinionLabel": "Opinion",
+    "opinionTitle": "Opinion and analysis",
+    "kinds": {
+      "person": "Person",
+      "organisation": "Organisation",
+      "place": "Place",
+      "topic": "Topic"
+    },
+    "filterLabel": "Article type",
+    "groups": {
+      "all": "All",
+      "news": "News",
+      "views": "Opinion and analysis",
+      "indepth": "In depth"
+    },
+    "types": {
+      "news": "News",
+      "breaking": "Breaking",
+      "analysis": "Analysis",
+      "opinion": "Opinion",
+      "interview": "Interview",
+      "report": "Report",
+      "explainer": "Explainer",
+      "investigation": "Investigation"
+    },
+    "loadMore": "Load more",
+    "older": "Looking for something older? Use search.",
+    "emptySection": "Nothing published in this section yet",
+    "emptyOpinion": "No opinion or analysis published yet",
+    "emptyType": "Nothing of this type here",
+    "showAll": "Show all",
+    "backHome": "Back to the home page",
+    "home": "Home",
+    "descriptionSection": "The latest from {{name}}",
+    "descriptionTag": "Everything published about {{name}}",
+    "descriptionOpinion": "Khaled Nassar's opinion and analysis of what is happening in Kuwait and the Gulf",
+    "error": "Something went wrong. Try again.",
+    "tryAgain": "Try again"
   }
 }

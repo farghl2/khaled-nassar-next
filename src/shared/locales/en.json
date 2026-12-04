@@ -32,7 +32,8 @@
       "quickPublish": "Breaking",
       "checklist": "Publishing checklist",
       "sections": "Sections",
-      "tags": "Tags"
+      "tags": "Tags",
+      "files": "Story files"
     },
     "noAccess": {
       "title": "You don't have access to this",
@@ -1197,6 +1198,225 @@
     "filter": {
       "label": "Story file",
       "all": "All files"
+    },
+    "title": "Story files",
+    "new": "New story file",
+    "backToList": "Back to story files",
+    "backToFile": "Back to the file",
+    "untitled": "Untitled",
+    "optional": "(optional)",
+    "save": "Save",
+    "saving": "Saving…",
+    "saveDraft": "Save draft",
+    "cancel": "Cancel",
+    "retry": "Try again",
+    "edit": "Edit",
+    "remove": "Remove",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
+    "refreshFailed": "Readers may still see the old version of this file.",
+    "whereUpdated": "“Where things stand” last updated {{date}}",
+    "languages": {
+      "ar": "Arabic",
+      "en": "English"
+    },
+    "list": {
+      "all": "All",
+      "status": "Status",
+      "search": "Search files",
+      "loadError": "Couldn't load the files.",
+      "empty": "No story files yet ✱",
+      "noResults": "Nothing found",
+      "clearFilters": "Clear filters",
+      "manyActive": "You have {{count}} active files. Consider closing an old one.",
+      "articles_one": "{{count}} article",
+      "articles_other": "{{count}} articles",
+      "updates": "Updates: {{ar}} Arabic · {{en}} English",
+      "lastUpdated": "updated {{date}}",
+      "refreshFailed": "Refresh failed",
+      "previous": "Previous",
+      "next": "Next",
+      "page": "Page {{page}} of {{pages}}"
+    },
+    "cards": {
+      "name": "Name",
+      "where": "Where things stand",
+      "description": "Description",
+      "address": "Address",
+      "image": "Image",
+      "status": "Status",
+      "details": "Details",
+      "questions": "Key questions",
+      "timeline": "Timeline",
+      "articles": "Articles in this file"
+    },
+    "fields": {
+      "nameAr": "Name in Arabic",
+      "nameEn": "Name in English",
+      "whereAr": "Where things stand (Arabic)",
+      "whereEn": "Where things stand (English)",
+      "descriptionAr": "Description (Arabic)",
+      "descriptionEn": "Description (English)",
+      "slug": "English address (slug)"
+    },
+    "hints": {
+      "where": "Two or three sentences: where the issue is today.",
+      "description": "For search results: 120–160 characters.",
+      "slug": "Lowercase Latin letters, digits and hyphens. Shared by Arabic and English."
+    },
+    "form": {
+      "tooLong": "Too long: at most {{max}} characters."
+    },
+    "fieldErrors": {
+      "required": "This is needed.",
+      "length": "Too short or too long.",
+      "future": "The date can't be more than one day ahead.",
+      "invalid": "Check this value.",
+      "linked": "This comes from the article."
+    },
+    "slug": {
+      "checking": "Checking…",
+      "available": "Available",
+      "try": "Try: {{slug}}",
+      "save": "Save address",
+      "confirm": "Yes, change it",
+      "redirectWarning": "The old link will redirect to the new one ✱"
+    },
+    "image": {
+      "chosen": "Image chosen",
+      "credit": "Credit: {{credit}}",
+      "remove": "Remove image",
+      "change": "Change image",
+      "choose": "Choose from the library"
+    },
+    "readiness": {
+      "slug": "Address",
+      "image": "Image",
+      "ar": "Arabic complete (name and where things stand)",
+      "en": "English complete (name and where things stand)",
+      "done": "done",
+      "missing": "missing",
+      "listedIn": "Shown on the site in: {{languages}}",
+      "notListed": "Not shown on the site yet: it needs a complete language with at least one visible entry.",
+      "draftHint": "A draft is never shown on the site."
+    },
+    "actions": {
+      "makePublic": "Make public",
+      "close": "Close file",
+      "reopen": "Reopen",
+      "viewOnSite": "View on site ({{language}})"
+    },
+    "questions": {
+      "add": "Add question",
+      "limit": "Up to {{count}} questions.",
+      "hint": "Three to five questions work best.",
+      "source": "Source: {{title}}",
+      "warnings": {
+        "NO_LINK_IN_AR": "Shown in Arabic, but the article isn't published in Arabic",
+        "NO_LINK_IN_EN": "Shown in English, but the article isn't published in English"
+      },
+      "cardAr": "Arabic",
+      "cardEn": "English",
+      "question": "Question",
+      "answer": "Answer",
+      "answerHint": "1–3 sentences, the answer first.",
+      "article": "Supporting article",
+      "articleRequired": "Choose the article that backs the answer.",
+      "publishedIn": "Published in: {{languages}}",
+      "notPublished": "Not published yet",
+      "newTitle": "New key question",
+      "editTitle": "Edit key question"
+    },
+    "timeline": {
+      "add": "Add event",
+      "empty": "No entries yet. Add an event, or link an article to this file from the editor.",
+      "notPublished": "Not published yet",
+      "linked": "Article",
+      "key": "Key",
+      "hidden": "Hidden",
+      "visibleIn": "Visible in: {{languages}}",
+      "notVisible": "Not visible to readers",
+      "source": "Source: {{source}}",
+      "openArticle": "Open in the editor",
+      "keyToggle": "Key event",
+      "hideToggle": "Hide"
+    },
+    "event": {
+      "when": "When",
+      "date": "Date (Kuwait time)",
+      "dateHint": "The day it happened; at most tomorrow.",
+      "fromArticle": "from the article",
+      "isKey": "Key event",
+      "what": "What happened",
+      "textAr": "One line in Arabic",
+      "textEn": "One line in English",
+      "customLineHint": "Leave empty to use the headline.",
+      "source": "Source",
+      "sourceAr": "Source name (Arabic)",
+      "sourceEn": "Source name (English)",
+      "sourceUrl": "Link",
+      "sourceUrlHint": "A full https link.",
+      "newTitle": "New timeline event",
+      "editTitle": "Edit timeline event"
+    },
+    "articles": {
+      "empty": "No articles yet. Link an article to this file from the article editor.",
+      "inList": "See them in the article list"
+    },
+    "danger": {
+      "title": "Delete this draft",
+      "text": "Deleting removes the draft and its timeline and questions.",
+      "confirmText": "This can't be undone. Delete the draft?",
+      "delete": "Delete draft",
+      "confirm": "Yes, delete"
+    },
+    "toasts": {
+      "created": "Draft saved",
+      "deleted": "Draft deleted",
+      "saved": "Saved",
+      "statusChanged": "Status changed",
+      "refreshed": "Pages refreshed",
+      "eventAdded": "Event added",
+      "eventSaved": "Event saved",
+      "eventRemoved": "Event removed",
+      "questionAdded": "Question added",
+      "questionSaved": "Question saved",
+      "questionRemoved": "Question removed"
+    },
+    "warnings": {
+      "manyActive": "You have more than 6 active files. Consider closing an old one."
+    },
+    "errors": {
+      "STORY_FILE_NOT_FOUND": "This story file doesn't exist or was deleted.",
+      "STORY_FILE_SLUG_INVALID": "Use lowercase Latin letters, digits and hyphens (2–80).",
+      "STORY_FILE_SLUG_TAKEN": "This address is taken.",
+      "STORY_FILE_SLUG_RESERVED": "This address is reserved.",
+      "STORY_FILE_SLUG_CHANGE_NOT_CONFIRMED": "Confirm the change: the old link will redirect.",
+      "STORY_FILE_NOT_READY": "The file isn't ready yet. Check the list above.",
+      "STORY_FILE_STATUS_CONFLICT": "The file's status changed. Reload the page.",
+      "STORY_FILE_NOT_DELETABLE": "Only a draft that was never public can be deleted.",
+      "TIMELINE_EVENT_NOT_FOUND": "This timeline entry doesn't exist any more.",
+      "TIMELINE_EVENT_IS_LINKED": "This entry comes from an article; change it from the article.",
+      "TIMELINE_MOVE_NOT_ALLOWED": "It can only move within its own day.",
+      "KEY_QUESTION_NOT_FOUND": "This question doesn't exist any more.",
+      "KEY_QUESTION_LIMIT": "A file can have up to 8 key questions.",
+      "SUPPORTING_ARTICLE_NOT_USABLE": "Choose an article that isn't archived.",
+      "ORDER_MISMATCH": "The order changed meanwhile. Reload the page.",
+      "VALIDATION_FAILED": "Some fields need fixing. See the notes under them.",
+      "generic": "Something went wrong. Try again."
+    }
+  },
+  "articlePicker": {
+    "placeholder": "Search headlines…",
+    "searching": "Searching…",
+    "none": "No articles found",
+    "untitled": "Untitled",
+    "change": "Choose another article",
+    "published": "Published in: {{languages}}",
+    "notPublished": "Not published yet",
+    "languages": {
+      "ar": "Arabic",
+      "en": "English"
     }
   }
 }

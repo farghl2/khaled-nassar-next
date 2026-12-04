@@ -1,4 +1,4 @@
-import { FolderTree, Images, LayoutDashboard, ListChecks, Newspaper, Shield, Tags, Upload, UserCog, Users, Zap, type LucideIcon } from "lucide-react";
+import { FolderOpen, FolderTree, Images, LayoutDashboard, ListChecks, Newspaper, Shield, Tags, Upload, UserCog, Users, Zap, type LucideIcon } from "lucide-react";
 import type { CurrentActorDto } from "@/shared/contracts/auth.contract";
 import type { Permission } from "@/shared/vocabulary/permissions";
 
@@ -14,6 +14,7 @@ export type DashboardNavItem = {
     | "dashboard.nav.checklist"
     | "dashboard.nav.sections"
     | "dashboard.nav.tags"
+    | "dashboard.nav.files"
     | "dashboard.nav.media"
     | "dashboard.nav.upload"
     | "dashboard.nav.team"
@@ -58,6 +59,7 @@ export const DASHBOARD_NAV_ITEMS: readonly DashboardNavItem[] = [
   },
   { key: "media", href: "/dashboard/media", labelKey: "dashboard.nav.media", icon: Images, group: "content", inBottomBar: true, anyPermission: ["media"] },
   { key: "upload", href: "/dashboard/media/new", labelKey: "dashboard.nav.upload", icon: Upload, group: "content", anyPermission: ["media"] },
+  { key: "files", href: "/dashboard/files", labelKey: "dashboard.nav.files", icon: FolderOpen, group: "content", anyPermission: ["files"] },
   { key: "sections", href: "/dashboard/sections", labelKey: "dashboard.nav.sections", icon: FolderTree, group: "content", anyPermission: ["taxonomy"] },
   { key: "tags", href: "/dashboard/tags", labelKey: "dashboard.nav.tags", icon: Tags, group: "content", anyPermission: ["taxonomy"] },
   { key: "checklist", href: "/dashboard/articles/checklist", labelKey: "dashboard.nav.checklist", icon: ListChecks, group: "content", ownerOnly: true },

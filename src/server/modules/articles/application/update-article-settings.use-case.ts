@@ -8,11 +8,14 @@ import { ArticleMediaNotUsableError, ArticleSectionNotFoundError, ArticleTagsNot
 import type { ArticleRepository } from "../domain/article-repository";
 import { assertCanChangeLive, assertCanEdit } from "./article-access";
 import type { ArticleEditorAssembler } from "./article-editor-view";
-import type { ArticleTaxonomy, MediaGateway } from "./ports/article-ports";
+import type { AfterPublicChange } from "./after-public-change";
+import { NoStoryFiles, type ArticleStoryFiles, type ArticleTaxonomy, type MediaGateway } from "./ports/article-ports";
+import { refreshTagsFor } from "./refresh-tags";
 
 /**
- * The fields both languages share (spec 03 §2.4): type, section, tags, featured image, sponsorship.
- * On a live article they change what readers see, so they also need `publish`.
+ * The fields both languages share (spec 03 §2.4): type, section, tags, story files, featured image,
+ * sponsorship. On a live article they change what readers see, so they also need `publish`, and the
+ * pages that list the article are refreshed after the save (spec 05 §2.12).
  */
 export class UpdateArticleSettings {
   constructor(
@@ -23,6 +26,8 @@ export class UpdateArticleSettings {
     private readonly audit: AuditLog,
     private readonly tx: TransactionRunner,
     private readonly clock: ClockPort,
+    private readonly storyFiles: ArticleStoryFiles = new NoStoryFiles(),
+    private readonly after?: AfterPublicChange,
   ) {}
 
   async execute(actor: Actor, id: string, settings: SharedSettings): Promise<ArticleEditorView> {
@@ -38,6 +43,11 @@ export class UpdateArticleSettings {
       if (missingIds.length > 0) throw new ArticleTagsNotFoundError(missingIds);
       next.tagIds = tags.map((tag) => tag.id);
     }
+    if (settings.storyFileIds) {
+      // Files already linked may stay even when closed; new ones must be open (spec 05 §2.1).
+      const files = await this.storyFiles.resolve(settings.storyFileIds, article.props.storyFileIds);
+      next.storyFileIds = files.map((file) => file.id);
+    }
     const warnings: string[] = [];
     if (settings.featuredImageId) {
       const check = await this.media.check(settings.featuredImageId, "image", "featured_image");
@@ -49,6 +59,7 @@ export class UpdateArticleSettings {
     article.updateSettings(next, this.clock.now());
     await this.tx.run(async () => {
       await this.articles.save(article);
+      if (settings.storyFileIds !== undefined) await this.storyFiles.syncTimeline(article.id, article.props.storyFileIds, actor.id);
       if (settings.featuredImageId !== undefined) {
         await this.media.recordUsage("article", article.id, "featured_image", article.props.featuredImageId ? [article.props.featuredImageId] : []);
       }
@@ -60,6 +71,10 @@ export class UpdateArticleSettings {
         details: { before, after: article.sharedSnapshot() },
       });
     });
+    const languages = article.translations.filter((translation) => translation.isPublished).map((translation) => translation.props.language);
+    if (this.after && languages.length > 0) {
+      await this.after.run(article.id, languages, refreshTagsFor(article, languages, before));
+    }
     return this.editor.view(article, actor, warnings);
   }
 }

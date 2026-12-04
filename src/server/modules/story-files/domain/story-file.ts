@@ -13,6 +13,8 @@ export const NAME_MIN = 2;
 export const NAME_MAX = 80;
 export const DESCRIPTION_MAX = 300;
 export const WHERE_MAX = 600;
+/** An article can be in up to 3 files (spec 05 §2.1). */
+export const MAX_FILES_PER_ARTICLE = 3;
 /** Above this many active files, create, make public and reopen warn (A-FILE-01). */
 export const ACTIVE_FILES_WARNING_ABOVE = 6;
 

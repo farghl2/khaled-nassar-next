@@ -19,6 +19,7 @@ export interface paths {
                     status?: components["schemas"]["TranslationStatus"] | "archived";
                     language?: components["schemas"]["ArticleLanguage"];
                     sectionId?: string;
+                    storyFileId?: string;
                     type?: components["schemas"]["ArticleType"];
                     missingTranslation?: "true" | "false";
                     waitingForReview?: "true" | "false";
@@ -534,6 +535,7 @@ export interface paths {
                         /** Format: uuid */
                         sectionId?: string | null;
                         tagIds?: string[];
+                        storyFileIds?: string[];
                         /** Format: uuid */
                         featuredImageId?: string | null;
                         isSponsored?: boolean;
@@ -7341,6 +7343,7 @@ export interface components {
             /** Format: uuid */
             sectionId: string | null;
             tagIds: string[];
+            storyFileIds: string[];
             /** Format: uuid */
             featuredImageId: string | null;
             isSponsored: boolean;
@@ -7358,6 +7361,14 @@ export interface components {
                 kind: "person" | "organisation" | "place" | "topic";
                 nameAr: string;
                 nameEn: string;
+            }[];
+            storyFiles: {
+                /** Format: uuid */
+                id: string;
+                nameAr: string | null;
+                nameEn: string | null;
+                /** @enum {string} */
+                status: "draft" | "active" | "closed";
             }[];
             options: {
                 sections: {

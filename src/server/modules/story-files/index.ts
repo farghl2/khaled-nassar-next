@@ -22,3 +22,10 @@ export {
 } from "./http/story-files.routes";
 export type { ImageSummary, LinkedArticles, MediaCheck, PublicRefresh, SearchEngines, StoryFileMedia, StoryFileRedirects } from "./application/ports/story-file-ports";
 export type { LinkedArticleFacts } from "./domain/timeline";
+export {
+  CountActiveStoryFiles,
+  GetArticleStoryFileContext,
+  GetStoryFileRefs,
+  ResolveStoryFilesForLinking,
+  SyncArticleTimelineEvents,
+} from "./application/for-articles.use-cases";

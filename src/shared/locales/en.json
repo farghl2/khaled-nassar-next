@@ -886,7 +886,8 @@
         "SOURCE_WITH_LINK": "At least one source with a link",
         "ENTITY_TAG": "People, organisations or places are tagged",
         "META_DESCRIPTION": "A meta description is written",
-        "QUESTION_HEADING": "A question-style subheading (explainers)"
+        "QUESTION_HEADING": "A question-style subheading (explainers)",
+        "STORY_FILE": "Belongs to a story file, if one fits"
       }
     },
     "featured": {

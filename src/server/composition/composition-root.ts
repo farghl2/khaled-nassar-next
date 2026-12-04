@@ -114,6 +114,13 @@ import { ArticlesTaxonomyUsage } from "@/server/modules/articles";
 import { ArticlesForStoryFiles } from "@/server/modules/articles";
 import type { LinkedArticles, PublicRefresh as StoryFileRefresh, StoryFileMedia, StoryFileRedirects } from "@/server/modules/story-files";
 import { AfterFileChange } from "@/server/modules/story-files/application/after-file-change";
+import {
+  CountActiveStoryFiles,
+  GetArticleStoryFileContext,
+  GetStoryFileRefs,
+  ResolveStoryFilesForLinking,
+  SyncArticleTimelineEvents,
+} from "@/server/modules/story-files/application/for-articles.use-cases";
 import { CreateStoryFile } from "@/server/modules/story-files/application/create-story-file.use-case";
 import { DeleteStoryFile } from "@/server/modules/story-files/application/delete-story-file.use-case";
 import { GetStoryFileForEditing } from "@/server/modules/story-files/application/get-story-file.use-case";
@@ -192,6 +199,7 @@ import {
   NoBreakingAnnouncements,
   NoIndexNow,
   type ArticleRedirects,
+  type ArticleStoryFiles,
   type MediaSummaries,
   type StaffNames,
   type ArticleTaxonomy,
@@ -291,7 +299,7 @@ const articleMedia = (): MediaGateway => ({
     await new RecordMediaUsage(mediaRepo(), txRunner()).execute({ ownerType, ownerId, role, mediaIds });
   },
 });
-const articleEditor = () => new ArticleEditorAssembler(articleTaxonomy(), articleMedia());
+const articleEditor = () => new ArticleEditorAssembler(articleTaxonomy(), articleMedia(), articleStoryFiles());
 const checklistRepo = () => new PrismaChecklistQuestionRepository(database());
 const correctionRepo = () => new PrismaCorrectionRepository(database());
 const articleRefresh = new NextArticleRefresh();
@@ -379,6 +387,16 @@ const storyFileRedirects = (): StoryFileRedirects => ({
 });
 const storyFileRefresh: StoryFileRefresh = articleRefresh;
 const storyFileReader = () => new StoryFileReader(timelineEventRepo(), linkedArticles());
+/** Spec 05 §4: the articles module links articles to files through the story-files use cases built for it. */
+const articleStoryFiles = (): ArticleStoryFiles => ({
+  resolve: (storyFileIds, keepIds) => new ResolveStoryFilesForLinking(storyFileRepo()).execute({ storyFileIds, keepIds }),
+  syncTimeline: async (articleId, storyFileIds, actorId) => {
+    await new SyncArticleTimelineEvents(timelineEventRepo(), storyFileReader(), storyFileRepo(), clock, ids).execute({ articleId, storyFileIds, actorId });
+  },
+  refs: (storyFileIds) => new GetStoryFileRefs(storyFileRepo()).execute(storyFileIds),
+  countActive: () => new CountActiveStoryFiles(storyFileRepo()).execute(),
+  context: (articleId, storyFileIds, language) => new GetArticleStoryFileContext(storyFileRepo(), storyFileReader()).execute({ articleId, storyFileIds, language }),
+});
 const storyFileEditor = () => new StoryFileEditor(storyFileReader(), keyQuestionRepo(), storyFileMedia());
 const afterFileChange = () => new AfterFileChange(storyFileRepo(), storyFileRefresh, indexNow(), audit(), clock, serverEnv().NEXT_PUBLIC_SITE_URL);
 const fileStatusDeps = () => [storyFileRepo(), storyFileReader(), storyFileEditor(), afterFileChange(), audit(), txRunner(), clock] as const;
@@ -494,7 +512,7 @@ export const useCases = {
   createArticle: (): CreateArticle => new CreateArticle(articleRepo(), articleTaxonomy(), articleEditor(), audit(), txRunner(), ids, clock),
   getArticleForEditing: (): GetArticleForEditing => new GetArticleForEditing(articleRepo(), articleEditor()),
   updateArticleSettings: (): UpdateArticleSettings =>
-    new UpdateArticleSettings(articleRepo(), articleTaxonomy(), articleMedia(), articleEditor(), audit(), txRunner(), clock),
+    new UpdateArticleSettings(articleRepo(), articleTaxonomy(), articleMedia(), articleEditor(), audit(), txRunner(), clock, articleStoryFiles(), afterPublicChange()),
   saveWorkingCopy: (): SaveWorkingCopy => new SaveWorkingCopy(articleRepo(), articleMedia(), articleEditor(), txRunner(), clock),
   holdEditLock: (): HoldEditLock => new HoldEditLock(articleRepo(), clock),
   releaseEditLock: (): ReleaseEditLock => new ReleaseEditLock(articleRepo()),
@@ -513,7 +531,7 @@ export const useCases = {
   getRevision: (): GetRevision => new GetRevision(articleRepo(), revisionRepo()),
   restoreRevision: (): RestoreRevision => new RestoreRevision(articleRepo(), revisionRepo(), articleEditor(), audit(), txRunner(), ids, clock),
   rewordCorrection: (): RewordCorrection => new RewordCorrection(articleRepo(), correctionRepo(), afterPublicChange(), audit(), txRunner()),
-  duplicateArticle: (): DuplicateArticle => new DuplicateArticle(articleRepo(), articleEditor(), articleMedia(), audit(), txRunner(), ids, clock),
+  duplicateArticle: (): DuplicateArticle => new DuplicateArticle(articleRepo(), articleEditor(), articleMedia(), audit(), txRunner(), ids, clock, articleStoryFiles()),
   addTranslation: (): AddTranslation => new AddTranslation(articleRepo(), articleEditor(), audit(), txRunner(), ids, clock),
   listRelatedArticles: (): ListRelatedArticles => new ListRelatedArticles(articleRepo(), new ListPublishedArticles(articleRepo(), articleMediaSummaries())),
   archiveArticle: (): ArchiveArticle => new ArchiveArticle(articleRepo(), articleEditor(), afterPublicChange(), audit(), txRunner(), clock),
@@ -535,7 +553,7 @@ export const useCases = {
   listSectionOptions: (): ListSectionOptions => new ListSectionOptions(articleTaxonomy()),
   getShareText: (): GetShareText => new GetShareText(articleRepo(), revisionRepo(), serverEnv().NEXT_PUBLIC_SITE_URL),
   setCardLine: (): SetCardLine => new SetCardLine(articleRepo(), afterPublicChange(), clock),
-  renderShareCard: (): RenderShareCard => new RenderShareCard(articleRepo(), revisionRepo(), staffNames(), cardRenderer, serverEnv().NEXT_PUBLIC_SITE_URL),
+  renderShareCard: (): RenderShareCard => new RenderShareCard(articleRepo(), revisionRepo(), staffNames(), cardRenderer, serverEnv().NEXT_PUBLIC_SITE_URL, articleStoryFiles()),
   replaceChecklistQuestions: (): ReplaceChecklistQuestions => new ReplaceChecklistQuestions(checklistRepo(), audit(), txRunner()),
   resolveArticlePath: (): ResolveArticlePath => new ResolveArticlePath(articleRepo(), articleRedirects()),
 };

@@ -10,6 +10,8 @@ export type ListPublishedArticlesInput = {
   language: Language;
   sectionId?: string;
   tagId?: string;
+  /** Articles linked to a story file (spec 05). */
+  storyFileId?: string;
   types?: readonly ArticleType[];
   page?: number;
   pageSize?: number;
@@ -44,12 +46,14 @@ export class ListPublishedArticles {
     if (!Number.isInteger(pageSize) || pageSize < 1 || pageSize > 200) throw invalid("pageSize");
     if (input.sectionId !== undefined && !UUID.test(input.sectionId)) throw invalid("sectionId");
     if (input.tagId !== undefined && !UUID.test(input.tagId)) throw invalid("tagId");
+    if (input.storyFileId !== undefined && !UUID.test(input.storyFileId)) throw invalid("storyFileId");
     if (input.types?.some((type) => !isArticleType(type))) throw invalid("types");
 
     const { items, total } = await this.articles.listPublished({
       language: input.language,
       sectionId: input.sectionId,
       tagId: input.tagId,
+      storyFileId: input.storyFileId,
       types: input.types?.length ? input.types : undefined,
       page,
       pageSize,

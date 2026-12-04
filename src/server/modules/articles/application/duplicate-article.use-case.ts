@@ -8,7 +8,7 @@ import { Article } from "../domain/article";
 import type { ArticleRepository } from "../domain/article-repository";
 import { assertCanSee } from "./article-access";
 import type { ArticleEditorAssembler } from "./article-editor-view";
-import type { MediaGateway } from "./ports/article-ports";
+import { NoStoryFiles, type ArticleStoryFiles, type MediaGateway } from "./ports/article-ports";
 import { mediaIdsInBody } from "../domain/body-blocks";
 
 /** "Duplicate as draft" (A-ART-03, F-J02): everything except the slug, statuses and versions. */
@@ -21,6 +21,7 @@ export class DuplicateArticle {
     private readonly tx: TransactionRunner,
     private readonly ids: IdGenerator,
     private readonly clock: ClockPort,
+    private readonly storyFiles: ArticleStoryFiles = new NoStoryFiles(),
   ) {}
 
   async execute(actor: Actor, id: string): Promise<ArticleEditorView> {
@@ -39,12 +40,15 @@ export class DuplicateArticle {
       now,
     });
     const { tagIds, featuredImageId, isSponsored, sponsorName, adsDisabled } = source.props;
-    copy.updateSettings({ tagIds, featuredImageId, isSponsored, sponsorName, adsDisabled }, now);
+    // The copy is a new link, so it joins only files that are still open (spec 05 §2.12 row 3).
+    const storyFileIds = (await this.storyFiles.refs(source.props.storyFileIds)).filter((file) => file.status !== "closed").map((file) => file.id);
+    copy.updateSettings({ tagIds, storyFileIds, featuredImageId, isSponsored, sponsorName, adsDisabled }, now);
     for (const translation of rest) {
       copy.addTranslation({ id: this.ids.newId(), language: translation.props.language, createdBy: actor.id, now }).restoreCopy(structuredClone(translation.props.copy), now);
     }
     await this.tx.run(async () => {
       await this.articles.save(copy);
+      if (storyFileIds.length > 0) await this.storyFiles.syncTimeline(copy.id, storyFileIds, actor.id);
       if (featuredImageId) await this.media.recordUsage("article", copy.id, "featured_image", [featuredImageId]);
       for (const translation of copy.translations) {
         const ids = mediaIdsInBody(translation.props.copy.body);

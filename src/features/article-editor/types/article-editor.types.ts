@@ -40,4 +40,4 @@ export type EditorTag = { id: string; nameAr: string; nameEn: string; kind: "per
 
 /** Codes the server sends (spec 03 §3.6, §3.8); each has a locale key. */
 export type RequirementCode = "HEADLINE" | "WHAT_HAPPENED" | "SECTION" | "TYPE" | "FEATURED_IMAGE" | "SLUG" | "SOURCES" | "SPONSOR" | "MEDIA_READY";
-export type ReadinessCode = "HEADLINE_NAMES_TOPIC" | "FIRST_POINT_ONE_SENTENCE" | "SOURCE_WITH_LINK" | "ENTITY_TAG" | "META_DESCRIPTION" | "QUESTION_HEADING";
+export type ReadinessCode = "HEADLINE_NAMES_TOPIC" | "FIRST_POINT_ONE_SENTENCE" | "SOURCE_WITH_LINK" | "ENTITY_TAG" | "META_DESCRIPTION" | "QUESTION_HEADING" | "STORY_FILE";

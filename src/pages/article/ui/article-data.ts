@@ -17,6 +17,8 @@ export async function loadPublishedArticle(language: Language, slug: string): Pr
   return view;
 }
 
+export { loadArticleStoryFileContext } from "@/server/composition/public-story-files";
+
 /** Three related articles (R-ART-07), cached with the language's article lists. */
 export async function loadRelatedArticles(language: Language, articleId: string) {
   "use cache";

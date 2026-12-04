@@ -7,6 +7,9 @@ import { assertLocalDatabase } from "@/server/platform/testing/local-database-gu
 import { seedDevelopmentTaxonomy } from "@/server/modules/taxonomy/infrastructure/development-seed";
 import { PrismaSectionRepository } from "@/server/modules/taxonomy/infrastructure/prisma-section-repository";
 import { PrismaTagRepository } from "@/server/modules/taxonomy/infrastructure/prisma-tag-repository";
+import { seedDevelopmentStoryFiles } from "@/server/modules/story-files/infrastructure/development-seed";
+import { PrismaStoryFileRepository } from "@/server/modules/story-files/infrastructure/prisma-story-file-repository";
+import { PrismaTimelineEventRepository } from "@/server/modules/story-files/infrastructure/prisma-timeline-event-repository";
 
 /** `pnpm db:seed`: sample data for development and e2e tests. Local databases only; safe to run again. */
 async function main(): Promise<void> {
@@ -14,10 +17,19 @@ async function main(): Promise<void> {
   assertLocalDatabase(url);
   const prisma = createPrismaClient(url);
   const ids = new UuidV7Generator();
-  const now = new SystemClock().now();
+  const clock = new SystemClock();
+  const now = clock.now();
   try {
     const added = await seedDevelopmentTaxonomy(new PrismaSectionRepository(prisma), new PrismaTagRepository(prisma), ids, now);
     console.info(`[seed] sections and tags: ${added} added`);
+    // Story files need a creator: the first account (the owner from `pnpm owner:create`).
+    const owner = await prisma.appUser.findFirst({ orderBy: { createdAt: "asc" }, select: { id: true } });
+    if (owner) {
+      const files = await seedDevelopmentStoryFiles(new PrismaStoryFileRepository(prisma), new PrismaTimelineEventRepository(prisma), ids, clock, owner.id);
+      console.info(`[seed] story files: ${files} added`);
+    } else {
+      console.info("[seed] story files: skipped, create the owner account first");
+    }
   } finally {
     await prisma.$disconnect();
   }

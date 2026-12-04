@@ -19,6 +19,7 @@ export interface paths {
                     status?: components["schemas"]["TranslationStatus"] | "archived";
                     language?: components["schemas"]["ArticleLanguage"];
                     sectionId?: string;
+                    storyFileId?: string;
                     type?: components["schemas"]["ArticleType"];
                     missingTranslation?: "true" | "false";
                     waitingForReview?: "true" | "false";
@@ -534,6 +535,7 @@ export interface paths {
                         /** Format: uuid */
                         sectionId?: string | null;
                         tagIds?: string[];
+                        storyFileIds?: string[];
                         /** Format: uuid */
                         featuredImageId?: string | null;
                         isSponsored?: boolean;
@@ -5485,6 +5487,1335 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/story-files": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Story files for the dashboard: active, draft, closed (files) */
+        get: {
+            parameters: {
+                query?: {
+                    status?: "draft" | "active" | "closed";
+                    q?: string;
+                    page?: number;
+                    pageSize?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Files */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["StoryFileListItem"][];
+                            meta: {
+                                page: number;
+                                pageSize: number;
+                                total: number;
+                                activeCount: number;
+                            };
+                        };
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description VALIDATION_FAILED */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        /** New story file, saved as a draft (files) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["CreateStoryFileRequest"];
+                };
+            };
+            responses: {
+                /** @description Draft created; meta.warnings may hold MANY_ACTIVE_FILES */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["StoryFileEditorView"];
+                            meta?: {
+                                warnings: string[];
+                            };
+                        };
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description STORY_FILE_SLUG_TAKEN (meta.suggestion) or STORY_FILE_SLUG_RESERVED */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description VALIDATION_FAILED, STORY_FILE_SLUG_INVALID or MEDIA_NOT_READY */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/story-files/options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Drafts and active files for the editor's picker; closed ones only by id (files or draft) */
+        get: {
+            parameters: {
+                query?: {
+                    q?: string;
+                    /** @description Comma-separated ids */
+                    ids?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Options */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["StoryFileOption"][];
+                        };
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description VALIDATION_FAILED */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/story-files/slug-check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Is this slug free? With a suggestion when not (files) */
+        get: {
+            parameters: {
+                query: {
+                    slug: string;
+                    fileId?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Check */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["StoryFileSlugCheck"];
+                        };
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description STORY_FILE_SLUG_INVALID */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/story-files/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A file with its timeline, key questions, articles and readiness (files) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description File */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["StoryFileEditorView"];
+                            meta?: {
+                                warnings: string[];
+                            };
+                        };
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description STORY_FILE_NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        /** Delete a draft that was never public (files and delete) */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Deleted */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description STORY_FILE_NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description STORY_FILE_NOT_DELETABLE */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        /** Edit a file's text and image (files) */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["UpdateStoryFileRequest"];
+                };
+            };
+            responses: {
+                /** @description Updated */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["StoryFileEditorView"];
+                            meta?: {
+                                warnings: string[];
+                            };
+                        };
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description STORY_FILE_NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description VALIDATION_FAILED or MEDIA_NOT_READY */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/api/story-files/{id}/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Close an active file; its page stays with a notice (files) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Done; meta.warnings may hold MANY_ACTIVE_FILES */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["StoryFileEditorView"];
+                            meta?: {
+                                warnings: string[];
+                            };
+                        };
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description STORY_FILE_NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description STORY_FILE_STATUS_CONFLICT */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description STORY_FILE_NOT_READY (meta.missing) */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/story-files/{id}/make-public": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Make a draft public: needs a slug, an image and one complete language (files) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Done; meta.warnings may hold MANY_ACTIVE_FILES */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["StoryFileEditorView"];
+                            meta?: {
+                                warnings: string[];
+                            };
+                        };
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description STORY_FILE_NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description STORY_FILE_STATUS_CONFLICT */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description STORY_FILE_NOT_READY (meta.missing) */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/story-files/{id}/questions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add a key question with its supporting article; at most 8 (files) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["AddKeyQuestionRequest"];
+                };
+            };
+            responses: {
+                /** @description Added */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["KeyQuestionAdmin"];
+                        };
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description STORY_FILE_NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description KEY_QUESTION_LIMIT, SUPPORTING_ARTICLE_NOT_USABLE or VALIDATION_FAILED */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/story-files/{id}/questions/order": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Reorder the key questions; takes the full list of ids (files) */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["ReorderKeyQuestionsRequest"];
+                };
+            };
+            responses: {
+                /** @description Questions in order */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["KeyQuestionAdmin"][];
+                        };
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description ORDER_MISMATCH */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/story-files/{id}/questions/{questionId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete a key question (files) */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                    questionId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Deleted */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description KEY_QUESTION_NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        /** Edit a key question (files) */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                    questionId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["UpdateKeyQuestionRequest"];
+                };
+            };
+            responses: {
+                /** @description Updated */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["KeyQuestionAdmin"];
+                        };
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description KEY_QUESTION_NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description SUPPORTING_ARTICLE_NOT_USABLE or VALIDATION_FAILED */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/api/story-files/{id}/refresh": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Try the public refresh again after it failed (files) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Done; meta.warnings may hold MANY_ACTIVE_FILES */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["StoryFileEditorView"];
+                            meta?: {
+                                warnings: string[];
+                            };
+                        };
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description STORY_FILE_NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description STORY_FILE_STATUS_CONFLICT */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description STORY_FILE_NOT_READY (meta.missing) */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/story-files/{id}/reopen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reopen a closed file (files) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Done; meta.warnings may hold MANY_ACTIVE_FILES */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["StoryFileEditorView"];
+                            meta?: {
+                                warnings: string[];
+                            };
+                        };
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description STORY_FILE_NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description STORY_FILE_STATUS_CONFLICT */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description STORY_FILE_NOT_READY (meta.missing) */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/story-files/{id}/slug": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Change the slug; a public file needs confirmRedirect and its old URLs redirect (files) */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["ChangeStoryFileSlugRequest"];
+                };
+            };
+            responses: {
+                /** @description Changed */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["StoryFileEditorView"];
+                            meta?: {
+                                warnings: string[];
+                            };
+                        };
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description STORY_FILE_SLUG_TAKEN or STORY_FILE_SLUG_RESERVED */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description STORY_FILE_SLUG_INVALID or STORY_FILE_SLUG_CHANGE_NOT_CONFIRMED */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/story-files/{id}/timeline": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add a manual timeline event at the end of its day (files) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["AddTimelineEventRequest"];
+                };
+            };
+            responses: {
+                /** @description Added */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["TimelineEntryAdmin"];
+                        };
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description STORY_FILE_NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description VALIDATION_FAILED */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/story-files/{id}/timeline/{eventId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete a manual event (files) */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                    eventId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Deleted */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description TIMELINE_EVENT_NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description TIMELINE_EVENT_IS_LINKED */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        /** Edit an event; linked events take only custom lines, isKey and isHidden (files) */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                    eventId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["UpdateTimelineEventRequest"];
+                };
+            };
+            responses: {
+                /** @description Updated */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["TimelineEntryAdmin"];
+                        };
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description TIMELINE_EVENT_NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description VALIDATION_FAILED */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/api/story-files/{id}/timeline/{eventId}/move": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Move an event up or down within its day; returns the whole timeline (files) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                    eventId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["MoveTimelineEventRequest"];
+                };
+            };
+            responses: {
+                /** @description Timeline */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["TimelineEntryAdmin"][];
+                        };
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description TIMELINE_EVENT_NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description TIMELINE_MOVE_NOT_ALLOWED */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/tags": {
         parameters: {
             query?: never;
@@ -5927,6 +7258,23 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        AddKeyQuestionRequest: {
+            questionAr?: string | null;
+            answerAr?: string | null;
+            questionEn?: string | null;
+            answerEn?: string | null;
+            /** Format: uuid */
+            supportingArticleId: string;
+        };
+        AddTimelineEventRequest: {
+            eventDate: string;
+            textAr?: string | null;
+            textEn?: string | null;
+            sourceAr?: string | null;
+            sourceEn?: string | null;
+            sourceUrl?: string | null;
+            isKey?: boolean;
+        };
         AnswerReadiness: {
             passed: number;
             total: number;
@@ -5995,6 +7343,7 @@ export interface components {
             /** Format: uuid */
             sectionId: string | null;
             tagIds: string[];
+            storyFileIds: string[];
             /** Format: uuid */
             featuredImageId: string | null;
             isSponsored: boolean;
@@ -6012,6 +7361,14 @@ export interface components {
                 kind: "person" | "organisation" | "place" | "topic";
                 nameAr: string;
                 nameEn: string;
+            }[];
+            storyFiles: {
+                /** Format: uuid */
+                id: string;
+                nameAr: string | null;
+                nameEn: string | null;
+                /** @enum {string} */
+                status: "draft" | "active" | "closed";
             }[];
             options: {
                 sections: {
@@ -6161,6 +7518,10 @@ export interface components {
             currentPassword?: string;
             newPassword: string;
         };
+        ChangeStoryFileSlugRequest: {
+            slug: string;
+            confirmRedirect?: boolean;
+        };
         ChecklistQuestion: {
             /** Format: uuid */
             id: string;
@@ -6209,6 +7570,17 @@ export interface components {
             /** @default true */
             mustChangePassword: boolean;
         };
+        CreateStoryFileRequest: {
+            nameAr?: string | null;
+            nameEn?: string | null;
+            descriptionAr?: string | null;
+            descriptionEn?: string | null;
+            whereAr?: string | null;
+            whereEn?: string | null;
+            slug?: string | null;
+            /** Format: uuid */
+            imageId?: string | null;
+        };
         CreateTagRequest: {
             nameAr: string;
             nameEn: string;
@@ -6250,6 +7622,24 @@ export interface components {
             text: string;
             marks?: ("bold" | "italic")[];
             link?: string;
+        };
+        KeyQuestionAdmin: {
+            /** Format: uuid */
+            id: string;
+            questionAr: string | null;
+            answerAr: string | null;
+            questionEn: string | null;
+            answerEn: string | null;
+            supportingArticle: {
+                /** Format: uuid */
+                id: string;
+                title: string | null;
+                publishedIn: ("ar" | "en")[];
+            };
+            position: number;
+            /** Format: date-time */
+            answerUpdatedAt: string;
+            warnings: ("NO_LINK_IN_AR" | "NO_LINK_IN_EN")[];
         };
         Media: {
             /** Format: uuid */
@@ -6314,6 +7704,10 @@ export interface components {
             /** Format: uuid */
             toSectionId: string;
         };
+        MoveTimelineEventRequest: {
+            /** @enum {string} */
+            direction: "up" | "down";
+        };
         MySession: {
             /** Format: uuid */
             id: string;
@@ -6345,6 +7739,9 @@ export interface components {
         };
         RegenerateBackupCodesRequest: {
             code: string;
+        };
+        ReorderKeyQuestionsRequest: {
+            questionIds: string[];
         };
         ReorderSectionsRequest: {
             sectionIds: string[];
@@ -6490,6 +7887,97 @@ export interface components {
             contentType: string;
             bytes: number;
         };
+        StoryFileEditorView: {
+            /** Format: uuid */
+            id: string;
+            slug: string | null;
+            nameAr: string | null;
+            nameEn: string | null;
+            descriptionAr: string | null;
+            descriptionEn: string | null;
+            whereAr: string | null;
+            whereEn: string | null;
+            /** Format: date-time */
+            whereUpdatedAt: string | null;
+            /** @enum {string} */
+            status: "draft" | "active" | "closed";
+            /** Format: date-time */
+            activatedAt: string | null;
+            /** Format: date-time */
+            closedAt: string | null;
+            refreshFailed: boolean;
+            image: components["schemas"]["StoryFileImage"];
+            /** Format: uuid */
+            imageId: string | null;
+            readiness: {
+                slug: boolean;
+                image: boolean;
+                ar: boolean;
+                en: boolean;
+                listedIn: ("ar" | "en")[];
+            };
+            timeline: components["schemas"]["TimelineEntryAdmin"][];
+            questions: components["schemas"]["KeyQuestionAdmin"][];
+            articles: {
+                /** Format: uuid */
+                id: string;
+                title: string | null;
+                perLanguage: {
+                    /** @enum {string} */
+                    language: "ar" | "en";
+                    status: string;
+                }[];
+            }[];
+            warnings: string[];
+            can: {
+                delete: boolean;
+            };
+        };
+        StoryFileImage: {
+            /** Format: uuid */
+            id: string;
+            url: string;
+            width: number;
+            height: number;
+            altAr: string | null;
+            altEn: string | null;
+            credit: string | null;
+            dominantColor: string | null;
+        } | null;
+        StoryFileListItem: {
+            /** Format: uuid */
+            id: string;
+            slug: string | null;
+            nameAr: string | null;
+            nameEn: string | null;
+            /** @enum {string} */
+            status: "draft" | "active" | "closed";
+            image: components["schemas"]["StoryFileImage"];
+            linkedArticles: number;
+            updates: {
+                ar: number;
+                en: number;
+            };
+            /** Format: date-time */
+            lastUpdatedAt: string | null;
+            listedIn: ("ar" | "en")[];
+            refreshFailed: boolean;
+        };
+        StoryFileOption: {
+            /** Format: uuid */
+            id: string;
+            nameAr: string | null;
+            nameEn: string | null;
+            /** @enum {string} */
+            status: "draft" | "active" | "closed";
+        };
+        StoryFileSlugCheck: {
+            slug: string;
+            available: boolean;
+            /** @enum {string} */
+            reason?: "taken" | "reserved";
+            suggestion?: string;
+        };
         TagAdmin: {
             /** Format: uuid */
             id: string;
@@ -6520,6 +8008,34 @@ export interface components {
             publishedAr: number;
             publishedEn: number;
         };
+        TimelineEntryAdmin: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            kind: "manual" | "linked";
+            date: string | null;
+            textAr: string | null;
+            textEn: string | null;
+            headline: {
+                ar: string | null;
+                en: string | null;
+            } | null;
+            articleStatus: {
+                /** @enum {string} */
+                language: "ar" | "en";
+                status: string;
+            }[];
+            sourceAr: string | null;
+            sourceEn: string | null;
+            sourceUrl: string | null;
+            isKey: boolean;
+            isHidden: boolean;
+            visibleIn: ("ar" | "en")[];
+            canMoveUp: boolean;
+            canMoveDown: boolean;
+            /** Format: uuid */
+            articleId: string | null;
+        };
         /** @enum {string} */
         TranslationStatus: "draft" | "ready_for_review" | "rejected" | "scheduled" | "published" | "unpublished";
         TwoFactorConfirmRequest: {
@@ -6533,6 +8049,14 @@ export interface components {
         TwoFactorVerifyRequest: {
             code?: string;
             backupCode?: string;
+        };
+        UpdateKeyQuestionRequest: {
+            questionAr?: string | null;
+            answerAr?: string | null;
+            questionEn?: string | null;
+            answerEn?: string | null;
+            /** Format: uuid */
+            supportingArticleId?: string;
         };
         UpdateMediaDetailsRequest: {
             altAr?: string | null;
@@ -6568,12 +8092,32 @@ export interface components {
             /** Format: date-time */
             accessEndsAt?: string | null;
         };
+        UpdateStoryFileRequest: {
+            nameAr?: string | null;
+            nameEn?: string | null;
+            descriptionAr?: string | null;
+            descriptionEn?: string | null;
+            whereAr?: string | null;
+            whereEn?: string | null;
+            /** Format: uuid */
+            imageId?: string | null;
+        };
         UpdateTagRequest: {
             nameAr?: string;
             nameEn?: string;
             kind?: components["schemas"]["TagKind"];
             slug?: string;
             wikidataId?: string | null;
+        };
+        UpdateTimelineEventRequest: {
+            eventDate?: string;
+            textAr?: string | null;
+            textEn?: string | null;
+            sourceAr?: string | null;
+            sourceEn?: string | null;
+            sourceUrl?: string | null;
+            isKey?: boolean;
+            isHidden?: boolean;
         };
     };
     responses: never;

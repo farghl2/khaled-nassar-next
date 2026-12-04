@@ -145,6 +145,8 @@ model AppUser {
   articleRevisions       ArticleRevision[]
   articleCorrections     Correction[]
   redirects              Redirect[]
+  createdStoryFiles      StoryFile[]
+  createdTimelineEvents  TimelineEvent[]
 
   @@index([roleId])
   @@map("app_user")
@@ -276,6 +278,7 @@ model Media {
   updatedAt        DateTime     @updatedAt @map("updated_at") @db.Timestamptz
   uploader         AppUser      @relation(fields: [uploadedBy], references: [id], onDelete: Restrict)
   usages           MediaUsage[]
+  storyFiles       StoryFile[]
 
   @@index([createdAt(sort: Desc)])
   @@index([kind, status])
@@ -441,6 +444,9 @@ model Article {
   translations     ArticleTranslation[]
   authors          ArticleAuthor[]
   tags             ArticleTag[]
+  timelineEvents   TimelineEvent[]
+  supportedAnswers KeyQuestion[]
+  storyFiles       ArticleStoryFile[]
 
   @@index([sectionId])
   @@map("article")
@@ -638,4 +644,117 @@ model Redirect {
 
   @@index([toPath])
   @@map("redirect")
+}
+
+// ---------------------------------------------------------------------------------------------
+// Story files (spec 05 §6, ERD Area 3). One page per ongoing issue: "Where things stand", key
+// questions and a timeline. Owned by the story-files module; article_story_file comes in slice 5.
+// ---------------------------------------------------------------------------------------------
+
+enum StoryFileStatus {
+  draft
+  active
+  closed
+
+  @@map("story_file_status")
+}
+
+/// A story file (A-FILE-01). Starts as a draft; once public it is closed, never deleted.
+model StoryFile {
+  id              String          @id @db.Uuid
+  /// English, shared by both languages; null only while a draft.
+  slug            String?         @unique
+  nameAr          String?         @map("name_ar")
+  nameEn          String?         @map("name_en")
+  descriptionAr   String?         @map("description_ar")
+  descriptionEn   String?         @map("description_en")
+  whereAr         String?         @map("where_things_stand_ar")
+  whereEn         String?         @map("where_things_stand_en")
+  whereUpdatedAt  DateTime?       @map("where_updated_at") @db.Timestamptz
+  imageId         String?         @map("image_id") @db.Uuid
+  status          StoryFileStatus @default(draft)
+  /// First made public; never reset, so a file that was public can't be deleted.
+  activatedAt     DateTime?       @map("activated_at") @db.Timestamptz
+  closedAt        DateTime?       @map("closed_at") @db.Timestamptz
+  /// Set when refreshing the public pages failed; the dashboard offers "Try again".
+  refreshFailedAt DateTime?       @map("refresh_failed_at") @db.Timestamptz
+  createdById     String          @map("created_by") @db.Uuid
+  createdAt       DateTime        @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt       DateTime        @updatedAt @map("updated_at") @db.Timestamptz
+  image           Media?          @relation(fields: [imageId], references: [id], onDelete: Restrict)
+  createdBy       AppUser         @relation(fields: [createdById], references: [id], onDelete: Restrict)
+  timelineEvents  TimelineEvent[]
+  keyQuestions    KeyQuestion[]
+  articleLinks    ArticleStoryFile[]
+
+  @@index([status])
+  @@map("story_file")
+}
+
+/// One timeline entry (A-FILE-02). Manual: own date, line and source. Linked: an article's headline and first-publish day.
+model TimelineEvent {
+  id          String    @id @db.Uuid
+  storyFileId String    @map("story_file_id") @db.Uuid
+  articleId   String?   @map("article_id") @db.Uuid
+  /// Kuwait day; null for linked events.
+  eventDate   DateTime? @map("event_date") @db.Date
+  textAr      String?   @map("text_ar")
+  textEn      String?   @map("text_en")
+  sourceAr    String?   @map("source_ar")
+  sourceEn    String?   @map("source_en")
+  sourceUrl   String?   @map("source_url")
+  isKey       Boolean   @default(false) @map("is_key")
+  isHidden    Boolean   @default(false) @map("is_hidden")
+  /// Order within one date (spec 05 §2.5).
+  position    Int
+  createdById String    @map("created_by") @db.Uuid
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt   DateTime  @updatedAt @map("updated_at") @db.Timestamptz
+  storyFile   StoryFile @relation(fields: [storyFileId], references: [id], onDelete: Cascade)
+  article     Article?  @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  createdBy   AppUser   @relation(fields: [createdById], references: [id], onDelete: Restrict)
+
+  @@unique([storyFileId, articleId])
+  @@index([storyFileId, eventDate(sort: Desc), position])
+  @@index([articleId])
+  @@map("timeline_event")
+}
+
+/// A key question with a short answer and its supporting article (R-FILE-04). At most 8 per file.
+model KeyQuestion {
+  id                  String    @id @db.Uuid
+  storyFileId         String    @map("story_file_id") @db.Uuid
+  questionAr          String?   @map("question_ar")
+  answerAr            String?   @map("answer_ar")
+  questionEn          String?   @map("question_en")
+  answerEn            String?   @map("answer_en")
+  supportingArticleId String    @map("supporting_article_id") @db.Uuid
+  position            Int
+  /// Shown to readers as the answer's "Last updated".
+  answerUpdatedAt     DateTime  @map("answer_updated_at") @db.Timestamptz
+  createdAt           DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt           DateTime  @updatedAt @map("updated_at") @db.Timestamptz
+  storyFile           StoryFile @relation(fields: [storyFileId], references: [id], onDelete: Cascade)
+  supportingArticle   Article   @relation(fields: [supportingArticleId], references: [id], onDelete: Restrict)
+
+  /// Reorder writes in two passes (negative, then final), so this needn't be deferred.
+  @@unique([storyFileId, position])
+  @@index([supportingArticleId])
+  @@map("key_question")
+}
+
+/// An article's story files (spec 05 §2.1), owned by the articles module like article_tag. Up to 3; position 1 is the "Part of" file.
+model ArticleStoryFile {
+  articleId   String    @map("article_id") @db.Uuid
+  storyFileId String    @map("story_file_id") @db.Uuid
+  position    Int
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  article     Article   @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  /// Restrict: deleting a draft file removes its links first, in the same transaction.
+  storyFile   StoryFile @relation(fields: [storyFileId], references: [id], onDelete: Restrict)
+
+  @@id([articleId, storyFileId])
+  @@unique([articleId, position])
+  @@index([storyFileId])
+  @@map("article_story_file")
 }

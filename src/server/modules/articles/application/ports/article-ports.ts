@@ -109,3 +109,44 @@ export interface IndexNowClient {
 export class NoIndexNow implements IndexNowClient {
   async submit(): Promise<void> {}
 }
+
+/** A story file as the article editor shows it (spec 05 §2.12). */
+export type StoryFileRef = { id: string; slug: string | null; nameAr: string | null; nameEn: string | null; status: "draft" | "active" | "closed" };
+
+/** What an article page shows of its story files in one language (spec 05 R-ART-06). */
+export type ArticleStoryFileContext = {
+  partOf: { id: string; slug: string; name: string };
+  latest: { day: string; line: string; articleSlug: string | null; isKey: boolean }[];
+  isPartOf: { slug: string; name: string }[];
+};
+
+/**
+ * The story-files module, as the articles module needs it (spec 05 §2.1, §2.12). Resolving refuses
+ * unknown ids, more than 3, and closed files not already linked (with the story-files error codes).
+ */
+export interface ArticleStoryFiles {
+  resolve(storyFileIds: readonly string[], keepIds: readonly string[]): Promise<StoryFileRef[]>;
+  /** Adds and removes the article's linked timeline events; runs in the caller's transaction. */
+  syncTimeline(articleId: string, storyFileIds: readonly string[], actorId: string): Promise<void>;
+  /** Names for files already linked (closed ones included). */
+  refs(storyFileIds: readonly string[]): Promise<StoryFileRef[]>;
+  countActive(): Promise<number>;
+  context(articleId: string, storyFileIds: readonly string[], language: "ar" | "en"): Promise<ArticleStoryFileContext | null>;
+}
+
+/** No story files: for tests and code paths that don't need them. */
+export class NoStoryFiles implements ArticleStoryFiles {
+  async resolve(): Promise<StoryFileRef[]> {
+    return [];
+  }
+  async syncTimeline(): Promise<void> {}
+  async refs(): Promise<StoryFileRef[]> {
+    return [];
+  }
+  async countActive(): Promise<number> {
+    return 0;
+  }
+  async context(): Promise<ArticleStoryFileContext | null> {
+    return null;
+  }
+}

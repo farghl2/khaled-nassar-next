@@ -4,9 +4,12 @@ import Link from "next/link";
 import { ListChecks, Plus } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { NoAccessScreen, useCurrentActor } from "@/features/current-actor";
-import { ArticlesListView } from "@/features/articles-list";
+import { ArticlesListView, type RenderStoryFileFilter } from "@/features/articles-list";
+import { StoryFileFilter } from "@/features/story-file-picker";
 import { PageHeader } from "@/shared/components/common/page-header";
 import { Button } from "@/shared/components/ui/button";
+
+const renderStoryFileFilter: RenderStoryFileFilter = ({ value, onChange }) => <StoryFileFilter value={value} onChange={onChange} />;
 
 const LIST = ["viewContent", "draft", "editOwn", "editOthers", "publish"] as const;
 
@@ -31,7 +34,7 @@ export function DashboardArticlesPage() {
           </>
         }
       />
-      <ArticlesListView canCreate={has("draft")} />
+      <ArticlesListView canCreate={has("draft")} renderStoryFileFilter={has("files") || has("draft") ? renderStoryFileFilter : undefined} />
     </div>
   );
 }

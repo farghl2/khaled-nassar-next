@@ -81,4 +81,21 @@ export const API_ENDPOINTS = {
   slugs: {
     check: "/slugs/check",
   },
+  storyFiles: {
+    list: "/story-files",
+    options: "/story-files/options",
+    slugCheck: "/story-files/slug-check",
+    detail: (id: string) => `/story-files/${id}`,
+    slug: (id: string) => `/story-files/${id}/slug`,
+    makePublic: (id: string) => `/story-files/${id}/make-public`,
+    close: (id: string) => `/story-files/${id}/close`,
+    reopen: (id: string) => `/story-files/${id}/reopen`,
+    refresh: (id: string) => `/story-files/${id}/refresh`,
+    timeline: (id: string) => `/story-files/${id}/timeline`,
+    timelineEvent: (id: string, eventId: string) => `/story-files/${id}/timeline/${eventId}`,
+    moveTimelineEvent: (id: string, eventId: string) => `/story-files/${id}/timeline/${eventId}/move`,
+    questions: (id: string) => `/story-files/${id}/questions`,
+    question: (id: string, questionId: string) => `/story-files/${id}/questions/${questionId}`,
+    questionOrder: (id: string) => `/story-files/${id}/questions/order`,
+  },
 } as const;

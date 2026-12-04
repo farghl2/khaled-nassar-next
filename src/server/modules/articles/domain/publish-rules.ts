@@ -108,7 +108,8 @@ export type ReadinessCode =
   | "SOURCE_WITH_LINK"
   | "ENTITY_TAG"
   | "META_DESCRIPTION"
-  | "QUESTION_HEADING";
+  | "QUESTION_HEADING"
+  | "STORY_FILE";
 
 export type AnswerReadiness = { passed: number; total: number; items: { code: ReadinessCode; ok: boolean }[] };
 
@@ -121,10 +122,13 @@ function isQuestion(text: string): boolean {
   return QUESTION_STARTS.includes(first);
 }
 
-/** Never blocks publishing. The story-file item is added when story files exist (spec 05). */
+/**
+ * Never blocks publishing. "Belongs to a story file, if one fits" passes when the article is in a file or
+ * no active file exists (spec 05 §2.11); it is left out when the caller doesn't know about files.
+ */
 export function answerReadiness(
   copy: WorkingCopy,
-  context: { type: ArticleType | null; tagKinds: readonly string[] },
+  context: { type: ArticleType | null; tagKinds: readonly string[]; storyFile?: { linked: boolean; activeFilesExist: boolean } },
 ): AnswerReadiness {
   const title = copy.title.trim();
   const firstPoint = copy.whatHappened[0] ?? "";
@@ -136,6 +140,7 @@ export function answerReadiness(
     { code: "ENTITY_TAG", ok: context.tagKinds.some((kind) => kind === "person" || kind === "organisation" || kind === "place") },
     { code: "META_DESCRIPTION", ok: Boolean(copy.metaDescription?.trim()) },
   ];
+  if (context.storyFile) items.push({ code: "STORY_FILE", ok: context.storyFile.linked || !context.storyFile.activeFilesExist });
   if (context.type === "explainer") {
     const headings = copy.body.filter((block) => block.type === "heading").map((block) => blockTexts([block])[0] ?? "");
     items.push({ code: "QUESTION_HEADING", ok: headings.some(isQuestion) });

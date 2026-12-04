@@ -42,7 +42,15 @@ describe("Article (spec 03 §3.1)", () => {
     expect(article.props).toMatchObject({ type: "news", sectionId: "s", tagIds: ["a", "b"], sponsorName: "Co", adsDisabled: true });
     expect(() => article.updateSettings({ tagIds: Array.from({ length: MAX_TAGS + 1 }, (_, i) => `t${i}`) }, t0)).toThrow();
     article.setSlug("media-law", t0);
-    expect(article.sharedSnapshot()).toEqual({ slug: "media-law", type: "news", sectionId: "s", tagIds: ["a", "b"], featuredImageId: "m" });
+    expect(article.sharedSnapshot()).toEqual({ slug: "media-law", type: "news", sectionId: "s", tagIds: ["a", "b"], storyFileIds: [], featuredImageId: "m" });
+  });
+
+  it("keeps up to 3 story files in order, without repeats (spec 05 §2.1)", () => {
+    const article = newArticle();
+    article.updateSettings({ storyFileIds: ["f2", "f1", "f2"] }, t0);
+    expect(article.props.storyFileIds).toEqual(["f2", "f1"]);
+    expect(article.sharedSnapshot().storyFileIds).toEqual(["f2", "f1"]);
+    expect(() => article.updateSettings({ storyFileIds: ["a", "b", "c", "d"] }, t0)).toThrow(expect.objectContaining({ fieldErrors: { storyFileIds: ["too_many"] } }));
   });
 
   it("archives: published → unpublished, scheduled → draft; refuses changes until restored", () => {

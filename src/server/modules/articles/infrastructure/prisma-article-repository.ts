@@ -4,8 +4,8 @@ import type { PrismaClient } from "@/server/platform/database/prisma-client";
 import { activePrismaClient } from "@/server/platform/database/prisma-transaction-runner";
 import type { Article } from "../domain/article";
 import { ArticleChangedError } from "../domain/article-errors";
-import type { EditLock } from "../domain/article-translation";
-import type { ArticleCounts, ArticleRepository, DashboardListFilter, PublishedListFilter, PublishedRow } from "../domain/article-repository";
+import type { EditLock, TranslationStatus } from "../domain/article-translation";
+import type { ArticleCounts, ArticleFacts, ArticleRepository, DashboardListFilter, PublishedListFilter, PublishedRow } from "../domain/article-repository";
 import type { RevisionSnapshot } from "../domain/article-revision";
 import type { Language } from "../domain/working-copy";
 import { ARTICLE_INCLUDE, toArticle, translationData } from "./article-mapper";
@@ -97,6 +97,14 @@ export class PrismaArticleRepository implements ArticleRepository {
         update: { position: index + 1 },
       });
     }
+    // Positions are unique per article, so the links are rewritten whole (at most 3 rows).
+    const currentFiles = await this.db.articleStoryFile.findMany({ where: { articleId: p.id }, orderBy: { position: "asc" }, select: { storyFileId: true } });
+    if (currentFiles.map((link) => link.storyFileId).join() !== p.storyFileIds.join()) {
+      await this.db.articleStoryFile.deleteMany({ where: { articleId: p.id } });
+      if (p.storyFileIds.length > 0) {
+        await this.db.articleStoryFile.createMany({ data: p.storyFileIds.map((storyFileId, index) => ({ articleId: p.id, storyFileId, position: index + 1 })) });
+      }
+    }
     await this.db.articleAuthor.deleteMany({ where: { articleId: p.id, userId: { notIn: p.authorIds } } });
     for (const [index, userId] of p.authorIds.entries()) {
       await this.db.articleAuthor.upsert({
@@ -123,6 +131,7 @@ export class PrismaArticleRepository implements ArticleRepository {
     }
     if (filter.language) and.push({ translations: { some: { language: filter.language } } });
     if (filter.sectionId) and.push({ sectionId: filter.sectionId });
+    if (filter.storyFileId) and.push({ storyFiles: { some: { storyFileId: filter.storyFileId } } });
     if (filter.type) and.push({ type: filter.type });
     if (filter.missingTranslation) {
       and.push({ OR: [{ translations: { none: { language: "ar" } } }, { translations: { none: { language: "en" } } }] });
@@ -167,6 +176,7 @@ export class PrismaArticleRepository implements ArticleRepository {
         archivedAt: null,
         ...(filter.sectionId ? { sectionId: filter.sectionId } : {}),
         ...(filter.tagId ? { tags: { some: { tagId: filter.tagId } } } : {}),
+        ...(filter.storyFileId ? { storyFiles: { some: { storyFileId: filter.storyFileId } } } : {}),
         ...(filter.types ? { type: { in: [...filter.types] } } : {}),
       },
     };
@@ -242,6 +252,58 @@ export class PrismaArticleRepository implements ArticleRepository {
       });
     }
     await this.db.articleTag.deleteMany({ where: { tagId: fromTagId } });
+    return links.map((link) => link.articleId);
+  }
+
+  async factsFor(articleIds: readonly string[]): Promise<ArticleFacts[]> {
+    if (articleIds.length === 0) return [];
+    const rows = await this.db.article.findMany({
+      where: { id: { in: [...articleIds] } },
+      select: {
+        id: true,
+        slug: true,
+        archivedAt: true,
+        translations: {
+          select: { language: true, status: true, title: true, firstPublishedAt: true, publishedRevision: { select: { snapshot: true } } },
+        },
+      },
+    });
+    return rows.map((row) => ({
+      articleId: row.id,
+      slug: row.slug,
+      archived: row.archivedAt !== null,
+      translations: row.translations.map((t) => {
+        const published = t.status === "published" && row.archivedAt === null;
+        // Snapshots are written only by the revision repository, from the domain type.
+        const publishedTitle = (t.publishedRevision?.snapshot as unknown as RevisionSnapshot | undefined)?.title;
+        return {
+          language: t.language as Language,
+          status: t.status as TranslationStatus,
+          published,
+          title: (published ? publishedTitle : null) ?? t.title,
+          firstPublishedAt: t.firstPublishedAt,
+        };
+      }),
+    }));
+  }
+
+  async storyFileLinks(storyFileIds: readonly string[]): Promise<Map<string, string[]>> {
+    const links = await this.db.articleStoryFile.findMany({ where: { storyFileId: { in: [...storyFileIds] } }, select: { articleId: true, storyFileId: true } });
+    const result = new Map<string, string[]>(storyFileIds.map((id) => [id, []]));
+    for (const link of links) result.get(link.storyFileId)?.push(link.articleId);
+    return result;
+  }
+
+  async removeStoryFileLinks(storyFileId: string): Promise<string[]> {
+    const links = await this.db.articleStoryFile.findMany({ where: { storyFileId }, select: { articleId: true, position: true } });
+    await this.db.articleStoryFile.deleteMany({ where: { storyFileId } });
+    // Keep each article's positions 1…n.
+    for (const { articleId } of links) {
+      const rest = await this.db.articleStoryFile.findMany({ where: { articleId }, orderBy: { position: "asc" } });
+      for (const [index, link] of rest.entries()) {
+        if (link.position !== index + 1) await this.db.articleStoryFile.update({ where: { articleId_storyFileId: { articleId, storyFileId: link.storyFileId } }, data: { position: index + 1 } });
+      }
+    }
     return links.map((link) => link.articleId);
   }
 

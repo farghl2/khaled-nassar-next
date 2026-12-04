@@ -7,7 +7,7 @@ import { mediaIdsInBody } from "../domain/body-blocks";
 import { answerReadiness, missingRequirements, type AnswerReadiness } from "../domain/publish-rules";
 import { prefill } from "../domain/working-copy";
 import { canEdit } from "./article-access";
-import type { ArticleTaxonomy, MediaGateway } from "./ports/article-ports";
+import { NoStoryFiles, type ArticleStoryFiles, type ArticleTaxonomy, type MediaGateway } from "./ports/article-ports";
 
 const iso = (date: Date | null): string | null => (date ? date.toISOString() : null);
 
@@ -21,6 +21,7 @@ export class ArticleEditorAssembler {
   constructor(
     private readonly taxonomy: ArticleTaxonomy,
     private readonly media: MediaGateway,
+    private readonly storyFiles: ArticleStoryFiles = new NoStoryFiles(),
   ) {}
 
   async checks(article: Article, translation: ArticleTranslation): Promise<TranslationChecks> {
@@ -43,7 +44,11 @@ export class ArticleEditorAssembler {
         sponsorName: props.sponsorName,
         bodyMediaNotReady: notReady,
       }),
-      answerReadiness: answerReadiness(copy, { type: props.type, tagKinds: tags.map((tag) => tag.kind) }),
+      answerReadiness: answerReadiness(copy, {
+        type: props.type,
+        tagKinds: tags.map((tag) => tag.kind),
+        storyFile: { linked: props.storyFileIds.length > 0, activeFilesExist: (await this.storyFiles.countActive()) > 0 },
+      }),
     };
   }
 
@@ -53,6 +58,7 @@ export class ArticleEditorAssembler {
     const translations: EditorTranslation[] = [];
     const tags = props.tagIds.length ? (await this.taxonomy.resolveTags(props.tagIds)).tags : [];
     const sections = await this.taxonomy.listSections();
+    const storyFiles = props.storyFileIds.length ? await this.storyFiles.refs(props.storyFileIds) : [];
     for (const translation of article.translations) {
       translations.push(this.translationView(translation, actor, await this.checks(article, translation)));
     }
@@ -63,6 +69,7 @@ export class ArticleEditorAssembler {
       type: props.type,
       sectionId: props.sectionId,
       tagIds: props.tagIds,
+      storyFileIds: props.storyFileIds,
       featuredImageId: props.featuredImageId,
       isSponsored: props.isSponsored,
       sponsorName: props.sponsorName,
@@ -72,6 +79,10 @@ export class ArticleEditorAssembler {
       wasEverPublished: article.wasEverPublished,
       translations,
       tags: tags.map(({ id, kind, nameAr, nameEn }) => ({ id, kind: kind as "person" | "organisation" | "place" | "topic", nameAr, nameEn })),
+      storyFiles: props.storyFileIds.flatMap((id) => {
+        const file = storyFiles.find((ref) => ref.id === id);
+        return file ? [{ id: file.id, nameAr: file.nameAr, nameEn: file.nameEn, status: file.status }] : [];
+      }),
       options: { sections: sections.map(({ id, nameAr, nameEn }) => ({ id, nameAr, nameEn })) },
       can: {
         edit: editable,

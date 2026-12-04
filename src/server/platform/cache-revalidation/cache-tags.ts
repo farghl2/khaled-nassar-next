@@ -11,4 +11,11 @@ export const CACHE_TAGS = {
   /** Tag lookups by slug, including "no such tag" answers. */
   tags: "tags",
   redirects: "redirects",
+  /** A story file page and every article page that shows the file (spec 05 §7). */
+  storyFile: (id: string) => `story-file:${id}`,
+  /** A story file page looked up by slug, including "no such file" answers. */
+  storyFileSlug: (language: string, slug: string) => `story-file-slug:${language}:${slug}`,
+  /** The /files page of a language. */
+  storyFiles: (language: string) => `story-files:${language}`,
+  storyFileFeed: (id: string) => `feed:story-file:${id}`,
 } as const;

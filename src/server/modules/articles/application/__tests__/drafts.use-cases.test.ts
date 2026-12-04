@@ -8,7 +8,7 @@ import { CreateArticle } from "../create-article.use-case";
 import { GetArticleForEditing } from "../get-article-for-editing.use-case";
 import { HoldEditLock } from "../hold-edit-lock.use-case";
 import { ListArticles } from "../list-articles.use-case";
-import { NoArticleViews } from "../ports/article-ports";
+import { NoArticleViews, type ArticleStoryFiles, type StoryFileRef } from "../ports/article-ports";
 import { ReleaseEditLock } from "../release-edit-lock.use-case";
 import { SaveVersion } from "../save-version.use-case";
 import { SaveWorkingCopy } from "../save-working-copy.use-case";
@@ -143,6 +143,39 @@ describe("drafting articles (spec 03 §4, slice 2)", () => {
       await articles.save(stored);
       await expect(settings().execute(writer, view.id, { type: "news" })).rejects.toMatchObject({ code: "PERMISSION_DENIED" });
       await expect(settings().execute(owner, view.id, { type: "news", featuredImageId: "m-processing" })).resolves.toMatchObject({ type: "news" });
+    });
+
+    it("links story files, syncs their timelines and refreshes the pages of a live article (spec 05)", async () => {
+      const synced: { articleId: string; storyFileIds: readonly string[] }[] = [];
+      const ref = (id: string): StoryFileRef => ({ id, slug: id, nameAr: `ملف ${id}`, nameEn: null, status: "active" });
+      const storyFiles: ArticleStoryFiles = {
+        resolve: async (ids) => ids.map(ref),
+        syncTimeline: async (articleId, storyFileIds) => {
+          synced.push({ articleId, storyFileIds });
+        },
+        refs: async (ids) => ids.map(ref),
+        countActive: async () => 2,
+        context: async () => null,
+      };
+      const refresh = new RecordingRefresh();
+      const withFiles = () =>
+        new UpdateArticleSettings(articles, taxonomy, media, new ArticleEditorAssembler(taxonomy, media, storyFiles), audit, passThrough, clock, storyFiles, new AfterPublicChange(articles, refresh, clock));
+
+      const view = await create.execute(writer, { language: "ar" });
+      const before = await new GetArticleForEditing(articles, new ArticleEditorAssembler(taxonomy, media, storyFiles)).execute(writer, view.id);
+      // Active files exist and none is linked yet.
+      expect(before.translations[0]?.answerReadiness.items.find((i) => i.code === "STORY_FILE")?.ok).toBe(false);
+      const linked = await withFiles().execute(writer, view.id, { storyFileIds: ["f-1"] });
+      expect(linked).toMatchObject({ storyFileIds: ["f-1"], storyFiles: [{ id: "f-1", nameAr: "ملف f-1", status: "active" }] });
+      expect(linked.translations[0]?.answerReadiness.items.find((i) => i.code === "STORY_FILE")?.ok).toBe(true);
+      expect(synced).toEqual([{ articleId: view.id, storyFileIds: ["f-1"] }]);
+      expect(refresh.calls).toEqual([]);
+
+      const stored = (await articles.findById(view.id))!;
+      stored.translation("ar").publish({ revisionId: "r", publisherId: "u-owner", now: clock.now() });
+      await articles.save(stored);
+      await withFiles().execute(owner, view.id, { storyFileIds: ["f-2"] });
+      expect(refresh.calls.at(-1)).toEqual(expect.arrayContaining(["story-file:f-1", "story-file:f-2", "story-files:ar"]));
     });
   });
 

@@ -13,6 +13,7 @@ export type DashboardListFilter = {
   status?: TranslationStatus | "archived";
   language?: Language;
   sectionId?: string;
+  storyFileId?: string;
   type?: ArticleType;
   missingTranslation?: boolean;
   waitingForReview?: boolean;
@@ -28,9 +29,21 @@ export type PublishedListFilter = {
   language: Language;
   sectionId?: string;
   tagId?: string;
+  storyFileId?: string;
   types?: readonly ArticleType[];
   page: number;
   pageSize: number;
+};
+
+/**
+ * What story files need to know about an article (spec 05 §2.12): per language its status, whether
+ * readers see it, its first-publish date and its headline (the published one when published).
+ */
+export type ArticleFacts = {
+  articleId: string;
+  slug: string | null;
+  archived: boolean;
+  translations: { language: Language; status: TranslationStatus; published: boolean; title: string | null; firstPublishedAt: Date | null }[];
 };
 
 /** One published language version with the text readers see (its published revision). */
@@ -63,6 +76,12 @@ export interface ArticleRepository {
   moveTagLinks(fromTagId: string, toTagId: string): Promise<string[]>;
   removeTagLinks(tagId: string): Promise<string[]>;
   moveSectionArticles(fromSectionId: string, toSectionId: string): Promise<string[]>;
+  /** Facts about articles for story files; unknown ids are left out. */
+  factsFor(articleIds: readonly string[]): Promise<ArticleFacts[]>;
+  /** The articles linked to each story file. */
+  storyFileLinks(storyFileIds: readonly string[]): Promise<Map<string, string[]>>;
+  /** Removes every link to a story file and returns the articles that had one. */
+  removeStoryFileLinks(storyFileId: string): Promise<string[]>;
 }
 
 export interface RevisionRepository {

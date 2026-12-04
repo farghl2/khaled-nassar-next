@@ -7,7 +7,7 @@ const COUNT = 3;
 const PER_TAG = 10;
 
 /**
- * Three related articles (R-ART-07): same story file first (spec 05, empty for now), then the most
+ * Three related articles (R-ART-07): same story file first (spec 05 §2.9), then the most
  * shared tags, then the same section; newest first within each; same language; never the article itself.
  */
 export class ListRelatedArticles {
@@ -19,8 +19,17 @@ export class ListRelatedArticles {
   async execute(input: { articleId: string; language: Language }): Promise<PublishedArticleCard[]> {
     const article = await this.articles.findById(input.articleId);
     if (!article) return [];
+    const picked: PublishedArticleCard[] = [];
+    const add = (card: PublishedArticleCard) => {
+      if (picked.length < COUNT && card.articleId !== article.id && !picked.some((p) => p.articleId === card.articleId)) picked.push(card);
+    };
+    for (const storyFileId of article.props.storyFileIds) {
+      if (picked.length >= COUNT) break;
+      const inFile = await this.published.execute({ language: input.language, storyFileId, pageSize: COUNT + 1 });
+      inFile.items.forEach(add);
+    }
     const shared = new Map<string, { card: PublishedArticleCard; count: number }>();
-    for (const tagId of article.props.tagIds) {
+    for (const tagId of picked.length < COUNT ? article.props.tagIds : []) {
       for (const card of (await this.published.execute({ language: input.language, tagId, pageSize: PER_TAG })).items) {
         if (card.articleId === article.id) continue;
         const entry = shared.get(card.articleId) ?? { card, count: 0 };
@@ -31,13 +40,10 @@ export class ListRelatedArticles {
     const byTags = [...shared.values()]
       .sort((a, b) => b.count - a.count || b.card.publishedAt.localeCompare(a.card.publishedAt))
       .map((entry) => entry.card);
-    const picked = byTags.slice(0, COUNT);
+    byTags.forEach(add);
     if (picked.length < COUNT && article.props.sectionId) {
-      const section = await this.published.execute({ language: input.language, sectionId: article.props.sectionId, pageSize: COUNT + picked.length + 1 });
-      for (const card of section.items) {
-        if (picked.length >= COUNT) break;
-        if (card.articleId !== article.id && !picked.some((p) => p.articleId === card.articleId)) picked.push(card);
-      }
+      const section = await this.published.execute({ language: input.language, sectionId: article.props.sectionId, pageSize: COUNT * 2 + 1 });
+      section.items.forEach(add);
     }
     return picked;
   }

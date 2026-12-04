@@ -3,6 +3,7 @@ import "@/server/modules/access";
 import "@/server/modules/media";
 import "@/server/modules/articles";
 import "@/server/modules/taxonomy";
+import "@/server/modules/story-files";
 import { buildOpenApiDocument } from "@/server/platform/openapi/openapi-registry";
 
 /** The API contract, generated from the registered routes (ADR 002). */

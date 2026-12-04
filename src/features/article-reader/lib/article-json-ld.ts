@@ -6,7 +6,7 @@ import type { PublishedArticleView } from "@/shared/contracts/public-articles.co
  * citation from "How we know", about/mentions from tags, speakable "What happened".
  * Publisher details come from site settings (spec 08); until then the site name is used.
  */
-export function articleJsonLd(view: PublishedArticleView, url: string, siteName: string): Record<string, unknown> {
+export function articleJsonLd(view: PublishedArticleView, url: string, siteName: string, isPartOf: readonly { name: string; url: string }[] = []): Record<string, unknown> {
   const entity = (tag: PublishedArticleView["tags"][number]) => ({
     "@type": tag.kind === "person" ? "Person" : tag.kind === "organisation" ? "Organization" : tag.kind === "place" ? "Place" : "Thing",
     name: tag.name,
@@ -28,6 +28,8 @@ export function articleJsonLd(view: PublishedArticleView, url: string, siteName:
     articleSection: view.section.name,
     ...(view.sources.length ? { citation: view.sources.map((source) => (source.url ? { "@type": "CreativeWork", name: source.description, url: source.url } : source.description)) } : {}),
     ...(view.tags.length ? { about: view.tags.filter((tag) => tag.kind !== "topic").map(entity), keywords: view.tags.map((tag) => tag.name).join(", ") } : {}),
+    // The story files the article belongs to (spec 05 §8).
+    ...(isPartOf.length ? { isPartOf: isPartOf.map((file) => ({ "@type": "CollectionPage", name: file.name, url: file.url })) } : {}),
     speakable: { "@type": "SpeakableSpecification", cssSelector: ["#what-happened"] },
   };
 }

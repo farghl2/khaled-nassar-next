@@ -10,6 +10,7 @@ import type { ArticleListFilters, ArticleStatusFilter, CreateArticleInput } from
 
 export const STATUS_FILTERS: readonly ArticleStatusFilter[] = ["published", "scheduled", "draft", "ready_for_review", "unpublished", "archived"];
 const PAGE_SIZE = 20;
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** List filters live in the URL (nuqs), so a filtered list can be shared and survives a reload. */
 export function useArticleListFilters() {
@@ -19,6 +20,7 @@ export function useArticleListFilters() {
       status: parseAsString.withDefault(""),
       language: parseAsString.withDefault(""),
       type: parseAsString.withDefault(""),
+      file: parseAsString.withDefault(""),
       missing: parseAsBoolean.withDefault(false),
       page: parseAsInteger.withDefault(1),
     },
@@ -33,13 +35,14 @@ export function useArticleListFilters() {
     status,
     language,
     type,
+    storyFileId: UUID.test(raw.file) ? raw.file : undefined,
     missingTranslation: raw.missing || undefined,
     page: Math.max(1, raw.page),
     pageSize: PAGE_SIZE,
   };
   const update = (patch: Partial<typeof raw>) => void setRaw({ ...patch, page: patch.page ?? 1 });
-  const hasActiveFilters = Boolean(raw.q || status || language || type || raw.missing);
-  const clear = () => void setRaw({ q: "", status: "", language: "", type: "", missing: false, page: 1 });
+  const hasActiveFilters = Boolean(raw.q || status || language || type || raw.file || raw.missing);
+  const clear = () => void setRaw({ q: "", status: "", language: "", type: "", file: "", missing: false, page: 1 });
   return { raw, filters, update, clear, hasActiveFilters };
 }
 

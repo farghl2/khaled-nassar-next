@@ -5,7 +5,7 @@ import { Button } from "@/shared/components/ui/button";
 import { ARTICLE_TYPES, ARTICLE_TYPE_LABELS, type ArticleType } from "@/shared/vocabulary/article-types";
 import type { ArticleEditorView, EditorSlots, UpdateArticleSettingsRequest } from "../types/article-editor.types";
 
-interface ClassificationCardProps extends Pick<EditorSlots, "renderTagPicker"> {
+interface ClassificationCardProps extends Pick<EditorSlots, "renderTagPicker" | "renderStoryFilePicker"> {
   article: ArticleEditorView;
   disabled: boolean;
   onSave: (input: UpdateArticleSettingsRequest) => void;
@@ -13,9 +13,9 @@ interface ClassificationCardProps extends Pick<EditorSlots, "renderTagPicker"> {
 
 /**
  * Type and section as chips (A-FORM-01: 2–5 choices… the type list is longer but scanned at a glance).
- * Tags use spec 04's TagPicker (passed in by the page). Story file: spec 05.
+ * Story files use spec 05's StoryFilePicker and tags spec 04's TagPicker, both passed in by the page.
  */
-export function ClassificationCard({ article, disabled, onSave, renderTagPicker }: ClassificationCardProps) {
+export function ClassificationCard({ article, disabled, onSave, renderTagPicker, renderStoryFilePicker }: ClassificationCardProps) {
   const { t, i18n } = useTranslation();
   const ui = i18n.language === "en" ? "en" : "ar";
   const types = ARTICLE_TYPES.filter((type) => type !== "breaking" || article.can.breaking || article.type === "breaking");
@@ -45,6 +45,16 @@ export function ClassificationCard({ article, disabled, onSave, renderTagPicker 
             ))}
           </div>
         </fieldset>
+        <div className="flex flex-col gap-2">
+          <label htmlFor="storyFileIds" className="text-sm font-semibold">
+            {t("editor.fields.storyFile")} <span className="font-normal text-muted-foreground">{t("editor.optional")}</span>
+          </label>
+          {renderStoryFilePicker ? (
+            renderStoryFilePicker({ value: article.storyFiles, disabled, onChange: (files) => onSave({ storyFileIds: files.map((file) => file.id) }) })
+          ) : (
+            <p className="text-sm">{article.storyFiles.map((file) => (ui === "ar" ? file.nameAr || file.nameEn : file.nameEn || file.nameAr)).join("، ") || t("storyFiles.picker.none")}</p>
+          )}
+        </div>
         <div className="flex flex-col gap-2">
           <span className="text-sm font-semibold">{t("editor.fields.tags")} <span className="font-normal text-muted-foreground">{t("editor.optional")}</span></span>
           {renderTagPicker ? (

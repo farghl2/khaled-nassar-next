@@ -383,7 +383,9 @@
     "filters": {
       "searchPlaceholder": "ابحث باسم الملف أو النص البديل أو الوصف...",
       "allKinds": "كل الأنواع",
-      "allStatuses": "كل الحالات"
+      "allStatuses": "كل الحالات",
+      "kind": "النوع",
+      "status": "الحالة"
     },
     "kinds": {
       "image": "صورة",
@@ -717,6 +719,14 @@
       "clearFilters": "امسح الفلاتر",
       "startWriting": "ابدأ الكتابة",
       "starting": "جاري الفتح…"
+    },
+    "columns": {
+      "title": "العنوان",
+      "language": "اللغة",
+      "status": "الحالة",
+      "date": "التاريخ",
+      "views": "مشاهدات 7 أيام",
+      "actions": "إجراءات"
     }
   },
   "editor": {

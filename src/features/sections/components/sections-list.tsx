@@ -50,7 +50,7 @@ export function SectionsList() {
   };
 
   return (
-    <ol className="flex flex-col gap-2">
+    <ol className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
       {sections.map((section, index) => (
         <SectionRow
           key={section.id}

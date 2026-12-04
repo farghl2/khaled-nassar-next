@@ -1,7 +1,6 @@
 "use client";
 
 import { use } from "react";
-import { Shield } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Can, NoAccessScreen } from "@/features/current-actor";
 import { RoleEditor } from "@/features/roles";
@@ -13,7 +12,7 @@ export function DashboardRoleDetailPage({ params }: { params: Promise<{ id: stri
 
   return (
     <Can permission="people" fallback={<NoAccessScreen />}>
-      <PageHeader icon={Shield} title={t("roles.title")} back={{ href: "/dashboard/roles", label: t("roles.backToRoles") }} />
+      <PageHeader title={t("roles.title")} back={{ href: "/dashboard/roles", label: t("roles.backToRoles") }} />
       <RoleEditor roleId={id} />
     </Can>
   );

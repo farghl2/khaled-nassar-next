@@ -1,7 +1,6 @@
 "use client";
 
 import { use } from "react";
-import { Images } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Can, NoAccessScreen, useCurrentActor } from "@/features/current-actor";
 import { MediaDetailView } from "@/features/media-library";
@@ -15,7 +14,7 @@ export function MediaDetailsPage({ params }: { params: Promise<{ id: string }> }
 
   return (
     <Can permission="media" fallback={<NoAccessScreen />}>
-      <PageHeader icon={Images} title={t("media.detailsTitle")} back={{ href: "/dashboard/media", label: t("media.backToLibrary") }} />
+      <PageHeader title={t("media.detailsTitle")} back={{ href: "/dashboard/media", label: t("media.backToLibrary") }} />
       <MediaDetailView mediaId={id} canDelete={canDelete} />
     </Can>
   );

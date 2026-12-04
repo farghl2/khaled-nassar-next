@@ -1,7 +1,6 @@
 "use client";
 
 import { use } from "react";
-import { UserCog } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Can, NoAccessScreen, useCurrentActor } from "@/features/current-actor";
 import { StaffDetailView } from "@/features/staff-accounts";
@@ -15,9 +14,7 @@ export function TeamDetailPage({ params }: { params: Promise<{ id: string }> }) 
   return (
     <Can permission="people" fallback={<NoAccessScreen />}>
       <PageHeader
-        icon={UserCog}
         title={t("team.detail.editTitle")}
-        description={t("team.detail.subtitle")}
         back={{ href: "/dashboard/team", label: t("team.backToTeam") }}
       />
       <StaffDetailView staffId={id} actorIsOwner={actor?.isOwner ?? false} />

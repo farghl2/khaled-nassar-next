@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Images, Upload } from "lucide-react";
+import { Upload } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Can, NoAccessScreen } from "@/features/current-actor";
 import { MediaLibraryView } from "@/features/media-library";
@@ -14,9 +14,7 @@ export function MediaLibraryPage() {
   return (
     <Can permission="media" fallback={<NoAccessScreen />}>
       <PageHeader
-        icon={Images}
         title={t("media.title")}
-        description={t("media.subtitle")}
         actions={
           <Button asChild>
             <Link href="/dashboard/media/new">

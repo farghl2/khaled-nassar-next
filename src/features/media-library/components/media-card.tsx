@@ -21,7 +21,7 @@ export function MediaCard({ item, onSelect }: MediaCardProps) {
   const alt = (i18n.language === "en" ? item.altEn || item.altAr : item.altAr || item.altEn) || item.fileName;
 
   const content = (
-    <Card className="group overflow-hidden transition-colors hover:border-primary/50">
+    <Card className="group gap-0 overflow-hidden py-0 transition-colors hover:border-primary/50">
       <div
         className="relative flex aspect-4/3 w-full items-center justify-center overflow-hidden bg-muted"
         style={item.dominantColor ? { backgroundColor: item.dominantColor } : undefined}

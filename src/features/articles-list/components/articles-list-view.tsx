@@ -21,26 +21,26 @@ export function ArticlesListView({ canCreate }: { canCreate: boolean }) {
   return (
     <div className="flex flex-col gap-5">
       {meta && meta.waitingForReview > 0 ? (
-        <button type="button" onClick={() => update({ status: "ready_for_review" })} className="min-h-11 rounded-lg bg-warning-soft px-4 text-start text-sm font-semibold text-warning">
+        <button type="button" onClick={() => update({ status: "ready_for_review" })} className="min-h-11 rounded-xl bg-warning-soft px-4 text-start text-sm font-semibold text-warning">
           {t("articles.waitingForReview", { count: meta.waitingForReview })}
         </button>
       ) : null}
       <ArticlesFilterBar raw={raw} update={update} />
       {isPending ? (
-        <ul className="flex flex-col gap-3" aria-busy="true">
+        <div className="flex flex-col gap-2" aria-busy="true">
           {Array.from({ length: 5 }, (_, index) => (
-            <Skeleton key={index} className="h-20 w-full rounded-lg" />
+            <Skeleton key={index} className="h-16 w-full rounded-lg" />
           ))}
-        </ul>
+        </div>
       ) : isError ? (
-        <div className="flex flex-col items-center gap-3 rounded-lg border border-border bg-card p-8 text-center">
+        <div className="flex flex-col items-center gap-3 rounded-xl border border-border bg-card p-8 text-center">
           <p>{t("articles.states.error")}</p>
           <Button type="button" onClick={() => void refetch()}>
             {t("articles.actions.retry")}
           </Button>
         </div>
       ) : items.length === 0 ? (
-        <div className="flex flex-col items-center gap-3 rounded-lg border border-dashed border-border bg-card p-10 text-center">
+        <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed border-border bg-card p-10 text-center">
           <Newspaper className="size-8 text-muted-foreground" aria-hidden />
           <p className="font-semibold">{hasActiveFilters ? t("articles.states.noResults") : t("articles.states.empty")}</p>
           {hasActiveFilters ? (
@@ -57,11 +57,28 @@ export function ArticlesListView({ canCreate }: { canCreate: boolean }) {
           ) : null}
         </div>
       ) : (
-        <ul className="flex flex-col gap-3">
-          {items.map((item) => (
-            <ArticleListRow key={item.id} item={item} />
-          ))}
-        </ul>
+        <div className="overflow-hidden rounded-xl border border-border bg-card">
+          <table className="block w-full border-collapse text-sm md:table">
+            <caption className="sr-only">{t("articles.title")}</caption>
+            <thead className="hidden bg-muted/60 md:table-header-group">
+              <tr>
+                {(["title", "language", "status", "date", "views"] as const).map((column) => (
+                  <th key={column} scope="col" className="border-b border-border px-3 py-2.5 text-start text-xs font-bold whitespace-nowrap text-muted-foreground">
+                    {t(`articles.columns.${column}`)}
+                  </th>
+                ))}
+                <th scope="col" className="border-b border-border px-3 py-2.5">
+                  <span className="sr-only">{t("articles.columns.actions")}</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody className="block md:table-row-group">
+              {items.map((item) => (
+                <ArticleListRow key={item.id} item={item} />
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
       {meta && pages > 1 ? (
         <nav className="flex items-center justify-center gap-3" aria-label={t("articles.pagination")}>

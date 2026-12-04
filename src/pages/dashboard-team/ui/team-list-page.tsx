@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { UserPlus, Users } from "lucide-react";
+import { UserPlus } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Can, NoAccessScreen, useCurrentActor } from "@/features/current-actor";
 import { StaffListView } from "@/features/staff-accounts";
@@ -15,9 +15,7 @@ export function TeamListPage() {
   return (
     <Can permission="people" fallback={<NoAccessScreen />}>
       <PageHeader
-        icon={Users}
         title={t("team.title")}
-        description={t("team.subtitle")}
         actions={
           actor?.isOwner ? (
             <Button asChild>

@@ -7,7 +7,7 @@ import { useTranslation } from "react-i18next";
 import { Can, NoAccessScreen } from "@/features/current-actor";
 import { TagDeleteCard, TagForm, TagsSkeleton, useTag } from "@/features/tags";
 import { Button } from "@/shared/components/ui/button";
-import { TagsPageHeader } from "./tags-page-header";
+import { PageHeader } from "@/shared/components/common/page-header";
 
 export function DashboardTagEditPage() {
   const { t } = useTranslation();
@@ -15,8 +15,8 @@ export function DashboardTagEditPage() {
   const { data: tag, isPending, isError } = useTag(id);
   return (
     <Can permission="taxonomy" fallback={<NoAccessScreen />}>
-      <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
-        <TagsPageHeader
+      <div className="flex w-full flex-col gap-5">
+        <PageHeader
           title={t("taxonomy.tags.editTitle")}
           back={{ href: "/dashboard/tags", label: t("taxonomy.tags.backToList") }}
           actions={

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Plus, Shield } from "lucide-react";
+import { Plus } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Can, NoAccessScreen } from "@/features/current-actor";
 import { RolesList } from "@/features/roles";
@@ -14,9 +14,7 @@ export function DashboardRolesPage() {
   return (
     <Can permission="people" fallback={<NoAccessScreen />}>
       <PageHeader
-        icon={Shield}
         title={t("roles.title")}
-        description={t("roles.subtitle")}
         actions={
           <Button asChild>
             <Link href="/dashboard/roles/new">

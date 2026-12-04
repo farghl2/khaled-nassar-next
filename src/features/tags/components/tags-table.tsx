@@ -7,16 +7,16 @@ import { Button } from "@/shared/components/ui/button";
 import type { TagAdminDto } from "@/shared/contracts/tags.contract";
 import { TagKindBadge } from "./tag-kind-badge";
 
-/** One row per tag; stacked cards on phones, a row on wider screens. Actions are 44 px with tooltips. */
+/** One row per tag; one bordered list as in the prototype; the row wraps on phones. Actions are 44 px with tooltips. */
 export function TagsTable({ tags, showMerge }: { tags: TagAdminDto[]; showMerge: boolean }) {
   const { t, i18n } = useTranslation();
   return (
-    <ul className="flex flex-col gap-2">
+    <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
       {tags.map((tag) => {
         const primary = i18n.language === "en" ? tag.nameEn : tag.nameAr;
         const secondary = i18n.language === "en" ? tag.nameAr : tag.nameEn;
         return (
-          <li key={tag.id} className="flex flex-wrap items-center gap-3 rounded-lg border border-border bg-card p-3">
+          <li key={tag.id} className="flex flex-wrap items-center gap-3 px-4 py-3 hover:bg-muted/50">
             <div className="min-w-0 flex-1">
               <p className="font-semibold">
                 {primary} <span className="font-normal text-muted-foreground">· {secondary}</span>

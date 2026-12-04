@@ -54,8 +54,9 @@ describe("feeds, cards and quick publish routes (spec 03 slice 7)", () => {
   });
 
   it("IndexNow key file answers the key, or 404 without one", async () => {
-    expect(await createIndexNowKeyHandler(() => "abc12345")().text()).toBe("abc12345");
-    expect(createIndexNowKeyHandler(() => undefined)().status).toBe(404);
+    const request = new Request(`${SITE}/indexnow-key.txt`);
+    expect(await createIndexNowKeyHandler(() => "abc12345")(request).text()).toBe("abc12345");
+    expect(createIndexNowKeyHandler(() => undefined)(request).status).toBe(404);
   });
 
   it("share card: PNG with cache headers; 404 for unknown sizes or unpublished articles", async () => {

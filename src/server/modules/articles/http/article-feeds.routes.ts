@@ -68,7 +68,10 @@ export function createArticleFeedHandler(getUseCase: () => ListPublishedArticles
 
 /** /indexnow-key.txt (T-AI-05): search engines check the key before trusting a submission. */
 export function createIndexNowKeyHandler(key: () => string | undefined) {
-  return function GET(): Response {
+  return function GET(request: Request): Response {
+    // Reading the request first makes Next.js serve this at request time: prerendered at build,
+    // it would need the settings then (none in Docker or CI) and freeze whatever key was set.
+    request.headers.get("accept");
     const value = key();
     return value ? new Response(value, { headers: { "Content-Type": "text/plain; charset=utf-8" } }) : new Response("Not found", { status: 404 });
   };

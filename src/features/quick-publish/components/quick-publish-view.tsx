@@ -56,7 +56,7 @@ export function QuickPublishView({ uploadImage, renderChecklist }: QuickPublishS
         <Input dir="ltr" required className="ltr min-h-11" value={form.slug} placeholder="ring-road-closure" onChange={(e) => set({ slug: slugify(e.target.value) })} />
         <span className="text-xs font-normal text-muted-foreground">{t("quickPublish.slugHint")}</span>
       </label>
-      <div className="fixed inset-x-0 bottom-0 flex items-center gap-3 border-t border-border bg-card p-3">
+      <div data-action-bar className="fixed inset-x-0 bottom-(--dashboard-bottom-bar) flex items-center gap-3 border-t border-border bg-card p-3">
         <span className="flex-1 text-sm text-muted-foreground">{ready ? t("quickPublish.ready") : t("quickPublish.required")}</span>
         <Button type="submit" variant="destructive" className="min-h-11" disabled={!ready || state.step === "sending"}><Zap className="size-4" aria-hidden />{t("quickPublish.publish")}</Button>
       </div>

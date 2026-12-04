@@ -15,10 +15,10 @@ export function DashboardQuickPublishPage() {
   const { data: actor } = useCurrentActor();
   return (
     <Can permission="breaking" fallback={<NoAccessScreen />}>
-      <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-4 px-4 py-6">
+      <div className="mx-auto flex w-full max-w-md flex-col gap-4">
         <h1 className="flex items-center gap-2 font-display text-2xl font-bold"><Zap className="size-6 text-destructive" aria-hidden />{t("quickPublish.title")}</h1>
         <QuickPublishView uploadImage={(file, name) => uploadQuickImage(file, name, actor?.name ?? "")} renderChecklist={renderChecklist} />
-      </main>
+      </div>
     </Can>
   );
 }

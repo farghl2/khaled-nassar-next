@@ -80,7 +80,7 @@ export function SectionForm({ section }: { section?: SectionAdminDto }) {
           />
         </div>
       </FormCard>
-      <div className="fixed inset-x-0 bottom-0 z-10 border-t border-border bg-background p-3 sm:static sm:border-0 sm:bg-transparent sm:p-0">
+      <div data-action-bar className="fixed inset-x-0 bottom-(--dashboard-bottom-bar) z-10 border-t border-border bg-background p-3 sm:static sm:border-0 sm:bg-transparent sm:p-0">
         <Button type="submit" className="min-h-11 w-full sm:w-auto" disabled={pending}>
           <Save className="size-4" aria-hidden />
           {section ? (pending ? t("taxonomy.sections.saving") : t("taxonomy.sections.save")) : pending ? t("taxonomy.sections.creating") : t("taxonomy.sections.create")}

@@ -46,7 +46,7 @@ export function NewArticleForm({ canBreaking }: { canBreaking: boolean }) {
           ))}
         </div>
       </fieldset>
-      <div className="sticky bottom-0 -mx-5 -mb-5 border-t border-border bg-card p-4 sm:static sm:m-0 sm:border-0 sm:p-0">
+      <div data-action-bar className="sticky bottom-(--dashboard-bottom-bar) -mx-5 -mb-5 border-t border-border bg-card p-4 sm:static sm:m-0 sm:border-0 sm:p-0">
         <Button type="submit" className="min-h-11 w-full sm:w-auto" disabled={create.isPending}>
           <PenLine className="size-4" aria-hidden />
           {create.isPending ? t("articles.actions.starting") : t("articles.actions.startWriting")}

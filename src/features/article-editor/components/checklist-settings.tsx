@@ -43,7 +43,7 @@ export function ChecklistSettings() {
       <Button type="button" variant="outline" className="min-h-11 self-start" onClick={() => set([...rows, { id: crypto.randomUUID(), textAr: "", textEn: "", riskyAnswer: "yes", inBreakingChecklist: false, isActive: true, position: rows.length + 1 }])}>
         <Plus className="size-4" aria-hidden />{t("checklist.add")}
       </Button>
-      <div className="fixed inset-x-0 bottom-0 border-t border-border bg-card p-3 sm:static sm:border-0 sm:bg-transparent sm:p-0">
+      <div data-action-bar className="fixed inset-x-0 bottom-(--dashboard-bottom-bar) border-t border-border bg-card p-3 sm:static sm:border-0 sm:bg-transparent sm:p-0">
         <Button type="button" className="min-h-11 w-full sm:w-auto" disabled={!draft || save.isPending} onClick={() => save.mutate(rows, { onSuccess: () => (setDraft(null), toast.success(t("checklist.saved"))) })}>
           <Save className="size-4" aria-hidden />{t("checklist.save")}
         </Button>

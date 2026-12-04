@@ -12,11 +12,10 @@ export function DashboardTagsPage() {
   const { t } = useTranslation();
   return (
     <Can permission="taxonomy" fallback={<NoAccessScreen />}>
-      <main className="mx-auto flex min-h-dvh max-w-4xl flex-col gap-6 px-4 py-10">
+      <div className="mx-auto flex w-full max-w-4xl flex-col gap-6">
         <TagsPageHeader
           title={t("taxonomy.tags.title")}
           subtitle={t("taxonomy.tags.subtitle")}
-          back={{ href: "/dashboard", label: t("dashboard.backToDashboard") }}
           actions={
             <Button asChild className="min-h-11 sm:min-h-8">
               <Link href="/dashboard/tags/new">
@@ -27,7 +26,7 @@ export function DashboardTagsPage() {
           }
         />
         <TagsView showMerge />
-      </main>
+      </div>
     </Can>
   );
 }

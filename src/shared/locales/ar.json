@@ -28,7 +28,11 @@
       "media": "مكتبة الوسائط",
       "settings": "إعدادات الموقع",
       "account": "حسابي",
-      "upload": "رفع"
+      "upload": "رفع",
+      "quickPublish": "عاجل",
+      "checklist": "أسئلة النشر",
+      "sections": "الأقسام",
+      "tags": "الوسوم"
     },
     "noAccess": {
       "title": "ما عندك صلاحية لهذا القسم",

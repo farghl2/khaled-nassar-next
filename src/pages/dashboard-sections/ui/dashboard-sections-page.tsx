@@ -12,11 +12,10 @@ export function DashboardSectionsPage() {
   const { t } = useTranslation();
   return (
     <Can permission="taxonomy" fallback={<NoAccessScreen />}>
-      <main className="mx-auto flex min-h-dvh max-w-3xl flex-col gap-6 px-4 py-10">
+      <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
         <SectionsPageHeader
           title={t("taxonomy.sections.title")}
           subtitle={t("taxonomy.sections.subtitle")}
-          back={{ href: "/dashboard", label: t("dashboard.backToDashboard") }}
           actions={
             <Button asChild className="min-h-11 sm:min-h-8">
               <Link href="/dashboard/sections/new">
@@ -27,7 +26,7 @@ export function DashboardSectionsPage() {
           }
         />
         <SectionsList />
-      </main>
+      </div>
     </Can>
   );
 }

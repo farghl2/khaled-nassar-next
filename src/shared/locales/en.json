@@ -28,7 +28,11 @@
       "media": "Media library",
       "settings": "Site settings",
       "account": "My account",
-      "upload": "Upload"
+      "upload": "Upload",
+      "quickPublish": "Breaking",
+      "checklist": "Publishing checklist",
+      "sections": "Sections",
+      "tags": "Tags"
     },
     "noAccess": {
       "title": "You don't have access to this",

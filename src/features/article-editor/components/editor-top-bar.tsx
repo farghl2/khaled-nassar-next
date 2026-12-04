@@ -25,7 +25,7 @@ interface EditorTopBarProps {
 export function EditorTopBar({ state, savedAt, readOnly, saving, onSaveVersion, children }: EditorTopBarProps) {
   const { t } = useTranslation();
   return (
-    <div className="fixed inset-x-0 bottom-0 z-20 flex items-center gap-3 border-t border-border bg-card p-3 sm:static sm:rounded-lg sm:border">
+    <div data-action-bar className="fixed inset-x-0 bottom-(--dashboard-bottom-bar) z-20 flex items-center gap-3 border-t border-border bg-card p-3 sm:static sm:rounded-lg sm:border">
       <Link href="/dashboard/articles" className="hidden min-h-11 items-center gap-1 text-sm font-semibold text-muted-foreground hover:text-foreground sm:inline-flex">
         <ChevronRight className="size-4 ltr:rotate-180" aria-hidden />
         {t("articles.title")}

@@ -12,7 +12,7 @@ export function DashboardArticleNewPage() {
   const canBreaking = Boolean(actor?.isOwner || actor?.permissions.includes("breaking"));
   return (
     <Can permission="draft" fallback={<NoAccessScreen />}>
-      <main className="mx-auto flex min-h-dvh max-w-2xl flex-col gap-6 px-4 py-10">
+      <div className="mx-auto flex w-full max-w-2xl flex-col gap-6">
         <Link href="/dashboard/articles" className="inline-flex min-h-11 w-fit items-center gap-1 text-sm font-semibold text-muted-foreground hover:text-foreground">
           <ChevronRight className="size-4 ltr:rotate-180" aria-hidden />
           {t("articles.title")}
@@ -22,7 +22,7 @@ export function DashboardArticleNewPage() {
           <p className="mt-1 text-sm text-muted-foreground">{t("articles.newSubtitle")}</p>
         </header>
         <NewArticleForm canBreaking={canBreaking} />
-      </main>
+      </div>
     </Can>
   );
 }

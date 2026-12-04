@@ -17,8 +17,8 @@ export function DashboardArticleEditorPage({ params }: { params: Promise<{ id: s
   const { id, language } = use(params);
   if (language !== "ar" && language !== "en") notFound();
   return (
-    <main className="mx-auto flex min-h-dvh max-w-6xl flex-col gap-4 px-4 py-6">
+    <div className="mx-auto flex w-full max-w-6xl flex-col gap-4">
       <ArticleEditorView id={id} language={language} renderMediaPicker={renderMediaPicker} renderTagPicker={renderTagPicker} />
-    </main>
+    </div>
   );
 }

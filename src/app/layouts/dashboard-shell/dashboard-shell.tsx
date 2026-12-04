@@ -28,7 +28,10 @@ export function DashboardShell({ actor: serverActor, children }: { actor: Curren
   const active = activeNavItem(usePathname() ?? "/dashboard", items);
 
   return (
-    <div className="min-h-dvh bg-background lg:grid lg:grid-cols-[248px_minmax(0,1fr)]">
+    <div
+      // Phones: action bars (Save, Publish) sit just above the bottom navigation, never under it.
+      className="min-h-dvh bg-background [--dashboard-bottom-bar:calc(3.5rem+env(safe-area-inset-bottom))] lg:grid lg:grid-cols-[248px_minmax(0,1fr)] lg:[--dashboard-bottom-bar:0px]"
+    >
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:start-3 focus:top-3 focus:z-50 focus:rounded-md focus:bg-card focus:px-3 focus:py-2">
         {t("dashboard.shell.skipToContent")}
       </a>
@@ -55,7 +58,7 @@ export function DashboardShell({ actor: serverActor, children }: { actor: Curren
           </div>
         </header>
 
-        <main id="main" tabIndex={-1} className="mx-auto flex w-full max-w-6xl min-w-0 flex-col gap-6 px-4 pt-5 pb-28 outline-none lg:px-7 lg:pt-6 lg:pb-10">
+        <main id="main" tabIndex={-1} className="mx-auto flex w-full max-w-6xl min-w-0 flex-col gap-6 px-4 pt-5 pb-28 outline-none has-[[data-action-bar]]:pb-48 lg:px-7 lg:pt-6 lg:pb-10 lg:has-[[data-action-bar]]:pb-10">
           {children}
         </main>
       </div>

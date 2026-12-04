@@ -12,7 +12,7 @@ export function DashboardArticleChecklistPage() {
   if (!actor) return null;
   if (!actor.isOwner) return <NoAccessScreen />;
   return (
-    <main className="mx-auto flex min-h-dvh max-w-3xl flex-col gap-6 px-4 py-8">
+    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
       <Link href="/dashboard/articles" className="inline-flex min-h-11 w-fit items-center gap-1 text-sm font-semibold text-muted-foreground hover:text-foreground">
         <ChevronRight className="size-4 ltr:rotate-180" aria-hidden />
         {t("articles.title")}
@@ -22,6 +22,6 @@ export function DashboardArticleChecklistPage() {
         <p className="mt-1 text-sm text-muted-foreground">{t("checklist.subtitle")}</p>
       </header>
       <ChecklistSettings />
-    </main>
+    </div>
   );
 }

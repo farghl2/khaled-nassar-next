@@ -2,6 +2,7 @@ import crypto from "node:crypto";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type BrowserContext, type Page } from "@playwright/test";
 import { Pool } from "pg";
+import { waitForHydration } from "./support/hydration";
 
 /**
  * F-J12 (manage sections and tags) and the section, tag and opinion pages of F-R04 (spec 04 §9).
@@ -44,6 +45,12 @@ test.describe("F-J12 · Sections and tags", () => {
       );
       users[role] = { id, token };
     }
+    // A section above the ones the tests add, so "move up" is always possible (CI starts with an empty database).
+    await pool.query(
+      `INSERT INTO section (id, slug, name_ar, name_en, name_ar_key, name_en_key, menu_position, created_at, updated_at)
+       VALUES ($1, $2, $3, $4, $3, $5, (SELECT COALESCE(MAX(menu_position), 0) + 1 FROM section), now(), now())`,
+      [crypto.randomUUID(), `filler-${suffix}`, `قسم ${suffix}`, `Filler ${suffix}`, `filler ${suffix}`],
+    );
   });
 
   test.afterAll(async () => {
@@ -65,6 +72,7 @@ test.describe("F-J12 · Sections and tags", () => {
     await signIn(context, "owner");
 
     await page.goto("/dashboard/sections/new");
+    await waitForHydration(page);
     await page.getByLabel("الاسم بالعربي").fill(`رياضة ${word}`);
     await page.getByLabel("الاسم بالإنجليزي").fill(nameEn);
     await expect(page.getByRole("textbox", { name: "الرابط" })).toHaveValue(`sports-${word}`);
@@ -85,6 +93,8 @@ test.describe("F-J12 · Sections and tags", () => {
     await expectAccessibleAndNoOverflow(page);
 
     await row.getByRole("link", { name: /تعديل/ }).click();
+    await expect(page).toHaveURL(/\/dashboard\/sections\/[0-9a-f-]+\/edit$/);
+    await waitForHydration(page);
     await page.getByRole("textbox", { name: "الرابط" }).fill(`games-${word}`);
     await expect(page.getByText("الرابط القديم بيتحول للجديد تلقائياً")).toBeVisible();
     await page.getByRole("button", { name: "حفظ" }).click();
@@ -114,6 +124,7 @@ test.describe("F-J12 · Sections and tags", () => {
 
     for (const [nameAr, nameEn] of [[`الإسكان ${word}`, `Housing ${word}`], [`السكن ${word}`, `Homes ${word}`]] as const) {
       await page.goto("/dashboard/tags/new");
+      await waitForHydration(page);
       await page.getByLabel("الاسم بالعربي").fill(nameAr);
       await page.getByLabel("الاسم بالإنجليزي").fill(nameEn);
       await page.getByRole("radio", { name: "موضوع" }).click();
@@ -128,7 +139,9 @@ test.describe("F-J12 · Sections and tags", () => {
 
     await page.getByRole("searchbox").fill(word);
     await page.getByRole("link", { name: `دمج: السكن ${word}` }).click();
-    await page.getByRole("combobox").fill(`Housing ${word}`);
+    await expect(page).toHaveURL(/\/dashboard\/tags\/[0-9a-f-]+\/merge$/);
+    await waitForHydration(page);
+    await page.getByRole("main").getByRole("combobox").fill(`Housing ${word}`);
     await page.getByRole("option", { name: new RegExp(`Housing ${word}`) }).click();
     await expect(page.getByText("ما تقدر ترجع عن الدمج")).toBeVisible();
     // The Merge button fades in from its disabled look; scan once the fade is over.

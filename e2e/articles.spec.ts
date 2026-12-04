@@ -2,6 +2,7 @@ import crypto from "node:crypto";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type BrowserContext, type Page } from "@playwright/test";
 import { Pool } from "pg";
+import { waitForHydration } from "./support/hydration";
 
 /**
  * Spec 03 · Articles, end to end (F-J02, F-J03, F-J04, F-J06, F-J07, F-J22, F-R01), on a desktop browser
@@ -45,8 +46,16 @@ async function readyImage(ownerId: string): Promise<string> {
   return id;
 }
 
+/** A section of its own for each test: CI starts with an empty database, and the taxonomy E2E deletes sections. */
 async function firstSection(): Promise<string> {
-  return (await pool.query<{ id: string }>("SELECT id FROM section WHERE deleted_at IS NULL ORDER BY menu_position LIMIT 1")).rows[0]!.id;
+  const id = crypto.randomUUID();
+  const suffix = id.slice(0, 8);
+  await pool.query(
+    `INSERT INTO section (id, slug, name_ar, name_en, name_ar_key, name_en_key, menu_position, created_at, updated_at)
+     VALUES ($1, $2, $3, $4, $5, $6, (SELECT COALESCE(MAX(menu_position), 0) + 1 FROM section), now(), now())`,
+    [id, `e2e-articles-${suffix}`, `قسم ${suffix}`, `Section ${suffix}`, `قسم ${suffix}`, `section ${suffix}`],
+  );
+  return id;
 }
 
 /** Answers the checklist safely: "Yes" (أيوه) to the two-sources question, "No" (لا) to the rest. The dashboard is Arabic on this branch. */
@@ -169,7 +178,9 @@ test("F-J22: a writer submits for review, the owner rejects with a reason, the l
 test("F-J04: quick publish waits without a signal and is sent once when it returns", async ({ page, context, baseURL }) => {
   const owner = await staff("owner");
   await signIn(context, owner.token, baseURL!);
+  await firstSection(); // quick publish needs at least one section
   await page.goto("/dashboard/articles/quick");
+  await waitForHydration(page);
   await page.getByRole("textbox").first().fill("إغلاق جزئي لطريق الدائري السادس");
   const slug = `quick-${crypto.randomUUID().slice(0, 8)}`;
   await page.getByPlaceholder("ring-road-closure").fill(slug);

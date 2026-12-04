@@ -18,6 +18,7 @@ export const articlesListService = {
     if (filters.status) params.status = filters.status;
     if (filters.language) params.language = filters.language;
     if (filters.type) params.type = filters.type;
+    if (filters.storyFileId) params.storyFileId = filters.storyFileId;
     if (filters.missingTranslation) params.missingTranslation = "true";
     if (filters.page) params.page = filters.page;
     if (filters.pageSize) params.pageSize = filters.pageSize;

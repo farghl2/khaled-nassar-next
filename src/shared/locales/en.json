@@ -757,7 +757,8 @@
       "tags": "Tags",
       "slug": "English URL (slug)",
       "metaTitle": "Meta title",
-      "metaDescription": "Meta description"
+      "metaDescription": "Meta description",
+      "storyFile": "Story file"
     },
     "hints": {
       "title": "Name the topic plainly: who, what, where.",
@@ -1175,5 +1176,27 @@
     "descriptionOpinion": "Khaled Nassar's opinion and analysis of what is happening in Kuwait and the Gulf",
     "error": "Something went wrong. Try again.",
     "tryAgain": "Try again"
+  },
+  "storyFiles": {
+    "status": {
+      "draft": "Draft",
+      "active": "Active",
+      "closed": "Closed"
+    },
+    "picker": {
+      "none": "No story file",
+      "addAnother": "Add another file…",
+      "chosen": "Chosen story files",
+      "main": "shown on the article",
+      "remove": "Remove from file",
+      "limit": "An article can be in up to {{count}} files.",
+      "hint": "Up to 3 files. The first one shows on the article page.",
+      "noFiles": "No story files yet. Create one from Story files.",
+      "loadFailed": "Couldn't load the files. Reload the page to try again."
+    },
+    "filter": {
+      "label": "Story file",
+      "all": "All files"
+    }
   }
 }

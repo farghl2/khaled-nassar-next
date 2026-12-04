@@ -22,7 +22,7 @@ import { OriginalPane } from "./original-pane";
 type Tab = "write" | "settings" | "seo";
 const SETTINGS_FIELDS = new Set(["sectionId", "type", "featuredImageId", "sponsorName"]);
 
-function OpenEditor({ article, translation, renderMediaPicker, renderTagPicker }: { article: View; translation: EditorTranslation } & EditorSlots) {
+function OpenEditor({ article, translation, renderMediaPicker, renderTagPicker, renderStoryFilePicker }: { article: View; translation: EditorTranslation } & EditorSlots) {
   const { t } = useTranslation();
   const [tab, setTab] = useState<Tab>("write");
   const [showOriginal, setShowOriginal] = useState(false);
@@ -79,7 +79,7 @@ function OpenEditor({ article, translation, renderMediaPicker, renderTagPicker }
           </div>
         </div>
         <div className={`${pane("settings")} flex-col`}>
-          <SettingsPane article={article} language={translation.language} showOriginal={showOriginal} onToggleOriginal={() => setShowOriginal((value) => !value)} checks={state.checks} readOnly={state.readOnly} onJump={jump} renderMediaPicker={renderMediaPicker} renderTagPicker={renderTagPicker} />
+          <SettingsPane article={article} language={translation.language} showOriginal={showOriginal} onToggleOriginal={() => setShowOriginal((value) => !value)} checks={state.checks} readOnly={state.readOnly} onJump={jump} renderMediaPicker={renderMediaPicker} renderTagPicker={renderTagPicker} renderStoryFilePicker={renderStoryFilePicker} />
         </div>
       </div>
     </div>
@@ -87,7 +87,7 @@ function OpenEditor({ article, translation, renderMediaPicker, renderTagPicker }
 }
 
 /** The article editor (A-ART-12): desktop writing area + settings panel; phone Write / Settings / SEO tabs. */
-export function ArticleEditorView({ id, language, renderMediaPicker, renderTagPicker }: { id: string; language: ArticleLanguage } & EditorSlots) {
+export function ArticleEditorView({ id, language, renderMediaPicker, renderTagPicker, renderStoryFilePicker }: { id: string; language: ArticleLanguage } & EditorSlots) {
   const { t } = useTranslation();
   const { data, isPending, isError, refetch } = useArticle(id);
   if (isPending) return <Skeleton className="h-[70dvh] w-full rounded-lg" aria-busy="true" />;
@@ -101,5 +101,5 @@ export function ArticleEditorView({ id, language, renderMediaPicker, renderTagPi
   }
   const translation = data.translations.find((item) => item.language === language);
   if (!translation) return <p className="rounded-lg border border-border bg-card p-6">{t("editor.noTranslation")}</p>;
-  return <OpenEditor key={`${id}:${language}`} article={data} translation={translation} renderMediaPicker={renderMediaPicker} renderTagPicker={renderTagPicker} />;
+  return <OpenEditor key={`${id}:${language}`} article={data} translation={translation} renderMediaPicker={renderMediaPicker} renderTagPicker={renderTagPicker} renderStoryFilePicker={renderStoryFilePicker} />;
 }

@@ -7,10 +7,10 @@ import { Button } from "@/shared/components/ui/button";
 import { Skeleton } from "@/shared/components/ui/skeleton";
 import { useArticleList, useArticleListFilters } from "../hooks/use-articles-list";
 import { ArticleListRow } from "./article-list-row";
-import { ArticlesFilterBar } from "./articles-filter-bar";
+import { ArticlesFilterBar, type RenderStoryFileFilter } from "./articles-filter-bar";
 
 /** The articles list with its four states: loading, empty, no results, error (spec 03 §8). */
-export function ArticlesListView({ canCreate }: { canCreate: boolean }) {
+export function ArticlesListView({ canCreate, renderStoryFileFilter }: { canCreate: boolean; renderStoryFileFilter?: RenderStoryFileFilter }) {
   const { t } = useTranslation();
   const { raw, filters, update, clear, hasActiveFilters } = useArticleListFilters();
   const { data, isPending, isError, refetch } = useArticleList(filters);
@@ -25,7 +25,7 @@ export function ArticlesListView({ canCreate }: { canCreate: boolean }) {
           {t("articles.waitingForReview", { count: meta.waitingForReview })}
         </button>
       ) : null}
-      <ArticlesFilterBar raw={raw} update={update} />
+      <ArticlesFilterBar raw={raw} update={update} renderStoryFileFilter={renderStoryFileFilter} />
       {isPending ? (
         <div className="flex flex-col gap-2" aria-busy="true">
           {Array.from({ length: 5 }, (_, index) => (

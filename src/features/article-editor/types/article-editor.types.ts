@@ -34,7 +34,11 @@ export interface EditorSlots {
   renderMediaPicker: (props: { open: boolean; onOpenChange: (open: boolean) => void; onSelect: (item: { id: string }) => void }) => React.ReactNode;
   /** Spec 04's TagPicker, passed in by the page. */
   renderTagPicker?: (props: { value: EditorTag[]; onChange: (tags: EditorTag[]) => void; disabled: boolean }) => React.ReactNode;
+  /** Spec 05's StoryFilePicker, passed in by the page. */
+  renderStoryFilePicker?: (props: { value: EditorStoryFile[]; onChange: (files: EditorStoryFile[]) => void; disabled: boolean }) => React.ReactNode;
 }
+
+export type EditorStoryFile = ArticleEditorView["storyFiles"][number];
 
 export type EditorTag = { id: string; nameAr: string; nameEn: string; kind: "person" | "organisation" | "place" | "topic" };
 

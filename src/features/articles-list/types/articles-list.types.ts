@@ -10,6 +10,7 @@ export interface ArticleListFilters {
   status?: ArticleStatusFilter;
   language?: ArticleLanguage;
   type?: ArticleType;
+  storyFileId?: string;
   missingTranslation?: boolean;
   page?: number;
   pageSize?: number;

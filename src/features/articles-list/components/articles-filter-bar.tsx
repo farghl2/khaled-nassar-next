@@ -2,14 +2,18 @@
 
 import { Search } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import type { ReactNode } from "react";
 import { FilterChip, SegmentedControl } from "@/shared/components/common/segmented-control";
 import { Input } from "@/shared/components/ui/input";
 import { STATUS_FILTERS, type useArticleListFilters } from "../hooks/use-articles-list";
 
 type FiltersState = ReturnType<typeof useArticleListFilters>;
 
-/** The prototype's toolbar: search, status segments, language chips and "Missing translation" (A-ART-10). */
-export function ArticlesFilterBar({ raw, update }: Pick<FiltersState, "raw" | "update">) {
+/** Spec 05's story-file filter, passed in by the page (features never import each other, ADR 011). */
+export type RenderStoryFileFilter = (props: { value: string; onChange: (storyFileId: string) => void }) => ReactNode;
+
+/** The prototype's toolbar: search, status segments, language chips, story file and "Missing translation" (A-ART-10). */
+export function ArticlesFilterBar({ raw, update, renderStoryFileFilter }: Pick<FiltersState, "raw" | "update"> & { renderStoryFileFilter?: RenderStoryFileFilter }) {
   const { t } = useTranslation();
   const statuses = [{ value: "", label: t("articles.filters.all") }, ...STATUS_FILTERS.map((status) => ({ value: status, label: t(`articles.statuses.${status}`) }))];
   return (
@@ -31,6 +35,7 @@ export function ArticlesFilterBar({ raw, update }: Pick<FiltersState, "raw" | "u
           {t(`articles.languages.${language}`)}
         </FilterChip>
       ))}
+      {renderStoryFileFilter?.({ value: raw.file, onChange: (file) => update({ file }) })}
       <FilterChip pressed={raw.missing} onClick={() => update({ missing: !raw.missing })}>
         {t("articles.filters.missingTranslation")}
       </FilterChip>

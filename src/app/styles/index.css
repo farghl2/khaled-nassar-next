@@ -31,7 +31,8 @@
   --accent-soft: #f5ecdd;
   --success: #1f7a3a;
   --success-soft: #e3f3e8;
-  --warning: #a86200;
+  /* Darker than the prototype's #a86200, so warning text meets WCAG AA (4.8:1) on --warning-soft and --muted. */
+  --warning: #9a5a00;
   --warning-soft: #fbefdc;
   --destructive: #c8102e;
   --destructive-foreground: #ffffff;
@@ -107,6 +108,19 @@
   --font-sans: var(--font-ibm-plex-arabic);
   --font-body-ar: var(--font-noto-naskh-arabic);
   --font-body-en: var(--font-source-serif);
+}
+
+/*
+  Tailwind 4 draws `border` in the text colour by default. shadcn components expect the --border token
+  (and a soft ring for focus outlines), so every element starts from them, as in shadcn's own setup.
+*/
+@layer base {
+  *,
+  ::before,
+  ::after {
+    border-color: var(--border);
+    outline-color: color-mix(in oklab, var(--ring) 50%, transparent);
+  }
 }
 
 body {

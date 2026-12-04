@@ -10,6 +10,7 @@ export const ARTICLE_INCLUDE = {
   translations: { include: { sources: { orderBy: { position: "asc" } } }, orderBy: { createdAt: "asc" } },
   authors: { orderBy: { position: "asc" } },
   tags: { orderBy: { position: "asc" } },
+  storyFiles: { orderBy: { position: "asc" } },
 } as const satisfies Prisma.ArticleInclude;
 
 export type ArticleRow = Prisma.ArticleGetPayload<{ include: typeof ARTICLE_INCLUDE }>;
@@ -73,6 +74,7 @@ export function toArticle(row: ArticleRow): Article {
       type: row.type as ArticleType | null,
       sectionId: row.sectionId,
       tagIds: row.tags.map((tag) => tag.tagId),
+      storyFileIds: row.storyFiles.map((link) => link.storyFileId),
       featuredImageId: row.featuredImageId,
       layout: row.layout as ArticleLayout,
       isSponsored: row.isSponsored,

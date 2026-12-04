@@ -301,4 +301,38 @@ describe("articles repositories (PostgreSQL)", () => {
     const stored = (await articles.findById(article.id))!;
     expect(stored.translation("ar").props).toMatchObject({ status: "ready_for_review", lock: { token: "tab-x" } });
   });
+  it("saves an article's story files in order and answers the story-files module (spec 05 §2.12)", async () => {
+    const fileIds = [ids.newId(), ids.newId(), ids.newId()];
+    for (const [index, id] of fileIds.entries()) {
+      await prisma.storyFile.create({ data: { id, nameAr: `ملف ${index} ${run}`, createdById: userId } });
+    }
+    try {
+      const article = newArticle(`Files ${run}`);
+      article.updateSettings({ storyFileIds: [fileIds[1]!, fileIds[0]!] }, now);
+      await articles.save(article);
+      expect((await articles.findById(article.id))?.props.storyFileIds).toEqual([fileIds[1], fileIds[0]]);
+
+      article.updateSettings({ storyFileIds: [fileIds[0]!, fileIds[2]!] }, now);
+      await articles.save(article);
+      expect((await articles.findById(article.id))?.props.storyFileIds).toEqual([fileIds[0], fileIds[2]]);
+
+      const links = await articles.storyFileLinks(fileIds);
+      expect(links.get(fileIds[0]!)).toEqual([article.id]);
+      expect(links.get(fileIds[1]!)).toEqual([]);
+
+      const [facts] = await articles.factsFor([article.id, ids.newId()]);
+      expect(facts).toMatchObject({ articleId: article.id, archived: false, translations: [{ language: "ar", status: "draft", published: false, title: `Files ${run}` }] });
+
+      expect(await tx.run(() => articles.removeStoryFileLinks(fileIds[0]!))).toEqual([article.id]);
+      expect((await articles.findById(article.id))?.props.storyFileIds).toEqual([fileIds[2]]);
+      const positions = await prisma.articleStoryFile.findMany({ where: { articleId: article.id } });
+      expect(positions.map((link) => link.position)).toEqual([1]);
+
+      const filtered = await articles.listForDashboard({ storyFileId: fileIds[2]!, page: 1, pageSize: 10 });
+      expect(filtered.items.map((a) => a.id)).toEqual([article.id]);
+    } finally {
+      await prisma.articleStoryFile.deleteMany({ where: { storyFileId: { in: fileIds } } });
+      await prisma.storyFile.deleteMany({ where: { id: { in: fileIds } } });
+    }
+  });
 });

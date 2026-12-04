@@ -29,8 +29,8 @@ const englishOnly: LinkedArticleFacts = {
   slug: "assembly-vote",
   archived: false,
   translations: [
-    { language: "ar", published: false, title: "تصويت المجلس", firstPublishedAt: null },
-    { language: "en", published: true, title: "The assembly votes", firstPublishedAt: new Date("2026-12-02T23:00:00Z") },
+    { language: "ar", status: "draft", published: false, title: "تصويت المجلس", firstPublishedAt: null },
+    { language: "en", status: "published", published: true, title: "The assembly votes", firstPublishedAt: new Date("2026-12-02T23:00:00Z") },
   ],
 };
 const articles: ArticleFactsById = new Map([["a-1", englishOnly]]);

@@ -2,6 +2,7 @@
 import "./http/articles.openapi";
 
 export { ArticlesTaxonomyUsage } from "./application/articles-taxonomy-usage";
+export { ArticlesForStoryFiles } from "./application/articles-for-story-files";
 export {
   createChangeSlugHandler,
   createCheckSlugHandler,

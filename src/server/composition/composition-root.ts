@@ -111,6 +111,23 @@ import { PrismaRedirectRepository } from "@/server/modules/redirects/infrastruct
 import { PrismaSectionRepository } from "@/server/modules/taxonomy/infrastructure/prisma-section-repository";
 import { PrismaTagRepository } from "@/server/modules/taxonomy/infrastructure/prisma-tag-repository";
 import { ArticlesTaxonomyUsage } from "@/server/modules/articles";
+import { ArticlesForStoryFiles } from "@/server/modules/articles";
+import type { LinkedArticles, PublicRefresh as StoryFileRefresh, StoryFileMedia, StoryFileRedirects } from "@/server/modules/story-files";
+import { AfterFileChange } from "@/server/modules/story-files/application/after-file-change";
+import { CreateStoryFile } from "@/server/modules/story-files/application/create-story-file.use-case";
+import { DeleteStoryFile } from "@/server/modules/story-files/application/delete-story-file.use-case";
+import { GetStoryFileForEditing } from "@/server/modules/story-files/application/get-story-file.use-case";
+import { AddKeyQuestion, DeleteKeyQuestion, ReorderKeyQuestions, UpdateKeyQuestion } from "@/server/modules/story-files/application/key-questions.use-cases";
+import { ListStoryFileOptions, ListStoryFilesForDashboard } from "@/server/modules/story-files/application/list-story-files.use-case";
+import { StoryFileReader } from "@/server/modules/story-files/application/story-file-reader";
+import { ChangeStoryFileSlug, CheckStoryFileSlug } from "@/server/modules/story-files/application/story-file-slug.use-cases";
+import { CloseStoryFile, MakeStoryFilePublic, ReopenStoryFile, RetryStoryFileRefresh } from "@/server/modules/story-files/application/story-file-status.use-cases";
+import { StoryFileEditor } from "@/server/modules/story-files/application/story-file-support";
+import { AddTimelineEvent, DeleteTimelineEvent, MoveTimelineEvent, UpdateTimelineEvent } from "@/server/modules/story-files/application/timeline.use-cases";
+import { UpdateStoryFile } from "@/server/modules/story-files/application/update-story-file.use-case";
+import { PrismaKeyQuestionRepository } from "@/server/modules/story-files/infrastructure/prisma-key-question-repository";
+import { PrismaStoryFileRepository } from "@/server/modules/story-files/infrastructure/prisma-story-file-repository";
+import { PrismaTimelineEventRepository } from "@/server/modules/story-files/infrastructure/prisma-timeline-event-repository";
 import { PrismaArticleRepository } from "@/server/modules/articles/infrastructure/prisma-article-repository";
 import { PrismaRevisionRepository } from "@/server/modules/articles/infrastructure/prisma-revision-repositories";
 import { ArticleEditorAssembler } from "@/server/modules/articles/application/article-editor-view";
@@ -342,6 +359,32 @@ const jobQueue = (): JobQueue => {
   );
 };
 
+// ─── Story files (spec 05) ───
+const storyFileRepo = () => new PrismaStoryFileRepository(database());
+const timelineEventRepo = () => new PrismaTimelineEventRepository(database());
+const keyQuestionRepo = () => new PrismaKeyQuestionRepository(database());
+/** Spec 05 §2.1: the articles module owns article_story_file and answers the story-files module's questions. */
+const linkedArticles = (): LinkedArticles => new ArticlesForStoryFiles(articleRepo());
+/** Story files ask the media module through AssertMediaUsable, RecordMediaUsage and GetMediaSummaries. */
+const storyFileMedia = (): StoryFileMedia => ({
+  checkImage: (mediaId) => articleMedia().check(mediaId, "image", "featured_image"),
+  recordImage: (storyFileId, mediaIds) => articleMedia().recordUsage("story_file", storyFileId, "featured_image", mediaIds),
+  summaries: (mediaIds) => articleMediaSummaries().summaries(mediaIds),
+});
+/** File URLs in the redirects module: kind "files", both languages. */
+const storyFileRedirects = (): StoryFileRedirects => ({
+  add: (oldSlug, newSlug, actorId) => addSlugRedirect().execute({ kind: "files", oldSlug, newSlug, actorId }),
+  isReserved: (slug, currentSlug) => isSlugReserved().execute({ kind: "files", slug, ...(currentSlug ? { currentSlug } : {}) }),
+  find: async (path) => (await new FindRedirect(redirectRepo()).execute({ path }))?.toPath ?? null,
+});
+const storyFileRefresh: StoryFileRefresh = articleRefresh;
+const storyFileReader = () => new StoryFileReader(timelineEventRepo(), linkedArticles());
+const storyFileEditor = () => new StoryFileEditor(storyFileReader(), keyQuestionRepo(), storyFileMedia());
+const afterFileChange = () => new AfterFileChange(storyFileRepo(), storyFileRefresh, indexNow(), audit(), clock, serverEnv().NEXT_PUBLIC_SITE_URL);
+const fileStatusDeps = () => [storyFileRepo(), storyFileReader(), storyFileEditor(), afterFileChange(), audit(), txRunner(), clock] as const;
+const timelineDeps = () => [storyFileRepo(), timelineEventRepo(), storyFileReader(), afterFileChange(), audit(), txRunner(), clock] as const;
+const questionDeps = () => [storyFileRepo(), keyQuestionRepo(), linkedArticles(), storyFileReader(), afterFileChange(), audit(), txRunner(), clock] as const;
+
 export const useCases = {
   checkHealth: (): CheckHealth => new CheckHealth(new PrismaDatabaseHealth(database()), clock, serverEnv().APP_VERSION),
   signIn: (): SignIn =>
@@ -407,6 +450,28 @@ export const useCases = {
   findRedirect: (): FindRedirect => new FindRedirect(redirectRepo()),
   addSlugRedirect,
   isSlugReserved,
+  listStoryFiles: (): ListStoryFilesForDashboard => new ListStoryFilesForDashboard(storyFileRepo(), storyFileReader(), storyFileMedia()),
+  storyFileOptions: (): ListStoryFileOptions => new ListStoryFileOptions(storyFileRepo()),
+  createStoryFile: (): CreateStoryFile =>
+    new CreateStoryFile(storyFileRepo(), storyFileRedirects(), storyFileMedia(), storyFileEditor(), audit(), txRunner(), clock, ids),
+  getStoryFile: (): GetStoryFileForEditing => new GetStoryFileForEditing(storyFileRepo(), storyFileEditor()),
+  updateStoryFile: (): UpdateStoryFile => new UpdateStoryFile(storyFileRepo(), storyFileMedia(), storyFileEditor(), afterFileChange(), audit(), txRunner(), clock),
+  changeStoryFileSlug: (): ChangeStoryFileSlug =>
+    new ChangeStoryFileSlug(storyFileRepo(), storyFileRedirects(), storyFileReader(), storyFileEditor(), afterFileChange(), audit(), txRunner(), clock),
+  checkStoryFileSlug: (): CheckStoryFileSlug => new CheckStoryFileSlug(storyFileRepo(), storyFileRedirects()),
+  makeStoryFilePublic: (): MakeStoryFilePublic => new MakeStoryFilePublic(...fileStatusDeps()),
+  closeStoryFile: (): CloseStoryFile => new CloseStoryFile(...fileStatusDeps()),
+  reopenStoryFile: (): ReopenStoryFile => new ReopenStoryFile(...fileStatusDeps()),
+  retryStoryFileRefresh: (): RetryStoryFileRefresh => new RetryStoryFileRefresh(storyFileRepo(), storyFileEditor(), afterFileChange()),
+  deleteStoryFile: (): DeleteStoryFile => new DeleteStoryFile(storyFileRepo(), linkedArticles(), storyFileMedia(), audit(), txRunner()),
+  addTimelineEvent: (): AddTimelineEvent => new AddTimelineEvent(ids, ...timelineDeps()),
+  updateTimelineEvent: (): UpdateTimelineEvent => new UpdateTimelineEvent(...timelineDeps()),
+  moveTimelineEvent: (): MoveTimelineEvent => new MoveTimelineEvent(...timelineDeps()),
+  deleteTimelineEvent: (): DeleteTimelineEvent => new DeleteTimelineEvent(...timelineDeps()),
+  addKeyQuestion: (): AddKeyQuestion => new AddKeyQuestion(ids, ...questionDeps()),
+  updateKeyQuestion: (): UpdateKeyQuestion => new UpdateKeyQuestion(...questionDeps()),
+  reorderKeyQuestions: (): ReorderKeyQuestions => new ReorderKeyQuestions(...questionDeps()),
+  deleteKeyQuestion: (): DeleteKeyQuestion => new DeleteKeyQuestion(...questionDeps()),
   listSections: (): ListSections => new ListSections(sectionRepo(), articleTaxonomyUsage),
   getSection: (): GetSection => new GetSection(sectionRepo(), articleTaxonomyUsage),
   createSection: (): CreateSection =>

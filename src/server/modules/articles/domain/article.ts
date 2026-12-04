@@ -6,6 +6,8 @@ import { optionalText, EMPTY_COPY, type Language, type WorkingCopy } from "./wor
 export type ArticleLayout = "standard" | "long_read";
 
 export const MAX_TAGS = 15;
+/** An article can be in up to 3 story files; the first is its "Part of" file (spec 05 §2.1). */
+export const MAX_STORY_FILES = 3;
 
 export type ArticleProps = {
   id: string;
@@ -14,6 +16,8 @@ export type ArticleProps = {
   type: ArticleType | null;
   sectionId: string | null;
   tagIds: string[];
+  /** In the editor's order; the first is the "Part of" file. */
+  storyFileIds: string[];
   featuredImageId: string | null;
   layout: ArticleLayout;
   isSponsored: boolean;
@@ -34,6 +38,7 @@ export type SharedSettings = {
   type?: ArticleType | null;
   sectionId?: string | null;
   tagIds?: string[];
+  storyFileIds?: string[];
   featuredImageId?: string | null;
   isSponsored?: boolean;
   sponsorName?: string | null;
@@ -46,6 +51,8 @@ export type SharedSnapshot = {
   type: ArticleType | null;
   sectionId: string | null;
   tagIds: string[];
+  /** Missing in revisions saved before story files existed. */
+  storyFileIds?: string[];
   featuredImageId: string | null;
 };
 
@@ -85,6 +92,7 @@ export class Article {
         type: input.type ?? null,
         sectionId: input.sectionId ?? null,
         tagIds: [],
+        storyFileIds: [],
         featuredImageId: null,
         layout: "standard",
         isSponsored: false,
@@ -160,6 +168,11 @@ export class Article {
       if (tagIds.length > MAX_TAGS) throw new ArticleContentInvalidError("tagIds", "too_many");
       this.props.tagIds = tagIds;
     }
+    if (settings.storyFileIds !== undefined) {
+      const storyFileIds = [...new Set(settings.storyFileIds)];
+      if (storyFileIds.length > MAX_STORY_FILES) throw new ArticleContentInvalidError("storyFileIds", "too_many");
+      this.props.storyFileIds = storyFileIds;
+    }
     if (settings.featuredImageId !== undefined) this.props.featuredImageId = settings.featuredImageId;
     if (settings.isSponsored !== undefined) this.props.isSponsored = settings.isSponsored;
     if (settings.sponsorName !== undefined) this.props.sponsorName = optionalText(settings.sponsorName, 120, "sponsorName");
@@ -195,7 +208,7 @@ export class Article {
   }
 
   sharedSnapshot(): SharedSnapshot {
-    const { slug, type, sectionId, tagIds, featuredImageId } = this.props;
-    return { slug, type, sectionId, tagIds: [...tagIds], featuredImageId };
+    const { slug, type, sectionId, tagIds, storyFileIds, featuredImageId } = this.props;
+    return { slug, type, sectionId, tagIds: [...tagIds], storyFileIds: [...storyFileIds], featuredImageId };
   }
 }

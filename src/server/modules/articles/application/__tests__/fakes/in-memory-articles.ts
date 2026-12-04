@@ -72,6 +72,7 @@ export class InMemoryArticleRepository implements ArticleRepository {
       }
       if (filter.language && !ts.some((t) => t.props.language === filter.language)) return false;
       if (filter.sectionId && article.props.sectionId !== filter.sectionId) return false;
+      if (filter.storyFileId && !article.props.storyFileIds.includes(filter.storyFileId)) return false;
       if (filter.type && article.props.type !== filter.type) return false;
       if (filter.missingTranslation && ts.length > 1) return false;
       if (filter.waitingForReview && !ts.some((t) => t.status === "ready_for_review")) return false;
@@ -103,6 +104,7 @@ export class InMemoryArticleRepository implements ArticleRepository {
       .filter((a) => !a.isArchived)
       .filter((a) => !filter.sectionId || a.props.sectionId === filter.sectionId)
       .filter((a) => !filter.tagId || a.props.tagIds.includes(filter.tagId))
+      .filter((a) => !filter.storyFileId || a.props.storyFileIds.includes(filter.storyFileId))
       .filter((a) => !filter.types || (a.props.type !== null && filter.types.includes(a.props.type)))
       .flatMap((a) => {
         const t = a.findTranslation(filter.language);
@@ -157,6 +159,38 @@ export class InMemoryArticleRepository implements ArticleRepository {
       article.props.tagIds = [...new Set(next)];
     }
     return moved;
+  }
+  async factsFor(articleIds: readonly string[]) {
+    return articleIds.flatMap((id) => {
+      const article = this.rows.get(id);
+      if (!article) return [];
+      return [
+        {
+          articleId: id,
+          slug: article.props.slug,
+          archived: article.isArchived,
+          translations: article.translations.map((t) => ({
+            language: t.props.language,
+            status: t.props.status,
+            published: t.isPublished && !article.isArchived,
+            title: t.props.copy.title,
+            firstPublishedAt: t.props.firstPublishedAt,
+          })),
+        },
+      ];
+    });
+  }
+  async storyFileLinks(storyFileIds: readonly string[]) {
+    return new Map(storyFileIds.map((fileId) => [fileId, [...this.rows.values()].filter((a) => a.props.storyFileIds.includes(fileId)).map((a) => a.id)]));
+  }
+  async removeStoryFileLinks(storyFileId: string) {
+    const changed: string[] = [];
+    for (const article of this.rows.values()) {
+      if (!article.props.storyFileIds.includes(storyFileId)) continue;
+      changed.push(article.id);
+      article.props.storyFileIds = article.props.storyFileIds.filter((id) => id !== storyFileId);
+    }
+    return changed;
   }
   async removeTagLinks(tagId: string) {
     const moved: string[] = [];

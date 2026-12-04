@@ -1,0 +1,24 @@
+// Public surface of the story-files module (spec 05). Importing it also registers its routes in the OpenAPI document.
+import "./http/story-files.openapi";
+
+export {
+  createAddKeyQuestionHandler,
+  createAddTimelineEventHandler,
+  createChangeStoryFileSlugHandler,
+  createCheckStoryFileSlugHandler,
+  createCreateStoryFileHandler,
+  createDeleteKeyQuestionHandler,
+  createDeleteStoryFileHandler,
+  createDeleteTimelineEventHandler,
+  createGetStoryFileHandler,
+  createListStoryFilesHandler,
+  createMoveTimelineEventHandler,
+  createReorderKeyQuestionsHandler,
+  createStoryFileOptionsHandler,
+  createStoryFileStatusHandler,
+  createUpdateKeyQuestionHandler,
+  createUpdateStoryFileHandler,
+  createUpdateTimelineEventHandler,
+} from "./http/story-files.routes";
+export type { ImageSummary, LinkedArticles, MediaCheck, PublicRefresh, SearchEngines, StoryFileMedia, StoryFileRedirects } from "./application/ports/story-file-ports";
+export type { LinkedArticleFacts } from "./domain/timeline";

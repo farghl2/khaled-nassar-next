@@ -13,7 +13,8 @@ export interface LinkedArticleFacts {
   articleId: string;
   slug: string | null;
   archived: boolean;
-  translations: readonly { language: Language; published: boolean; title: string | null; firstPublishedAt: Date | null }[];
+  /** `status` is the translation's workflow status, shown in the dashboard; `published` decides what readers see. */
+  translations: readonly { language: Language; status: string; published: boolean; title: string | null; firstPublishedAt: Date | null }[];
 }
 
 export type ArticleFactsById = ReadonlyMap<string, LinkedArticleFacts>;

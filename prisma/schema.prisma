@@ -446,6 +446,7 @@ model Article {
   tags             ArticleTag[]
   timelineEvents   TimelineEvent[]
   supportedAnswers KeyQuestion[]
+  storyFiles       ArticleStoryFile[]
 
   @@index([sectionId])
   @@map("article")
@@ -684,6 +685,7 @@ model StoryFile {
   createdBy       AppUser         @relation(fields: [createdById], references: [id], onDelete: Restrict)
   timelineEvents  TimelineEvent[]
   keyQuestions    KeyQuestion[]
+  articleLinks    ArticleStoryFile[]
 
   @@index([status])
   @@map("story_file")
@@ -739,4 +741,20 @@ model KeyQuestion {
   @@unique([storyFileId, position])
   @@index([supportingArticleId])
   @@map("key_question")
+}
+
+/// An article's story files (spec 05 §2.1), owned by the articles module like article_tag. Up to 3; position 1 is the "Part of" file.
+model ArticleStoryFile {
+  articleId   String    @map("article_id") @db.Uuid
+  storyFileId String    @map("story_file_id") @db.Uuid
+  position    Int
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  article     Article   @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  /// Restrict: deleting a draft file removes its links first, in the same transaction.
+  storyFile   StoryFile @relation(fields: [storyFileId], references: [id], onDelete: Restrict)
+
+  @@id([articleId, storyFileId])
+  @@unique([articleId, position])
+  @@index([storyFileId])
+  @@map("article_story_file")
 }

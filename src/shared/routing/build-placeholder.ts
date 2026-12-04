@@ -9,3 +9,6 @@ export const BUILD_PLACEHOLDER_SLUG = "build-placeholder";
 export function placeholderSlugParams(): { slug: string }[] {
   return [{ slug: BUILD_PLACEHOLDER_SLUG }];
 }
+
+/** True for the build placeholder: pages answer not found before any database read, so builds need no database. */
+export const isBuildPlaceholder = (slug: string) => slug === BUILD_PLACEHOLDER_SLUG;

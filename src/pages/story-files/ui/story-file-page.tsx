@@ -12,6 +12,7 @@ import { QueryView } from "@/shared/collection/query-view";
 import { publicEnv } from "@/shared/config/env";
 import type { Language } from "@/shared/config/languages";
 import { createI18n } from "@/shared/i18n/create-i18n";
+import { isBuildPlaceholder } from "@/shared/routing/build-placeholder";
 import { languageOrNotFound, pageParam, type FileParams, type FileSearch } from "../model/params";
 
 type Props = { params: FileParams; searchParams: FileSearch };
@@ -21,6 +22,7 @@ const ARTICLES_PER_PAGE = 10;
 async function resolveFile(params: FileParams) {
   const { language: raw, slug } = await params;
   const language = languageOrNotFound(raw);
+  if (isBuildPlaceholder(slug)) notFound();
   const result = await loadPublicStoryFile(slug, language);
   if (result.kind === "redirect") permanentRedirect(result.to);
   if (result.kind === "not_in_language") redirect(`/${language}/files`);

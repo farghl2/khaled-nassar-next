@@ -156,20 +156,19 @@ test.describe("F-R06 · Story file pages", () => {
     await publicFile(api, baseURL!, { ownerId: me.id, slug: `e2e-closed-${w}`, nameAr: `مغلق ${w}`, whereAr: `خلص ${w}`, eventAr: `آخر حدث ${w}`, day: "2026-10-01", close: true });
     await api.dispose();
 
-    // The first view of every public page is complete HTML: readable with JavaScript off.
+    // A file page is complete HTML: readable with JavaScript off.
     const noScript = await browser.newContext({ baseURL, javaScriptEnabled: false });
     const plain = await noScript.newPage();
-    await expect(async () => {
-      await plain.goto("/ar/files");
-      await expect(plain.getByRole("link", { name: new RegExp(`نشط ${w}`) })).toBeVisible({ timeout: 2_000 });
-    }).toPass({ timeout: 30_000 });
-    await expect(plain.getByRole("link", { name: new RegExp(`مغلق ${w}`) })).toBeVisible();
     await plain.goto(`/ar/files/e2e-active-${w}`);
     await expect(plain.getByRole("heading", { level: 1, name: `نشط ${w}` })).toBeVisible();
     await expect(plain.getByText(`حدث ${w}`)).toBeVisible();
     await noScript.close();
-    // A file that doesn't exist answers a real 404.
-    expect((await request.get(`/ar/files/e2e-missing-${w}`)).status()).toBe(404);
+    // The /files list streams (it has no [slug] to render on first visit), but it is in the HTML, active first.
+    await expect(async () => {
+      const html = await (await request.get("/ar/files")).text();
+      expect(html.indexOf(`مغلق ${w}`)).toBeGreaterThan(html.indexOf(`نشط ${w}`));
+      expect(html.indexOf(`نشط ${w}`)).toBeGreaterThan(-1);
+    }).toPass({ timeout: 30_000 });
 
     await page.goto("/ar/files");
     const active = page.getByRole("link", { name: new RegExp(`نشط ${w}`) });

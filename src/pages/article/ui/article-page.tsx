@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { isBuildPlaceholder } from "@/shared/routing/build-placeholder";
 import { ArticleView, articleJsonLd, articleMetadata } from "@/features/article-reader";
 import { LatestInFile, PartOfStrip } from "@/features/story-files-public";
 import { publicEnv } from "@/shared/config/env";
@@ -11,12 +12,12 @@ import { RelatedArticles } from "./related-articles";
 type Params = { language: string; slug: string };
 export async function generateArticleMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
   const { language, slug } = await params;
-  const view = isLanguage(language) ? await loadPublishedArticle(language, slug) : null;
+  const view = isLanguage(language) && !isBuildPlaceholder(slug) ? await loadPublishedArticle(language, slug) : null;
   return view ? articleMetadata(view) : {};
 }
 
 async function ArticleContent({ language, slug }: Params) {
-  const view = isLanguage(language) ? await loadPublishedArticle(language, slug) : null;
+  const view = isLanguage(language) && !isBuildPlaceholder(slug) ? await loadPublishedArticle(language, slug) : null;
   if (!view) notFound();
   const url = new URL(`/${language}/articles/${slug}`, publicEnv.NEXT_PUBLIC_SITE_URL).toString();
   const { t } = createI18n(view.language);

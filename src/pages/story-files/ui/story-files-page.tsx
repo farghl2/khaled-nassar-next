@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ChevronDown, FolderOpen } from "lucide-react";
 import { loadPublicStoryFiles } from "@/server/composition/public-story-files";
 import { StoryFileCard } from "@/features/story-files-public";
-import { CollectionHeader } from "@/features/taxonomy-pages";
+import { CollectionHeader, CollectionSkeleton } from "@/features/taxonomy-pages";
 import { collectionMetadata } from "@/shared/collection/collection-seo";
 import { QueryView } from "@/shared/collection/query-view";
 import type { Language } from "@/shared/config/languages";
@@ -29,7 +29,7 @@ async function StoryFilesContent({ params, searchParams }: Props) {
   return (
     <>
       <CollectionHeader label={t("site.storyFiles.label")} icon={FolderOpen} title={t("site.storyFiles.title")} description={t("site.storyFiles.intro")} />
-      <QueryView searchParams={searchParams} parse={closedParam}>
+      <QueryView searchParams={searchParams} parse={closedParam} fallback={<CollectionSkeleton />}>
         {(closedPage) => <StoryFilesList language={language} closedPage={closedPage} />}
       </QueryView>
     </>

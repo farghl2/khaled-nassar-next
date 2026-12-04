@@ -7,6 +7,11 @@ interface QueryViewProps<Query> {
   /** Reads the query; called with `{}` for the first view. */
   parse: (search: Search) => Query;
   children: (query: Query) => ReactNode;
+  /**
+   * Shown instead of the first view. For pages with no `[slug]` (/files, /opinion): Next.js prerenders
+   * those at build time, and the first view would need the production database during the build.
+   */
+  fallback?: ReactNode;
 }
 
 /**
@@ -15,9 +20,9 @@ interface QueryViewProps<Query> {
  * "Load more" and filters need JavaScript (decision 2026-12-04): reading the query is request-time
  * data, which Next.js can't put in cached HTML.
  */
-export function QueryView<Query>({ searchParams, parse, children }: QueryViewProps<Query>) {
+export function QueryView<Query>({ searchParams, parse, children, fallback }: QueryViewProps<Query>) {
   return (
-    <Suspense fallback={children(parse({}))}>
+    <Suspense fallback={fallback ?? children(parse({}))}>
       <ParsedQuery searchParams={searchParams} parse={parse} render={children} />
     </Suspense>
   );

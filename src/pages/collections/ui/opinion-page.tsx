@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { MessageSquareQuote } from "lucide-react";
-import { CollectionHeader, JsonLd } from "@/features/taxonomy-pages";
+import { CollectionHeader, CollectionSkeleton, JsonLd } from "@/features/taxonomy-pages";
 import { loadPublicSections } from "@/server/composition/public-collections";
 import { TYPE_GROUPS, collectionParams } from "@/shared/collection/collection-params";
 import { collectionJsonLd, collectionMetadata } from "@/shared/collection/collection-seo";
 import { publicEnv } from "@/shared/config/env";
+import type { Language } from "@/shared/config/languages";
 import { createI18n } from "@/shared/i18n/create-i18n";
 import { QueryView } from "@/shared/collection/query-view";
 import { hasArticlesIn, otherLanguage } from "../model/collection-data";
@@ -28,12 +29,23 @@ async function OpinionContent({ params, searchParams }: Props) {
   const language = await resolveLanguage((await params).language);
   const { t } = createI18n(language);
   const path = `/${language}/opinion`;
-  const sections = await loadPublicSections(language);
-  const withArticles = sections.filter((section) => section.hasArticles);
   return (
     <>
       <JsonLd data={collectionJsonLd({ siteUrl: publicEnv.NEXT_PUBLIC_SITE_URL, language, path, name: t("collection.opinionTitle"), description: t("collection.descriptionOpinion"), breadcrumbs: [{ name: t("collection.home"), path: `/${language}` }, { name: t("collection.opinionTitle"), path }] })} />
       <CollectionHeader label={t("collection.opinionLabel")} icon={MessageSquareQuote} title={t("collection.opinionTitle")} />
+      <QueryView searchParams={searchParams} parse={collectionParams} fallback={<CollectionSkeleton />}>
+        {({ page }) => <OpinionList language={language} path={path} page={page} />}
+      </QueryView>
+    </>
+  );
+}
+
+/** Links to the sections with articles, then opinion and analysis, first 10 × `page`. */
+async function OpinionList({ language, path, page }: { language: Language; path: string; page: number }) {
+  const { t } = createI18n(language);
+  const withArticles = (await loadPublicSections(language)).filter((section) => section.hasArticles);
+  return (
+    <>
       {withArticles.length > 0 ? (
         <nav aria-label={t("collection.sectionsLabel")} className="-mx-4 overflow-x-auto px-4">
           <ul className="flex w-max gap-2">
@@ -47,9 +59,7 @@ async function OpinionContent({ params, searchParams }: Props) {
           </ul>
         </nav>
       ) : null}
-      <QueryView searchParams={searchParams} parse={collectionParams}>
-        {({ page }) => <CollectionList language={language} filter={VIEWS} basePath={path} page={page} group="all" withFilter={false} emptyMessage={t("collection.emptyOpinion")} />}
-      </QueryView>
+      <CollectionList language={language} filter={VIEWS} basePath={path} page={page} group="all" withFilter={false} emptyMessage={t("collection.emptyOpinion")} />
     </>
   );
 }

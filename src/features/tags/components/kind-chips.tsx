@@ -16,7 +16,7 @@ interface KindChipsProps {
 /** Segmented chips for the four kinds (A-FORM-01: 2–5 choices are chips, not a dropdown). 44 px targets. */
 export function KindChips({ label, value, onChange, withAll, plural }: KindChipsProps) {
   const { t } = useTranslation();
-  const chip = "inline-flex min-h-11 items-center gap-1.5 rounded-full border border-border px-3 text-sm aria-checked:border-primary aria-checked:bg-primary-soft aria-checked:font-semibold aria-checked:text-primary";
+  const chip = "inline-flex min-h-11 items-center gap-1.5 rounded-full border border-border bg-card px-3 text-sm aria-checked:border-primary aria-checked:bg-primary-soft aria-checked:font-semibold aria-checked:text-primary";
   return (
     <div role="radiogroup" aria-label={label} className="flex flex-wrap gap-2">
       {withAll ? (

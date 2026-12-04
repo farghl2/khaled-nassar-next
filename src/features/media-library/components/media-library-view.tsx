@@ -3,6 +3,7 @@
 import { ChevronLeft, ChevronRight, Search } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/shared/components/ui/button";
+import { SegmentedControl } from "@/shared/components/common/segmented-control";
 import { Input } from "@/shared/components/ui/input";
 import { useMediaList, useMediaUrlFilters } from "../hooks/use-media-list";
 import type { MediaKind, MediaStatus } from "../types/media.types";
@@ -34,8 +35,8 @@ export function MediaLibraryView({ canUpload = true }: { canUpload?: boolean }) 
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="flex flex-col gap-3 rounded-lg border border-border bg-card p-4">
-        <div className="relative">
+      <div className="flex flex-wrap items-center gap-2">
+        <div className="relative min-w-0 flex-[1_1_16rem]">
           <Search className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
           <Input
             type="search"
@@ -43,28 +44,21 @@ export function MediaLibraryView({ canUpload = true }: { canUpload?: boolean }) 
             onChange={(e) => setSearch(e.target.value)}
             placeholder={t("media.filters.searchPlaceholder")}
             aria-label={t("media.filters.searchPlaceholder")}
-            className="ps-9"
+            className="min-h-11 bg-card ps-9"
           />
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <Button type="button" size="sm" variant={!kind ? "default" : "outline"} onClick={() => setKind(undefined)}>
-            {t("media.filters.allKinds")}
-          </Button>
-          {KINDS.map((k) => (
-            <Button key={k} type="button" size="sm" variant={kind === k ? "default" : "outline"} onClick={() => setKind(k)}>
-              {t(`media.kinds.${k}`)}
-            </Button>
-          ))}
-          <span className="mx-1 hidden h-4 w-px bg-border sm:inline-block" aria-hidden />
-          <Button type="button" size="sm" variant={!status ? "secondary" : "ghost"} onClick={() => setStatus(undefined)}>
-            {t("media.filters.allStatuses")}
-          </Button>
-          {STATUSES.map((s) => (
-            <Button key={s} type="button" size="sm" variant={status === s ? "secondary" : "ghost"} onClick={() => setStatus(s)}>
-              {t(`media.statuses.${s}`)}
-            </Button>
-          ))}
-        </div>
+        <SegmentedControl
+          label={t("media.filters.kind")}
+          options={[{ value: "", label: t("media.filters.allKinds") }, ...KINDS.map((k) => ({ value: k, label: t(`media.kinds.${k}`) }))]}
+          value={kind ?? ""}
+          onChange={(value) => setKind(value || undefined)}
+        />
+        <SegmentedControl
+          label={t("media.filters.status")}
+          options={[{ value: "", label: t("media.filters.allStatuses") }, ...STATUSES.map((s) => ({ value: s, label: t(`media.statuses.${s}`) }))]}
+          value={status ?? ""}
+          onChange={(value) => setStatus(value || undefined)}
+        />
       </div>
 
       <MediaGrid

@@ -21,7 +21,7 @@ export function SectionRow({ section, isFirst, isLast, onMove, disabled }: Secti
   const secondary = i18n.language === "en" ? section.nameAr : section.nameEn;
 
   return (
-    <li className="flex flex-wrap items-center gap-3 rounded-lg border border-border bg-card p-3">
+    <li className="flex flex-wrap items-center gap-3 px-4 py-3 hover:bg-muted/50">
       <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary-soft text-sm font-bold text-primary">
         {section.menuPosition}
       </span>

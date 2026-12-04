@@ -383,7 +383,9 @@
     "filters": {
       "searchPlaceholder": "Search by file name, alt text, or caption...",
       "allKinds": "All types",
-      "allStatuses": "All statuses"
+      "allStatuses": "All statuses",
+      "kind": "Type",
+      "status": "Status"
     },
     "kinds": {
       "image": "Image",
@@ -717,6 +719,14 @@
       "clearFilters": "Clear filters",
       "startWriting": "Start writing",
       "starting": "Opening…"
+    },
+    "columns": {
+      "title": "Headline",
+      "language": "Language",
+      "status": "Status",
+      "date": "Date",
+      "views": "Views (7 days)",
+      "actions": "Actions"
     }
   },
   "editor": {

@@ -36,8 +36,8 @@ export function StaffListView({ isOwner }: { isOwner: boolean }) {
 
   return (
     <div className="space-y-4">
-      <div className="grid gap-3 sm:grid-cols-3">
-        <div className="relative">
+      <div className="flex flex-wrap items-center gap-2">
+        <div className="relative min-w-0 flex-[1_1_16rem]">
           <Search className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
           <Input
             value={search}
@@ -47,7 +47,7 @@ export function StaffListView({ isOwner }: { isOwner: boolean }) {
             }}
             placeholder={t("team.filters.search")}
             aria-label={t("team.filters.search")}
-            className="ps-9"
+            className="min-h-11 bg-card ps-9"
           />
         </div>
 
@@ -58,7 +58,7 @@ export function StaffListView({ isOwner }: { isOwner: boolean }) {
             setPage(1);
           }}
         >
-          <SelectTrigger aria-label={t("team.filters.statusLabel")}>
+          <SelectTrigger aria-label={t("team.filters.statusLabel")} className="min-h-11 w-40 bg-card">
             <SelectValue placeholder={t("team.filters.allStatuses")} />
           </SelectTrigger>
           <SelectContent>
@@ -76,7 +76,7 @@ export function StaffListView({ isOwner }: { isOwner: boolean }) {
             setPage(1);
           }}
         >
-          <SelectTrigger aria-label={t("team.filters.roleLabel")}>
+          <SelectTrigger aria-label={t("team.filters.roleLabel")} className="min-h-11 w-40 bg-card">
             <SelectValue placeholder={t("team.filters.allRoles")} />
           </SelectTrigger>
           <SelectContent>
@@ -119,7 +119,7 @@ export function StaffListView({ isOwner }: { isOwner: boolean }) {
           <CardContent className="py-10 text-center text-sm text-muted-foreground">{t("team.list.noResults")}</CardContent>
         </Card>
       ) : (
-        <Card>
+        <Card className="gap-0 overflow-hidden py-0">
           <ul className="divide-y divide-border">
             {data.items.map((member) => {
               const roleLabel = i18n.language === "en" ? member.role.nameEn : member.role.nameAr;

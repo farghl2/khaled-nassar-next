@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ChevronLeft, LayoutDashboard } from "lucide-react";
+import { ChevronLeft } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { filterNavByPermissions, useCurrentActor } from "@/features/current-actor";
 import { SystemHealthCard } from "@/features/system-health";
@@ -16,7 +16,7 @@ export function DashboardHomePage() {
 
   return (
     <>
-      <PageHeader icon={LayoutDashboard} title={t("dashboard.title")} description={t("dashboard.welcome", { name: actor?.name ?? "" })} />
+      <PageHeader title={t("dashboard.title")} />
 
       {shortcuts.length > 0 ? (
         <section aria-labelledby="shortcuts-title" className="flex flex-col gap-3">

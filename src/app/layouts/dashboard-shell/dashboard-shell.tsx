@@ -7,6 +7,7 @@ import { useTranslation } from "react-i18next";
 import { activeNavItem, filterNavByPermissions, useCurrentActor } from "@/features/current-actor";
 import { queryKeys } from "@/shared/api/query-keys";
 import type { CurrentActorDto } from "@/shared/contracts/auth.contract";
+import { usePageTitleStore } from "@/shared/stores/page-title.store";
 import { BottomBar } from "./bottom-bar";
 import { Brand } from "./brand";
 import { NavigationList } from "./navigation-list";
@@ -25,7 +26,11 @@ export function DashboardShell({ actor: serverActor, children }: { actor: Curren
   const actor = useCurrentActor().data ?? serverActor;
 
   const items = filterNavByPermissions(actor);
-  const active = activeNavItem(usePathname() ?? "/dashboard", items);
+  const path = usePathname() ?? "/dashboard";
+  const active = activeNavItem(path, items);
+  // The page's own title (e.g. "New tag") once it has set one, else its section's name (e.g. "Tags").
+  const pageTitle = usePageTitleStore((state) => (state.path === path ? state.title : null));
+  const title = pageTitle ?? (active ? t(active.labelKey) : t("dashboard.title"));
 
   return (
     <div
@@ -45,20 +50,15 @@ export function DashboardShell({ actor: serverActor, children }: { actor: Curren
 
       <div className="min-w-0">
         <header className="sticky top-0 z-30 border-b border-border bg-card/95 backdrop-blur supports-[backdrop-filter]:bg-card/80">
-          <div className="flex min-h-15 items-center gap-2 px-4 lg:px-7">
-            <div className="lg:hidden">
-              <Brand />
-            </div>
-            <p className="ms-1 hidden min-w-0 truncate font-display text-lg font-bold lg:block">
-              {active ? t(active.labelKey) : t("dashboard.title")}
-            </p>
-            <div className="ms-auto">
+          <div className="flex min-h-15 items-center gap-3 px-4 lg:px-7">
+            <h1 className="min-w-0 truncate font-display text-lg font-bold lg:text-xl">{title}</h1>
+            <div className="ms-auto shrink-0">
               <UserMenu actor={actor} />
             </div>
           </div>
         </header>
 
-        <main id="main" tabIndex={-1} className="mx-auto flex w-full max-w-6xl min-w-0 flex-col gap-6 px-4 pt-5 pb-28 outline-none has-[[data-action-bar]]:pb-48 lg:px-7 lg:pt-6 lg:pb-10 lg:has-[[data-action-bar]]:pb-10">
+        <main id="main" tabIndex={-1} className="flex w-full min-w-0 flex-col gap-5 px-4 pt-5 pb-28 outline-none has-[[data-action-bar]]:pb-48 lg:px-7 lg:pt-6 lg:pb-10 lg:has-[[data-action-bar]]:pb-10">
           {children}
         </main>
       </div>

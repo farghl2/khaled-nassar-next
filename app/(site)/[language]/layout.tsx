@@ -3,13 +3,12 @@ import { notFound } from "next/navigation";
 import { language as rootLanguage } from "next/root-params";
 import "@/app/styles/index.css";
 import { fontVariables } from "@/app/fonts";
-import { LANGUAGES, directionOf, isLanguage } from "@/shared/config/languages";
+import { DEFAULT_LANGUAGE, directionOf, isLanguage } from "@/shared/config/languages";
 import { createI18n } from "@/shared/i18n/create-i18n";
 import { publicEnv } from "@/shared/config/env";
+import { isBuildPlaceholder } from "@/shared/routing/build-placeholder";
 
-export function generateStaticParams() {
-  return LANGUAGES.map((language) => ({ language }));
-}
+export { placeholderLanguageParams as generateStaticParams } from "@/shared/routing/build-placeholder";
 
 export async function generateMetadata(): Promise<Metadata> {
   const language = (await rootLanguage()) ?? "";
@@ -26,8 +25,10 @@ export async function generateMetadata(): Promise<Metadata> {
 
 /** Root layout of the public site: language and direction come from the /ar or /en segment. */
 export default async function SiteLayout({ children }: LayoutProps<"/[language]">) {
-  const language = (await rootLanguage()) ?? "";
-  if (!isLanguage(language)) notFound();
+  const raw = (await rootLanguage()) ?? "";
+  // The build placeholder gets an empty Arabic frame; its pages answer not found (ADR 015).
+  if (!isLanguage(raw) && !isBuildPlaceholder(raw)) notFound();
+  const language = isLanguage(raw) ? raw : DEFAULT_LANGUAGE;
   return (
     <html lang={language} dir={directionOf(language)} className={fontVariables} data-theme="light">
       <body className="min-h-dvh font-sans antialiased">{children}</body>

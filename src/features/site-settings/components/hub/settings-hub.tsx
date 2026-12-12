@@ -75,7 +75,8 @@ export function SettingsHub({ actor }: { actor: Actor }) {
                 const summaries = Object.fromEntries((groups ?? []).filter((item) => screen.groups.includes(item.key)).map((item) => [item.key, item.summary]));
                 const summary = screenSummaryText(t, screen.key, summaries, language) || t(`settings.groups.${screen.key}.description`);
                 return (
-                  <li key={screen.key}>
+                  // min-w-0: a grid item would otherwise grow to its one-line summary and scroll the phone sideways.
+                  <li key={screen.key} className="min-w-0">
                     <Link href={screen.href} className="flex min-h-24 items-center gap-3 rounded-xl border border-border bg-card p-4 hover:border-primary focus-visible:outline-2 focus-visible:outline-ring">
                       <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-primary-soft text-primary">
                         <Icon className="size-5" aria-hidden />

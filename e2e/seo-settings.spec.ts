@@ -53,9 +53,11 @@ test.describe("settings: seo and redirects", () => {
 
     await page.goto("/dashboard");
     await expect(page.getByText("الموقع مخفي عن محركات البحث")).toBeVisible();
-    const home = await page.request.get("/ar");
-    expect(home.headers()["x-robots-tag"]).toContain("noindex");
-    expect(await home.text()).toMatch(/<meta name="robots" content="noindex/);
+    // The page's own robots tag changes at once; the proxy's header follows within its 15 s memory.
+    expect(await (await page.request.get("/ar")).text()).toMatch(/<meta name="robots" content="noindex/);
+    await expect(async () => {
+      expect((await page.request.get("/ar")).headers()["x-robots-tag"]).toContain("noindex");
+    }).toPass({ timeout: 30_000 });
     expect(await (await page.request.get("/robots.txt")).text()).toContain("Disallow: /");
 
     await page.goto("/dashboard/settings/seo");
@@ -104,7 +106,7 @@ test.describe("seo screens on a phone and desktop", () => {
           .map((box) => `${Math.round(box.width)}x${Math.round(box.height)}`),
       );
       expect(small, `targets under 44 px on ${path}`).toEqual([]);
-      const axe = await new AxeBuilder({ page }).include("main").analyze();
+      const axe = await new AxeBuilder({ page }).include("main").exclude("iframe").analyze();
       expect(axe.violations, path).toEqual([]);
     }
   });

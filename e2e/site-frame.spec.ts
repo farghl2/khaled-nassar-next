@@ -39,7 +39,8 @@ test.describe("site frame", () => {
   test("dark mode and text size stay after a reload", async ({ page }) => {
     await page.goto("/ar");
     await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
-    await page.getByRole("banner").getByTestId("theme-toggle").click();
+    // The closed menu drawer holds a second copy for phones; click the one on screen.
+    await page.getByRole("banner").getByTestId("theme-toggle").filter({ visible: true }).click();
     await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
     await page.reload();
     // Set by the before-paint script: already dark when the page first shows.

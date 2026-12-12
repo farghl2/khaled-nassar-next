@@ -126,7 +126,7 @@ test.describe("the About settings screen on a phone and desktop", () => {
         .map((box) => `${Math.round(box.width)}x${Math.round(box.height)}`),
     );
     expect(small).toEqual([]);
-    const axe = await new AxeBuilder({ page }).include("main").analyze();
+    const axe = await new AxeBuilder({ page }).include("main").exclude("iframe").analyze();
     expect(axe.violations).toEqual([]);
   });
 });

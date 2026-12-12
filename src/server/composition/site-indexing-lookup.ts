@@ -14,8 +14,9 @@ const deploymentIndexable = () => {
 
 /**
  * May public pages be indexed (spec 08 §3.7, F-J32)? proxy.ts adds `X-Robots-Tag: noindex` when not, so
- * no page's own robots tag can undo "hide from search". Kept in memory for a minute like the default
- * language. A failed read keeps production indexable: a database blip must not de-index the site.
+ * no page's own robots tag can undo "hide from search". Kept in memory for 15 s, shorter than the
+ * default language: the page's own robots tag changes at once, this header soon after. A failed read
+ * keeps production indexable: a database blip must not de-index the site.
  */
 export const lookupSiteIndexing = createRememberedValue<boolean>(
   async () => {
@@ -23,5 +24,5 @@ export const lookupSiteIndexing = createRememberedValue<boolean>(
     prisma ??= createPrismaClient(serverEnv().DATABASE_URL);
     return new GetSiteIndexing(new PrismaSettingsRepository(prisma), { indexable: true }).execute();
   },
-  { ttlMs: 60_000, fallback: true },
+  { ttlMs: 15_000, fallback: true },
 );

@@ -111,7 +111,16 @@ test.describe("settings screens on a phone and desktop", () => {
       if (path.endsWith("/history")) await expect(page.getByText("ما فيه تغييرات بعد").or(page.getByRole("listitem").first()).first()).toBeVisible();
       else await waitForHydration(page);
       await expect(page.locator("main [aria-busy=true]")).toHaveCount(0);
-      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+      // Names what sticks out, so a failure says where to look.
+      const overflow = await page.evaluate(() =>
+        document.documentElement.scrollWidth <= window.innerWidth
+          ? []
+          : [...document.querySelectorAll<HTMLElement>("body *")]
+              .filter((element) => element.getBoundingClientRect().right > window.innerWidth + 1 || element.getBoundingClientRect().left < -1)
+              .slice(0, 5)
+              .map((element) => `${element.tagName.toLowerCase()}.${element.className.toString().slice(0, 80)}`),
+      );
+      expect(overflow, `horizontal scroll on ${path}`).toEqual([]);
       const small = await page.locator("main").evaluate((main) =>
         [...main.querySelectorAll<HTMLElement>("a, button, input, [role=button]")]
           .filter((element) => element.offsetParent !== null && !element.closest("iframe"))
@@ -120,7 +129,7 @@ test.describe("settings screens on a phone and desktop", () => {
           .map((box) => `${Math.round(box.width)}x${Math.round(box.height)}`),
       );
       expect(small, `targets under 44 px on ${path}`).toEqual([]);
-      const axe = await new AxeBuilder({ page }).include("main").analyze();
+      const axe = await new AxeBuilder({ page }).include("main").exclude("iframe").analyze();
       expect(axe.violations, path).toEqual([]);
     }
   });

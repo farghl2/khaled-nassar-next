@@ -1,0 +1,58 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { API_ENDPOINTS } from "@/shared/api/endpoints";
+import { httpClient } from "@/shared/api/http-client";
+import { siteSettingsService } from "../services/site-settings.service";
+
+vi.mock("@/shared/api/http-client", () => ({
+  httpClient: { get: vi.fn(), post: vi.fn(), put: vi.fn() },
+}));
+
+const group = { key: "identity", value: { brandColour: "#0e6b5c" }, version: 3, updatedAt: null, updatedBy: null, media: {}, warnings: [] };
+
+describe("Service Unit Test: siteSettingsService", () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  it("lists the hub groups and gets one group by its kebab-case path", async () => {
+    vi.mocked(httpClient.get).mockResolvedValueOnce({ data: { data: [{ key: "identity", summary: {}, updatedAt: null, updatedBy: null }] } });
+    expect(await siteSettingsService.listGroups()).toHaveLength(1);
+    expect(httpClient.get).toHaveBeenCalledWith("/settings");
+
+    vi.mocked(httpClient.get).mockResolvedValueOnce({ data: { data: group } });
+    expect(await siteSettingsService.getGroup("identity")).toEqual(group);
+    expect(httpClient.get).toHaveBeenCalledWith("/settings/identity");
+    expect(API_ENDPOINTS.settings.group("ai_crawlers")).toBe("/settings/ai-crawlers");
+  });
+
+  it("saves the whole value with the version it loaded", async () => {
+    vi.mocked(httpClient.put).mockResolvedValueOnce({ data: { data: { ...group, version: 4 } } });
+    const payload = { value: group.value as never, version: 3 };
+    expect((await siteSettingsService.saveGroup("identity", payload)).version).toBe(4);
+    expect(httpClient.put).toHaveBeenCalledWith("/settings/identity", payload);
+  });
+
+  it("passes on a stale version as SETTINGS_CHANGED for the form to explain", async () => {
+    const stale = Object.assign(new Error("conflict"), { isAxiosError: true, response: { status: 409, data: { error: { code: "SETTINGS_CHANGED", message: "" } } } });
+    vi.mocked(httpClient.put).mockRejectedValueOnce(stale);
+    await expect(siteSettingsService.saveGroup("identity", { value: group.value as never, version: 2 })).rejects.toBe(stale);
+  });
+
+  it("lists history with its page meta, gets an entry and restores it", async () => {
+    vi.mocked(httpClient.get).mockResolvedValueOnce({ data: { data: [{ id: "e1" }], meta: { page: 1, pageSize: 30, total: 1 } } });
+    expect(await siteSettingsService.listHistory({ key: "identity", page: 1 })).toEqual({ items: [{ id: "e1" }], meta: { page: 1, pageSize: 30, total: 1 } });
+    expect(httpClient.get).toHaveBeenCalledWith("/settings/history", { params: { key: "identity", page: 1 } });
+
+    vi.mocked(httpClient.get).mockResolvedValueOnce({ data: { data: { id: "e1", before: {}, after: {} } } });
+    await siteSettingsService.getHistoryEntry("e1");
+    expect(httpClient.get).toHaveBeenCalledWith("/settings/history/e1");
+
+    vi.mocked(httpClient.post).mockResolvedValueOnce({ data: { data: { ...group, alreadyLikeThis: false } } });
+    expect((await siteSettingsService.restore("e1")).alreadyLikeThis).toBe(false);
+    expect(httpClient.post).toHaveBeenCalledWith("/settings/history/e1/restore");
+  });
+
+  it("reads the site status for the dashboard banner", async () => {
+    vi.mocked(httpClient.get).mockResolvedValueOnce({ data: { data: { hiddenFromSearch: true, reason: "not_production", googleConnection: "not_connected" } } });
+    expect((await siteSettingsService.siteStatus()).reason).toBe("not_production");
+    expect(httpClient.get).toHaveBeenCalledWith("/site-status");
+  });
+});

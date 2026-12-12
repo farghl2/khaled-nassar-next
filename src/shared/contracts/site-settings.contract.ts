@@ -104,3 +104,19 @@ export const siteStatusContract = z
     googleConnection: z.enum(["not_connected", "connected", "failing"]),
   })
   .meta({ id: "SiteStatus" });
+
+/** Value of each group, by key. */
+export type SettingsValues = { [Key in SettingsGroupKey]: z.infer<(typeof settingsValueContracts)[Key]> };
+
+export type MediaPreviewDto = z.infer<typeof mediaPreview>;
+export type SettingsGroupDto<Key extends SettingsGroupKey = SettingsGroupKey> = Omit<z.infer<typeof settingsGroupResponseContract>, "value" | "key"> & {
+  key: Key;
+  value: SettingsValues[Key];
+};
+export type RestoredSettingsGroupDto = SettingsGroupDto & { alreadyLikeThis: boolean };
+export type SettingsGroupSummaryDto = z.infer<typeof settingsGroupSummaryContract>;
+export type SettingsHistoryQueryDto = { key?: string; page?: number; pageSize?: number };
+export type SettingsHistoryEntryDto = z.infer<typeof settingsHistoryEntryContract>;
+export type SettingsHistoryEntryDetailDto = z.infer<typeof settingsHistoryEntryDetailContract>;
+export type SiteStatusDto = z.infer<typeof siteStatusContract>;
+export type SaveSettingsRequestDto<Key extends SettingsGroupKey = SettingsGroupKey> = { value: SettingsValues[Key]; version: number; confirmation?: string };

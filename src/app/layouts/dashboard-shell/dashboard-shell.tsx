@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { activeNavItem, filterNavByPermissions, useCurrentActor } from "@/features/current-actor";
+import { SiteStatusBanner } from "@/features/site-settings";
 import { queryKeys } from "@/shared/api/query-keys";
 import type { CurrentActorDto } from "@/shared/contracts/auth.contract";
 import { usePageTitleStore } from "@/shared/stores/page-title.store";
@@ -57,6 +58,7 @@ export function DashboardShell({ actor: serverActor, children }: { actor: Curren
             </div>
           </div>
         </header>
+        <SiteStatusBanner canEditSeo={actor.isOwner || actor.permissions.includes("siteSeo")} />
 
         <main id="main" tabIndex={-1} className="flex w-full min-w-0 flex-col gap-5 px-4 pt-5 pb-28 outline-none has-[[data-action-bar]]:pb-48 lg:px-7 lg:pt-6 lg:pb-10 lg:has-[[data-action-bar]]:pb-10">
           {children}

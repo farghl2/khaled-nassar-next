@@ -62,6 +62,12 @@
         "ar": "This article is available in Arabic only",
         "en": "This article is available in English only",
         "close": "Dismiss"
+      },
+      "preview": {
+        "label": "Analysis",
+        "headline": "A sample headline for the preview",
+        "summary": "This is how a card looks in the new brand colour.",
+        "button": "Read more"
       }
     }
   },
@@ -85,7 +91,7 @@
       "team": "Team",
       "roles": "Roles & permissions",
       "media": "Media library",
-      "settings": "Site settings",
+      "settings": "Settings",
       "account": "My account",
       "upload": "Upload",
       "quickPublish": "Breaking",
@@ -103,7 +109,8 @@
       "groups": {
         "overview": "Overview",
         "content": "Content",
-        "people": "Team and access"
+        "people": "Team and access",
+        "site": "Site"
       },
       "viewSite": "View site",
       "more": "More",
@@ -1490,5 +1497,198 @@
     "dark": "Dark mode",
     "smaller": "Smaller text",
     "larger": "Larger text"
+  },
+  "settings": {
+    "hub": {
+      "title": "Settings",
+      "search": "Search settings",
+      "searchPlaceholder": "Search settings… (logo, favicon, WhatsApp)",
+      "noMatch": "No setting matches",
+      "results": "Search results",
+      "elsewhere": "More settings",
+      "links": {
+        "team": "Team and permissions",
+        "checklist": "Publishing questions"
+      }
+    },
+    "groups": {
+      "identity": {
+        "title": "Site identity and appearance",
+        "description": "Name, logo, colour and theme"
+      },
+      "history": {
+        "title": "Change history",
+        "description": "Every settings save, and undo any change"
+      }
+    },
+    "form": {
+      "save": "Save",
+      "saving": "Saving…",
+      "saved": "Saved · the site is updated",
+      "savedState": "Saved",
+      "unsaved": "Unsaved changes",
+      "unsavedPill": "You have unsaved changes",
+      "reload": "Reload",
+      "optional": "(optional)",
+      "draftRestored": "We brought back the changes you didn't save last time on this device.",
+      "languages": {
+        "ar": "Arabic",
+        "en": "English"
+      },
+      "moveUp": "Move {{name}} up",
+      "moveDown": "Move {{name}} down",
+      "leave": {
+        "save": "Save",
+        "discard": "Discard",
+        "stay": "Stay"
+      },
+      "media": {
+        "choose": "Choose from the library",
+        "change": "Change",
+        "remove": "Remove"
+      }
+    },
+    "fieldErrors": {
+      "required": "Required",
+      "too_long": "Too long",
+      "low_contrast": "Contrast is under 4.5:1. Choose a darker colour.",
+      "placeholder": "Only {year} can be used here",
+      "not_found": "This item no longer exists",
+      "not_usable": "This image can't be used. Choose a ready image from the library.",
+      "invalid": "Not a valid value"
+    },
+    "errors": {
+      "generic": "We couldn't save. Try again.",
+      "SETTINGS_CHANGED": "Someone else saved this group. Reload to see their changes.",
+      "SETTINGS_GROUP_NOT_FOUND": "This settings group doesn't exist.",
+      "BRAND_COLOUR_LOW_CONTRAST": "This colour is too light: white text on it is hard to read. Choose a darker colour.",
+      "TEMPLATE_PLACEHOLDER_INVALID": "The text uses a placeholder that isn't allowed.",
+      "SETTINGS_REFERENCE_INVALID": "A chosen image or page can't be used.",
+      "SETTINGS_HISTORY_NOT_FOUND": "This change doesn't exist.",
+      "SETTINGS_RESTORE_INVALID": "This value can't be restored: it breaks today's rules (for example, the image was deleted).",
+      "VALIDATION_FAILED": "Some fields need fixing.",
+      "FORBIDDEN": "You don't have access to this section. Ask the owner."
+    },
+    "retry": "Try again",
+    "identity": {
+      "cards": {
+        "name": "Name",
+        "brand": "Logo and colour",
+        "footer": "Footer"
+      },
+      "fields": {
+        "siteName": "Full site name",
+        "headerName": "Header name",
+        "headerSecondLine": "Header second line",
+        "letterMark": "Letter mark",
+        "logoMediaId": "Logo",
+        "brandColour": "Brand colour",
+        "defaultTheme": "Default theme",
+        "defaultLanguage": "Default language",
+        "opinionStatement": "Personal opinion statement",
+        "copyrightLine": "Copyright line"
+      },
+      "logoHint": "Without a logo, the letter mark is used. A square of 512 × 512 or larger works best.",
+      "letterMarkHint": "One to three characters. Shown when there's no logo.",
+      "icons": {
+        "title": "Site icon",
+        "hint": "The browser icon (favicon) and phone icon are made from the logo or the letter mark."
+      },
+      "colour": {
+        "hex": "Colour code",
+        "format": "Write the colour as #RRGGBB",
+        "ok": "Contrast {{ratio}}:1 · readable",
+        "lowMargin": "Contrast {{ratio}}:1 · readable, but close to the limit",
+        "nearRed": "Contrast {{ratio}}:1 · readable, but close to the breaking-news red: breaking news may not stand out.",
+        "blocked": "Contrast {{ratio}}:1 · white text is hard to read. Choose a darker colour."
+      },
+      "themes": {
+        "light": "Light",
+        "dark": "Dark",
+        "system": "Follow device"
+      },
+      "themeHint": "Readers can still change it with the theme button.",
+      "languageHint": "Visitors to the address without a language go here, unless they chose a language before.",
+      "copyrightHint": "Write {year} where the year goes; it updates itself."
+    },
+    "preview": {
+      "cardTitle": "Preview",
+      "title": "Site preview",
+      "device": "Size",
+      "phone": "Phone",
+      "desktop": "Desktop",
+      "language": "Language",
+      "theme": "Theme"
+    },
+    "history": {
+      "filter": "Filter by group",
+      "all": "All",
+      "empty": "No changes yet. Every settings save appears here.",
+      "loadError": "We couldn't load the history.",
+      "before": "Before",
+      "after": "After",
+      "emptyValue": "Empty",
+      "restore": "Restore the old value",
+      "confirm": "Restore the old value? The site updates straight away.",
+      "confirmYes": "Restore",
+      "confirmNo": "No",
+      "restored": "Old value restored",
+      "alreadyLikeThis": "It's already like this",
+      "restoreBadge": "Restore",
+      "newer": "Newer",
+      "older": "Older",
+      "page": "Page {{page}} of {{pages}}"
+    },
+    "status": {
+      "hidden": "The site is hidden from search engines",
+      "notProduction": "This copy isn't production, so it's hidden from search",
+      "openSeo": "Open search settings"
+    },
+    "search": {
+      "index": {
+        "identity": {
+          "siteName": {
+            "label": "Site name",
+            "synonyms": "name title platform"
+          },
+          "headerName": {
+            "label": "Header name",
+            "synonyms": "header masthead"
+          },
+          "headerSecondLine": {
+            "label": "Header second line",
+            "synonyms": "header tagline"
+          },
+          "logoMediaId": {
+            "label": "Logo",
+            "synonyms": "logo icon favicon image"
+          },
+          "letterMark": {
+            "label": "Letter mark",
+            "synonyms": "letter initials icon"
+          },
+          "brandColour": {
+            "label": "Brand colour",
+            "synonyms": "colour color brand"
+          },
+          "defaultTheme": {
+            "label": "Default theme",
+            "synonyms": "theme dark light mode appearance"
+          },
+          "defaultLanguage": {
+            "label": "Default language",
+            "synonyms": "language arabic english"
+          },
+          "opinionStatement": {
+            "label": "Personal opinion statement",
+            "synonyms": "footer opinion disclaimer"
+          },
+          "copyrightLine": {
+            "label": "Copyright line",
+            "synonyms": "copyright footer year"
+          }
+        }
+      }
+    }
   }
 }

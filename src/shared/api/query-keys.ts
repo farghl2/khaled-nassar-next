@@ -57,6 +57,14 @@ export const queryKeys = {
     detail: (id: string) => [...queryKeys.storyFiles.all, "detail", id] as const,
     options: (q: string) => [...queryKeys.storyFiles.all, "options", q] as const,
   },
+  settings: {
+    all: ["settings"] as const,
+    list: () => [...queryKeys.settings.all, "list"] as const,
+    group: (key: string) => [...queryKeys.settings.all, "group", key] as const,
+    history: (filters: Record<string, unknown>) => [...queryKeys.settings.all, "history", filters] as const,
+    historyEntry: (id: string) => [...queryKeys.settings.all, "history-entry", id] as const,
+  },
+  siteStatus: () => ["site-status"] as const,
   slugs: {
     check: (kind: string, slug: string, excludeId?: string) => ["slugs", kind, slug, excludeId ?? null] as const,
   },

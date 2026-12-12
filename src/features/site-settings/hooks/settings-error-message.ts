@@ -1,0 +1,21 @@
+import type { TFunction } from "i18next";
+import { apiErrorOf } from "@/shared/lib/api-error";
+
+const KNOWN = new Set([
+  "SETTINGS_CHANGED",
+  "SETTINGS_GROUP_NOT_FOUND",
+  "BRAND_COLOUR_LOW_CONTRAST",
+  "TEMPLATE_PLACEHOLDER_INVALID",
+  "SETTINGS_REFERENCE_INVALID",
+  "SETTINGS_HISTORY_NOT_FOUND",
+  "SETTINGS_RESTORE_INVALID",
+  "VALIDATION_FAILED",
+  "FORBIDDEN",
+]);
+
+/** The toast for a failed settings call, in the dashboard language. */
+export function settingsErrorMessage(t: TFunction, error: unknown): string {
+  const { code } = apiErrorOf(error);
+  if (code && KNOWN.has(code)) return t(`settings.errors.${code}` as "settings.errors.SETTINGS_CHANGED");
+  return t("settings.errors.generic");
+}

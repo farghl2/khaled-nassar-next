@@ -38,11 +38,11 @@ export function MenuRow({ item, name, flagged, onChange, onRemove }: MenuRowProp
           </span>
         ) : null}
         <span className="ms-auto flex items-center">
-          <Button type="button" variant="ghost" size="icon" className="size-11" aria-expanded={renaming} aria-label={t("settings.navigation.rename", { name })} onClick={() => setRenaming((open) => !open)}>
+          <Button type="button" variant="ghost" size="icon" className="size-11 sm:size-11" aria-expanded={renaming} aria-label={t("settings.navigation.rename", { name })} onClick={() => setRenaming((open) => !open)}>
             <Pencil className="size-4" aria-hidden />
           </Button>
           {isRemovable(item) ? (
-            <Button type="button" variant="ghost" size="icon" className="size-11 text-destructive" aria-label={t("settings.navigation.remove", { name })} onClick={onRemove}>
+            <Button type="button" variant="ghost" size="icon" className="size-11 sm:size-11 text-destructive" aria-label={t("settings.navigation.remove", { name })} onClick={onRemove}>
               <Trash2 className="size-4" aria-hidden />
             </Button>
           ) : null}

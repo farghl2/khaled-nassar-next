@@ -43,15 +43,14 @@ async function CorrectionsLog({ language, page }: { language: Language; page: nu
   );
 }
 
-export async function generateCorrectionsMetadata({ params, searchParams }: Props): Promise<Metadata> {
+/** No `searchParams` here: request-time metadata would be streamed into the body (see About). */
+export async function generateCorrectionsMetadata({ params }: Pick<Props, "params">): Promise<Metadata> {
   const { language } = await params;
   if (!isLanguage(language)) return {};
   const { t } = createI18n(language);
-  const page = collectionParams(await searchParams).page;
   return {
     title: t("staticPages.corrections.title"),
     description: t("staticPages.corrections.intro"),
     alternates: { canonical: `/${language}/corrections`, languages: { "ar-KW": "/ar/corrections", "en-US": "/en/corrections", "x-default": "/ar/corrections" } },
-    ...(page > 1 ? { robots: { index: false, follow: true } } : {}),
   };
 }

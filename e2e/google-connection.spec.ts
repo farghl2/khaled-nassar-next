@@ -60,7 +60,7 @@ test.describe("settings: Google connection", () => {
 
     // Step 4: not a key, then a key.
     await uploadKey(page, '{"type":"authorized_user"}');
-    await expect(page.getByRole("alert")).toContainText("مو ملف مفتاح حساب خدمة");
+    await expect(page.getByRole("alert").filter({ hasText: "مو ملف مفتاح حساب خدمة" })).toBeVisible();
     const key = keyFile();
     await uploadKey(page, key.text);
     await expect(page.getByText(key.email)).toBeVisible();
@@ -92,7 +92,7 @@ test.describe("settings: Google connection", () => {
     const before = await page.locator("code").first().textContent();
     await request.post(`${GOOGLE_MOCK}/__control`, { data: { ga4: "no_access" } });
     await uploadKey(page, keyFile("other@e2e-project.iam.gserviceaccount.com").text);
-    await expect(page.getByRole("alert")).toContainText("فخلينا القديم شغّال");
+    await expect(page.getByRole("alert").filter({ hasText: "فخلينا القديم شغّال" })).toBeVisible();
     await expect(page.locator("code").first()).toHaveText(before!);
     await request.post(`${GOOGLE_MOCK}/__control`, { data: {} });
   });

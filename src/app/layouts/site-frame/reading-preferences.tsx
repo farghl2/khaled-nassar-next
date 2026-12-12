@@ -29,7 +29,7 @@ const currentStep = () => {
 
 /**
  * Theme toggle and A− / A+ (R-UX-03). The values live on <html>, so the header and the drawer copies
- * stay in step. In the header A− / A+ show from 640 px; the phone drawer shows all three (`everywhere`).
+ * stay in step. A− and A+ keep their visible text in the accessible name ("A+ Larger text"), as WCAG 2.5.3 asks. In the header A− / A+ show from 640 px; the phone drawer shows all three (`everywhere`).
  */
 export function ReadingPreferences({ labels, everywhere = false }: { labels: Labels; everywhere?: boolean }) {
   const dark = useSyncExternalStore(subscribe, isDark, () => false);
@@ -51,11 +51,11 @@ export function ReadingPreferences({ labels, everywhere = false }: { labels: Lab
   const sizeButton = everywhere ? `${button} grid` : `${button} hidden sm:grid`;
   return (
     <div role="group" aria-label={labels.group} className="flex items-center">
-      <button type="button" className={sizeButton} onClick={() => changeSize(-1)} disabled={step === 0} aria-label={labels.smaller}>
-        <span aria-hidden>A−</span>
+      <button type="button" className={sizeButton} onClick={() => changeSize(-1)} disabled={step === 0}>
+        A−<span className="sr-only"> {labels.smaller}</span>
       </button>
-      <button type="button" className={sizeButton} onClick={() => changeSize(1)} disabled={step === TEXT_SIZES.length - 1} aria-label={labels.larger}>
-        <span aria-hidden>A+</span>
+      <button type="button" className={sizeButton} onClick={() => changeSize(1)} disabled={step === TEXT_SIZES.length - 1}>
+        A+<span className="sr-only"> {labels.larger}</span>
       </button>
       <button type="button" className={`${button} grid`} onClick={toggleTheme} aria-pressed={dark} aria-label={labels.dark} data-testid="theme-toggle">
         {dark ? <Sun className="size-5" aria-hidden /> : <Moon className="size-5" aria-hidden />}

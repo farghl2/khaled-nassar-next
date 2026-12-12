@@ -44,6 +44,35 @@ function useBeforeUnload(active: boolean) {
   }, [active]);
 }
 
+/** Where a click on an in-site link would go, or null for links that don't leave this page. */
+function leavingHref(event: MouseEvent): string | null {
+  if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return null;
+  const link = (event.target as Element | null)?.closest?.("a[href]");
+  if (!(link instanceof HTMLAnchorElement) || (link.target && link.target !== "_self") || link.hasAttribute("download")) return null;
+  const url = new URL(link.href, window.location.href);
+  if (url.origin !== window.location.origin) return null;
+  if (url.pathname === window.location.pathname && url.search === window.location.search) return null;
+  return `${url.pathname}${url.search}${url.hash}`;
+}
+
+/**
+ * With unsaved changes, any in-site link (the dashboard menu, the back link) asks first: the click is
+ * stopped before Next.js's <Link> handles it (capture phase on the document), and the in-page prompt opens.
+ */
+function useLeavePrompt(active: boolean, ask: (href: string) => void) {
+  useEffect(() => {
+    if (!active) return;
+    const onClick = (event: MouseEvent) => {
+      const href = leavingHref(event);
+      if (!href) return;
+      event.preventDefault();
+      ask(href);
+    };
+    document.addEventListener("click", onClick, true);
+    return () => document.removeEventListener("click", onClick, true);
+  }, [active, ask]);
+}
+
 /**
  * The frame of every settings form (spec 08 §8.1): back to the hub, the unsaved pill, the in-page leave
  * prompt, cards of fields, and Save (sticky at the bottom on phones, at the top on desktop).
@@ -51,9 +80,11 @@ function useBeforeUnload(active: boolean) {
 export function SettingsFormPage({ title, form, saveBlocked = false, children }: SettingsFormPageProps) {
   const { t } = useTranslation();
   const router = useRouter();
-  const [leaving, setLeaving] = useState(false);
+  // Where the reader was going when the prompt opened; null while no prompt is shown.
+  const [leaving, setLeaving] = useState<string | null>(null);
   useHighlightedField();
   useBeforeUnload(form.dirty);
+  useLeavePrompt(form.dirty, setLeaving);
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -66,11 +97,6 @@ export function SettingsFormPage({ title, form, saveBlocked = false, children }:
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
           href={HUB}
-          onClick={(event) => {
-            if (!form.dirty) return;
-            event.preventDefault();
-            setLeaving(true);
-          }}
           className="inline-flex min-h-11 w-fit items-center gap-1 rounded-md text-sm font-semibold text-muted-foreground hover:text-foreground"
         >
           <ChevronRight className="size-4 ltr:rotate-180" aria-hidden />
@@ -85,7 +111,7 @@ export function SettingsFormPage({ title, form, saveBlocked = false, children }:
             {t("settings.form.unsavedPill")}
           </p>
           <div className="flex flex-wrap gap-2">
-            <Button type="button" className="min-h-11" disabled={saveBlocked || form.saving} onClick={() => form.submit(() => router.push(HUB))}>
+            <Button type="button" className="min-h-11" disabled={saveBlocked || form.saving} onClick={() => form.submit(() => router.push(leaving))}>
               {t("settings.form.leave.save")}
             </Button>
             <Button
@@ -94,12 +120,12 @@ export function SettingsFormPage({ title, form, saveBlocked = false, children }:
               className="min-h-11"
               onClick={() => {
                 form.discard();
-                router.push(HUB);
+                router.push(leaving);
               }}
             >
               {t("settings.form.leave.discard")}
             </Button>
-            <Button type="button" variant="ghost" className="min-h-11" onClick={() => setLeaving(false)}>
+            <Button type="button" variant="ghost" className="min-h-11" onClick={() => setLeaving(null)}>
               {t("settings.form.leave.stay")}
             </Button>
           </div>

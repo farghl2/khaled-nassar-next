@@ -13,12 +13,12 @@ function runScript(defaultTheme: "light" | "dark" | "system", stored: Record<str
   };
   const matchMedia = () => ({ matches: options.prefersDark ?? false });
   new Function("document", "localStorage", "matchMedia", readingPreferencesScript(defaultTheme))({ documentElement: html }, localStorage, matchMedia);
-  return { theme: attributes["data-theme"], fontSize: html.style.fontSize };
+  return { theme: attributes["data-theme"], fontSize: html.style.fontSize, consent: attributes["data-consent"] };
 }
 
 describe("readingPreferencesScript", () => {
   it("uses the site's default theme when nothing is saved", () => {
-    expect(runScript("light", {})).toEqual({ theme: "light", fontSize: "" });
+    expect(runScript("light", {})).toEqual({ theme: "light", fontSize: "", consent: undefined });
     expect(runScript("dark", {}).theme).toBe("dark");
   });
 
@@ -28,11 +28,16 @@ describe("readingPreferencesScript", () => {
   });
 
   it("prefers the reader's saved theme and text size", () => {
-    expect(runScript("light", { "kn-theme": "dark", "kn-text-size": "3" })).toEqual({ theme: "dark", fontSize: "125%" });
+    expect(runScript("light", { "kn-theme": "dark", "kn-text-size": "3" })).toMatchObject({ theme: "dark", fontSize: "125%" });
   });
 
   it("ignores invalid saved values", () => {
-    expect(runScript("light", { "kn-theme": "purple", "kn-text-size": "9" })).toEqual({ theme: "light", fontSize: "" });
+    expect(runScript("light", { "kn-theme": "purple", "kn-text-size": "9", "kn-consent": "maybe" })).toEqual({ theme: "light", fontSize: "", consent: undefined });
+  });
+
+  it("marks a saved consent choice on <html>, so the consent bar is hidden before paint", () => {
+    expect(runScript("light", { "kn-consent": "granted" }).consent).toBe("granted");
+    expect(runScript("light", { "kn-consent": "denied" }).consent).toBe("denied");
   });
 
   it("still sets a theme when storage is blocked", () => {

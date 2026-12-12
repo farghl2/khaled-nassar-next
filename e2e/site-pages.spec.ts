@@ -26,7 +26,7 @@ test.describe("settings: static pages", () => {
   test("create a page, publish it in both languages, see it in the footer, rename it, delete it", async ({ page, context, baseURL }) => {
     await signIn(context, await staff(["sitePages"]), baseURL!);
     await page.goto("/dashboard/settings/pages");
-    await waitForHydration(page);
+    // The list has no form field, so waitForHydration would wait forever; its links work before hydration.
 
     // The built-in pages are listed; required ones say so.
     await expect(page.getByTestId("page-row").filter({ hasText: "سياسة الخصوصية" })).toContainText("مطلوبة");

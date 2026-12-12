@@ -27,7 +27,7 @@ export function PageHeader({ title, back, actions }: PageHeaderProps) {
       {back ? (
         <Link
           href={back.href}
-          className="inline-flex min-h-11 w-fit items-center gap-1 rounded-md text-sm font-semibold text-muted-foreground hover:text-foreground sm:min-h-9"
+          className="inline-flex min-h-11 w-fit items-center gap-1 rounded-md text-sm font-semibold text-muted-foreground hover:text-foreground"
         >
           <ChevronRight className="size-4 ltr:rotate-180" aria-hidden />
           {back.label}

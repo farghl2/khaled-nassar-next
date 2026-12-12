@@ -89,11 +89,15 @@ async function AboutArticles({ language, about, page }: { language: Language; ab
   );
 }
 
-/** Title is the journalist's name (the site's title template adds the site name); description from the short bio. */
-export async function generateAboutMetadata({ params, searchParams }: Props): Promise<Metadata> {
+/**
+ * Title is the journalist's name (the site's title template adds the site name); description from the short bio.
+ * It reads no `searchParams`: that would make the metadata request-time, and Next.js would stream it into the
+ * body instead of the <head> (ADR 015). `?page=N` views point their canonical at /about instead.
+ */
+export async function generateAboutMetadata({ params }: Props): Promise<Metadata> {
   const { language } = await params;
   if (!isLanguage(language)) return {};
-  const [page, search] = await Promise.all([loadAboutPage(language), searchParams]);
+  const page = await loadAboutPage(language);
   const { t } = createI18n(language);
   const path = `/${language}/about`;
   const description = page.shortBio || t("about.description", { name: page.name });
@@ -102,6 +106,5 @@ export async function generateAboutMetadata({ params, searchParams }: Props): Pr
     description,
     alternates: { canonical: path, languages: { "ar-KW": "/ar/about", "en-US": "/en/about", "x-default": "/ar/about" } },
     openGraph: { type: "profile", url: path, title: page.name, description, ...(page.photo ? { images: [{ url: page.photo.url, width: page.photo.width, height: page.photo.height, alt: page.photo.alt }] } : {}) },
-    ...(collectionParams(search).page > 1 ? { robots: { index: false, follow: true } } : {}),
   };
 }

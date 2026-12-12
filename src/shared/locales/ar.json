@@ -12,6 +12,7 @@
       "closed": "مغلق",
       "updates_one": "{{count}} تحديث",
       "updates_other": "{{count}} تحديث",
+      "activeTitle": "الملفات النشطة",
       "closedTitle": "ملفات مغلقة",
       "loadMore": "شوف أكثر",
       "empty": "ما فيه ملفات للحين ✱",

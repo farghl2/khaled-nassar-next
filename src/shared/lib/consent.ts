@@ -6,6 +6,8 @@ export type ConsentChoice = "granted" | "denied";
 
 export const CONSENT_KEY = "kn-consent";
 export const CONSENT_EVENT = "kn:consent";
+/** Set on <html> once the reader has chosen (by the before-paint script, then by `saveConsent`); CSS hides the bar. */
+export const CONSENT_ATTRIBUTE = "data-consent";
 
 export function parseConsent(stored: string | null): ConsentChoice | null {
   return stored === "granted" || stored === "denied" ? stored : null;
@@ -26,5 +28,6 @@ export function saveConsent(choice: ConsentChoice): void {
   } catch {
     // Storage blocked: the choice holds for this page only.
   }
+  document.documentElement.setAttribute(CONSENT_ATTRIBUTE, choice);
   window.dispatchEvent(new CustomEvent<ConsentChoice>(CONSENT_EVENT, { detail: choice }));
 }

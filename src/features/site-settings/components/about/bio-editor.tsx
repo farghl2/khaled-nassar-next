@@ -83,7 +83,7 @@ function BioToolbar({ editor }: { editor: Editor }) {
   const [href, setHref] = useState("");
   const valid = isBioLink(href.trim());
   const button = (label: string, active: boolean, icon: React.ReactNode, run: () => void) => (
-    <Button type="button" variant={active ? "secondary" : "ghost"} size="icon" className="size-11" aria-label={label} aria-pressed={active} title={label} onMouseDown={(event) => event.preventDefault()} onClick={run}>
+    <Button type="button" variant={active ? "secondary" : "ghost"} size="icon" className="size-11 sm:size-11" aria-label={label} aria-pressed={active} title={label} onMouseDown={(event) => event.preventDefault()} onClick={run}>
       {icon}
     </Button>
   );

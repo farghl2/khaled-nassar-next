@@ -12,6 +12,7 @@
       "closed": "Closed",
       "updates_one": "{{count}} update",
       "updates_other": "{{count}} updates",
+      "activeTitle": "Active files",
       "closedTitle": "Closed files",
       "loadMore": "Load more",
       "empty": "No story files yet ✱",

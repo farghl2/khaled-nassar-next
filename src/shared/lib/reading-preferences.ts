@@ -1,7 +1,10 @@
 /**
  * Reading preferences kept on the device (R-UX-03, spec 08 §8.3): theme and text size. An inline script
- * applies them before the first paint, so a dark-mode reader never sees a light flash.
+ * applies them before the first paint, so a dark-mode reader never sees a light flash. The same script marks a
+ * stored consent choice on <html>, so the consent bar (in the server HTML) is hidden before paint too.
  */
+
+import { CONSENT_ATTRIBUTE, CONSENT_KEY } from "./consent";
 
 export type ThemeChoice = "light" | "dark" | "system";
 
@@ -28,8 +31,8 @@ export function parseTextSizeStep(stored: string | null): number {
  * device storage. It never throws: storage can be blocked (private mode, settings).
  */
 export function readingPreferencesScript(defaultTheme: ThemeChoice): string {
-  const settings = JSON.stringify({ theme: defaultTheme, themeKey: THEME_KEY, sizeKey: TEXT_SIZE_KEY, sizes: TEXT_SIZES });
-  return `(function(c){var d=document.documentElement;try{var t=localStorage.getItem(c.themeKey);if(t!=="light"&&t!=="dark")t=c.theme;if(t==="system")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";d.setAttribute("data-theme",t);var z=localStorage.getItem(c.sizeKey),s=z===null?null:c.sizes[Number(z)];if(s)d.style.fontSize=s;}catch(e){d.setAttribute("data-theme",c.theme==="dark"?"dark":"light");}})(${settings});`;
+  const settings = JSON.stringify({ theme: defaultTheme, themeKey: THEME_KEY, sizeKey: TEXT_SIZE_KEY, sizes: TEXT_SIZES, consentKey: CONSENT_KEY, consentAttribute: CONSENT_ATTRIBUTE });
+  return `(function(c){var d=document.documentElement;try{var t=localStorage.getItem(c.themeKey);if(t!=="light"&&t!=="dark")t=c.theme;if(t==="system")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";d.setAttribute("data-theme",t);var z=localStorage.getItem(c.sizeKey),s=z===null?null:c.sizes[Number(z)];if(s)d.style.fontSize=s;var k=localStorage.getItem(c.consentKey);if(k==="granted"||k==="denied")d.setAttribute(c.consentAttribute,k);}catch(e){d.setAttribute("data-theme",c.theme==="dark"?"dark":"light");}})(${settings});`;
 }
 
 /** The theme the server writes on `<html>` before the script runs. */

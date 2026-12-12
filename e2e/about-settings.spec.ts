@@ -108,6 +108,15 @@ test.describe("the About settings screen on a phone and desktop", () => {
     await page.goto("/dashboard/settings/about");
     await waitForHydration(page);
     await expect(page.locator("main [aria-busy=true]")).toHaveCount(0);
+    // Names the elements that stick out, so a failure says where to look.
+    const tooWide = await page.evaluate(() =>
+      [...document.querySelectorAll<HTMLElement>("main *")]
+        .filter((element) => !element.parentElement?.closest(".overflow-hidden, .truncate, .sr-only"))
+        .filter((element) => element.getBoundingClientRect().right > window.innerWidth + 1 || element.getBoundingClientRect().left < -1)
+        .slice(0, 5)
+        .map((element) => `${element.tagName.toLowerCase()}.${element.className.toString().slice(0, 60)}`),
+    );
+    expect(tooWide).toEqual([]);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     const small = await page.locator("main").evaluate((main) =>
       [...main.querySelectorAll<HTMLElement>("a, button, input, [role=button]")]

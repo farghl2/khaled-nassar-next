@@ -22,7 +22,14 @@ export function SitePreview() {
     return () => window.removeEventListener("message", onMessage);
   }, []);
 
-  if (!draft) return null;
+  // Waiting for the form's draft. The empty page still has a main landmark and an h1: axe also checks the
+  // iframe when it scans the settings screen. The dashboard's language isn't known here, so both are given.
+  if (!draft)
+    return (
+      <main aria-busy="true" className="min-h-dvh">
+        <h1 className="sr-only">معاينة · Preview</h1>
+      </main>
+    );
   if (draft.kind === "about") return <AboutPreview draft={draft} />;
   const frame = previewFrameView(draft);
   const { t } = createI18n(draft.language);
@@ -48,7 +55,7 @@ export function SitePreview() {
       <main className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-6">
         <article className="flex flex-col gap-2 rounded-xl border border-border bg-card p-4">
           <span className="text-xs font-bold text-primary">{t("site.frame.preview.label")}</span>
-          <h2 className="font-display text-xl font-bold">{t("site.frame.preview.headline")}</h2>
+          <h1 className="font-display text-xl font-bold">{t("site.frame.preview.headline")}</h1>
           <p className="text-sm text-muted-foreground">{t("site.frame.preview.summary")}</p>
           <span className="w-fit rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">{t("site.frame.preview.button")}</span>
         </article>

@@ -35,10 +35,10 @@ export function ReorderList<Item>({ label, items, itemKey, itemName, renderItem,
       {items.map((item, index) => (
         <li key={itemKey(item)} className="flex min-h-14 items-center gap-2 rounded-lg border border-border bg-card px-3 py-1.5">
           <div className="min-w-0 flex-1">{renderItem(item, index)}</div>
-          <Button type="button" variant="ghost" size="icon" className="size-11" disabled={index === 0} aria-label={t("settings.form.moveUp", { name: itemName(item) })} onClick={() => onChange(moveItem(items, index, -1))}>
+          <Button type="button" variant="ghost" size="icon" className="size-11 sm:size-11" disabled={index === 0} aria-label={t("settings.form.moveUp", { name: itemName(item) })} onClick={() => onChange(moveItem(items, index, -1))}>
             <ChevronUp className="size-4" aria-hidden />
           </Button>
-          <Button type="button" variant="ghost" size="icon" className="size-11" disabled={index === items.length - 1} aria-label={t("settings.form.moveDown", { name: itemName(item) })} onClick={() => onChange(moveItem(items, index, 1))}>
+          <Button type="button" variant="ghost" size="icon" className="size-11 sm:size-11" disabled={index === items.length - 1} aria-label={t("settings.form.moveDown", { name: itemName(item) })} onClick={() => onChange(moveItem(items, index, 1))}>
             <ChevronDown className="size-4" aria-hidden />
           </Button>
         </li>

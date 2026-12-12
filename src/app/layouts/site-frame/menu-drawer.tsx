@@ -2,34 +2,49 @@
 
 import Link from "next/link";
 import { Menu, X } from "lucide-react";
-import { Dialog } from "radix-ui";
-import { useState, type ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
 import type { FrameMenuItem } from "@/shared/contracts/site-frame.contract";
 
 type DrawerItem = FrameMenuItem & { text: string };
 
 /**
- * The phone menu: a side panel with every item and the sections listed under "Sections". Radix keeps
- * focus inside while it is open, closes it on Escape and gives focus back to the button.
+ * The phone menu: a side panel with every item and the sections listed under "Sections". It is a native
+ * modal `<dialog>`: the browser keeps focus inside it, makes the page behind inert, closes it on Escape and
+ * gives focus back to the button. No dialog library, so public pages stay light (Lighthouse script budget).
+ * A tap on the backdrop (outside the panel) closes it too.
  */
 export function MenuDrawer({ items, labels, children }: { items: DrawerItem[]; labels: { open: string; close: string; title: string }; children?: ReactNode }) {
-  const [open, setOpen] = useState(false);
-  const close = () => setOpen(false);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const close = () => dialog.current?.close();
+  const closeOnBackdrop = (event: React.MouseEvent<HTMLDialogElement>) => {
+    if (event.target === event.currentTarget) close();
+  };
   return (
-    <Dialog.Root open={open} onOpenChange={setOpen}>
-      <Dialog.Trigger className="grid size-11 shrink-0 place-items-center rounded-lg hover:bg-muted lg:hidden" aria-label={labels.open}>
+    <>
+      <button
+        type="button"
+        className="grid size-11 shrink-0 place-items-center rounded-lg hover:bg-muted lg:hidden"
+        aria-label={labels.open}
+        aria-haspopup="dialog"
+        onClick={() => dialog.current?.showModal()}
+      >
         <Menu className="size-6" aria-hidden />
-      </Dialog.Trigger>
-      <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-50 bg-foreground/40" />
-        <Dialog.Content className="fixed inset-y-0 start-0 z-50 flex w-[min(20rem,85vw)] flex-col gap-1 overflow-y-auto bg-background p-3 shadow-xl outline-none">
+      </button>
+      <dialog
+        ref={dialog}
+        aria-labelledby="menu-drawer-title"
+        onClick={closeOnBackdrop}
+        className="m-0 h-dvh max-h-none w-[min(20rem,85vw)] max-w-none bg-transparent p-0 backdrop:bg-foreground/40"
+      >
+        <div className="flex h-full flex-col gap-1 overflow-y-auto bg-background p-3 text-foreground shadow-xl">
           <div className="flex items-center justify-between gap-2 ps-2">
-            <Dialog.Title className="font-display text-lg font-bold">{labels.title}</Dialog.Title>
-            <Dialog.Close className="grid size-11 place-items-center rounded-lg hover:bg-muted" aria-label={labels.close}>
+            <h2 id="menu-drawer-title" className="font-display text-lg font-bold">
+              {labels.title}
+            </h2>
+            <button type="button" onClick={close} className="grid size-11 place-items-center rounded-lg hover:bg-muted" aria-label={labels.close}>
               <X className="size-6" aria-hidden />
-            </Dialog.Close>
+            </button>
           </div>
-          <Dialog.Description className="sr-only">{labels.title}</Dialog.Description>
           <nav aria-label={labels.title}>
             <ul className="flex flex-col">
               {items.map((item) =>
@@ -57,8 +72,8 @@ export function MenuDrawer({ items, labels, children }: { items: DrawerItem[]; l
             </ul>
           </nav>
           {children ? <div className="mt-auto border-t pt-2">{children}</div> : null}
-        </Dialog.Content>
-      </Dialog.Portal>
-    </Dialog.Root>
+        </div>
+      </dialog>
+    </>
   );
 }

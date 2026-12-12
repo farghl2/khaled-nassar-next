@@ -51,7 +51,7 @@ export function SelectedArticles({
                 </span>
                 {notPublished(id) ? <span className="text-xs text-destructive">{t("settings.about.notPublishedIn", { language: languageName })}</span> : null}
               </span>
-              <Button type="button" variant="ghost" size="icon" className="size-11" aria-label={t("settings.about.removeArticle", { name: titleOf(id) })} onClick={() => onChange(value.filter((current) => current !== id))}>
+              <Button type="button" variant="ghost" size="icon" className="size-11 sm:size-11" aria-label={t("settings.about.removeArticle", { name: titleOf(id) })} onClick={() => onChange(value.filter((current) => current !== id))}>
                 <X className="size-4" aria-hidden />
               </Button>
             </div>

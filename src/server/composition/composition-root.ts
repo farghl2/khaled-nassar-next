@@ -252,6 +252,8 @@ import {
   type RecentArticleUrls,
 } from "@/server/modules/site-settings";
 import { PrismaSiteStatusStore } from "@/server/modules/site-settings/infrastructure/prisma-site-status-store";
+import { FetchCrawlerProbe } from "@/server/modules/site-settings/infrastructure/fetch-crawler-probe";
+import { AiCrawlerPolicy, CheckAiCrawlerAccess, GetAiCrawlerCheck } from "@/server/modules/site-settings/application/ai-crawlers.use-cases";
 import { FetchIndexNowSubmitter, NotConnectedSearchConsole } from "@/server/modules/site-settings/infrastructure/fetch-index-now-submitter";
 import { AddManualRedirect, DeleteRedirect, ListRedirects, UpdateRedirect, type LivePages } from "@/server/modules/redirects";
 import { randomBytes } from "node:crypto";
@@ -566,8 +568,9 @@ const settingsWriter = () =>
   new SettingsWriter(settingsRepo(), settingChangeRepo(), settingsReader(), settingsMedia(), settingsTargets(), settingsRevalidator, audit(), txRunner(), clock, ids);
 const siteStatusStore = () => new PrismaSiteStatusStore(database());
 const getIndexNowKey = () => new GetIndexNowKey(siteStatusStore(), () => randomBytes(16).toString("hex"), serverEnv().INDEXNOW_KEY);
-/** robots.txt groups per crawler: the AI crawler policy plugs in here with spec 08 slice 8. */
-const crawlerPolicy: CrawlerPolicy = { rules: async () => [] };
+/** robots.txt groups per crawler from the AI crawler policy (spec 08 §3.7). */
+const crawlerPolicy = (): CrawlerPolicy => new AiCrawlerPolicy(settingsRepo());
+const getRobotsTxt = () => new GetRobotsTxt(settingsRepo(), crawlerPolicy(), siteDeployment(), serverEnv().NEXT_PUBLIC_SITE_URL);
 /** The journalist for structured data and llms.txt: the About settings (spec 08 §4). */
 const journalistProfile = () => new GetJournalistFacts(settingsRepo(), settingsMedia());
 const RECENT_PAGE = 100;
@@ -801,7 +804,10 @@ export const useCases = {
   getSiteStatus: (): GetSiteStatus => new GetSiteStatus(siteDeployment(), settingsRepo()),
   getSeoDefaults: (): GetSeoDefaults => new GetSeoDefaults(settingsRepo(), settingsMedia(), siteDeployment(), serverEnv().NEXT_PUBLIC_SITE_URL),
   getPublisherProfile: (): GetPublisherProfile => new GetPublisherProfile(settingsRepo(), settingsMedia(), journalistProfile(), serverEnv().NEXT_PUBLIC_SITE_URL, listPublishedPages()),
-  getRobotsTxt: (): GetRobotsTxt => new GetRobotsTxt(settingsRepo(), crawlerPolicy, siteDeployment(), serverEnv().NEXT_PUBLIC_SITE_URL),
+  getRobotsTxt: (): GetRobotsTxt => getRobotsTxt(),
+  getAiCrawlerCheck: (): GetAiCrawlerCheck => new GetAiCrawlerCheck(siteStatusStore()),
+  checkAiCrawlerAccess: (): CheckAiCrawlerAccess =>
+    new CheckAiCrawlerAccess(settingsRepo(), getRobotsTxt(), new FetchCrawlerProbe(), siteStatusStore(), clock, serverEnv().NEXT_PUBLIC_SITE_URL),
   getLlmsTxt: (): GetLlmsTxt => new GetLlmsTxt(settingsRepo(), journalistProfile(), serverEnv().NEXT_PUBLIC_SITE_URL, listPublishedPages()),
   listSitemapIndex: (): ListSitemapIndex => new ListSitemapIndex(serverEnv().NEXT_PUBLIC_SITE_URL),
   listStaticSitemapEntries: (): ListStaticSitemapEntries => new ListStaticSitemapEntries(listPublishedPages()),

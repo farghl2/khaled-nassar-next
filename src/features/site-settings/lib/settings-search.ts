@@ -45,5 +45,5 @@ export function searchSettings(query: string, language: "ar" | "en", screens: Re
   if (words.length === 0) return [];
   return index
     .filter((entry) => screens.has(entry.screen) && words.every((word) => entry.terms.includes(word)))
-    .map((entry) => ({ screen: entry.screen, field: entry.field, label: entry.label[language], href: `/dashboard/settings/${entry.screen}#field-${entry.field}` }));
+    .map((entry) => ({ screen: entry.screen, field: entry.field, label: entry.label[language], href: `/dashboard/settings/${entry.screen.replace(/_/g, "-")}#field-${entry.field}` }));
 }

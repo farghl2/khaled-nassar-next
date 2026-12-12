@@ -1564,6 +1564,10 @@
       "history": {
         "title": "Change history",
         "description": "Every settings save, and undo any change"
+      },
+      "ai_crawlers": {
+        "title": "AI crawlers",
+        "description": "Which AI bots may read your site"
       }
     },
     "form": {
@@ -1869,6 +1873,32 @@
           "list": {
             "label": "Static pages",
             "synonyms": "page pages policy editorial corrections privacy contact credits photo"
+          }
+        },
+        "ai_crawlers": {
+          "bots-answer": {
+            "label": "Answer bots",
+            "synonyms": "ai chatgpt perplexity claude crawler bot search"
+          },
+          "bots-training": {
+            "label": "Training bots",
+            "synonyms": "ai training gptbot ccbot crawler models"
+          },
+          "extraRules": {
+            "label": "Extra rules",
+            "synonyms": "bot crawler rule block"
+          },
+          "aiAssistantReferrers": {
+            "label": "AI assistant sites",
+            "synonyms": "assistant referrer visits statistics"
+          },
+          "robots": {
+            "label": "robots.txt",
+            "synonyms": "crawlers block robots"
+          },
+          "check": {
+            "label": "Crawler access check",
+            "synonyms": "cloudflare check bot"
           }
         }
       }
@@ -2197,6 +2227,70 @@
       "privacyNote": "The analytics consent buttons are added under the text automatically.",
       "previewNote": "Previewing the last saved copy; save the draft to see your latest changes.",
       "cancel": "Cancel"
+    },
+    "aiCrawlers": {
+      "groups": {
+        "answer": {
+          "title": "Answer and search bots",
+          "note": "Allowed by default so you appear in AI answers."
+        },
+        "training": {
+          "title": "Model training bots",
+          "note": "Your call: allowing them may help your name appear; blocking keeps your writing out of model training."
+        }
+      },
+      "cards": {
+        "extraRules": "Extra rules",
+        "referrers": "AI assistant sites",
+        "robots": "robots.txt",
+        "check": "Check access"
+      },
+      "allowBot": "Allow {{name}}",
+      "extraRulesHint": "For a bot not listed above: type its name as it appears in robots.txt.",
+      "userAgent": "Bot name",
+      "access": "Access",
+      "allow": "Allowed",
+      "block": "Blocked",
+      "addRule": "Add a rule",
+      "removeRule": "Remove the {{name}} rule",
+      "referrersHint": "Visits from these sites count as AI assistant visits in your statistics.",
+      "addSite": "Add a site",
+      "add": "Add",
+      "removeSite": "Remove {{name}}",
+      "siteInvalid": "Type a site name only, such as chatgpt.com",
+      "robotsHint": "This is the file every bot reads once you save. The dashboard is always blocked for everyone.",
+      "question": {
+        "title": "Allow training bots to read your site?",
+        "body": "Answer bots are allowed so your name shows up in AI answers. Training bots stay blocked until you decide: writing used for training can't be taken back.",
+        "block": "Keep them blocked",
+        "allow": "Allow them"
+      },
+      "check": {
+        "hint": "Our server opens the home page as each allowed bot. A blocked result is reliable; an allowed result is a good sign only, because Cloudflare may treat the real bot differently.",
+        "run": "Check",
+        "running": "Checking…",
+        "unsaved": "The check uses the saved settings. Save your changes first.",
+        "checkedAt": "Last checked: {{when}}",
+        "never": "Not checked yet.",
+        "none": "No answer bots are allowed, so there is nothing to check.",
+        "results": {
+          "allowed": "Can reach the site",
+          "blocked_by_cdn": "Blocked by Cloudflare",
+          "blocked_by_robots": "Blocked in robots.txt",
+          "error": "Couldn't check"
+        },
+        "fix": {
+          "blocked_by_cdn": "In Cloudflare, Security → Bots: turn off “Block AI bots” or add an exception for this bot so it matches your choice here.",
+          "blocked_by_robots": "The site is hidden from search, or this isn't the live site. See the search engine settings.",
+          "error": "The page didn't answer within 5 seconds. Try again in a moment."
+        }
+      },
+      "summary": {
+        "answer": "Answer bots: {{allowed}} of {{total}}",
+        "trainingBlocked": "Training blocked",
+        "trainingAllowed_one": "1 training bot allowed",
+        "trainingAllowed_other": "{{count}} training bots allowed"
+      }
     }
   },
   "about": {

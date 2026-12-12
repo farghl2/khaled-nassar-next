@@ -65,6 +65,7 @@ export const queryKeys = {
     historyEntry: (id: string) => [...queryKeys.settings.all, "history-entry", id] as const,
     leadStories: () => [...queryKeys.settings.all, "lead-stories"] as const,
     sitemapStatus: () => [...queryKeys.settings.all, "sitemap-status"] as const,
+    aiCrawlerCheck: () => [...queryKeys.settings.all, "ai-crawler-check"] as const,
   },
   pages: {
     all: ["pages"] as const,

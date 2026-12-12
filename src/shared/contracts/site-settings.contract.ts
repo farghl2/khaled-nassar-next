@@ -4,6 +4,7 @@ import { HOME_BLOCKS, MENU_BUILTINS, MENU_MAX_ITEMS } from "@/shared/vocabulary/
 import { isHttpsUrl, SOCIAL_NETWORKS, socialUrl, type SocialNetwork } from "@/shared/vocabulary/social-accounts";
 import { EXTRA_SAME_AS_MAX, verificationCodeFrom } from "@/shared/vocabulary/seo";
 import { ABOUT_LIMITS, ABOUT_SECTIONS, isAllowedVideoHost } from "@/shared/vocabulary/about-page";
+import { AI_CRAWLER_LIMITS, AI_CRAWLER_NAMES, CRAWLER_CHECK_RESULTS, REFERRER_DOMAIN, USER_AGENT_TOKEN, type AiCrawlerName } from "@/shared/vocabulary/ai-crawlers";
 
 /**
  * Site settings API (spec 08 §5). One value schema per group, reused by the settings forms. The shape is
@@ -167,6 +168,31 @@ export const aboutValueContract = z
 export type AboutSettings = z.infer<typeof aboutValueContract>;
 export type AboutBioParagraph = z.infer<typeof bioParagraph>;
 
+/** The AI crawler policy (A-SET-03, spec 08 §3.1): a switch per catalog bot, extra rules, AI assistant sites. */
+export const aiCrawlersValueContract = z
+  .object({
+    bots: z.object(Object.fromEntries(AI_CRAWLER_NAMES.map((name) => [name, z.boolean()])) as Record<AiCrawlerName, z.ZodBoolean>),
+    extraRules: z
+      .array(
+        z.object({
+          userAgent: z.string().trim().regex(USER_AGENT_TOKEN, "Use the crawler's user agent token, e.g. Bytespider"),
+          allow: z.boolean(),
+        }),
+      )
+      .max(AI_CRAWLER_LIMITS.extraRules)
+      .refine((rules) => new Set(rules.map((rule) => rule.userAgent.toLowerCase())).size === rules.length, "Each crawler once")
+      .refine(
+        (rules) => rules.every((rule) => !AI_CRAWLER_NAMES.some((name) => name.toLowerCase() === rule.userAgent.toLowerCase()) && rule.userAgent.toLowerCase() !== "googlebot"),
+        "This crawler has its own switch above",
+      ),
+    /** Domains of AI assistants, e.g. chatgpt.com; spec 11 counts visits referred by them. */
+    aiAssistantReferrers: z
+      .array(z.string().trim().toLowerCase().regex(REFERRER_DOMAIN, "Use a domain such as chatgpt.com"))
+      .max(AI_CRAWLER_LIMITS.referrers),
+  })
+  .meta({ id: "AiCrawlerSettings" });
+export type AiCrawlerSettings = z.infer<typeof aiCrawlersValueContract>;
+
 /** Every group's value schema by key. Adding a group adds one entry here (spec 08 §3.1). */
 export const settingsValueContracts = {
   identity: identityValueContract,
@@ -175,6 +201,7 @@ export const settingsValueContracts = {
   social: socialValueContract,
   seo: seoValueContract,
   about: aboutValueContract,
+  ai_crawlers: aiCrawlersValueContract,
 } as const;
 
 export type SettingsGroupKey = keyof typeof settingsValueContracts;
@@ -199,7 +226,7 @@ const articleLabel = z.object({ title: z.object({ ar: z.string().nullable(), en:
 export const settingsGroupResponseContract = z
   .object({
     key: z.string(),
-    value: z.union([identityValueContract, menuValueContract, homeValueContract, socialValueContract, seoValueContract, aboutValueContract]),
+    value: z.union([identityValueContract, menuValueContract, homeValueContract, socialValueContract, seoValueContract, aboutValueContract, aiCrawlersValueContract]),
     version: z.number().int(),
     updatedAt: z.iso.datetime().nullable(),
     updatedBy: person.nullable(),
@@ -287,3 +314,12 @@ export const sitemapSubmissionContract = z
 export type SitemapSubmissionDto = z.infer<typeof sitemapSubmissionContract>;
 
 export const sitemapsQueuedContract = z.object({ queuedAt: z.iso.datetime() }).meta({ id: "SitemapsQueued" });
+
+export const aiCrawlerCheckContract = z
+  .object({
+    /** null before the first check. */
+    checkedAt: z.iso.datetime().nullable(),
+    results: z.array(z.object({ userAgent: z.string(), result: z.enum(CRAWLER_CHECK_RESULTS), status: z.number().int().nullable() })),
+  })
+  .meta({ id: "AiCrawlerCheck" });
+export type AiCrawlerCheckDto = z.infer<typeof aiCrawlerCheckContract>;

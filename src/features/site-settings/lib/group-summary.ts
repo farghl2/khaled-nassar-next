@@ -43,5 +43,10 @@ export function groupSummaryText(t: TFunction, key: string, summary: Record<stri
     const verified = [summary.verifiedGoogle ? "Google" : null, summary.verifiedBing ? "Bing" : null].filter(Boolean);
     return verified.length > 0 ? `${visibility} · ${t("settings.seo.summary.verified", { engines: verified.join(", ") })}` : visibility;
   }
+  if (key === "ai_crawlers") {
+    const answer = t("settings.aiCrawlers.summary.answer", { allowed: count(summary.answerAllowed), total: count(summary.answerTotal) });
+    const training = count(summary.trainingAllowed) > 0 ? t("settings.aiCrawlers.summary.trainingAllowed", { count: count(summary.trainingAllowed) }) : t("settings.aiCrawlers.summary.trainingBlocked");
+    return `${answer} · ${training}`;
+  }
   return "";
 }

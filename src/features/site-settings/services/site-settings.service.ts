@@ -2,6 +2,7 @@ import { API_ENDPOINTS } from "@/shared/api/endpoints";
 import { httpClient } from "@/shared/api/http-client";
 import type { ApiResponse } from "@/shared/contracts/api-envelope";
 import type {
+  AiCrawlerCheckDto,
   LeadStoryDto,
   RestoredSettingsGroupDto,
   SaveSettingsRequestDto,
@@ -67,6 +68,18 @@ export const siteSettingsService = {
 
   async sitemapStatus(): Promise<SitemapSubmissionDto> {
     const response = await httpClient.get<ApiResponse<SitemapSubmissionDto>>(API_ENDPOINTS.settings.sitemapStatus);
+    return response.data.data;
+  },
+
+  /** The last AI crawler check; `checkedAt` null before the first. */
+  async aiCrawlerCheck(): Promise<AiCrawlerCheckDto> {
+    const response = await httpClient.get<ApiResponse<AiCrawlerCheckDto>>(API_ENDPOINTS.settings.aiCrawlerCheck);
+    return response.data.data;
+  },
+
+  /** Fetches the Arabic home as each allowed answer bot; takes up to about 5 seconds (spec 08 §2.13). */
+  async runAiCrawlerCheck(): Promise<AiCrawlerCheckDto> {
+    const response = await httpClient.post<ApiResponse<AiCrawlerCheckDto>>(API_ENDPOINTS.settings.aiCrawlerCheck);
     return response.data.data;
   },
 

@@ -4,6 +4,7 @@ export { NavigationForm } from "./components/navigation/navigation-form";
 export { SocialForm } from "./components/social/social-form";
 export { AboutForm, type AboutAccount } from "./components/about/about-form";
 export { SeoForm } from "./components/seo/seo-form";
+export { AiCrawlersForm } from "./components/ai-crawlers/ai-crawlers-form";
 export { RedirectsTable } from "./components/seo/redirects-table";
 export { SettingsHistory } from "./components/history/settings-history";
 export { SiteStatusBanner } from "./components/site-status-banner";

@@ -5297,6 +5297,90 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/settings/ai-crawlers/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The last AI crawler check (siteAi) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description checkedAt null before the first check */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AiCrawlerCheck"];
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        /** Fetch the Arabic home as each allowed answer bot and report allowed, blocked or error (siteAi) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description One row per allowed answer bot */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AiCrawlerCheck"];
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/settings/history": {
         parameters: {
             query?: never;
@@ -5699,7 +5783,7 @@ export interface paths {
             requestBody?: {
                 content: {
                     "application/json": {
-                        value: components["schemas"]["IdentitySettings"] | components["schemas"]["MenuSettings"] | components["schemas"]["HomeSettings"] | components["schemas"]["SocialSettings"] | components["schemas"]["SeoSettings"];
+                        value: components["schemas"]["IdentitySettings"] | components["schemas"]["MenuSettings"] | components["schemas"]["HomeSettings"] | components["schemas"]["SocialSettings"] | components["schemas"]["SeoSettings"] | components["schemas"]["AboutSettings"] | components["schemas"]["AiCrawlerSettings"];
                         version: number;
                         confirmation?: string;
                     };
@@ -8463,6 +8547,39 @@ export interface components {
             sourceUrl?: string | null;
             isKey?: boolean;
         };
+        AiCrawlerCheck: {
+            /** Format: date-time */
+            checkedAt: string | null;
+            results: {
+                userAgent: string;
+                /** @enum {string} */
+                result: "allowed" | "blocked_by_cdn" | "blocked_by_robots" | "error";
+                status: number | null;
+            }[];
+        };
+        AiCrawlerSettings: {
+            bots: {
+                "OAI-SearchBot": boolean;
+                "ChatGPT-User": boolean;
+                PerplexityBot: boolean;
+                "Perplexity-User": boolean;
+                "Claude-SearchBot": boolean;
+                "Claude-User": boolean;
+                Bingbot: boolean;
+                Applebot: boolean;
+                GPTBot: boolean;
+                ClaudeBot: boolean;
+                "Google-Extended": boolean;
+                "Applebot-Extended": boolean;
+                CCBot: boolean;
+                "Meta-ExternalAgent": boolean;
+            };
+            extraRules: {
+                userAgent: string;
+                allow: boolean;
+            }[];
+            aiAssistantReferrers: string[];
+        };
         AnswerReadiness: {
             passed: number;
             total: number;
@@ -9119,7 +9236,7 @@ export interface components {
         };
         RestoredSettingsGroup: {
             key: string;
-            value: components["schemas"]["IdentitySettings"] | components["schemas"]["MenuSettings"] | components["schemas"]["HomeSettings"] | components["schemas"]["SocialSettings"] | components["schemas"]["SeoSettings"] | components["schemas"]["AboutSettings"];
+            value: components["schemas"]["IdentitySettings"] | components["schemas"]["MenuSettings"] | components["schemas"]["HomeSettings"] | components["schemas"]["SocialSettings"] | components["schemas"]["SeoSettings"] | components["schemas"]["AboutSettings"] | components["schemas"]["AiCrawlerSettings"];
             version: number;
             /** Format: date-time */
             updatedAt: string | null;
@@ -9228,7 +9345,7 @@ export interface components {
         };
         SettingsGroup: {
             key: string;
-            value: components["schemas"]["IdentitySettings"] | components["schemas"]["MenuSettings"] | components["schemas"]["HomeSettings"] | components["schemas"]["SocialSettings"] | components["schemas"]["SeoSettings"] | components["schemas"]["AboutSettings"];
+            value: components["schemas"]["IdentitySettings"] | components["schemas"]["MenuSettings"] | components["schemas"]["HomeSettings"] | components["schemas"]["SocialSettings"] | components["schemas"]["SeoSettings"] | components["schemas"]["AboutSettings"] | components["schemas"]["AiCrawlerSettings"];
             version: number;
             /** Format: date-time */
             updatedAt: string | null;

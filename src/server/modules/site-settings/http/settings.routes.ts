@@ -14,6 +14,7 @@ import type { GetSettingsGroup, ListSettingsGroups, SaveSettingsGroup } from "..
 import type { ListLeadStories } from "../application/lead-stories.use-case";
 import type { GetSiteStatus } from "../application/site-status.use-case";
 import type { GetSitemapStatus, SubmitSitemaps } from "../application/seo.use-cases";
+import type { CheckAiCrawlerAccess, GetAiCrawlerCheck } from "../application/ai-crawlers.use-cases";
 import type { SettingsGroupView } from "../application/settings-views";
 import { SettingsGroupNotFoundError } from "../domain/site-settings-errors";
 
@@ -120,4 +121,14 @@ export function createSubmitSitemapsHandler(getUseCase: () => SubmitSitemaps, ge
 /** GET /api/settings/seo/sitemap-status: the last submission's result per target. */
 export function createGetSitemapStatusHandler(getUseCase: () => GetSitemapStatus, getResolver: Resolver) {
   return actorRoute<unknown>(getResolver, async (actor) => ok(await getUseCase().execute(actor)), { write: false });
+}
+
+/** GET /api/settings/ai-crawlers/check: the last check, shown when the screen opens. */
+export function createGetAiCrawlerCheckHandler(getUseCase: () => GetAiCrawlerCheck, getResolver: Resolver) {
+  return actorRoute<unknown>(getResolver, async (actor) => ok(await getUseCase().execute(actor)), { write: false });
+}
+
+/** POST /api/settings/ai-crawlers/check: fetches the Arabic home as each allowed answer bot (spec 08 §2.13). */
+export function createCheckAiCrawlerAccessHandler(getUseCase: () => CheckAiCrawlerAccess, getResolver: Resolver) {
+  return actorRoute<unknown>(getResolver, async (actor) => ok(await getUseCase().execute(actor)), { write: true });
 }

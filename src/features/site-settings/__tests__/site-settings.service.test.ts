@@ -79,6 +79,22 @@ describe("Service Unit Test: siteSettingsService", () => {
     expect(httpClient.get).toHaveBeenCalledWith("/settings/seo/sitemap-status");
   });
 
+  it("reads the last AI crawler check and runs a new one", async () => {
+    const check = { checkedAt: "2026-12-12T10:00:00.000Z", results: [{ userAgent: "OAI-SearchBot", result: "allowed", status: 200 }] };
+    vi.mocked(httpClient.get).mockResolvedValueOnce({ data: { data: { checkedAt: null, results: [] } } });
+    expect(await siteSettingsService.aiCrawlerCheck()).toEqual({ checkedAt: null, results: [] });
+    expect(httpClient.get).toHaveBeenCalledWith("/settings/ai-crawlers/check");
+    vi.mocked(httpClient.post).mockResolvedValueOnce({ data: { data: check } });
+    expect(await siteSettingsService.runAiCrawlerCheck()).toEqual(check);
+    expect(httpClient.post).toHaveBeenCalledWith("/settings/ai-crawlers/check");
+  });
+
+  it("saves the AI crawler policy at the kebab-case URL", async () => {
+    vi.mocked(httpClient.put).mockResolvedValueOnce({ data: { data: {} } });
+    await siteSettingsService.saveGroup("ai_crawlers", { value: { bots: {} as never, extraRules: [], aiAssistantReferrers: [] }, version: 0 });
+    expect(httpClient.put).toHaveBeenCalledWith("/settings/ai-crawlers", expect.anything());
+  });
+
   it("lists, adds, changes and deletes redirects", async () => {
     const row = { id: "r1", fromPath: "/ar/old", toPath: "/ar/new", isAutomatic: false, createdAt: "2026-12-12T10:00:00.000Z" };
     vi.mocked(httpClient.get).mockResolvedValueOnce({ data: { data: [row], meta: { page: 1, pageSize: 50, total: 1 } } });

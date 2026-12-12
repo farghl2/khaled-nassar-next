@@ -108,6 +108,7 @@ export const API_ENDPOINTS = {
     leadStories: "/settings/lead-stories",
     submitSitemaps: "/settings/seo/submit-sitemaps",
     sitemapStatus: "/settings/seo/sitemap-status",
+    aiCrawlerCheck: "/settings/ai-crawlers/check",
   },
   pages: {
     list: "/pages",

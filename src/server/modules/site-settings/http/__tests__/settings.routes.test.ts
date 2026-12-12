@@ -130,7 +130,7 @@ describe("site settings routes (spec 08 §5)", () => {
   it("GET /api/settings lists the actor's groups; 401 without a session", async () => {
     const r = routes();
     const keys = (response: Response) => response.json().then((body: { data: { key: string }[] }) => body.data.map((group) => group.key));
-    expect(await keys(await r.list(get("/api/settings"), undefined))).toEqual(["identity", "menu", "home", "social", "seo", "about"]);
+    expect(await keys(await r.list(get("/api/settings"), undefined))).toEqual(["identity", "menu", "home", "social", "seo", "about", "ai_crawlers"]);
     expect(await keys(await r.list(get("/api/settings", "socialOnly"), undefined))).toEqual(["social"]);
     expect(await keys(await r.list(get("/api/settings", "writer"), undefined))).toEqual([]);
     expect((await r.list(get("/api/settings", "nobody"), undefined)).status).toBe(401);

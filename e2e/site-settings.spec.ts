@@ -106,7 +106,7 @@ test.describe("settings: identity and history", () => {
 test.describe("settings screens on a phone and desktop", () => {
   test("hub, identity, navigation, social and history: no horizontal scroll, 44 px targets, no axe violations", async ({ page, context, baseURL }) => {
     await signIn(context, await staff("owner"), baseURL!);
-    for (const path of ["/dashboard/settings", "/dashboard/settings/identity", "/dashboard/settings/navigation", "/dashboard/settings/social", "/dashboard/settings/history"]) {
+    for (const path of ["/dashboard/settings", "/dashboard/settings/identity", "/dashboard/settings/navigation", "/dashboard/settings/social", "/dashboard/settings/ai-crawlers", "/dashboard/settings/history"]) {
       await page.goto(path);
       if (path.endsWith("/history")) await expect(page.getByText("ما فيه تغييرات بعد").or(page.getByRole("listitem").first()).first()).toBeVisible();
       else await waitForHydration(page);

@@ -1,6 +1,9 @@
 import { z } from "zod";
 import { openApiRegistry } from "@/server/platform/openapi/openapi-registry";
 import {
+  aiCrawlerCheckContract,
+  aiCrawlersValueContract,
+  aboutValueContract,
   homeValueContract,
   identityValueContract,
   leadStoryContract,
@@ -52,7 +55,7 @@ openApiRegistry.registerPath({
     body: {
       content: {
         "application/json": {
-          schema: z.object({ value: z.union([identityValueContract, menuValueContract, homeValueContract, socialValueContract, seoValueContract]), version: z.number().int().min(0), confirmation: z.string().optional() }),
+          schema: z.object({ value: z.union([identityValueContract, menuValueContract, homeValueContract, socialValueContract, seoValueContract, aboutValueContract, aiCrawlersValueContract]), version: z.number().int().min(0), confirmation: z.string().optional() }),
         },
       },
     },
@@ -128,4 +131,20 @@ openApiRegistry.registerPath({
   summary: "The last sitemap submission's result per target (siteSeo)",
   tags,
   responses: { 200: json(sitemapSubmissionContract, "Last submission; submittedAt null before the first"), ...AUTH },
+});
+
+openApiRegistry.registerPath({
+  method: "get",
+  path: "/api/settings/ai-crawlers/check",
+  summary: "The last AI crawler check (siteAi)",
+  tags,
+  responses: { 200: json(aiCrawlerCheckContract, "checkedAt null before the first check"), ...AUTH },
+});
+
+openApiRegistry.registerPath({
+  method: "post",
+  path: "/api/settings/ai-crawlers/check",
+  summary: "Fetch the Arabic home as each allowed answer bot and report allowed, blocked or error (siteAi)",
+  tags,
+  responses: { 200: json(aiCrawlerCheckContract, "One row per allowed answer bot"), ...AUTH },
 });

@@ -109,6 +109,22 @@ export function useSubmitSitemaps() {
   });
 }
 
+/** The last AI crawler check, for the AI crawlers screen. */
+export function useAiCrawlerCheck() {
+  return useQuery({ queryKey: queryKeys.settings.aiCrawlerCheck(), queryFn: () => siteSettingsService.aiCrawlerCheck(), meta: { silent: true } });
+}
+
+export function useRunAiCrawlerCheck() {
+  const queryClient = useQueryClient();
+  const { t } = useTranslation();
+  return useMutation({
+    mutationFn: () => siteSettingsService.runAiCrawlerCheck(),
+    meta: { silent: true },
+    onError: (error) => reportError(error, { source: "settings", message: settingsErrorMessage(t, error) }),
+    onSuccess: (check) => queryClient.setQueryData(queryKeys.settings.aiCrawlerCheck(), check),
+  });
+}
+
 export function useRedirects(query: RedirectsQueryDto) {
   return useQuery({ queryKey: queryKeys.redirects.list({ ...query }), queryFn: () => siteSettingsService.listRedirects(query), meta: { silent: true } });
 }

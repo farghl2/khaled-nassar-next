@@ -25,6 +25,10 @@ describe("settings search", () => {
     expect(searchSettings("dark whatsapp", "en", all)).toEqual([]);
   });
 
+  it("links a snake_case screen to its kebab-case URL", () => {
+    expect(searchSettings("gptbot", "en", new Set(["ai_crawlers"]))[0]).toMatchObject({ field: "bots-training", href: "/dashboard/settings/ai-crawlers#field-bots-training" });
+  });
+
   it("only returns fields of screens the actor can open", () => {
     expect(searchSettings("logo", "en", new Set(["history"]))).toEqual([]);
     expect(searchSettings("   ", "en", all)).toEqual([]);

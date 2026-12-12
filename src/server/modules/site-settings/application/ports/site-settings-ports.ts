@@ -54,7 +54,7 @@ export interface LeadStoryPins {
   current(): Promise<LeadStoryPin[]>;
 }
 
-/** robots.txt groups from the AI crawler policy (spec 08 §3.7). Slice 8 plugs the catalog in; until then none. */
+/** robots.txt groups from the AI crawler policy (spec 08 §3.7): `AiCrawlerPolicy`. */
 export interface CrawlerPolicy {
   rules(): Promise<{ userAgent: string; allow: boolean }[]>;
 }
@@ -104,4 +104,12 @@ export type ImageCredit = { id: string; url: string; alt: string | null; credit:
 
 export interface ImageCredits {
   list(language: "ar" | "en"): Promise<ImageCredit[]>;
+}
+
+/** What a request made with a crawler's user agent got back; `null` status: timeout or network error. */
+export type CrawlerProbeAnswer = { status: number | null; cloudflareMitigated: boolean };
+
+/** Fetches a page as a crawler would (user agent only), with a 5 s timeout (spec 08 §2.13). */
+export interface CrawlerProbe {
+  fetchAs(userAgent: string, url: string): Promise<CrawlerProbeAnswer>;
 }

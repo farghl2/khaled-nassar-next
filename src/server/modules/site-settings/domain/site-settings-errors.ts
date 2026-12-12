@@ -144,3 +144,26 @@ export class PageBlockNotAllowedError extends InvalidInputError {
     super("PAGE_BLOCK_NOT_ALLOWED", `Pages can't hold this: ${what}`, { [field]: [what === "link" ? "link" : "block"] });
   }
 }
+
+/** Not a service account key file (spec 08 §3.8). */
+export class GoogleKeyInvalidError extends InvalidInputError {
+  constructor() {
+    super("GOOGLE_KEY_INVALID", "This isn't a Google service account key file (JSON with type service_account)", { key: ["invalid"] });
+  }
+}
+
+/** A replacement key failed "Test connection": the old key is kept (spec 08 §2.14). */
+export class GoogleKeyRejectedError extends InvalidInputError {
+  constructor(readonly result: unknown) {
+    super("GOOGLE_KEY_REJECTED", "The new key failed the connection test, so the old key is kept", { key: ["rejected"] });
+    this.meta = { result };
+  }
+}
+
+/** "Test connection" without the Property ID, the Search Console site or a key. */
+export class GoogleNotConfiguredError extends ConflictError {
+  constructor(readonly missing: readonly string[]) {
+    super("GOOGLE_NOT_CONFIGURED", `Add before testing: ${missing.join(", ")}`);
+    this.meta = { missing };
+  }
+}

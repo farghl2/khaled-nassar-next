@@ -15,6 +15,7 @@ import type {
   SiteStatusDto,
   SitemapSubmissionDto,
 } from "@/shared/contracts/site-settings.contract";
+import type { GoogleConnectionDto, GoogleTestResultDto } from "@/shared/contracts/google-connection.contract";
 import type { AddRedirectRequestDto, RedirectDto, RedirectsQueryDto } from "@/shared/contracts/redirects.contract";
 import type { CreatePageRequest, PageDto, PageRevisionDto, PageRowDto, UpdatePageRequest } from "@/shared/contracts/pages.contract";
 
@@ -80,6 +81,27 @@ export const siteSettingsService = {
   /** Fetches the Arabic home as each allowed answer bot; takes up to about 5 seconds (spec 08 §2.13). */
   async runAiCrawlerCheck(): Promise<AiCrawlerCheckDto> {
     const response = await httpClient.post<ApiResponse<AiCrawlerCheckDto>>(API_ENDPOINTS.settings.aiCrawlerCheck);
+    return response.data.data;
+  },
+
+  /** The Google connection: ids, the key's email and fingerprint, last test. Never the key. */
+  async googleConnection(): Promise<GoogleConnectionDto> {
+    const response = await httpClient.get<ApiResponse<GoogleConnectionDto>>(API_ENDPOINTS.settings.google);
+    return response.data.data;
+  },
+
+  /** Sends the key file's text; it is never kept in the browser. */
+  async saveGoogleKey(key: string): Promise<GoogleConnectionDto> {
+    const response = await httpClient.put<ApiResponse<GoogleConnectionDto>>(API_ENDPOINTS.settings.googleKey, { key });
+    return response.data.data;
+  },
+
+  async deleteGoogleKey(): Promise<void> {
+    await httpClient.delete(API_ENDPOINTS.settings.googleKey);
+  },
+
+  async testGoogleConnection(): Promise<GoogleTestResultDto> {
+    const response = await httpClient.post<ApiResponse<GoogleTestResultDto>>(API_ENDPOINTS.settings.googleTest);
     return response.data.data;
   },
 

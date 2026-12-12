@@ -254,7 +254,21 @@ import {
 import { PrismaSiteStatusStore } from "@/server/modules/site-settings/infrastructure/prisma-site-status-store";
 import { FetchCrawlerProbe } from "@/server/modules/site-settings/infrastructure/fetch-crawler-probe";
 import { AiCrawlerPolicy, CheckAiCrawlerAccess, GetAiCrawlerCheck } from "@/server/modules/site-settings/application/ai-crawlers.use-cases";
-import { FetchIndexNowSubmitter, NotConnectedSearchConsole } from "@/server/modules/site-settings/infrastructure/fetch-index-now-submitter";
+import { FetchIndexNowSubmitter } from "@/server/modules/site-settings/infrastructure/fetch-index-now-submitter";
+import { FetchGoogleApis, GOOGLE_HOSTS, googleHostsAt } from "@/server/modules/site-settings/infrastructure/fetch-google-apis";
+import { NodeServiceAccountKeys } from "@/server/modules/site-settings/infrastructure/node-service-account-keys";
+import { PrismaSiteSecretStore } from "@/server/modules/site-settings/infrastructure/prisma-site-secret-store";
+import {
+  DeleteGoogleKey,
+  GetGoogleConnection,
+  GetGoogleConnectionStatus,
+  GetGoogleCredentials,
+  GoogleConnectionCheck,
+  GoogleKeyVault,
+  GoogleSearchConsole,
+  SaveGoogleKey,
+  TestGoogleConnection,
+} from "@/server/modules/site-settings/application/google.use-cases";
 import { AddManualRedirect, DeleteRedirect, ListRedirects, UpdateRedirect, type LivePages } from "@/server/modules/redirects";
 import { randomBytes } from "node:crypto";
 import { PrismaSettingChangeRepository, PrismaSettingsRepository } from "@/server/modules/site-settings/infrastructure/prisma-settings-repositories";
@@ -590,9 +604,15 @@ const recentArticleUrls: RecentArticleUrls = {
     return urls;
   },
 };
+/** The Google connection (spec 08 §2.14): the key sealed with its own purpose key, the REST APIs with fetch. */
+const googleVault = () => new GoogleKeyVault(new PrismaSiteSecretStore(database()), new AesGcmSecretBox(deriveAuthKey(serverEnv().AUTH_ENCRYPTION_KEY, "google-service-account")));
+const googleApis = () => new FetchGoogleApis(serverEnv().GOOGLE_API_BASE_URL ? googleHostsAt(serverEnv().GOOGLE_API_BASE_URL!) : GOOGLE_HOSTS);
+const googleCheck = () => new GoogleConnectionCheck(googleApis(), clock);
+const getGoogleConnection = () => new GetGoogleConnection(settingsRepo(), googleVault(), siteStatusStore());
+const getGoogleCredentials = () => new GetGoogleCredentials(settingsRepo(), googleVault());
 const runSitemapSubmission = () =>
   new RunSitemapSubmission(
-    new NotConnectedSearchConsole(),
+    new GoogleSearchConsole(getGoogleCredentials(), googleApis()),
     new FetchIndexNowSubmitter(serverEnv().NEXT_PUBLIC_SITE_URL),
     getIndexNowKey(),
     recentArticleUrls,
@@ -801,7 +821,15 @@ export const useCases = {
   listSettingsHistory: (): ListSettingsHistory => new ListSettingsHistory(settingChangeRepo(), settingsStaffNames(), pageRevisionRepo()),
   getSettingsHistoryEntry: (): GetSettingsHistoryEntry => new GetSettingsHistoryEntry(settingChangeRepo(), settingsStaffNames()),
   restoreSettingsChange: (): RestoreSettingsChange => new RestoreSettingsChange(settingChangeRepo(), settingsReader(), settingsWriter()),
-  getSiteStatus: (): GetSiteStatus => new GetSiteStatus(siteDeployment(), settingsRepo()),
+  getSiteStatus: (): GetSiteStatus => new GetSiteStatus(siteDeployment(), settingsRepo(), new GetGoogleConnectionStatus(googleVault(), siteStatusStore())),
+  getGoogleConnection: (): GetGoogleConnection => getGoogleConnection(),
+  saveGoogleKey: (): SaveGoogleKey =>
+    new SaveGoogleKey(settingsRepo(), new PrismaSiteSecretStore(database()), googleVault(), new NodeServiceAccountKeys(), googleCheck(), siteStatusStore(), audit(), txRunner(), clock, getGoogleConnection()),
+  deleteGoogleKey: (): DeleteGoogleKey => new DeleteGoogleKey(new PrismaSiteSecretStore(database()), googleVault(), siteStatusStore(), audit(), txRunner()),
+  testGoogleConnection: (): TestGoogleConnection => new TestGoogleConnection(settingsRepo(), googleVault(), googleCheck(), siteStatusStore()),
+  /** Spec 11's analytics sync: the opened key and the ids, server only. */
+  getGoogleCredentials: (): GetGoogleCredentials => getGoogleCredentials(),
+  getGoogleConnectionStatus: (): GetGoogleConnectionStatus => new GetGoogleConnectionStatus(googleVault(), siteStatusStore()),
   getSeoDefaults: (): GetSeoDefaults => new GetSeoDefaults(settingsRepo(), settingsMedia(), siteDeployment(), serverEnv().NEXT_PUBLIC_SITE_URL),
   getPublisherProfile: (): GetPublisherProfile => new GetPublisherProfile(settingsRepo(), settingsMedia(), journalistProfile(), serverEnv().NEXT_PUBLIC_SITE_URL, listPublishedPages()),
   getRobotsTxt: (): GetRobotsTxt => getRobotsTxt(),

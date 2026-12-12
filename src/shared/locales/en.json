@@ -1568,6 +1568,10 @@
       "ai_crawlers": {
         "title": "AI crawlers",
         "description": "Which AI bots may read your site"
+      },
+      "integrations": {
+        "title": "Google connection",
+        "description": "Google Analytics and Search Console"
       }
     },
     "form": {
@@ -1639,7 +1643,10 @@
       "PAGE_SLUG_INVALID": "Use lowercase English letters, digits and hyphens.",
       "SLUG_RESERVED": "The site uses this address, or it redirects somewhere.",
       "PAGE_BLOCK_NOT_ALLOWED": "The text has something pages can't hold.",
-      "PAGE_REVISION_NOT_FOUND": "We couldn't find this version."
+      "PAGE_REVISION_NOT_FOUND": "We couldn't find this version.",
+      "GOOGLE_KEY_INVALID": "This isn't a Google service account key file. Download the JSON from Google Cloud → IAM → Service accounts → Keys.",
+      "GOOGLE_KEY_REJECTED": "The new key failed the test, so the old key is still in use. Add the new key's email in Google and try again.",
+      "GOOGLE_NOT_CONFIGURED": "Fill in the Property ID and the Search Console site, and upload the key, before testing."
     },
     "retry": "Try again",
     "identity": {
@@ -1899,6 +1906,28 @@
           "check": {
             "label": "Crawler access check",
             "synonyms": "cloudflare check bot"
+          }
+        },
+        "integrations": {
+          "measurementId": {
+            "label": "Measurement ID",
+            "synonyms": "google analytics ga4 tracking"
+          },
+          "propertyId": {
+            "label": "Property ID",
+            "synonyms": "google analytics ga4 property"
+          },
+          "searchConsoleSite": {
+            "label": "Search Console site",
+            "synonyms": "google search console"
+          },
+          "key": {
+            "label": "Service account key",
+            "synonyms": "google key json connect"
+          },
+          "test": {
+            "label": "Test connection",
+            "synonyms": "google test connect"
           }
         }
       }
@@ -2290,6 +2319,105 @@
         "trainingBlocked": "Training blocked",
         "trainingAllowed_one": "1 training bot allowed",
         "trainingAllowed_other": "{{count}} training bots allowed"
+      }
+    },
+    "google": {
+      "cards": {
+        "ids": "IDs",
+        "key": "Service account key",
+        "test": "Test the connection"
+      },
+      "step": "Step {{step}}",
+      "ids": {
+        "measurementId": {
+          "label": "Measurement ID",
+          "hint": "In GA4: Admin → Data streams → Web. Starts with G-. It turns on tracking on the site.",
+          "invalid": "A Measurement ID looks like G-ABC123XYZ"
+        },
+        "propertyId": {
+          "label": "Property ID",
+          "hint": "In GA4: Admin → Property settings. Digits only.",
+          "invalid": "A Property ID is digits only, e.g. 412345678"
+        },
+        "searchConsoleSite": {
+          "label": "Search Console site",
+          "hint": "Such as sc-domain:example.com or https://example.com/, as Search Console shows it.",
+          "invalid": "Write it as sc-domain:example.com or https://example.com/"
+        }
+      },
+      "key": {
+        "title": "Upload the key file",
+        "instructions": {
+          "create": "In Google Cloud: IAM → Service accounts → create a service account.",
+          "download": "Keys → Add key → JSON. A file downloads to your device.",
+          "upload": "Upload the file here. It is stored encrypted on the server and never sent back.",
+          "grant": "Add the account's email as a Viewer in GA4 and as a Full user in Search Console."
+        },
+        "email": "Add this email in GA4 and Search Console:",
+        "copy": "Copy",
+        "copied": "Email copied",
+        "copyFailed": "Couldn't copy. Select the email and copy it yourself.",
+        "facts": "Project {{project}} · fingerprint {{fingerprint}} · added {{when}}",
+        "upload": "Upload the JSON file",
+        "replace": "Replace the key",
+        "replaceHint": "A new key is saved only if the test passes with it; otherwise the old one stays.",
+        "saved": "Key saved",
+        "removed": "Key removed"
+      },
+      "status": {
+        "not_connected": "Google isn't connected",
+        "untested": "Key saved, not tested yet",
+        "connected": "Connected",
+        "failing": "The connection has a problem"
+      },
+      "lastTest": "Last test: {{when}}",
+      "lastSync": "Last sync: {{when}}",
+      "test": {
+        "run": "Test connection",
+        "running": "Testing…",
+        "saveFirst": "Save the IDs first.",
+        "never": "Not tested yet.",
+        "ga4": "GA4 data",
+        "searchConsole": "Search Console",
+        "dimensions": "Custom dimensions",
+        "needsFull": "Your Search Console access is restricted. “Submit again” needs Full access.",
+        "missingDimensions": "These dimensions are missing in GA4 (Admin → Custom definitions):"
+      },
+      "codes": {
+        "ok": "Working",
+        "no_access": "No access",
+        "not_found": "Wrong ID",
+        "api_disabled": "API turned off",
+        "key_invalid": "Key refused",
+        "unavailable": "Google didn't answer"
+      },
+      "fix": {
+        "ga4": {
+          "no_access": "The service account has no access to this property. Add it as a Viewer in GA4.",
+          "not_found": "Check the Property ID (digits only, e.g. 412345678).",
+          "api_disabled": "Turn on the Google Analytics Data API and Admin API in the Google Cloud project.",
+          "key_invalid": "The key was deleted or disabled in Google Cloud. Upload a new key.",
+          "unavailable": "Google didn't answer. Try again in a moment."
+        },
+        "searchConsole": {
+          "no_access": "Add the service account's email as a user in Search Console.",
+          "not_found": "Check the Search Console site (sc-domain:example.com or https://example.com/).",
+          "api_disabled": "Turn on the Search Console API in the Google Cloud project.",
+          "key_invalid": "The key was deleted or disabled in Google Cloud. Upload a new key.",
+          "unavailable": "Google didn't answer. Try again in a moment."
+        }
+      },
+      "remove": {
+        "title": "Remove the key",
+        "hint": "The site stops reading from Google until you upload a new key. Tracking on the site carries on.",
+        "button": "Remove key",
+        "confirm": "Remove the key?",
+        "yes": "Remove it",
+        "no": "No"
+      },
+      "summary": {
+        "ids_one": "1 ID",
+        "ids_other": "{{count}} IDs"
       }
     }
   },

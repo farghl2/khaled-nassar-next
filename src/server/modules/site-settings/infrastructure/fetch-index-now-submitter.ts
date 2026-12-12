@@ -26,10 +26,3 @@ export class FetchIndexNowSubmitter implements IndexNowSubmitter {
     }
   }
 }
-
-/** Search Console until the Google connection exists (spec 08 slice 9): every sitemap is "not connected". */
-export class NotConnectedSearchConsole {
-  async submitSitemap(): Promise<SubmissionCode> {
-    return "not_connected";
-  }
-}

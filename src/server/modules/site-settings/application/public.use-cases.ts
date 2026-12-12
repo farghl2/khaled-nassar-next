@@ -6,6 +6,7 @@ import { identityGroup, type IdentityValue } from "../domain/groups/identity";
 import { normaliseValue } from "../domain/settings-value";
 import type { SiteFrameView } from "@/shared/contracts/site-frame.contract";
 import { homeGroup } from "../domain/groups/home";
+import { integrationsGroup } from "../domain/groups/integrations";
 import { menuGroup } from "../domain/groups/menu";
 import { socialGroup, type SocialValue } from "../domain/groups/social";
 import { copyrightFor, resolveMenu } from "../domain/site-menu";
@@ -60,12 +61,13 @@ export class GetSiteFrame {
 
   async execute(input: { language: Language }): Promise<SiteFrame> {
     const { language } = input;
-    const [identity, sections, menu, social, published] = await Promise.all([
+    const [identity, sections, menu, social, published, integrations] = await Promise.all([
       this.identity.execute(),
       this.sections.list(language),
       readGroup(this.settings, menuGroup),
       readGroup(this.settings, socialGroup),
       this.pages.execute(),
+      readGroup(this.settings, integrationsGroup),
     ]);
     const pages = pageLinks(published, language);
     const logo = identity.logoMediaId ? ((await this.media.previews([identity.logoMediaId])).get(identity.logoMediaId) ?? null) : null;
@@ -94,6 +96,7 @@ export class GetSiteFrame {
           { key: "corrections", href: `/${language}/corrections`, label: null },
         ],
       },
+      measurementId: integrations.measurementId === "" ? null : integrations.measurementId,
     };
   }
 }

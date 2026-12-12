@@ -1,4 +1,4 @@
-import { Bot, FileText, History, Menu, Palette, Search, Share2, UserRound, type LucideIcon } from "lucide-react";
+import { BarChart3, Bot, FileText, History, Menu, Palette, Search, Share2, UserRound, type LucideIcon } from "lucide-react";
 import type { CurrentActorDto } from "@/shared/contracts/auth.contract";
 import { PERMISSIONS, type Permission } from "@/shared/vocabulary/permissions";
 
@@ -8,7 +8,7 @@ import { PERMISSIONS, type Permission } from "@/shared/vocabulary/permissions";
  */
 export type SettingsScreen = {
   /** Also the URL segment, with `_` written as `-` (`ai_crawlers` → /dashboard/settings/ai-crawlers). */
-  key: "identity" | "about" | "navigation" | "social" | "seo" | "pages" | "ai_crawlers" | "history";
+  key: "identity" | "about" | "navigation" | "social" | "seo" | "pages" | "ai_crawlers" | "integrations" | "history";
   href: string;
   /** The settings groups the screen edits (Navigation edits the menu and the home blocks); none for Pages and History, which are always listed. */
   groups: readonly string[];
@@ -25,6 +25,7 @@ export const SETTINGS_SCREENS: readonly SettingsScreen[] = [
   { key: "seo", href: "/dashboard/settings/seo", groups: ["seo"], icon: Search, permission: "siteSeo" },
   { key: "pages", href: "/dashboard/settings/pages", groups: [], icon: FileText, permission: "sitePages" },
   { key: "ai_crawlers", href: "/dashboard/settings/ai-crawlers", groups: ["ai_crawlers"], icon: Bot, permission: "siteAi" },
+  { key: "integrations", href: "/dashboard/settings/integrations", groups: ["integrations"], icon: BarChart3, permission: "siteIntegrations" },
   { key: "history", href: "/dashboard/settings/history", groups: [], icon: History, permission: null },
 ];
 

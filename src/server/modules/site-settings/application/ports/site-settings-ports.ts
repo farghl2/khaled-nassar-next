@@ -113,3 +113,28 @@ export type CrawlerProbeAnswer = { status: number | null; cloudflareMitigated: b
 export interface CrawlerProbe {
   fetchAs(userAgent: string, url: string): Promise<CrawlerProbeAnswer>;
 }
+
+/** The service account as the Google adapters sign with it (never leaves the server). */
+export type GoogleCredentials = { clientEmail: string; privateKey: string; projectId: string };
+
+export type GoogleApiCode = "ok" | "no_access" | "not_found" | "api_disabled" | "key_invalid" | "unavailable";
+
+/**
+ * The Google REST calls the site makes (spec 08 §4): each signs in with the service account and maps
+ * Google's answer to a result code. The adapter uses node:crypto and fetch (no googleapis package).
+ */
+export interface GoogleApis {
+  /** GA4 Data API: a one-day report on the property. */
+  runReport(credentials: GoogleCredentials, propertyId: string): Promise<GoogleApiCode>;
+  /** GA4 Admin API: the property's custom dimension parameter names. */
+  listCustomDimensions(credentials: GoogleCredentials, propertyId: string): Promise<{ code: GoogleApiCode; parameterNames: string[] }>;
+  /** Search Console `sites.get`: our permission level on the site. */
+  getSearchConsoleSite(credentials: GoogleCredentials, site: string): Promise<{ code: GoogleApiCode; permissionLevel: string | null }>;
+  /** Search Console `sitemaps.submit`. */
+  submitSitemap(credentials: GoogleCredentials, site: string, sitemapUrl: string): Promise<GoogleApiCode>;
+}
+
+/** Facts about a private key that need node:crypto: its fingerprint, or null when it can't be loaded. */
+export interface ServiceAccountKeys {
+  fingerprint(privateKeyPem: string): string | null;
+}

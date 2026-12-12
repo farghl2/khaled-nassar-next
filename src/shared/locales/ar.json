@@ -1568,6 +1568,10 @@
       "ai_crawlers": {
         "title": "زواحف الذكاء الاصطناعي",
         "description": "مين من بوتات الذكاء الاصطناعي يقدر يقرا موقعك"
+      },
+      "integrations": {
+        "title": "ربط جوجل",
+        "description": "Google Analytics و Search Console"
       }
     },
     "form": {
@@ -1639,7 +1643,10 @@
       "PAGE_SLUG_INVALID": "الرابط حروف إنجليزية صغيرة وأرقام وشرطات.",
       "SLUG_RESERVED": "هذا الرابط مستخدم في الموقع أو يحول لمكان ثاني.",
       "PAGE_BLOCK_NOT_ALLOWED": "النص فيه شي ما ينقبل في الصفحات.",
-      "PAGE_REVISION_NOT_FOUND": "ما لقينا هذي النسخة."
+      "PAGE_REVISION_NOT_FOUND": "ما لقينا هذي النسخة.",
+      "GOOGLE_KEY_INVALID": "هذا مو ملف مفتاح حساب خدمة من جوجل. نزّل ملف JSON من Google Cloud ← IAM ← Service accounts ← Keys.",
+      "GOOGLE_KEY_REJECTED": "المفتاح الجديد ما نجح في الاختبار، فخلينا القديم شغّال. أضف إيميل المفتاح الجديد في جوجل وجرّب مرة ثانية.",
+      "GOOGLE_NOT_CONFIGURED": "أكمل معرّف الموقع وموقع Search Console وارفع المفتاح قبل الاختبار."
     },
     "retry": "جرّب مرة ثانية",
     "identity": {
@@ -1899,6 +1906,28 @@
           "check": {
             "label": "فحص وصول البوتات",
             "synonyms": "كلاودفلير فحص بوت"
+          }
+        },
+        "integrations": {
+          "measurementId": {
+            "label": "معرّف القياس",
+            "synonyms": "جوجل أناليتكس تحليلات تتبع ga4 analytics measurement"
+          },
+          "propertyId": {
+            "label": "معرّف الموقع في GA4",
+            "synonyms": "جوجل أناليتكس property"
+          },
+          "searchConsoleSite": {
+            "label": "موقع Search Console",
+            "synonyms": "سيرش كونسول جوجل بحث"
+          },
+          "key": {
+            "label": "مفتاح حساب الخدمة",
+            "synonyms": "جوجل مفتاح json ربط service account"
+          },
+          "test": {
+            "label": "اختبار الربط",
+            "synonyms": "جوجل اختبار ربط"
           }
         }
       }
@@ -2306,6 +2335,109 @@
         "trainingAllowed_few": "{{count}} بوتات تدريب مسموحة",
         "trainingAllowed_many": "{{count}} بوت تدريب مسموح",
         "trainingAllowed_other": "{{count}} بوت تدريب مسموح"
+      }
+    },
+    "google": {
+      "cards": {
+        "ids": "المعرّفات",
+        "key": "مفتاح حساب الخدمة",
+        "test": "اختبار الربط"
+      },
+      "step": "الخطوة {{step}}",
+      "ids": {
+        "measurementId": {
+          "label": "معرّف القياس (Measurement ID)",
+          "hint": "من GA4: الإدارة ← مصادر البيانات ← الويب. يبدأ بـ G-. هذا اللي يشغّل التتبع في الموقع.",
+          "invalid": "معرّف القياس شكله G-ABC123XYZ"
+        },
+        "propertyId": {
+          "label": "معرّف الموقع في GA4 (Property ID)",
+          "hint": "من GA4: الإدارة ← إعدادات الموقع. أرقام بس.",
+          "invalid": "معرّف الموقع أرقام بس، مثل 412345678"
+        },
+        "searchConsoleSite": {
+          "label": "موقع Search Console",
+          "hint": "مثل sc-domain:example.com أو https://example.com/ كما يظهر في Search Console.",
+          "invalid": "اكتبه مثل sc-domain:example.com أو https://example.com/"
+        }
+      },
+      "key": {
+        "title": "ارفع ملف المفتاح",
+        "instructions": {
+          "create": "في Google Cloud: IAM ← Service accounts ← أنشئ حساب خدمة.",
+          "download": "Keys ← Add key ← JSON. ينزل ملف على جهازك.",
+          "upload": "ارفع الملف هني. نحفظه مشفّر على السيرفر وما نرجعه أبد.",
+          "grant": "أضف إيميل الحساب كـ Viewer في GA4، وكمستخدم Full في Search Console."
+        },
+        "email": "أضف هالإيميل في GA4 و Search Console:",
+        "copy": "انسخ",
+        "copied": "انسخ الإيميل",
+        "copyFailed": "ما قدرنا ننسخ. حدد الإيميل وانسخه بإيدك.",
+        "facts": "المشروع {{project}} · البصمة {{fingerprint}} · انضاف {{when}}",
+        "upload": "ارفع ملف JSON",
+        "replace": "بدّل المفتاح",
+        "replaceHint": "المفتاح الجديد ما ينحفظ إلا إذا نجح الاختبار فيه، وإلا يظل القديم.",
+        "saved": "انحفظ المفتاح",
+        "removed": "انحذف المفتاح"
+      },
+      "status": {
+        "not_connected": "جوجل مو مربوط",
+        "untested": "المفتاح محفوظ، باقي الاختبار",
+        "connected": "مربوط",
+        "failing": "الربط فيه مشكلة"
+      },
+      "lastTest": "آخر اختبار: {{when}}",
+      "lastSync": "آخر مزامنة: {{when}}",
+      "test": {
+        "run": "اختبر الربط",
+        "running": "قاعد نختبر…",
+        "saveFirst": "احفظ المعرّفات أول.",
+        "never": "ما انختبر للحين.",
+        "ga4": "بيانات GA4",
+        "searchConsole": "Search Console",
+        "dimensions": "الأبعاد المخصصة",
+        "needsFull": "صلاحيتك في Search Console محدودة. «أرسل الخرائط مرة ثانية» يحتاج صلاحية Full.",
+        "missingDimensions": "هالأبعاد ناقصة في GA4 (الإدارة ← التعريفات المخصصة):"
+      },
+      "codes": {
+        "ok": "شغّال",
+        "no_access": "ما عنده صلاحية",
+        "not_found": "المعرّف غلط",
+        "api_disabled": "الواجهة مقفلة",
+        "key_invalid": "المفتاح مرفوض",
+        "unavailable": "جوجل ما رد"
+      },
+      "fix": {
+        "ga4": {
+          "no_access": "حساب الخدمة ما عنده صلاحية على هالموقع. أضفه كـ Viewer في GA4.",
+          "not_found": "تأكد من معرّف الموقع (أرقام بس، مثل 412345678).",
+          "api_disabled": "فعّل Google Analytics Data API و Admin API في مشروع Google Cloud.",
+          "key_invalid": "المفتاح انحذف أو انلغى في Google Cloud. ارفع مفتاح جديد.",
+          "unavailable": "جوجل ما رد. جرّب بعد شوي."
+        },
+        "searchConsole": {
+          "no_access": "أضف إيميل حساب الخدمة كمستخدم في Search Console.",
+          "not_found": "تأكد من موقع Search Console (sc-domain:example.com أو https://example.com/).",
+          "api_disabled": "فعّل Search Console API في مشروع Google Cloud.",
+          "key_invalid": "المفتاح انحذف أو انلغى في Google Cloud. ارفع مفتاح جديد.",
+          "unavailable": "جوجل ما رد. جرّب بعد شوي."
+        }
+      },
+      "remove": {
+        "title": "حذف المفتاح",
+        "hint": "الموقع يوقف يقرا من جوجل لين ترفع مفتاح جديد. التتبع في الموقع يكمل.",
+        "button": "احذف المفتاح",
+        "confirm": "متأكد تحذف المفتاح؟",
+        "yes": "احذفه",
+        "no": "لا"
+      },
+      "summary": {
+        "ids_zero": "ما فيه معرّفات",
+        "ids_one": "معرّف واحد",
+        "ids_two": "معرّفين",
+        "ids_few": "{{count}} معرّفات",
+        "ids_many": "{{count}} معرّف",
+        "ids_other": "{{count}} معرّف"
       }
     }
   },

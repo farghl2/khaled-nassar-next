@@ -95,6 +95,22 @@ describe("Service Unit Test: siteSettingsService", () => {
     expect(httpClient.put).toHaveBeenCalledWith("/settings/ai-crawlers", expect.anything());
   });
 
+  it("reads the Google connection, sends the key text, tests and removes the key", async () => {
+    const connection = { status: "untested", key: null, lastTest: null, lastSyncAt: null };
+    vi.mocked(httpClient.get).mockResolvedValueOnce({ data: { data: connection } });
+    expect(await siteSettingsService.googleConnection()).toEqual(connection);
+    expect(httpClient.get).toHaveBeenCalledWith("/settings/integrations/google");
+    vi.mocked(httpClient.put).mockResolvedValueOnce({ data: { data: connection } });
+    await siteSettingsService.saveGoogleKey('{"type":"service_account"}');
+    expect(httpClient.put).toHaveBeenCalledWith("/settings/integrations/google/key", { key: '{"type":"service_account"}' });
+    vi.mocked(httpClient.post).mockResolvedValueOnce({ data: { data: { passed: true } } });
+    expect(await siteSettingsService.testGoogleConnection()).toEqual({ passed: true });
+    expect(httpClient.post).toHaveBeenCalledWith("/settings/integrations/google/test");
+    vi.mocked(httpClient.delete).mockResolvedValueOnce({});
+    await siteSettingsService.deleteGoogleKey();
+    expect(httpClient.delete).toHaveBeenCalledWith("/settings/integrations/google/key");
+  });
+
   it("lists, adds, changes and deletes redirects", async () => {
     const row = { id: "r1", fromPath: "/ar/old", toPath: "/ar/new", isAutomatic: false, createdAt: "2026-12-12T10:00:00.000Z" };
     vi.mocked(httpClient.get).mockResolvedValueOnce({ data: { data: [row], meta: { page: 1, pageSize: 50, total: 1 } } });

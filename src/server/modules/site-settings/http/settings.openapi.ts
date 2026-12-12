@@ -4,6 +4,7 @@ import {
   aiCrawlerCheckContract,
   aiCrawlersValueContract,
   aboutValueContract,
+  integrationsValueContract,
   homeValueContract,
   identityValueContract,
   leadStoryContract,
@@ -55,7 +56,7 @@ openApiRegistry.registerPath({
     body: {
       content: {
         "application/json": {
-          schema: z.object({ value: z.union([identityValueContract, menuValueContract, homeValueContract, socialValueContract, seoValueContract, aboutValueContract, aiCrawlersValueContract]), version: z.number().int().min(0), confirmation: z.string().optional() }),
+          schema: z.object({ value: z.union([identityValueContract, menuValueContract, homeValueContract, socialValueContract, seoValueContract, aboutValueContract, aiCrawlersValueContract, integrationsValueContract]), version: z.number().int().min(0), confirmation: z.string().optional() }),
         },
       },
     },

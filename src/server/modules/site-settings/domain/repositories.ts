@@ -51,6 +51,21 @@ export interface SiteStatusStore {
   putIfMissing(key: string, value: unknown): Promise<unknown>;
 }
 
+/** A secret's safe facts, shown on the screen and kept next to the sealed value (spec 08 §2.14). */
+export type GoogleKeyInfo = { clientEmail: string; projectId: string; fingerprint: string; addedAt: string };
+
+export type StoredSecret = { ciphertext: Uint8Array; publicInfo: GoogleKeyInfo; updatedBy: string | null; updatedAt: Date };
+
+/**
+ * Sealed secrets (`site_secret`, spec 08 §2.14): never in the settings history, never in a response.
+ * Today one key: `google_service_account`.
+ */
+export interface SiteSecretStore {
+  get(key: string): Promise<StoredSecret | null>;
+  put(key: string, secret: { ciphertext: Uint8Array; publicInfo: GoogleKeyInfo; updatedBy: string }): Promise<void>;
+  delete(key: string): Promise<void>;
+}
+
 /** Static pages (spec 08 §3.3). Deleted pages stay as rows: their slugs stay reserved. */
 export interface PageRepository {
   findById(id: string): Promise<Page | null>;

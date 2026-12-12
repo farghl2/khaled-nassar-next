@@ -73,5 +73,7 @@ export function previewFrameView(draft: IdentityPreviewDraft, now: Date = new Da
       { kind: "link", key: "about", href: `${base}/about`, label: null },
     ],
     footer: { statement: value.opinionStatement[language], copyright: withYear(value.copyrightLine[language], now), socials: [], links: [] },
+    // The preview never loads analytics.
+    measurementId: null,
   };
 }

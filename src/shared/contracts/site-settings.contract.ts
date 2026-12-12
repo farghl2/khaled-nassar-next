@@ -4,6 +4,7 @@ import { HOME_BLOCKS, MENU_BUILTINS, MENU_MAX_ITEMS } from "@/shared/vocabulary/
 import { isHttpsUrl, SOCIAL_NETWORKS, socialUrl, type SocialNetwork } from "@/shared/vocabulary/social-accounts";
 import { EXTRA_SAME_AS_MAX, verificationCodeFrom } from "@/shared/vocabulary/seo";
 import { ABOUT_LIMITS, ABOUT_SECTIONS, isAllowedVideoHost } from "@/shared/vocabulary/about-page";
+import { GOOGLE_CONNECTION_STATES, MEASUREMENT_ID, PROPERTY_ID, SEARCH_CONSOLE_SITE } from "@/shared/vocabulary/google-connection";
 import { AI_CRAWLER_LIMITS, AI_CRAWLER_NAMES, CRAWLER_CHECK_RESULTS, REFERRER_DOMAIN, USER_AGENT_TOKEN, type AiCrawlerName } from "@/shared/vocabulary/ai-crawlers";
 
 /**
@@ -193,6 +194,18 @@ export const aiCrawlersValueContract = z
   .meta({ id: "AiCrawlerSettings" });
 export type AiCrawlerSettings = z.infer<typeof aiCrawlersValueContract>;
 
+const optionalId = (pattern: RegExp, message: string) => z.union([z.literal(""), z.string().trim().regex(pattern, message)]);
+
+/** The Google ids (A-SET-02, spec 08 §2.14). The service account key is never here: it lives in site_secret. */
+export const integrationsValueContract = z
+  .object({
+    measurementId: optionalId(MEASUREMENT_ID, "A Measurement ID looks like G-ABC123XYZ"),
+    propertyId: optionalId(PROPERTY_ID, "A Property ID is digits only, e.g. 412345678"),
+    searchConsoleSite: optionalId(SEARCH_CONSOLE_SITE, "Use sc-domain:example.com or https://example.com/"),
+  })
+  .meta({ id: "IntegrationSettings" });
+export type IntegrationSettings = z.infer<typeof integrationsValueContract>;
+
 /** Every group's value schema by key. Adding a group adds one entry here (spec 08 §3.1). */
 export const settingsValueContracts = {
   identity: identityValueContract,
@@ -202,6 +215,7 @@ export const settingsValueContracts = {
   seo: seoValueContract,
   about: aboutValueContract,
   ai_crawlers: aiCrawlersValueContract,
+  integrations: integrationsValueContract,
 } as const;
 
 export type SettingsGroupKey = keyof typeof settingsValueContracts;
@@ -226,7 +240,7 @@ const articleLabel = z.object({ title: z.object({ ar: z.string().nullable(), en:
 export const settingsGroupResponseContract = z
   .object({
     key: z.string(),
-    value: z.union([identityValueContract, menuValueContract, homeValueContract, socialValueContract, seoValueContract, aboutValueContract, aiCrawlersValueContract]),
+    value: z.union([identityValueContract, menuValueContract, homeValueContract, socialValueContract, seoValueContract, aboutValueContract, aiCrawlersValueContract, integrationsValueContract]),
     version: z.number().int(),
     updatedAt: z.iso.datetime().nullable(),
     updatedBy: person.nullable(),
@@ -278,7 +292,7 @@ export const siteStatusContract = z
   .object({
     hiddenFromSearch: z.boolean(),
     reason: z.enum(["setting", "not_production"]).nullable(),
-    googleConnection: z.enum(["not_connected", "connected", "failing"]),
+    googleConnection: z.enum(GOOGLE_CONNECTION_STATES),
   })
   .meta({ id: "SiteStatus" });
 

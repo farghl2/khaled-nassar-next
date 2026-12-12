@@ -2,6 +2,7 @@ import { aboutGroup } from "./groups/about";
 import { aiCrawlersGroup } from "./groups/ai-crawlers";
 import { homeGroup } from "./groups/home";
 import { identityGroup } from "./groups/identity";
+import { integrationsGroup } from "./groups/integrations";
 import { menuGroup } from "./groups/menu";
 import { seoGroup } from "./groups/seo";
 import { socialGroup } from "./groups/social";
@@ -19,6 +20,7 @@ const REGISTRY: Readonly<Record<SettingsKey, SettingsGroup>> = {
   seo: seoGroup as unknown as SettingsGroup,
   about: aboutGroup as unknown as SettingsGroup,
   ai_crawlers: aiCrawlersGroup as unknown as SettingsGroup,
+  integrations: integrationsGroup as unknown as SettingsGroup,
 };
 
 export const SETTINGS_KEYS = Object.keys(REGISTRY) as SettingsKey[];

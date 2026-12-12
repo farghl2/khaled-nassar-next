@@ -5567,6 +5567,206 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/settings/integrations/google": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The Google connection: ids, the key's public facts, last test and sync; never the key (siteIntegrations) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Connection */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["GoogleConnection"];
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/settings/integrations/google/key": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Upload or replace the service account key; a replacement for a working key must pass the test (siteIntegrations) */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["SaveGoogleKeyRequest"];
+                };
+            };
+            responses: {
+                /** @description Saved */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["GoogleConnection"];
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description VALIDATION_FAILED, GOOGLE_KEY_INVALID or GOOGLE_KEY_REJECTED (meta.result) */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        post?: never;
+        /** Remove the service account key (siteIntegrations) */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Removed */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/settings/integrations/google/test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Test GA4 data, the custom dimensions and Search Console with the stored key (siteIntegrations) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Result per check */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["GoogleTestResult"];
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description GOOGLE_NOT_CONFIGURED (meta.missing) */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/settings/lead-stories": {
         parameters: {
             query?: never;
@@ -5783,7 +5983,7 @@ export interface paths {
             requestBody?: {
                 content: {
                     "application/json": {
-                        value: components["schemas"]["IdentitySettings"] | components["schemas"]["MenuSettings"] | components["schemas"]["HomeSettings"] | components["schemas"]["SocialSettings"] | components["schemas"]["SeoSettings"] | components["schemas"]["AboutSettings"] | components["schemas"]["AiCrawlerSettings"];
+                        value: components["schemas"]["IdentitySettings"] | components["schemas"]["MenuSettings"] | components["schemas"]["HomeSettings"] | components["schemas"]["SocialSettings"] | components["schemas"]["SeoSettings"] | components["schemas"]["AboutSettings"] | components["schemas"]["AiCrawlerSettings"] | components["schemas"]["IntegrationSettings"];
                         version: number;
                         confirmation?: string;
                     };
@@ -8912,6 +9112,40 @@ export interface components {
             /** Format: date-time */
             lockedUntil: string;
         };
+        GoogleConnection: {
+            /** @enum {string} */
+            status: "not_connected" | "untested" | "connected" | "failing";
+            ids: components["schemas"]["IntegrationSettings"];
+            key: components["schemas"]["GoogleKeyInfo"];
+            lastTest: components["schemas"]["GoogleTestResult"];
+            /** Format: date-time */
+            lastSyncAt: string | null;
+        };
+        GoogleKeyInfo: {
+            clientEmail: string;
+            projectId: string;
+            fingerprint: string;
+            /** Format: date-time */
+            addedAt: string;
+        } | null;
+        GoogleTestResult: {
+            /** @enum {string} */
+            ga4: "ok" | "no_access" | "not_found" | "api_disabled" | "key_invalid" | "unavailable";
+            customDimensions: {
+                /** @enum {string} */
+                code: "ok" | "no_access" | "not_found" | "api_disabled" | "key_invalid" | "unavailable";
+                missing: string[];
+            };
+            searchConsole: {
+                /** @enum {string} */
+                code: "ok" | "no_access" | "not_found" | "api_disabled" | "key_invalid" | "unavailable";
+                permissionLevel: string | null;
+                canSubmitSitemaps: boolean;
+            };
+            passed: boolean;
+            /** Format: date-time */
+            testedAt: string;
+        } | null;
         HealthReport: {
             /** @enum {string} */
             status: "ok" | "degraded";
@@ -8967,6 +9201,11 @@ export interface components {
             text: string;
             marks?: ("bold" | "italic")[];
             link?: string;
+        };
+        IntegrationSettings: {
+            measurementId: "" | string;
+            propertyId: "" | string;
+            searchConsoleSite: "" | string;
         };
         KeyQuestionAdmin: {
             /** Format: uuid */
@@ -9236,7 +9475,7 @@ export interface components {
         };
         RestoredSettingsGroup: {
             key: string;
-            value: components["schemas"]["IdentitySettings"] | components["schemas"]["MenuSettings"] | components["schemas"]["HomeSettings"] | components["schemas"]["SocialSettings"] | components["schemas"]["SeoSettings"] | components["schemas"]["AboutSettings"] | components["schemas"]["AiCrawlerSettings"];
+            value: components["schemas"]["IdentitySettings"] | components["schemas"]["MenuSettings"] | components["schemas"]["HomeSettings"] | components["schemas"]["SocialSettings"] | components["schemas"]["SeoSettings"] | components["schemas"]["AboutSettings"] | components["schemas"]["AiCrawlerSettings"] | components["schemas"]["IntegrationSettings"];
             version: number;
             /** Format: date-time */
             updatedAt: string | null;
@@ -9285,6 +9524,9 @@ export interface components {
             isFixed: boolean;
             memberCount: number;
             permissions: ("draft" | "editOwn" | "editOthers" | "publish" | "breaking" | "delete" | "corrections" | "translate" | "longreads" | "files" | "taxonomy" | "brief" | "live" | "media" | "viewContent" | "shareCards" | "messages" | "questions" | "requests" | "worksEdit" | "reviewsEdit" | "reviewsShow" | "analytics" | "export" | "followers" | "siteIdentity" | "siteAbout" | "siteNav" | "sitePages" | "siteSeo" | "siteSocial" | "siteAi" | "siteIntegrations" | "adsManage" | "adsApprove" | "adsReports" | "adsMoney" | "people")[];
+        };
+        SaveGoogleKeyRequest: {
+            key: string;
         };
         SaveWorkingCopyResult: {
             workingVersion: number;
@@ -9345,7 +9587,7 @@ export interface components {
         };
         SettingsGroup: {
             key: string;
-            value: components["schemas"]["IdentitySettings"] | components["schemas"]["MenuSettings"] | components["schemas"]["HomeSettings"] | components["schemas"]["SocialSettings"] | components["schemas"]["SeoSettings"] | components["schemas"]["AboutSettings"] | components["schemas"]["AiCrawlerSettings"];
+            value: components["schemas"]["IdentitySettings"] | components["schemas"]["MenuSettings"] | components["schemas"]["HomeSettings"] | components["schemas"]["SocialSettings"] | components["schemas"]["SeoSettings"] | components["schemas"]["AboutSettings"] | components["schemas"]["AiCrawlerSettings"] | components["schemas"]["IntegrationSettings"];
             version: number;
             /** Format: date-time */
             updatedAt: string | null;
@@ -9454,7 +9696,7 @@ export interface components {
             /** @enum {string|null} */
             reason: "setting" | "not_production" | null;
             /** @enum {string} */
-            googleConnection: "not_connected" | "connected" | "failing";
+            googleConnection: "not_connected" | "untested" | "connected" | "failing";
         };
         SitemapSubmission: {
             /** Format: date-time */

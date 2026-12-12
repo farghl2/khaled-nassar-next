@@ -26,6 +26,9 @@ const KNOWN = new Set([
   "SLUG_RESERVED",
   "PAGE_BLOCK_NOT_ALLOWED",
   "PAGE_REVISION_NOT_FOUND",
+  "GOOGLE_KEY_INVALID",
+  "GOOGLE_KEY_REJECTED",
+  "GOOGLE_NOT_CONFIGURED",
 ]);
 
 /** The toast for a failed settings call, in the dashboard language. */

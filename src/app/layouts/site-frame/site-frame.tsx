@@ -1,6 +1,7 @@
 import { Suspense, type ReactNode } from "react";
 import type { SiteFrameView } from "@/shared/contracts/site-frame.contract";
 import { createI18n } from "@/shared/i18n/create-i18n";
+import { AnalyticsTag } from "./analytics-tag";
 import { ConsentBar } from "./consent-bar";
 import { LanguageSuggestion } from "./language-suggestion";
 import { menuLabel } from "./menu-label";
@@ -65,6 +66,7 @@ export function SiteFrame({ frame, children }: { frame: SiteFrameView; children:
         privacyHref={`/${frame.language}/privacy`}
         labels={{ text: t("consent.text"), accept: t("consent.accept"), decline: t("consent.decline"), privacy: t("consent.privacy"), label: t("consent.label") }}
       />
+      {frame.measurementId ? <AnalyticsTag measurementId={frame.measurementId} language={frame.language} /> : null}
     </>
   );
 }

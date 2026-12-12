@@ -1,5 +1,5 @@
-import type { SettingChange, SettingChangeRepository, SettingsRepository, SiteStatusStore, StoredSettings } from "../../../domain/repositories";
-import type { ArticleLabel, MediaCheck, MediaPreview, SettingsMedia, SettingsTargets, StaffNames } from "../../ports/site-settings-ports";
+import type { GoogleKeyInfo, SettingChange, SettingChangeRepository, SettingsRepository, SiteSecretStore, SiteStatusStore, StoredSecret, StoredSettings } from "../../../domain/repositories";
+import type { ArticleLabel, GoogleApiCode, GoogleApis, GoogleCredentials, MediaCheck, MediaPreview, SettingsMedia, SettingsTargets, StaffNames } from "../../ports/site-settings-ports";
 
 export class InMemorySettingsRepository implements SettingsRepository {
   rows = new Map<string, StoredSettings>();
@@ -102,5 +102,67 @@ export class InMemorySiteStatus implements SiteStatusStore {
   async putIfMissing(key: string, value: unknown) {
     if (!this.rows.has(key)) this.rows.set(key, structuredClone(value));
     return this.get(key);
+  }
+}
+
+/** site_secret in memory. */
+export class InMemorySiteSecrets implements SiteSecretStore {
+  rows = new Map<string, StoredSecret>();
+
+  async get(key: string) {
+    return this.rows.get(key) ?? null;
+  }
+
+  async put(key: string, secret: { ciphertext: Uint8Array; publicInfo: GoogleKeyInfo; updatedBy: string }) {
+    this.rows.set(key, { ...secret, updatedAt: new Date() });
+  }
+
+  async delete(key: string) {
+    this.rows.delete(key);
+  }
+}
+
+/** A reversible SecretBox: base64 with a marker, so a test can tell sealed text from plain. */
+export class ReversibleSecretBox {
+  seal(plain: string): Uint8Array {
+    return new TextEncoder().encode(`sealed:${Buffer.from(plain).toString("base64")}`);
+  }
+
+  open(sealed: Uint8Array): string {
+    return Buffer.from(new TextDecoder().decode(sealed).replace(/^sealed:/, ""), "base64").toString();
+  }
+}
+
+/** Google answers by property and site; access granted or not; records submitted sitemaps. */
+export class ScriptedGoogleApis implements GoogleApis {
+  access = new Map<string, GoogleApiCode>();
+  dimensions: string[] = [];
+  permissionLevel = "siteOwner";
+  submitted: string[] = [];
+  usedKeys: string[] = [];
+
+  private codeFor(credentials: GoogleCredentials, target: string): GoogleApiCode {
+    this.usedKeys.push(credentials.clientEmail);
+    return this.access.get(`${credentials.clientEmail}|${target}`) ?? this.access.get(target) ?? "ok";
+  }
+
+  async runReport(credentials: GoogleCredentials, propertyId: string) {
+    return this.codeFor(credentials, `ga:${propertyId}`);
+  }
+
+  async listCustomDimensions(credentials: GoogleCredentials, propertyId: string) {
+    const code = this.codeFor(credentials, `ga:${propertyId}`);
+    return { code, parameterNames: code === "ok" ? this.dimensions : [] };
+  }
+
+  async getSearchConsoleSite(credentials: GoogleCredentials, site: string) {
+    const code = this.codeFor(credentials, `sc:${site}`);
+    return { code, permissionLevel: code === "ok" ? this.permissionLevel : null };
+  }
+
+  async submitSitemap(credentials: GoogleCredentials, site: string, sitemapUrl: string) {
+    const code = this.codeFor(credentials, `sc:${site}`);
+    if (code === "ok") this.submitted.push(sitemapUrl);
+    return code;
   }
 }

@@ -125,6 +125,43 @@ export function useRunAiCrawlerCheck() {
   });
 }
 
+export function useGoogleConnection() {
+  return useQuery({ queryKey: queryKeys.settings.google(), queryFn: () => siteSettingsService.googleConnection(), meta: { silent: true } });
+}
+
+/** Key upload, removal and the test all refresh the connection and the dashboard status. */
+function useGoogleAction<Input, Output>(run: (input: Input) => Promise<Output>, options: { success?: string; onError?: (error: unknown) => boolean } = {}) {
+  const queryClient = useQueryClient();
+  const { t } = useTranslation();
+  return useMutation({
+    mutationFn: run,
+    meta: { silent: true },
+    onError: (error) => {
+      if (options.onError?.(error)) return;
+      reportError(error, { source: "settings", message: settingsErrorMessage(t, error) });
+    },
+    onSuccess: () => {
+      if (options.success) toast.success(t(options.success as "settings.google.key.saved"));
+    },
+    onSettled: () => {
+      void queryClient.invalidateQueries({ queryKey: queryKeys.settings.google() });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.siteStatus() });
+    },
+  });
+}
+
+export function useSaveGoogleKey(onError?: (error: unknown) => boolean) {
+  return useGoogleAction((key: string) => siteSettingsService.saveGoogleKey(key), { success: "settings.google.key.saved", ...(onError ? { onError } : {}) });
+}
+
+export function useDeleteGoogleKey() {
+  return useGoogleAction(() => siteSettingsService.deleteGoogleKey(), { success: "settings.google.key.removed" });
+}
+
+export function useTestGoogleConnection() {
+  return useGoogleAction(() => siteSettingsService.testGoogleConnection());
+}
+
 export function useRedirects(query: RedirectsQueryDto) {
   return useQuery({ queryKey: queryKeys.redirects.list({ ...query }), queryFn: () => siteSettingsService.listRedirects(query), meta: { silent: true } });
 }

@@ -66,6 +66,7 @@ export const queryKeys = {
     leadStories: () => [...queryKeys.settings.all, "lead-stories"] as const,
     sitemapStatus: () => [...queryKeys.settings.all, "sitemap-status"] as const,
     aiCrawlerCheck: () => [...queryKeys.settings.all, "ai-crawler-check"] as const,
+    google: () => [...queryKeys.settings.all, "google"] as const,
   },
   pages: {
     all: ["pages"] as const,

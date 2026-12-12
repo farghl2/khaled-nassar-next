@@ -14,7 +14,7 @@ type Language = "ar" | "en";
 export async function loadSiteFrame(language: Language) {
   "use cache";
   cacheLife("days");
-  cacheTag(CACHE_TAGS.settings("identity"), CACHE_TAGS.settings("menu"), CACHE_TAGS.settings("social"), CACHE_TAGS.sections, CACHE_TAGS.pages);
+  cacheTag(CACHE_TAGS.settings("identity"), CACHE_TAGS.settings("menu"), CACHE_TAGS.settings("social"), CACHE_TAGS.settings("integrations"), CACHE_TAGS.sections, CACHE_TAGS.pages);
   return useCases.getSiteFrame().execute({ language });
 }
 

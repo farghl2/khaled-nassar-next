@@ -1,6 +1,8 @@
 import { defineConfig, devices } from "@playwright/test";
 
 const port = Number(process.env.E2E_PORT ?? 3100);
+const googleMockPort = 4599;
+const googleMockUrl = `http://127.0.0.1:${googleMockPort}`;
 
 /**
  * One database for the tests and the server. The tests seed sessions straight into it, and Playwright
@@ -35,11 +37,21 @@ export default defineConfig({
   ],
   // Refuses to start against a database that isn't local: E2E tests write test data.
   globalSetup: "./e2e/global-setup.ts",
-  webServer: {
-    command: `pnpm build && pnpm start --port ${port}`,
-    env: { DATABASE_URL: databaseUrl },
-    url: `http://localhost:${port}/api/health`,
-    reuseExistingServer: !process.env.CI,
-    timeout: 240_000,
-  },
+  webServer: [
+    {
+      command: `pnpm build && pnpm start --port ${port}`,
+      // Google is the stand-in below, never the real APIs (spec 08 F-J15).
+      env: { DATABASE_URL: databaseUrl, GOOGLE_API_BASE_URL: googleMockUrl },
+      url: `http://localhost:${port}/api/health`,
+      reuseExistingServer: !process.env.CI,
+      timeout: 240_000,
+    },
+    {
+      command: "node e2e/support/google-mock-server.mjs",
+      env: { GOOGLE_MOCK_PORT: String(googleMockPort) },
+      url: `${googleMockUrl}/health`,
+      reuseExistingServer: !process.env.CI,
+      timeout: 30_000,
+    },
+  ],
 });

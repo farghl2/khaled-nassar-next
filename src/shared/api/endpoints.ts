@@ -109,6 +109,9 @@ export const API_ENDPOINTS = {
     submitSitemaps: "/settings/seo/submit-sitemaps",
     sitemapStatus: "/settings/seo/sitemap-status",
     aiCrawlerCheck: "/settings/ai-crawlers/check",
+    google: "/settings/integrations/google",
+    googleKey: "/settings/integrations/google/key",
+    googleTest: "/settings/integrations/google/test",
   },
   pages: {
     list: "/pages",

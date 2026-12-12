@@ -1,6 +1,7 @@
 // Public surface of the site-settings module (spec 08). Importing it also registers its routes in the OpenAPI document.
 import "./http/settings.openapi";
 import "./http/pages.openapi";
+import "./http/google.openapi";
 
 export {
   createGetSettingsGroupHandler,
@@ -57,3 +58,18 @@ export { CORRECTIONS_PAGE_SIZE, GetCorrectionsLog, GetPublishedPage, ListImageCr
 export type { CorrectionsLog, ImageCredit, ImageCredits, PageRedirects, PublishedCorrection } from "./application/ports/site-settings-ports";
 export { BUILT_IN_PAGE_SLUGS, Page, type BuiltInPageKind, type PageBlock } from "./domain/page";
 export { SeedBuiltInPages } from "./application/seed-built-in-pages.use-case";
+export { createDeleteGoogleKeyHandler, createGetGoogleConnectionHandler, createSaveGoogleKeyHandler, createTestGoogleConnectionHandler } from "./http/google.routes";
+export {
+  DeleteGoogleKey,
+  GetGoogleConnection,
+  GetGoogleConnectionStatus,
+  GetGoogleCredentials,
+  GoogleConnectionCheck,
+  GoogleKeyVault,
+  GoogleSearchConsole,
+  SaveGoogleKey,
+  TestGoogleConnection,
+  type GoogleConnectionView,
+  type GoogleTestResult,
+} from "./application/google.use-cases";
+export type { GoogleCredentials } from "./application/ports/site-settings-ports";

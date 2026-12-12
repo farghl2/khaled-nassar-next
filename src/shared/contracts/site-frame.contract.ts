@@ -25,4 +25,6 @@ export type SiteFrameView = {
   defaultLanguage: "ar" | "en";
   menu: FrameMenuItem[];
   footer: { statement: string; copyright: string; socials: FrameSocial[]; links: FrameFooterLink[] };
+  /** GA4 Measurement ID for the site tag (T-GA-01); null: no tag. */
+  measurementId: string | null;
 };

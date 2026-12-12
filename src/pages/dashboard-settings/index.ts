@@ -7,3 +7,4 @@ export { SeoSettingsPage, RedirectsSettingsPage } from "./ui/seo-settings-page";
 export { AboutSettingsPage } from "./ui/about-settings-page";
 export { NewPageSettingsPage, PagePreviewSettingsPage, PageSettingsPage, PagesSettingsPage } from "./ui/pages-settings-page";
 export { AiCrawlersSettingsPage } from "./ui/ai-crawlers-settings-page";
+export { IntegrationsSettingsPage } from "./ui/integrations-settings-page";

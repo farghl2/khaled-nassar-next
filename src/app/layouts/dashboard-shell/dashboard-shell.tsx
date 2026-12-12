@@ -1,12 +1,13 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { activeNavItem, filterNavByPermissions, useCurrentActor } from "@/features/current-actor";
 import { SiteStatusBanner } from "@/features/site-settings";
 import { queryKeys } from "@/shared/api/query-keys";
+import { markStaffDevice } from "@/shared/lib/analytics";
 import type { CurrentActorDto } from "@/shared/contracts/auth.contract";
 import { usePageTitleStore } from "@/shared/stores/page-title.store";
 import { BottomBar } from "./bottom-bar";
@@ -25,6 +26,8 @@ export function DashboardShell({ actor: serverActor, children }: { actor: Curren
   // and nothing ever shows "no access" while the staff member is still loading.
   useState(() => queryClient.setQueryData(queryKeys.auth.me(), serverActor));
   const actor = useCurrentActor().data ?? serverActor;
+  // Staff reading the public site on this device aren't counted in GA until they sign out (spec 08 §2.16).
+  useEffect(() => markStaffDevice(), []);
 
   const items = filterNavByPermissions(actor);
   const path = usePathname() ?? "/dashboard";

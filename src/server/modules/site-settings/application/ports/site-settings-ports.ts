@@ -48,3 +48,33 @@ export type LeadStoryPin = { language: "ar" | "en"; articleId: string; title: st
 export interface LeadStoryPins {
   current(): Promise<LeadStoryPin[]>;
 }
+
+/** robots.txt groups from the AI crawler policy (spec 08 §3.7). Slice 8 plugs the catalog in; until then none. */
+export interface CrawlerPolicy {
+  rules(): Promise<{ userAgent: string; allow: boolean }[]>;
+}
+
+/** Result of sending one sitemap or URL batch to a search engine. */
+export type SubmissionCode = "ok" | "not_connected" | "no_permission" | "failed";
+
+/** Google Search Console `sitemaps.submit` (spec 08 §7). The real client comes with the Google connection (slice 9). */
+export interface SearchConsole {
+  submitSitemap(sitemapUrl: string): Promise<SubmissionCode>;
+}
+
+/** IndexNow (T-AI-05): one call per batch of at most 10,000 URLs. */
+export interface IndexNowSubmitter {
+  submit(key: string, urls: readonly string[]): Promise<SubmissionCode>;
+}
+
+/** Article URLs first published in the last `hours` hours (spec 03), absolute. */
+export interface RecentArticleUrls {
+  list(hours: number): Promise<string[]>;
+}
+
+/** The person behind the site until the About settings exist (slice 6 replaces this). */
+export type JournalistFacts = { name: { ar: string; en: string }; jobTitle: { ar: string; en: string }; shortBio: { ar: string; en: string }; specialities: { ar: string[]; en: string[] }; photoUrl: string | null };
+
+export interface JournalistProfile {
+  facts(): Promise<JournalistFacts>;
+}

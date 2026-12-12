@@ -13,6 +13,7 @@ import type { GetSettingsHistoryEntry, ListSettingsHistory, RestoreSettingsChang
 import type { GetSettingsGroup, ListSettingsGroups, SaveSettingsGroup } from "../application/settings.use-cases";
 import type { ListLeadStories } from "../application/lead-stories.use-case";
 import type { GetSiteStatus } from "../application/site-status.use-case";
+import type { GetSitemapStatus, SubmitSitemaps } from "../application/seo.use-cases";
 import type { SettingsGroupView } from "../application/settings-views";
 import { SettingsGroupNotFoundError } from "../domain/site-settings-errors";
 
@@ -108,5 +109,15 @@ export function createGetSiteStatusHandler(getUseCase: () => GetSiteStatus, getR
 
 /** GET /api/settings/lead-stories: the pinned lead story per language, for the Navigation screen. */
 export function createListLeadStoriesHandler(getUseCase: () => ListLeadStories, getResolver: Resolver) {
+  return actorRoute<unknown>(getResolver, async (actor) => ok(await getUseCase().execute(actor)), { write: false });
+}
+
+/** POST /api/settings/seo/submit-sitemaps: "Submit again" (spec 08 §2.11); answers 202 at once. */
+export function createSubmitSitemapsHandler(getUseCase: () => SubmitSitemaps, getResolver: Resolver) {
+  return actorRoute<unknown>(getResolver, async (actor) => jsonOk(await getUseCase().execute(actor), { status: 202, headers: NO_STORE }), { write: true });
+}
+
+/** GET /api/settings/seo/sitemap-status: the last submission's result per target. */
+export function createGetSitemapStatusHandler(getUseCase: () => GetSitemapStatus, getResolver: Resolver) {
   return actorRoute<unknown>(getResolver, async (actor) => ok(await getUseCase().execute(actor)), { write: false });
 }

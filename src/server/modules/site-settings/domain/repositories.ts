@@ -38,3 +38,14 @@ export interface SettingChangeRepository {
   /** Newest first, only the given groups. */
   list(input: { keys: readonly string[]; page: number; pageSize: number }): Promise<{ items: SettingChange[]; total: number }>;
 }
+
+/**
+ * Machine-written state outside the history (spec 08 §6, `site_status`): the IndexNow key, the last
+ * sitemap submission, later the Google connection and crawler checks.
+ */
+export interface SiteStatusStore {
+  get(key: string): Promise<unknown>;
+  put(key: string, value: unknown): Promise<void>;
+  /** Writes only when there is no row yet; returns the stored value either way (two first visits agree). */
+  putIfMissing(key: string, value: unknown): Promise<unknown>;
+}

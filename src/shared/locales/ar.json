@@ -1551,6 +1551,10 @@
       "history": {
         "title": "سجل التغييرات",
         "description": "كل حفظ في الإعدادات، وترجّع أي تغيير"
+      },
+      "seo": {
+        "title": "محركات البحث (SEO)",
+        "description": "العناوين والوصف وصورة المشاركة والخرائط"
       }
     },
     "form": {
@@ -1601,7 +1605,14 @@
       "VALIDATION_FAILED": "فيه حقول تحتاج تصحيح.",
       "FORBIDDEN": "ما عندك صلاحية لهالقسم. اطلبها من صاحب المنصة.",
       "INVALID_MENU": "القائمة فيها رابط مكرر أو رابط مو https، أو أكثر من 12 رابط.",
-      "INVALID_HOME_LAYOUT": "لازم كل أقسام الرئيسية تكون موجودة مرة وحدة."
+      "INVALID_HOME_LAYOUT": "لازم كل أقسام الرئيسية تكون موجودة مرة وحدة.",
+      "TITLE_TEMPLATE_INVALID": "قالب العنوان لازم يحتوي {title} مرة وحدة بس، وما يزيد عن 80 حرف.",
+      "CONFIRMATION_MISMATCH": "اكتب اسم الموقع بالضبط عشان تأكد الإخفاء.",
+      "REDIRECT_DUPLICATE": "الرابط القديم هذا عنده تحويل من قبل.",
+      "REDIRECT_LOOP": "هالتحويل يرجع لنفسه.",
+      "REDIRECT_SHADOWS_LIVE_PAGE": "الرابط القديم للحين يفتح صفحة، فالتحويل ما راح يشتغل.",
+      "REDIRECT_PATH_INVALID": "الرابط القديم لازم يبدأ بـ /ar/ أو /en/، والجديد كذلك أو رابط https كامل.",
+      "REDIRECT_NOT_FOUND": "التحويل هذا ما عاد موجود."
     },
     "retry": "جرّب مرة ثانية",
     "identity": {
@@ -1746,6 +1757,44 @@
             "label": "قالب الواتساب",
             "synonyms": "واتساب مشاركة رسالة قالب"
           }
+        },
+        "seo": {
+          "titleTemplate": {
+            "label": "قالب العنوان",
+            "synonyms": "عنوان قالب تايتل title template جوجل"
+          },
+          "homeTitle": {
+            "label": "عنوان الصفحة الرئيسية",
+            "synonyms": "عنوان الرئيسية ميتا meta"
+          },
+          "homeDescription": {
+            "label": "وصف الصفحة الرئيسية",
+            "synonyms": "وصف ميتا description meta"
+          },
+          "defaultShareImageMediaId": {
+            "label": "صورة المشاركة الافتراضية",
+            "synonyms": "صورة مشاركة واتساب og image"
+          },
+          "extraSameAs": {
+            "label": "روابط الملفات (sameAs)",
+            "synonyms": "ويكيبيديا ويكي داتا sameAs روابط"
+          },
+          "verification-google": {
+            "label": "تحقق جوجل",
+            "synonyms": "جوجل سيرش كونسول تحقق verification search console"
+          },
+          "verification-bing": {
+            "label": "تحقق بينق",
+            "synonyms": "بينق bing تحقق webmaster"
+          },
+          "sitemaps": {
+            "label": "خرائط الموقع",
+            "synonyms": "خريطة خرائط sitemap indexnow فهرسة"
+          },
+          "hideFromSearch": {
+            "label": "إخفاء الموقع عن البحث",
+            "synonyms": "إخفاء noindex تجريبي مخفي"
+          }
         }
       }
     },
@@ -1857,6 +1906,93 @@
         "accounts_few": "{{count}} حسابات",
         "accounts_many": "{{count}} حساب"
       }
+    },
+    "seo": {
+      "cards": {
+        "template": "قالب العنوان",
+        "home": "الصفحة الرئيسية",
+        "share": "صورة المشاركة الافتراضية",
+        "publisher": "الناشر",
+        "verification": "التحقق",
+        "sitemaps": "الخرائط والتحويلات",
+        "hide": "إخفاء الموقع كله عن محركات البحث"
+      },
+      "fields": {
+        "titleTemplate": "قالب عناوين الصفحات",
+        "homeTitle": "عنوان الرئيسية",
+        "homeDescription": "وصف الرئيسية",
+        "defaultDescription": "الوصف الافتراضي",
+        "defaultShareImageMediaId": "الصورة",
+        "publisherName": "اسم الناشر",
+        "publisherLogoMediaId": "شعار الناشر",
+        "extraSameAs": "روابط ملفات الصحفي (sameAs)",
+        "verification": {
+          "google": "Google Search Console",
+          "bing": "Bing Webmaster Tools"
+        }
+      },
+      "titleTemplateHint": "استخدم {title} مكان عنوان المقال.",
+      "descriptionHint": "الأفضل بين {{min}} و{{max}} حرف.",
+      "defaultDescriptionHint": "للصفحات اللي ما لها وصف خاص. الأفضل بين 70 و160 حرف.",
+      "shareImageHint": "1200 × 630 بكسل. تطلع لما أحد يشارك رابط ما له صورة.",
+      "publisherLogoHint": "لو فاضي نستخدم شعار الموقع.",
+      "sameAsHint": "رابط في كل سطر. تُستخدم في بيانات جوجل والذكاء الاصطناعي.",
+      "verificationHint": "الصق الرمز أو وسم <meta> كله، ونحفظ الرمز بس.",
+      "searchPreview": "شكل النتيجة في جوجل",
+      "sharePreview": "شكل الرابط لما ينشارك",
+      "sampleHeadline": "مجلس الأمة يقر قانون الإعلام الجديد",
+      "noShareImage": "ما فيه صورة",
+      "openRedirects": "التحويلات (301)",
+      "sitemaps": {
+        "submit": "أرسل الخرائط مرة ثانية (Google + IndexNow)",
+        "queued": "انرسلت الخرائط، النتيجة تطلع بعد ثواني",
+        "never": "ما انرسلت للحين.",
+        "lastSubmitted": "آخر إرسال: {{when}}",
+        "codes": {
+          "ok": "انرسل",
+          "not_connected": "جوجل مو مربوط للحين",
+          "no_permission": "ما عندنا صلاحية",
+          "failed": "ما انرسل"
+        }
+      },
+      "hide": {
+        "note": "للنسخة التجريبية بس. يضيف noindex لكل الصفحات ويمنع كل محركات البحث في robots.txt.",
+        "visible": "ظاهر في البحث",
+        "hiddenNow": "مخفي الحين",
+        "confirm": "اكتب اسم الموقع للتأكيد (عربي أو إنجليزي)",
+        "confirmHint": "الموقع بيختفي من جوجل والذكاء الاصطناعي بعد الحفظ."
+      },
+      "summary": {
+        "visible": "ظاهر في البحث",
+        "hidden": "⚠ مخفي عن البحث",
+        "verified": "متحقق: {{engines}}"
+      }
+    },
+    "redirects": {
+      "title": "التحويلات (301)",
+      "description": "الروابط القديمة تحوّل للجديدة. التحويلات التلقائية تنضاف لما يتغير رابط.",
+      "search": "دوّر في الروابط",
+      "filter": "نوع التحويل",
+      "filters": {
+        "all": "الكل",
+        "manual": "يدوي",
+        "automatic": "تلقائي"
+      },
+      "empty": "ما فيه تحويلات",
+      "add": "أضف تحويل",
+      "addButton": "أضف",
+      "from": "الرابط القديم",
+      "to": "الرابط الجديد",
+      "pathHint": "مثلًا /ar/old-page ← /ar/new-page، أو رابط https كامل.",
+      "automatic": "أُضيف تلقائيًا بعد تغيير رابط",
+      "edit": "غيّر الرابط الجديد",
+      "delete": "احذف",
+      "deleteConfirm": "تحذف التحويل؟ الرابط القديم بيوقف.",
+      "deleteAutomatic": "هالتحويل انضاف تلقائيًا. لو حذفته، الرابط القديم بيوقف والناس اللي عندهم الرابط ما بيوصلون.",
+      "deleteYes": "احذفه",
+      "added": "انضاف التحويل",
+      "updated": "انحفظ التحويل",
+      "deleted": "انحذف التحويل"
     }
   }
 }

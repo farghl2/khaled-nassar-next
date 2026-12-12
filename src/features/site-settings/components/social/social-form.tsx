@@ -69,7 +69,7 @@ export function SocialForm({ group }: { group: SettingsGroupDto<"social"> }) {
                       aria-describedby={invalid ? `account-${network}-error` : undefined}
                     />
                     <label className="flex min-h-11 min-w-11 cursor-pointer items-center justify-center">
-                      <Switch checked={values.accounts[network].visible} onCheckedChange={(visible) => setAccount(network, { visible })} aria-label={t("settings.social.show", { name })} />
+                      <Switch size="touch" checked={values.accounts[network].visible} onCheckedChange={(visible) => setAccount(network, { visible })} aria-label={t("settings.social.show", { name })} />
                     </label>
                   </div>
                   {invalid ? (

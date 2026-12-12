@@ -31,5 +31,10 @@ export function groupSummaryText(t: TFunction, key: string, summary: Record<stri
     const accounts = t("settings.social.summary.accounts", { count: count(summary.accountsFilled) });
     return summary.hasWhatsappChannel ? `${accounts} · ${t("settings.social.summary.whatsapp")}` : accounts;
   }
+  if (key === "seo") {
+    const visibility = summary.hiddenFromSearch ? t("settings.seo.summary.hidden") : t("settings.seo.summary.visible");
+    const verified = [summary.verifiedGoogle ? "Google" : null, summary.verifiedBing ? "Bing" : null].filter(Boolean);
+    return verified.length > 0 ? `${visibility} · ${t("settings.seo.summary.verified", { engines: verified.join(", ") })}` : visibility;
+  }
   return "";
 }

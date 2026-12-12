@@ -27,7 +27,7 @@ export function MenuRow({ item, name, flagged, onChange, onRemove }: MenuRowProp
     <div className="flex flex-col gap-2 py-1">
       <div className="flex flex-wrap items-center gap-2">
         <label className="flex min-h-11 min-w-11 cursor-pointer items-center justify-center">
-          <Switch checked={item.visible} onCheckedChange={(visible) => onChange({ ...item, visible })} aria-label={t("settings.navigation.show", { name })} />
+          <Switch size="touch" checked={item.visible} onCheckedChange={(visible) => onChange({ ...item, visible })} aria-label={t("settings.navigation.show", { name })} />
         </label>
         <span className={item.visible ? "font-medium" : "font-medium text-muted-foreground"}>{name}</span>
         {kind ? <span className="rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground">{kind}</span> : null}

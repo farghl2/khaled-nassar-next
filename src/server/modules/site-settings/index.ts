@@ -10,7 +10,29 @@ export {
   createListSettingsHistoryHandler,
   createRestoreSettingsChangeHandler,
   createSaveSettingsGroupHandler,
+  createGetSitemapStatusHandler,
+  createSubmitSitemapsHandler,
 } from "./http/settings.routes";
 export type { MediaCheck as SettingsMediaCheck, MediaPreview as SettingsMediaPreview, PublicSections as SettingsPublicSections, LeadStoryPins, SettingsMedia, SettingsTargets, SiteDeployment, StaffNames as SettingsStaffNames } from "./application/ports/site-settings-ports";
 export { GetDefaultLanguage, GetHomeLayout, GetSharingDefaults, GetSiteFrame, GetSiteIdentity, type SharingDefaults, type SiteFrame, type SiteIdentity } from "./application/public.use-cases";
 export { ListLeadStories } from "./application/lead-stories.use-case";
+export {
+  GetIndexNowKey,
+  GetLlmsTxt,
+  GetPublisherProfile,
+  GetRobotsTxt,
+  GetSeoDefaults,
+  GetSiteIndexing,
+  GetSitemapStatus,
+  ListSitemapIndex,
+  ListStaticSitemapEntries,
+  RunSitemapSubmission,
+  SUBMIT_SITEMAPS_JOB,
+  SubmitSitemaps,
+  type PublisherProfile,
+  type SeoDefaults,
+} from "./application/seo.use-cases";
+export type { CrawlerPolicy, IndexNowSubmitter, JournalistProfile, RecentArticleUrls, SearchConsole } from "./application/ports/site-settings-ports";
+export { buildSitemapIndex } from "./domain/machine-files/sitemap-index";
+export { JOURNALIST_DEFAULTS } from "./domain/journalist-defaults";
+export { createLlmsTxtHandler, createRobotsTxtHandler, createSitemapIndexHandler } from "./http/machine-files.routes";

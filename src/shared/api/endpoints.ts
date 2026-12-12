@@ -106,6 +106,12 @@ export const API_ENDPOINTS = {
     historyEntry: (id: string) => `/settings/history/${id}`,
     restore: (id: string) => `/settings/history/${id}/restore`,
     leadStories: "/settings/lead-stories",
+    submitSitemaps: "/settings/seo/submit-sitemaps",
+    sitemapStatus: "/settings/seo/sitemap-status",
+  },
+  redirects: {
+    list: "/redirects",
+    detail: (id: string) => `/redirects/${id}`,
   },
   siteStatus: "/site-status",
 } as const;

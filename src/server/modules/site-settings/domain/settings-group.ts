@@ -6,7 +6,7 @@ export type SettingsValue = Record<string, unknown>;
 export type Bilingual = { ar: string; en: string };
 
 /** Settings keys known to the app. Spec 08 slices add the others (about, seo, ai_crawlers, integrations). */
-export type SettingsKey = "identity" | "menu" | "home" | "social";
+export type SettingsKey = "identity" | "menu" | "home" | "social" | "seo";
 
 /** A media field of a group: checked on save and recorded as a usage of the image (spec 08 §4). */
 export type MediaField = { field: string; role: "logo" | "photo" | "share_image" | "publisher_logo" };
@@ -19,6 +19,8 @@ export type RuleContext<Value> = {
   before: Value;
   /** The typed confirmation some changes need (hide from search, spec 08 §3.1). */
   confirmation?: string;
+  /** The site name in both languages, for groups with `needsSiteNames` (typed confirmations). */
+  siteNames?: Bilingual;
   now: Date;
 };
 
@@ -49,6 +51,10 @@ export interface SettingsGroup<Value extends SettingsValue = SettingsValue> {
   normalise?(value: Value): Value;
   /** The pages and sections the value points to, checked when their field changed. */
   references?(value: Value): SettingsReferences;
+  /** Counters outside their range etc.: returned with the save, never blocking it. */
+  warnings?(value: Value): string[];
+  /** The rules compare a typed confirmation with the site name (hide from search, F-J32). */
+  readonly needsSiteNames?: boolean;
   /** One-line summary for the settings hub. */
   summary(value: Value): Record<string, unknown>;
   /** The words for each top-level field, for history labels. */

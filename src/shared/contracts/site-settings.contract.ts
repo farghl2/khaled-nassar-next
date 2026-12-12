@@ -2,6 +2,7 @@ import { z } from "zod";
 import { isHexColour } from "@/shared/vocabulary/brand-colour";
 import { HOME_BLOCKS, MENU_BUILTINS, MENU_MAX_ITEMS } from "@/shared/vocabulary/site-navigation";
 import { isHttpsUrl, SOCIAL_NETWORKS, socialUrl, type SocialNetwork } from "@/shared/vocabulary/social-accounts";
+import { EXTRA_SAME_AS_MAX, verificationCodeFrom } from "@/shared/vocabulary/seo";
 
 /**
  * Site settings API (spec 08 §5). One value schema per group, reused by the settings forms. The shape is
@@ -83,12 +84,43 @@ export const socialValueContract = z
   .meta({ id: "SocialSettings" });
 export type SocialSettings = z.infer<typeof socialValueContract>;
 
+/** The code, the whole `<meta>` tag or `google-site-verification=…`; only the code is stored (§3.1). */
+const verificationCode = z
+  .string()
+  .max(400)
+  .transform((input, context) => {
+    const code = verificationCodeFrom(input);
+    if (code === null) {
+      context.addIssue({ code: "custom", message: "Paste the code or the whole <meta> tag" });
+      return z.NEVER;
+    }
+    return code;
+  });
+
+/** Counters (home title over 60…) are warnings from the server, so the limits here are generous. */
+export const seoValueContract = z
+  .object({
+    titleTemplate: bilingual(120),
+    homeTitle: bilingual(120),
+    homeDescription: optionalBilingual(320),
+    defaultDescription: optionalBilingual(320),
+    defaultShareImageMediaId: z.uuid().nullable(),
+    publisherName: bilingual(120),
+    publisherLogoMediaId: z.uuid().nullable(),
+    extraSameAs: z.array(z.string().trim().max(500).refine(isHttpsUrl, "Use an https:// link")).max(EXTRA_SAME_AS_MAX),
+    verification: z.object({ google: verificationCode, bing: verificationCode }),
+    hideFromSearch: z.boolean(),
+  })
+  .meta({ id: "SeoSettings" });
+export type SeoSettings = z.infer<typeof seoValueContract>;
+
 /** Every group's value schema by key. Adding a group adds one entry here (spec 08 §3.1). */
 export const settingsValueContracts = {
   identity: identityValueContract,
   menu: menuValueContract,
   home: homeValueContract,
   social: socialValueContract,
+  seo: seoValueContract,
 } as const;
 
 export type SettingsGroupKey = keyof typeof settingsValueContracts;
@@ -112,7 +144,7 @@ const mediaPreview = z.object({ url: z.string(), width: z.number().int(), height
 export const settingsGroupResponseContract = z
   .object({
     key: z.string(),
-    value: z.union([identityValueContract, menuValueContract, homeValueContract, socialValueContract]),
+    value: z.union([identityValueContract, menuValueContract, homeValueContract, socialValueContract, seoValueContract]),
     version: z.number().int(),
     updatedAt: z.iso.datetime().nullable(),
     updatedBy: person.nullable(),
@@ -182,3 +214,14 @@ export const leadStoryContract = z
   .object({ language: z.enum(["ar", "en"]), articleId: z.uuid(), title: z.string().nullable(), pinnedUntil: z.iso.datetime().nullable() })
   .meta({ id: "LeadStory" });
 export type LeadStoryDto = z.infer<typeof leadStoryContract>;
+
+export const sitemapSubmissionContract = z
+  .object({
+    submittedAt: z.iso.datetime().nullable(),
+    /** One per sitemap sent to Search Console, then one per IndexNow batch (`target: "indexnow"`). */
+    results: z.array(z.object({ target: z.string(), code: z.enum(["ok", "not_connected", "no_permission", "failed"]) })),
+  })
+  .meta({ id: "SitemapSubmission" });
+export type SitemapSubmissionDto = z.infer<typeof sitemapSubmissionContract>;
+
+export const sitemapsQueuedContract = z.object({ queuedAt: z.iso.datetime() }).meta({ id: "SitemapsQueued" });

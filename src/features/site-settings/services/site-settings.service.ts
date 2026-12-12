@@ -12,7 +12,9 @@ import type {
   SettingsHistoryEntryDto,
   SettingsHistoryQueryDto,
   SiteStatusDto,
+  SitemapSubmissionDto,
 } from "@/shared/contracts/site-settings.contract";
+import type { AddRedirectRequestDto, RedirectDto, RedirectsQueryDto } from "@/shared/contracts/redirects.contract";
 
 export type HistoryPageMeta = { page: number; pageSize: number; total: number };
 
@@ -54,6 +56,37 @@ export const siteSettingsService = {
   async leadStories(): Promise<LeadStoryDto[]> {
     const response = await httpClient.get<ApiResponse<LeadStoryDto[]>>(API_ENDPOINTS.settings.leadStories);
     return response.data.data;
+  },
+
+  /** "Submit again": queued on the server, answers at once (spec 08 §2.11). */
+  async submitSitemaps(): Promise<{ queuedAt: string }> {
+    const response = await httpClient.post<ApiResponse<{ queuedAt: string }>>(API_ENDPOINTS.settings.submitSitemaps);
+    return response.data.data;
+  },
+
+  async sitemapStatus(): Promise<SitemapSubmissionDto> {
+    const response = await httpClient.get<ApiResponse<SitemapSubmissionDto>>(API_ENDPOINTS.settings.sitemapStatus);
+    return response.data.data;
+  },
+
+  async listRedirects(query: RedirectsQueryDto): Promise<{ items: RedirectDto[]; meta: HistoryPageMeta }> {
+    const response = await httpClient.get<ApiResponse<RedirectDto[], HistoryPageMeta>>(API_ENDPOINTS.redirects.list, { params: query });
+    const { page = 1, pageSize = 50 } = query;
+    return { items: response.data.data, meta: response.data.meta ?? { page, pageSize, total: response.data.data.length } };
+  },
+
+  async addRedirect(body: AddRedirectRequestDto): Promise<RedirectDto> {
+    const response = await httpClient.post<ApiResponse<RedirectDto>>(API_ENDPOINTS.redirects.list, body);
+    return response.data.data;
+  },
+
+  async updateRedirect(id: string, toPath: string): Promise<RedirectDto> {
+    const response = await httpClient.patch<ApiResponse<RedirectDto>>(API_ENDPOINTS.redirects.detail(id), { toPath });
+    return response.data.data;
+  },
+
+  async deleteRedirect(id: string): Promise<void> {
+    await httpClient.delete(API_ENDPOINTS.redirects.detail(id));
   },
 
   async siteStatus(): Promise<SiteStatusDto> {

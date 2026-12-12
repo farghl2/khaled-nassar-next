@@ -3,11 +3,14 @@
  * redirect decided inside a page would only be a <meta refresh> on a 200 (spec 04 §2.4, changed while building).
  * Lookups, misses included, are kept in memory for a minute to spare the database; a slug change shows up
  * within that minute.
+ *
+ * Any path under a language can be an old link: slug changes make /{language}/{kind}/{slug} ones, and
+ * redirects added by hand on the SEO screen can start anywhere (spec 08 §3.5). The language homes can't.
  */
-const CANDIDATE = /^\/(ar|en)\/(articles|sections|tags|files)\/[a-z0-9]+(-[a-z0-9]+)*\/?$/;
+const CANDIDATE = /^\/(ar|en)\/[^?#]+$/;
 
 export function isRedirectCandidate(pathname: string): boolean {
-  return CANDIDATE.test(pathname);
+  return CANDIDATE.test(pathname) && pathname.length <= 500;
 }
 
 type Find = (input: { path: string }) => Promise<{ toPath: string } | null>;

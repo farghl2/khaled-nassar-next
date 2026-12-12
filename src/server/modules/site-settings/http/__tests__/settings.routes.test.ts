@@ -8,6 +8,7 @@ import { UnauthenticatedError } from "@/server/platform/errors/application-error
 import { IDENTITY_DEFAULTS, type IdentityValue } from "../../domain/groups/identity";
 import { GetSiteStatus } from "../../application/site-status.use-case";
 import { actorWith, owner, siteSettingsKit, socialOnly, writer } from "../../application/__tests__/site-settings-test-kit";
+import { InMemorySettingsRepository } from "../../application/__tests__/fakes/in-memory-site-settings";
 import {
   createGetSettingsGroupHandler,
   createGetSettingsHistoryEntryHandler,
@@ -41,7 +42,7 @@ function routes() {
     history: createListSettingsHistoryHandler(() => k.listHistory, r),
     entry: createGetSettingsHistoryEntryHandler(() => k.getEntry, r),
     restore: createRestoreSettingsChangeHandler(() => k.restore, r),
-    status: createGetSiteStatusHandler(() => new GetSiteStatus({ indexable: false }), r),
+    status: createGetSiteStatusHandler(() => new GetSiteStatus({ indexable: false }, new InMemorySettingsRepository()), r),
     leadStories: createListLeadStoriesHandler(
       () => new ListLeadStories({ current: async () => [{ language: "ar", articleId: MISSING, title: "خبر مثبت", pinnedUntil: null }] }),
       r,
@@ -114,7 +115,7 @@ describe("site settings routes (spec 08 §5)", () => {
   it("GET /api/settings lists the actor's groups; 401 without a session", async () => {
     const r = routes();
     const keys = (response: Response) => response.json().then((body: { data: { key: string }[] }) => body.data.map((group) => group.key));
-    expect(await keys(await r.list(get("/api/settings"), undefined))).toEqual(["identity", "menu", "home", "social"]);
+    expect(await keys(await r.list(get("/api/settings"), undefined))).toEqual(["identity", "menu", "home", "social", "seo"]);
     expect(await keys(await r.list(get("/api/settings", "socialOnly"), undefined))).toEqual(["social"]);
     expect(await keys(await r.list(get("/api/settings", "writer"), undefined))).toEqual([]);
     expect((await r.list(get("/api/settings", "nobody"), undefined)).status).toBe(401);

@@ -64,6 +64,11 @@ export const queryKeys = {
     history: (filters: Record<string, unknown>) => [...queryKeys.settings.all, "history", filters] as const,
     historyEntry: (id: string) => [...queryKeys.settings.all, "history-entry", id] as const,
     leadStories: () => [...queryKeys.settings.all, "lead-stories"] as const,
+    sitemapStatus: () => [...queryKeys.settings.all, "sitemap-status"] as const,
+  },
+  redirects: {
+    all: ["redirects"] as const,
+    list: (filters: Record<string, unknown>) => [...queryKeys.redirects.all, "list", filters] as const,
   },
   siteStatus: () => ["site-status"] as const,
   slugs: {

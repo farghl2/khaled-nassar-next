@@ -4,7 +4,7 @@ import { httpClient } from "@/shared/api/http-client";
 import { siteSettingsService } from "../services/site-settings.service";
 
 vi.mock("@/shared/api/http-client", () => ({
-  httpClient: { get: vi.fn(), post: vi.fn(), put: vi.fn() },
+  httpClient: { get: vi.fn(), post: vi.fn(), put: vi.fn(), patch: vi.fn(), delete: vi.fn() },
 }));
 
 const group = { key: "identity", value: { brandColour: "#0e6b5c" }, version: 3, updatedAt: null, updatedBy: null, media: {}, warnings: [] };
@@ -68,5 +68,36 @@ describe("Service Unit Test: siteSettingsService", () => {
     await siteSettingsService.saveGroup("home", { value: { blocks: [] }, version: 1 });
     await siteSettingsService.saveGroup("social", { value: {} as never, version: 1 });
     expect(vi.mocked(httpClient.put).mock.calls.map((call) => call[0])).toEqual(["/settings/menu", "/settings/home", "/settings/social"]);
+  });
+
+  it("queues the sitemaps again and reads the last result", async () => {
+    vi.mocked(httpClient.post).mockResolvedValueOnce({ data: { data: { queuedAt: "2026-12-12T10:00:00.000Z" } } });
+    expect(await siteSettingsService.submitSitemaps()).toEqual({ queuedAt: "2026-12-12T10:00:00.000Z" });
+    expect(httpClient.post).toHaveBeenCalledWith("/settings/seo/submit-sitemaps");
+    vi.mocked(httpClient.get).mockResolvedValueOnce({ data: { data: { submittedAt: null, results: [] } } });
+    expect(await siteSettingsService.sitemapStatus()).toEqual({ submittedAt: null, results: [] });
+    expect(httpClient.get).toHaveBeenCalledWith("/settings/seo/sitemap-status");
+  });
+
+  it("lists, adds, changes and deletes redirects", async () => {
+    const row = { id: "r1", fromPath: "/ar/old", toPath: "/ar/new", isAutomatic: false, createdAt: "2026-12-12T10:00:00.000Z" };
+    vi.mocked(httpClient.get).mockResolvedValueOnce({ data: { data: [row], meta: { page: 1, pageSize: 50, total: 1 } } });
+    expect((await siteSettingsService.listRedirects({ q: "old", automatic: false })).items).toEqual([row]);
+    expect(httpClient.get).toHaveBeenCalledWith("/redirects", { params: { q: "old", automatic: false } });
+    vi.mocked(httpClient.post).mockResolvedValueOnce({ data: { data: row } });
+    expect(await siteSettingsService.addRedirect({ fromPath: "/ar/old", toPath: "/ar/new" })).toEqual(row);
+    expect(httpClient.post).toHaveBeenCalledWith("/redirects", { fromPath: "/ar/old", toPath: "/ar/new" });
+    vi.mocked(httpClient.patch).mockResolvedValueOnce({ data: { data: { ...row, toPath: "/ar/x" } } });
+    expect((await siteSettingsService.updateRedirect("r1", "/ar/x")).toPath).toBe("/ar/x");
+    expect(httpClient.patch).toHaveBeenCalledWith("/redirects/r1", { toPath: "/ar/x" });
+    vi.mocked(httpClient.delete).mockResolvedValueOnce({});
+    await siteSettingsService.deleteRedirect("r1");
+    expect(httpClient.delete).toHaveBeenCalledWith("/redirects/r1");
+  });
+
+  it("passes on a redirect loop for the row to explain", async () => {
+    const loop = Object.assign(new Error("loop"), { isAxiosError: true, response: { status: 422, data: { error: { code: "REDIRECT_LOOP", message: "", fieldErrors: { toPath: ["loop"] } } } } });
+    vi.mocked(httpClient.post).mockRejectedValueOnce(loop);
+    await expect(siteSettingsService.addRedirect({ fromPath: "/ar/a", toPath: "/ar/a" })).rejects.toBe(loop);
   });
 });

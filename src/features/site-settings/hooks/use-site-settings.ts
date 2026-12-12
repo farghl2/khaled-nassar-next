@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { queryKeys } from "@/shared/api/query-keys";
 import type { SaveSettingsRequestDto, SettingsGroupKey, SettingsHistoryQueryDto } from "@/shared/contracts/site-settings.contract";
+import type { AddRedirectRequestDto, RedirectsQueryDto } from "@/shared/contracts/redirects.contract";
 import { apiErrorOf } from "@/shared/lib/api-error";
 import { reportError } from "@/shared/lib/report-error";
 import { siteSettingsService } from "../services/site-settings.service";
@@ -86,4 +87,63 @@ export function useSiteStatus() {
 
 export function useLeadStories() {
   return useQuery({ queryKey: queryKeys.settings.leadStories(), queryFn: () => siteSettingsService.leadStories(), meta: { silent: true } });
+}
+
+/** The last "Submit again" result for the SEO screen; checked again a few seconds after a submission. */
+export function useSitemapStatus() {
+  return useQuery({ queryKey: queryKeys.settings.sitemapStatus(), queryFn: () => siteSettingsService.sitemapStatus(), meta: { silent: true } });
+}
+
+export function useSubmitSitemaps() {
+  const queryClient = useQueryClient();
+  const { t } = useTranslation();
+  return useMutation({
+    mutationFn: () => siteSettingsService.submitSitemaps(),
+    meta: { silent: true },
+    onError: (error) => reportError(error, { source: "settings", message: settingsErrorMessage(t, error) }),
+    onSuccess: () => {
+      toast.success(t("settings.seo.sitemaps.queued"));
+      // The job runs after the response; its result is usually there within seconds.
+      window.setTimeout(() => void queryClient.invalidateQueries({ queryKey: queryKeys.settings.sitemapStatus() }), 5_000);
+    },
+  });
+}
+
+export function useRedirects(query: RedirectsQueryDto) {
+  return useQuery({ queryKey: queryKeys.redirects.list({ ...query }), queryFn: () => siteSettingsService.listRedirects(query), meta: { silent: true } });
+}
+
+/** Add, change and delete redirects; errors stay on the mutation so the row can show them (spec 08 §8.1). */
+export function useRedirectMutations() {
+  const queryClient = useQueryClient();
+  const { t } = useTranslation();
+  const refresh = () => void queryClient.invalidateQueries({ queryKey: queryKeys.redirects.all });
+  const options = { meta: { silent: true } } as const;
+  return {
+    add: useMutation({
+      ...options,
+      mutationFn: (body: AddRedirectRequestDto) => siteSettingsService.addRedirect(body),
+      onSuccess: () => {
+        refresh();
+        toast.success(t("settings.redirects.added"));
+      },
+    }),
+    update: useMutation({
+      ...options,
+      mutationFn: ({ id, toPath }: { id: string; toPath: string }) => siteSettingsService.updateRedirect(id, toPath),
+      onSuccess: () => {
+        refresh();
+        toast.success(t("settings.redirects.updated"));
+      },
+    }),
+    remove: useMutation({
+      ...options,
+      mutationFn: (id: string) => siteSettingsService.deleteRedirect(id),
+      onError: (error) => reportError(error, { source: "settings", message: settingsErrorMessage(t, error) }),
+      onSuccess: () => {
+        refresh();
+        toast.success(t("settings.redirects.deleted"));
+      },
+    }),
+  };
 }

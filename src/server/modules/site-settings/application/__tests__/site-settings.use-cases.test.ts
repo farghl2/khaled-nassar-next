@@ -6,6 +6,7 @@ import { BrandColourLowContrastError, RestoreInvalidError, SettingsChangedError,
 import { GetSiteStatus } from "../site-status.use-case";
 import { GetSiteIdentity } from "../public.use-cases";
 import { actorWith, owner, siteSettingsKit, socialOnly, writer } from "./site-settings-test-kit";
+import { InMemorySettingsRepository } from "./fakes/in-memory-site-settings";
 
 const LOGO = "01950000-0000-7000-8000-0000000000b1";
 const blue = { ...IDENTITY_DEFAULTS, brandColour: "#1f4e8c" };
@@ -84,7 +85,7 @@ describe("ListSettingsGroups", () => {
     const k = siteSettingsKit();
     await k.save.execute(owner, { key: "identity", value: blue, version: 0 });
     const groups = await k.listGroups.execute(owner);
-    expect(groups.map((group) => group.key)).toEqual(["identity", "menu", "home", "social"]);
+    expect(groups.map((group) => group.key)).toEqual(["identity", "menu", "home", "social", "seo"]);
     expect(groups[0]).toEqual({ key: "identity", summary: expect.objectContaining({ brandColour: "#1f4e8c" }), updatedAt: "2026-12-12T10:00:00.000Z", updatedBy: { id: "u-owner", name: "Name of u-owner" } });
     expect(groups[1]).toEqual({ key: "menu", summary: { linksShown: 6, linksTotal: 8 }, updatedAt: null, updatedBy: null });
     expect(await k.listGroups.execute(writer)).toEqual([]);
@@ -158,8 +159,8 @@ describe("history and restore (spec 08 §2.2, §3.2)", () => {
 
 describe("GetSiteStatus and GetSiteIdentity", () => {
   it("reports a non-production copy as hidden from search", async () => {
-    expect(await new GetSiteStatus({ indexable: false }).execute(writer)).toEqual({ hiddenFromSearch: true, reason: "not_production", googleConnection: "not_connected" });
-    expect(await new GetSiteStatus({ indexable: true }).execute(writer)).toMatchObject({ hiddenFromSearch: false, reason: null });
+    expect(await new GetSiteStatus({ indexable: false }, new InMemorySettingsRepository()).execute(writer)).toEqual({ hiddenFromSearch: true, reason: "not_production", googleConnection: "not_connected" });
+    expect(await new GetSiteStatus({ indexable: true }, new InMemorySettingsRepository()).execute(writer)).toMatchObject({ hiddenFromSearch: false, reason: null });
   });
 
   it("reads the identity with its brand tokens; the default before any save", async () => {

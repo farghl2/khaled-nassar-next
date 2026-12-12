@@ -7,12 +7,15 @@ import {
   listSettingsHistoryQueryContract,
   menuValueContract,
   socialValueContract,
+  seoValueContract,
   restoreSettingsResponseContract,
   settingsGroupResponseContract,
   settingsGroupSummaryContract,
   settingsHistoryEntryContract,
   settingsHistoryEntryDetailContract,
   siteStatusContract,
+  sitemapSubmissionContract,
+  sitemapsQueuedContract,
 } from "@/shared/contracts/site-settings.contract";
 
 const error = (description: string) => ({ description });
@@ -49,7 +52,7 @@ openApiRegistry.registerPath({
     body: {
       content: {
         "application/json": {
-          schema: z.object({ value: z.union([identityValueContract, menuValueContract, homeValueContract, socialValueContract]), version: z.number().int().min(0), confirmation: z.string().optional() }),
+          schema: z.object({ value: z.union([identityValueContract, menuValueContract, homeValueContract, socialValueContract, seoValueContract]), version: z.number().int().min(0), confirmation: z.string().optional() }),
         },
       },
     },
@@ -59,7 +62,7 @@ openApiRegistry.registerPath({
     ...AUTH,
     404: error("SETTINGS_GROUP_NOT_FOUND"),
     409: error("SETTINGS_CHANGED"),
-    422: error("VALIDATION_FAILED, BRAND_COLOUR_LOW_CONTRAST, TEMPLATE_PLACEHOLDER_INVALID, INVALID_MENU, INVALID_HOME_LAYOUT or SETTINGS_REFERENCE_INVALID"),
+    422: error("VALIDATION_FAILED, BRAND_COLOUR_LOW_CONTRAST, TEMPLATE_PLACEHOLDER_INVALID, TITLE_TEMPLATE_INVALID, CONFIRMATION_MISMATCH, INVALID_MENU, INVALID_HOME_LAYOUT or SETTINGS_REFERENCE_INVALID"),
   },
 });
 
@@ -109,4 +112,20 @@ openApiRegistry.registerPath({
   summary: "The lead story pinned per language, read-only for the Navigation screen (siteNav)",
   tags,
   responses: { 200: json(z.array(leadStoryContract), "One entry per pinned language; empty when nothing is pinned"), ...AUTH },
+});
+
+openApiRegistry.registerPath({
+  method: "post",
+  path: "/api/settings/seo/submit-sitemaps",
+  summary: "Send the sitemaps to Search Console and IndexNow again, in the background (siteSeo)",
+  tags,
+  responses: { 202: json(sitemapsQueuedContract, "Queued"), ...AUTH },
+});
+
+openApiRegistry.registerPath({
+  method: "get",
+  path: "/api/settings/seo/sitemap-status",
+  summary: "The last sitemap submission's result per target (siteSeo)",
+  tags,
+  responses: { 200: json(sitemapSubmissionContract, "Last submission; submittedAt null before the first"), ...AUTH },
 });

@@ -29,6 +29,21 @@ export class TemplatePlaceholderInvalidError extends InvalidInputError {
   }
 }
 
+/** A title template without `{title}` once, with another placeholder, or too long (spec 08 §3.1). */
+export class TitleTemplateInvalidError extends InvalidInputError {
+  constructor(language: "ar" | "en", problem: string) {
+    super("TITLE_TEMPLATE_INVALID", "Use {title} once, no other placeholder, and at most 80 characters of your own", { titleTemplate: [problem === "too_long" ? "too_long" : "placeholder"] });
+    this.meta = { language, problem };
+  }
+}
+
+/** Hiding the site from search needs the site name typed exactly (F-J32). */
+export class ConfirmationMismatchError extends InvalidInputError {
+  constructor() {
+    super("CONFIRMATION_MISMATCH", "Type the site name exactly to confirm", { confirmation: ["mismatch"] });
+  }
+}
+
 /** A media item, page or section the value points to can't be used. */
 export class SettingsReferenceInvalidError extends InvalidInputError {
   constructor(field: string, reason: string) {

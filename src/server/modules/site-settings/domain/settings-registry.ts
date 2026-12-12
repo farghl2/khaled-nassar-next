@@ -1,6 +1,7 @@
 import { homeGroup } from "./groups/home";
 import { identityGroup } from "./groups/identity";
 import { menuGroup } from "./groups/menu";
+import { seoGroup } from "./groups/seo";
 import { socialGroup } from "./groups/social";
 import type { SettingsGroup, SettingsKey } from "./settings-group";
 
@@ -13,6 +14,7 @@ const REGISTRY: Readonly<Record<SettingsKey, SettingsGroup>> = {
   menu: menuGroup as unknown as SettingsGroup,
   home: homeGroup as unknown as SettingsGroup,
   social: socialGroup as unknown as SettingsGroup,
+  seo: seoGroup as unknown as SettingsGroup,
 };
 
 export const SETTINGS_KEYS = Object.keys(REGISTRY) as SettingsKey[];

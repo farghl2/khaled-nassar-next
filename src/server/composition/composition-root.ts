@@ -204,7 +204,7 @@ import { GetMediaSummaries } from "@/server/modules/media";
 import {
   NoArticleViews,
   NoBreakingAnnouncements,
-  NoIndexNow,
+  type IndexNowClient,
   type ArticleRedirects,
   type ArticleStoryFiles,
   type MediaSummaries,
@@ -234,6 +234,27 @@ import { SettingsReader } from "@/server/modules/site-settings/application/setti
 import { GetSettingsGroup, ListSettingsGroups, SaveSettingsGroup } from "@/server/modules/site-settings/application/settings.use-cases";
 import { SettingsWriter } from "@/server/modules/site-settings/application/settings-writer";
 import { GetSiteStatus } from "@/server/modules/site-settings/application/site-status.use-case";
+import {
+  GetIndexNowKey,
+  GetLlmsTxt,
+  GetPublisherProfile,
+  GetRobotsTxt,
+  GetSeoDefaults,
+  GetSitemapStatus,
+  JOURNALIST_DEFAULTS,
+  ListSitemapIndex,
+  ListStaticSitemapEntries,
+  RunSitemapSubmission,
+  SUBMIT_SITEMAPS_JOB,
+  SubmitSitemaps,
+  type CrawlerPolicy,
+  type JournalistProfile,
+  type RecentArticleUrls,
+} from "@/server/modules/site-settings";
+import { PrismaSiteStatusStore } from "@/server/modules/site-settings/infrastructure/prisma-site-status-store";
+import { FetchIndexNowSubmitter, NotConnectedSearchConsole } from "@/server/modules/site-settings/infrastructure/fetch-index-now-submitter";
+import { AddManualRedirect, DeleteRedirect, ListRedirects, UpdateRedirect, type LivePages } from "@/server/modules/redirects";
+import { randomBytes } from "node:crypto";
 import { PrismaSettingChangeRepository, PrismaSettingsRepository } from "@/server/modules/site-settings/infrastructure/prisma-settings-repositories";
 
 /**
@@ -341,10 +362,18 @@ const articleRedirects = (): ArticleRedirects => ({
   isReserved: (slug, currentSlug) => isSlugReserved().execute({ kind: "articles", slug, ...(currentSlug ? { currentSlug } : {}) }),
 });
 const publishGate = () => new PublishGate(articleEditor(), checklistRepo());
-const indexNow = () => {
-  const key = serverEnv().INDEXNOW_KEY;
-  return key ? new FetchIndexNowClient(key, serverEnv().NEXT_PUBLIC_SITE_URL) : new NoIndexNow();
-};
+/** Articles and story files ping IndexNow with the key kept in site_status (spec 08 §6). */
+const indexNow = (): IndexNowClient => ({
+  async submit(urls) {
+    if (urls.length === 0) return;
+    try {
+      const key = await getIndexNowKey().execute();
+      await new FetchIndexNowClient(key, serverEnv().NEXT_PUBLIC_SITE_URL).submit(urls);
+    } catch (error) {
+      console.warn("IndexNow skipped: no key", error);
+    }
+  },
+});
 const afterPublicChange = () => new AfterPublicChange(articleRepo(), articleRefresh, clock, indexNow(), serverEnv().NEXT_PUBLIC_SITE_URL);
 const cardRenderer = new CanvasShareCardRenderer();
 const previewLinkRepo = () => new PrismaPreviewLinkRepository(database());
@@ -476,6 +505,69 @@ const settingsReader = () => new SettingsReader(settingsRepo(), settingsMedia(),
 const settingsRevalidator = new NextPageRevalidator("immediate");
 const settingsWriter = () =>
   new SettingsWriter(settingsRepo(), settingChangeRepo(), settingsReader(), settingsMedia(), settingsTargets(), settingsRevalidator, audit(), txRunner(), clock, ids);
+const siteStatusStore = () => new PrismaSiteStatusStore(database());
+const getIndexNowKey = () => new GetIndexNowKey(siteStatusStore(), () => randomBytes(16).toString("hex"), serverEnv().INDEXNOW_KEY);
+/** robots.txt groups per crawler: the AI crawler policy plugs in here with spec 08 slice 8. */
+const crawlerPolicy: CrawlerPolicy = { rules: async () => [] };
+/** The journalist until the About settings exist (spec 08 slice 6). */
+const journalistProfile: JournalistProfile = { facts: async () => ({ ...JOURNALIST_DEFAULTS, photoUrl: null }) };
+const RECENT_PAGE = 100;
+/** Article URLs first published in the last hours, both languages (IndexNow on "Submit again"). */
+const recentArticleUrls: RecentArticleUrls = {
+  async list(hours) {
+    const since = clock.now().getTime() - hours * 60 * 60 * 1000;
+    const urls: string[] = [];
+    for (const language of ["ar", "en"] as const) {
+      for (let page = 1; page <= 20; page += 1) {
+        const { items } = await useCases.listPublishedArticles().execute({ language, page, pageSize: RECENT_PAGE });
+        const recent = items.filter((card) => new Date(card.publishedAt).getTime() >= since);
+        urls.push(...recent.map((card) => new URL(`/${language}/articles/${card.slug}`, serverEnv().NEXT_PUBLIC_SITE_URL).toString()));
+        if (recent.length < items.length || items.length < RECENT_PAGE) break;
+      }
+    }
+    return urls;
+  },
+};
+const runSitemapSubmission = () =>
+  new RunSitemapSubmission(
+    new NotConnectedSearchConsole(),
+    new FetchIndexNowSubmitter(serverEnv().NEXT_PUBLIC_SITE_URL),
+    getIndexNowKey(),
+    recentArticleUrls,
+    new ListStaticSitemapEntries(),
+    siteStatusStore(),
+    clock,
+    serverEnv().NEXT_PUBLIC_SITE_URL,
+  );
+/** "Submit again" runs after the response, also on the VPS: it is a few HTTP calls (spec 08 §7). */
+const sitemapJobs = (): JobQueue => new AfterResponseJobQueue({ [SUBMIT_SITEMAPS_JOB]: async () => void (await runSitemapSubmission().execute()) }, after);
+
+/** Built routes without a slug, per language (the language home is never a redirect source). */
+const FIXED_PUBLIC_PATHS = new Set(["files", "opinion", "about", "corrections", "article-not-found", "no-longer-available", "preview"]);
+/**
+ * Does a path still open a page (spec 08 §3.5)? A redirect from it would never be used. Static pages
+ * (/ar/{slug}) join with spec 08 slice 7.
+ */
+const livePages: LivePages = {
+  async isLive(path) {
+    const [, language, kind, slug, ...rest] = path.split("/");
+    if ((language !== "ar" && language !== "en") || !kind) return false;
+    if (!slug) return FIXED_PUBLIC_PATHS.has(kind);
+    if (rest.length > 0) return false;
+    const decoded = decodeURIComponent(slug);
+    if (kind === "articles") return (await useCases.resolveArticlePath().execute({ language, slug: decoded })).kind === "live";
+    if (kind === "sections") return (await sectionRepo().findBySlug(decoded)) !== null;
+    if (kind === "tags") return (await tagRepo().findBySlug(decoded)) !== null;
+    if (kind === "files") {
+      const file = await storyFileRepo().findBySlug(decoded);
+      return file !== null && file.props.status !== "draft";
+    }
+    return false;
+  },
+};
+/** Redirect edits must reach proxy.ts's lookups; its in-memory cache keeps a minute (spec 04 §2.4). */
+const redirectRevalidator = new NextPageRevalidator("immediate");
+
 const siteDeployment = (): SiteDeployment => {
   const env = serverEnv();
   return { indexable: (env.VERCEL_ENV === undefined || env.VERCEL_ENV === "production") && env.SITE_INDEXING !== "off" };
@@ -647,7 +739,20 @@ export const useCases = {
   listSettingsHistory: (): ListSettingsHistory => new ListSettingsHistory(settingChangeRepo(), settingsStaffNames()),
   getSettingsHistoryEntry: (): GetSettingsHistoryEntry => new GetSettingsHistoryEntry(settingChangeRepo(), settingsStaffNames()),
   restoreSettingsChange: (): RestoreSettingsChange => new RestoreSettingsChange(settingChangeRepo(), settingsReader(), settingsWriter()),
-  getSiteStatus: (): GetSiteStatus => new GetSiteStatus(siteDeployment()),
+  getSiteStatus: (): GetSiteStatus => new GetSiteStatus(siteDeployment(), settingsRepo()),
+  getSeoDefaults: (): GetSeoDefaults => new GetSeoDefaults(settingsRepo(), settingsMedia(), siteDeployment(), serverEnv().NEXT_PUBLIC_SITE_URL),
+  getPublisherProfile: (): GetPublisherProfile => new GetPublisherProfile(settingsRepo(), settingsMedia(), journalistProfile, serverEnv().NEXT_PUBLIC_SITE_URL),
+  getRobotsTxt: (): GetRobotsTxt => new GetRobotsTxt(settingsRepo(), crawlerPolicy, siteDeployment(), serverEnv().NEXT_PUBLIC_SITE_URL),
+  getLlmsTxt: (): GetLlmsTxt => new GetLlmsTxt(settingsRepo(), journalistProfile, serverEnv().NEXT_PUBLIC_SITE_URL),
+  listSitemapIndex: (): ListSitemapIndex => new ListSitemapIndex(serverEnv().NEXT_PUBLIC_SITE_URL),
+  listStaticSitemapEntries: (): ListStaticSitemapEntries => new ListStaticSitemapEntries(),
+  getIndexNowKey: (): GetIndexNowKey => getIndexNowKey(),
+  submitSitemaps: (): SubmitSitemaps => new SubmitSitemaps(sitemapJobs(), clock),
+  getSitemapStatus: (): GetSitemapStatus => new GetSitemapStatus(siteStatusStore()),
+  listRedirects: (): ListRedirects => new ListRedirects(redirectRepo()),
+  addManualRedirect: (): AddManualRedirect => new AddManualRedirect(redirectRepo(), livePages, redirectRevalidator, audit(), txRunner(), ids),
+  updateRedirect: (): UpdateRedirect => new UpdateRedirect(redirectRepo(), redirectRevalidator, audit(), txRunner()),
+  deleteRedirect: (): DeleteRedirect => new DeleteRedirect(redirectRepo(), redirectRevalidator, audit(), txRunner()),
   getSiteFrame: (): GetSiteFrame => new GetSiteFrame(new GetSiteIdentity(settingsRepo()), settingsRepo(), settingsMedia(), menuSections(), clock),
   getHomeLayout: (): GetHomeLayout => new GetHomeLayout(settingsRepo()),
   getSharingDefaults: (): GetSharingDefaults => new GetSharingDefaults(settingsRepo()),
@@ -680,4 +785,5 @@ export const cronSecret = (): string | undefined => serverEnv().CRON_SECRET;
 export const actorResolver = (): ActorResolver => new CookieActorResolver(useCases.getCurrentActor);
 
 export const siteUrl = (): string => serverEnv().NEXT_PUBLIC_SITE_URL;
-export const indexNowKey = (): string | undefined => serverEnv().INDEXNOW_KEY;
+/** The IndexNow key file's text (spec 08 §6); made on first use. */
+export const indexNowKey = (): Promise<string> => getIndexNowKey().execute();

@@ -1551,6 +1551,10 @@
       "history": {
         "title": "Change history",
         "description": "Every settings save, and undo any change"
+      },
+      "seo": {
+        "title": "Search (SEO)",
+        "description": "Titles, descriptions, share image and sitemaps"
       }
     },
     "form": {
@@ -1601,7 +1605,14 @@
       "VALIDATION_FAILED": "Some fields need fixing.",
       "FORBIDDEN": "You don't have access to this section. Ask the owner.",
       "INVALID_MENU": "The menu repeats an item, has a link that isn't https, or has more than 12 items.",
-      "INVALID_HOME_LAYOUT": "Every home page block must be listed once."
+      "INVALID_HOME_LAYOUT": "Every home page block must be listed once.",
+      "TITLE_TEMPLATE_INVALID": "The title template needs {title} exactly once and at most 80 characters of its own.",
+      "CONFIRMATION_MISMATCH": "Type the site name exactly to confirm hiding.",
+      "REDIRECT_DUPLICATE": "This old link already redirects somewhere.",
+      "REDIRECT_LOOP": "This redirect leads back to itself.",
+      "REDIRECT_SHADOWS_LIVE_PAGE": "This old link still opens a page, so the redirect would never be used.",
+      "REDIRECT_PATH_INVALID": "Start the old link with /ar/ or /en/; the new one too, or use a full https:// link.",
+      "REDIRECT_NOT_FOUND": "This redirect no longer exists."
     },
     "retry": "Try again",
     "identity": {
@@ -1746,6 +1757,44 @@
             "label": "WhatsApp template",
             "synonyms": "whatsapp share message template واتساب"
           }
+        },
+        "seo": {
+          "titleTemplate": {
+            "label": "Title template",
+            "synonyms": "title template headline google"
+          },
+          "homeTitle": {
+            "label": "Home title",
+            "synonyms": "home title meta"
+          },
+          "homeDescription": {
+            "label": "Home description",
+            "synonyms": "description meta"
+          },
+          "defaultShareImageMediaId": {
+            "label": "Default share image",
+            "synonyms": "share image og open graph"
+          },
+          "extraSameAs": {
+            "label": "Profile links (sameAs)",
+            "synonyms": "wikipedia wikidata sameAs links"
+          },
+          "verification-google": {
+            "label": "Google verification",
+            "synonyms": "google search console verification"
+          },
+          "verification-bing": {
+            "label": "Bing verification",
+            "synonyms": "bing webmaster verification"
+          },
+          "sitemaps": {
+            "label": "Sitemaps",
+            "synonyms": "sitemap indexnow indexing"
+          },
+          "hideFromSearch": {
+            "label": "Hide from search",
+            "synonyms": "hide noindex staging hidden"
+          }
         }
       }
     },
@@ -1845,6 +1894,93 @@
         "accounts_other": "{{count}} accounts",
         "whatsapp": "WhatsApp channel"
       }
+    },
+    "seo": {
+      "cards": {
+        "template": "Title template",
+        "home": "Home page",
+        "share": "Default share image",
+        "publisher": "Publisher",
+        "verification": "Verification",
+        "sitemaps": "Sitemaps and redirects",
+        "hide": "Hide the whole site from search engines"
+      },
+      "fields": {
+        "titleTemplate": "Page title template",
+        "homeTitle": "Home title",
+        "homeDescription": "Home description",
+        "defaultDescription": "Default description",
+        "defaultShareImageMediaId": "Image",
+        "publisherName": "Publisher name",
+        "publisherLogoMediaId": "Publisher logo",
+        "extraSameAs": "Profile links (sameAs)",
+        "verification": {
+          "google": "Google Search Console",
+          "bing": "Bing Webmaster Tools"
+        }
+      },
+      "titleTemplateHint": "Use {title} where the page headline goes.",
+      "descriptionHint": "Best between {{min}} and {{max}} characters.",
+      "defaultDescriptionHint": "For pages without their own description. Best between 70 and 160 characters.",
+      "shareImageHint": "1200 × 630 pixels. Shown when a shared link has no image of its own.",
+      "publisherLogoHint": "Empty: the site logo is used.",
+      "sameAsHint": "One link per line. Used in structured data for Google and AI.",
+      "verificationHint": "Paste the code or the whole <meta> tag; only the code is kept.",
+      "searchPreview": "How it looks in Google",
+      "sharePreview": "How a shared link looks",
+      "sampleHeadline": "National Assembly passes the new media law",
+      "noShareImage": "No image",
+      "openRedirects": "Redirects (301)",
+      "sitemaps": {
+        "submit": "Submit sitemaps again (Google + IndexNow)",
+        "queued": "Sitemaps queued; the result shows in a few seconds",
+        "never": "Not submitted yet.",
+        "lastSubmitted": "Last submitted: {{when}}",
+        "codes": {
+          "ok": "Sent",
+          "not_connected": "Google isn't connected yet",
+          "no_permission": "No permission",
+          "failed": "Failed"
+        }
+      },
+      "hide": {
+        "note": "For a staging copy only. Adds noindex to every page and blocks every crawler in robots.txt.",
+        "visible": "Visible in search",
+        "hiddenNow": "Hidden now",
+        "confirm": "Type the site name to confirm (Arabic or English)",
+        "confirmHint": "After saving, the site disappears from Google and AI answers."
+      },
+      "summary": {
+        "visible": "Visible in search",
+        "hidden": "⚠ Hidden from search",
+        "verified": "Verified: {{engines}}"
+      }
+    },
+    "redirects": {
+      "title": "Redirects (301)",
+      "description": "Old links send readers to new ones. Automatic redirects are added when a link changes.",
+      "search": "Search links",
+      "filter": "Redirect type",
+      "filters": {
+        "all": "All",
+        "manual": "Manual",
+        "automatic": "Automatic"
+      },
+      "empty": "No redirects",
+      "add": "Add redirect",
+      "addButton": "Add",
+      "from": "Old link",
+      "to": "New link",
+      "pathHint": "For example /en/old-page → /en/new-page, or a full https:// link.",
+      "automatic": "Added automatically after a link change",
+      "edit": "Change the new link",
+      "delete": "Delete",
+      "deleteConfirm": "Delete this redirect? The old link will stop working.",
+      "deleteAutomatic": "This redirect was added automatically. Deleting it breaks the old link for everyone who has it.",
+      "deleteYes": "Delete it",
+      "added": "Redirect added",
+      "updated": "Redirect saved",
+      "deleted": "Redirect deleted"
     }
   }
 }

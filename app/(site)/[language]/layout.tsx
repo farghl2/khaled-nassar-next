@@ -7,8 +7,8 @@ import { directionOf, isLanguage } from "@/shared/config/languages";
 import { FrameHead, SiteFrame } from "@/app/layouts/site-frame";
 import { loadSiteFrame } from "@/server/composition/public-site-frame";
 import { serverTheme } from "@/shared/lib/reading-preferences";
-import { createI18n } from "@/shared/i18n/create-i18n";
-import { publicEnv } from "@/shared/config/env";
+import { loadSeoDefaults } from "@/server/composition/public-seo";
+import { siteMetadata } from "@/app/layouts/site-frame/site-metadata";
 import { isBuildPlaceholder } from "@/shared/routing/build-placeholder";
 
 export { placeholderLanguageParams as generateStaticParams } from "@/shared/routing/build-placeholder";
@@ -16,14 +16,7 @@ export { placeholderLanguageParams as generateStaticParams } from "@/shared/rout
 export async function generateMetadata(): Promise<Metadata> {
   const language = (await rootLanguage()) ?? "";
   if (!isLanguage(language)) return {};
-  const { t } = createI18n(language);
-  return {
-    title: { default: t("site.name"), template: `%s · ${t("site.name")}` },
-    description: t("home.intro"),
-    // Absolute URLs: search engines ignore relative hreflang and canonical links.
-    metadataBase: new URL(publicEnv.NEXT_PUBLIC_SITE_URL),
-    alternates: { canonical: `/${language}`, languages: { ar: "/ar", en: "/en", "x-default": "/ar" } },
-  };
+  return siteMetadata(await loadSeoDefaults(language));
 }
 
 /**

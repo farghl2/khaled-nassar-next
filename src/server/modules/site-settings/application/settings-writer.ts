@@ -5,7 +5,8 @@ import type { TransactionRunner } from "@/server/platform/database/transaction-r
 import type { IdGenerator } from "@/server/platform/ids/id-generator.port";
 import type { Actor } from "@/server/platform/permissions/actor";
 import type { SettingChangeRepository, SettingsRepository } from "../domain/repositories";
-import type { SettingsGroup, SettingsValue } from "../domain/settings-group";
+import type { Bilingual, SettingsGroup, SettingsValue } from "../domain/settings-group";
+import { findSettingsGroup } from "../domain/settings-registry";
 import { changedPaths } from "../domain/settings-value";
 import { SettingsChangedError, SettingsReferenceInvalidError } from "../domain/site-settings-errors";
 import type { SettingsMedia, SettingsTargets } from "./ports/site-settings-ports";
@@ -48,11 +49,17 @@ export class SettingsWriter {
       if (request.version !== current.version) throw new SettingsChangedError();
       const now = this.clock.now();
       const after = group.tidy ? group.tidy(request.value) : request.value;
-      group.check(after, { before: current.value, ...(request.confirmation !== undefined ? { confirmation: request.confirmation } : {}), now });
+      const siteNames = group.needsSiteNames ? await this.siteNames() : undefined;
+      group.check(after, {
+        before: current.value,
+        ...(request.confirmation !== undefined ? { confirmation: request.confirmation } : {}),
+        ...(siteNames ? { siteNames } : {}),
+        now,
+      });
       const paths = changedPaths(current.value, after);
       if (paths.length === 0) return { current, changed: false, warnings: [] };
       await this.checkTargets(group, after, paths);
-      const warnings = await this.checkMedia(group, after, paths);
+      const warnings = [...(group.warnings?.(after) ?? []), ...(await this.checkMedia(group, after, paths))];
 
       const saved = await this.settings.save({ key: group.key, value: after, expectedVersion: current.version, updatedBy: actor.id, now });
       if (!saved) throw new SettingsChangedError();
@@ -82,6 +89,13 @@ export class SettingsWriter {
     });
     if (result.changed) await this.revalidator.revalidate(group.tags);
     return result;
+  }
+
+  private async siteNames(): Promise<Bilingual> {
+    const identity = findSettingsGroup("identity");
+    const value = identity ? (await this.reader.current(identity)).value : {};
+    const names = value.siteName as Bilingual | undefined;
+    return names ?? { ar: "", en: "" };
   }
 
   /** Sections and pages in a changed field must exist (spec 08 §4 step 4). */

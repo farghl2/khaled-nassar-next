@@ -1,4 +1,7 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { JsonLd } from "@/features/taxonomy-pages";
+import { loadPublisherProfile, loadSeoDefaults } from "@/server/composition/public-seo";
 import { loadHomeLayout } from "@/server/composition/public-site-frame";
 import { isLanguage } from "@/shared/config/languages";
 import { createI18n } from "@/shared/i18n/create-i18n";
@@ -12,10 +15,11 @@ export async function HomePage({ params }: { params: Promise<{ language: string 
   const { language } = await params;
   if (!isLanguage(language)) notFound();
   const { t } = createI18n(language);
-  const blocks = await loadHomeLayout();
+  const [blocks, publisher] = await Promise.all([loadHomeLayout(), loadPublisherProfile(language)]);
 
   return (
     <main className="mx-auto flex max-w-6xl flex-col gap-10 px-4 py-8">
+      <JsonLd data={publisher.home} />
       <h1 className="sr-only">{t("site.name")}</h1>
       <LeadStory language={language} />
       {blocks.map((key) => {
@@ -24,4 +28,29 @@ export async function HomePage({ params }: { params: Promise<{ language: string 
       })}
     </main>
   );
+}
+
+/**
+ * The home page's own title and description from the SEO settings (spec 08 §8.3); hreflang to both
+ * homes, x-default Arabic.
+ */
+export async function generateHomeMetadata({ params }: { params: Promise<{ language: string }> }): Promise<Metadata> {
+  const { language } = await params;
+  if (!isLanguage(language)) return {};
+  const seo = await loadSeoDefaults(language);
+  const path = `/${language}`;
+  return {
+    title: { absolute: seo.homeTitle },
+    description: seo.homeDescription,
+    alternates: { canonical: path, languages: { "ar-KW": "/ar", "en-US": "/en", "x-default": "/ar" } },
+    openGraph: {
+      type: "website",
+      siteName: seo.siteName,
+      locale: language === "ar" ? "ar_KW" : "en_US",
+      url: path,
+      title: seo.homeTitle,
+      description: seo.homeDescription,
+      ...(seo.shareImage ? { images: [seo.shareImage] } : {}),
+    },
+  };
 }

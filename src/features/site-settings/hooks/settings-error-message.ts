@@ -11,6 +11,13 @@ const KNOWN = new Set([
   "SETTINGS_RESTORE_INVALID",
   "VALIDATION_FAILED",
   "FORBIDDEN",
+  "TITLE_TEMPLATE_INVALID",
+  "CONFIRMATION_MISMATCH",
+  "REDIRECT_DUPLICATE",
+  "REDIRECT_LOOP",
+  "REDIRECT_SHADOWS_LIVE_PAGE",
+  "REDIRECT_PATH_INVALID",
+  "REDIRECT_NOT_FOUND",
 ]);
 
 /** The toast for a failed settings call, in the dashboard language. */

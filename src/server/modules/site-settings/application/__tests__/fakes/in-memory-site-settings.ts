@@ -1,4 +1,4 @@
-import type { SettingChange, SettingChangeRepository, SettingsRepository, StoredSettings } from "../../../domain/repositories";
+import type { SettingChange, SettingChangeRepository, SettingsRepository, SiteStatusStore, StoredSettings } from "../../../domain/repositories";
 import type { MediaCheck, MediaPreview, SettingsMedia, SettingsTargets, StaffNames } from "../../ports/site-settings-ports";
 
 export class InMemorySettingsRepository implements SettingsRepository {
@@ -78,5 +78,22 @@ export class FakeSettingsTargets implements SettingsTargets {
 
   async missingPages(pageIds: readonly string[]) {
     return pageIds.filter((id) => !this.pages.has(id));
+  }
+}
+
+export class InMemorySiteStatus implements SiteStatusStore {
+  rows = new Map<string, unknown>();
+
+  async get(key: string) {
+    return this.rows.has(key) ? structuredClone(this.rows.get(key)) : null;
+  }
+
+  async put(key: string, value: unknown) {
+    this.rows.set(key, structuredClone(value));
+  }
+
+  async putIfMissing(key: string, value: unknown) {
+    if (!this.rows.has(key)) this.rows.set(key, structuredClone(value));
+    return this.get(key);
   }
 }

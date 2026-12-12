@@ -116,7 +116,7 @@ export function NavigationForm({ menu, home, sections, leadStories }: Navigation
             renderItem={(block) => (
               <div className="flex items-center gap-2">
                 <label className="flex min-h-11 min-w-11 cursor-pointer items-center justify-center">
-                  <Switch
+                  <Switch size="touch"
                     checked={block.visible}
                     onCheckedChange={(visible) => homeForm.set("blocks")(homeForm.values.blocks.map((current) => (current.key === block.key ? { ...current, visible } : current)))}
                     aria-label={t("settings.navigation.show", { name: t(`settings.navigation.names.${block.key}`) })}

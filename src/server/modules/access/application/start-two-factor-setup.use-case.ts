@@ -1,5 +1,5 @@
 import { WrongSignInStepError } from "../domain/access-errors";
-import type { SecretBox } from "./ports/secret-box.port";
+import type { SecretBox } from "@/server/platform/crypto/secret-box.port";
 import type { StaffRepository } from "./ports/staff-repository.port";
 import type { TotpService } from "./ports/totp-service.port";
 import type { SessionLoader } from "./session-loader";

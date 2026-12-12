@@ -147,6 +147,13 @@ model AppUser {
   redirects              Redirect[]
   createdStoryFiles      StoryFile[]
   createdTimelineEvents  TimelineEvent[]
+  updatedSiteSettings    SiteSetting[]
+  settingChanges         SettingChange[]
+  updatedSiteSecrets     SiteSecret[]
+  createdPages           Page[]            @relation("page_created_by")
+  updatedPages           Page[]            @relation("page_updated_by")
+  pageRevisions          PageRevision[]
+  homePins               HomePin[]
 
   @@index([roleId])
   @@map("app_user")
@@ -447,6 +454,7 @@ model Article {
   timelineEvents   TimelineEvent[]
   supportedAnswers KeyQuestion[]
   storyFiles       ArticleStoryFile[]
+  homePins         HomePin[]
 
   @@index([sectionId])
   @@map("article")
@@ -757,4 +765,159 @@ model ArticleStoryFile {
   @@unique([articleId, position])
   @@index([storyFileId])
   @@map("article_story_file")
+}
+
+// ---------------------------------------------------------------------------------------------
+// Site settings, static pages and the lead story pin (spec 08 §6, ERD Areas 8 and 4).
+// Owned by the site-settings module. Settings rows are not seeded: code defaults apply until the
+// first save, so a deploy never overwrites the journalist's values.
+// ---------------------------------------------------------------------------------------------
+
+/// One settings group (identity, menu, seo…). `key` is checked against the registry in the app, so a new group needs no migration.
+model SiteSetting {
+  key         String          @id
+  /// Shape per key, validated by the app (src/shared/contracts/site-settings.contract.ts).
+  value       Json
+  /// Optimistic concurrency (spec 08 §2.3): a save must start from the version it loaded.
+  version     Int             @default(1)
+  updatedById String?         @map("updated_by") @db.Uuid
+  createdAt   DateTime        @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt   DateTime        @updatedAt @map("updated_at") @db.Timestamptz
+  updatedBy   AppUser?        @relation(fields: [updatedById], references: [id], onDelete: Restrict)
+  changes     SettingChange[]
+
+  @@map("site_setting")
+}
+
+/// One effective save of a settings group (A-SITE-08). Restore puts back only `changed_paths` (spec 08 §2.2).
+model SettingChange {
+  id             String          @id @db.Uuid
+  settingKey     String          @map("setting_key")
+  /// Top-level fields whose value changed; labels are built in the reader's language from them.
+  changedPaths   String[]        @map("changed_paths")
+  before         Json
+  after          Json
+  /// The group's version after this change.
+  version        Int
+  restoredFromId String?         @map("restored_from_id") @db.Uuid
+  changedById    String          @map("changed_by") @db.Uuid
+  createdAt      DateTime        @default(now()) @map("created_at") @db.Timestamptz
+  setting        SiteSetting     @relation(fields: [settingKey], references: [key], onDelete: Restrict)
+  restoredFrom   SettingChange?  @relation("setting_change_restored_from", fields: [restoredFromId], references: [id], onDelete: Restrict)
+  restorations   SettingChange[] @relation("setting_change_restored_from")
+  changedBy      AppUser         @relation(fields: [changedById], references: [id], onDelete: Restrict)
+
+  @@index([settingKey, createdAt(sort: Desc)])
+  @@index([createdAt(sort: Desc)])
+  @@map("setting_change")
+}
+
+/// An encrypted secret, never in history and never returned (spec 08 §2.14). Today only the Google service account key.
+model SiteSecret {
+  key         String   @id
+  /// AES-256-GCM sealed (platform/crypto).
+  ciphertext  Bytes
+  /// Safe to show: client email, project id, fingerprint.
+  publicInfo  Json     @map("public_info")
+  updatedById String?  @map("updated_by") @db.Uuid
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz
+  updatedBy   AppUser? @relation(fields: [updatedById], references: [id], onDelete: Restrict)
+
+  @@map("site_secret")
+}
+
+/// Machine-written state outside history: last Google test and sync, last sitemap submission, last crawler check.
+model SiteStatus {
+  key       String   @id
+  value     Json
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@map("site_status")
+}
+
+enum PageKind {
+  editorial
+  corrections
+  privacy
+  contact
+  advertise
+  credits
+  custom
+
+  @@map("page_kind")
+}
+
+enum PageStatus {
+  draft
+  published
+  unpublished
+
+  @@map("page_status")
+}
+
+enum PageRevisionAction {
+  published
+  unpublished
+  restored
+
+  @@map("page_revision_action")
+}
+
+/// A policy or info page (A-SITE-05). Edits change the working copy; readers see the `published` snapshot (spec 08 §2.6).
+model Page {
+  id               String         @id @db.Uuid
+  kind             PageKind
+  /// English, shared by both languages; unique across every row, deleted included (slugs stay reserved).
+  slug             String         @unique
+  /// Editorial, corrections and privacy: never deleted, never unpublished once published (spec 08 §2.8).
+  isRequired       Boolean        @default(false) @map("is_required")
+  status           PageStatus     @default(draft)
+  titleAr          String         @default("") @map("title_ar")
+  titleEn          String         @default("") @map("title_en")
+  bodyAr           Json           @default("[]") @map("body_ar")
+  bodyEn           Json           @default("[]") @map("body_en")
+  /// Snapshot of the four fields above at the last publish.
+  published        Json?
+  publishedAt      DateTime?      @map("published_at") @db.Timestamptz
+  /// Shown as "Last updated"; changes only when the published content changed.
+  contentUpdatedAt DateTime?      @map("content_updated_at") @db.Timestamptz
+  deletedAt        DateTime?      @map("deleted_at") @db.Timestamptz
+  createdById      String?        @map("created_by") @db.Uuid
+  updatedById      String?        @map("updated_by") @db.Uuid
+  createdAt        DateTime       @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt        DateTime       @updatedAt @map("updated_at") @db.Timestamptz
+  createdBy        AppUser?       @relation("page_created_by", fields: [createdById], references: [id], onDelete: Restrict)
+  updatedBy        AppUser?       @relation("page_updated_by", fields: [updatedById], references: [id], onDelete: Restrict)
+  revisions        PageRevision[]
+
+  @@map("page")
+}
+
+/// A publish, unpublish or restore of a page, with the content at that moment (history and restore).
+model PageRevision {
+  id          String             @id @db.Uuid
+  pageId      String             @map("page_id") @db.Uuid
+  action      PageRevisionAction
+  snapshot    Json
+  createdById String             @map("created_by") @db.Uuid
+  createdAt   DateTime           @default(now()) @map("created_at") @db.Timestamptz
+  page        Page               @relation(fields: [pageId], references: [id], onDelete: Cascade)
+  createdBy   AppUser            @relation(fields: [createdById], references: [id], onDelete: Restrict)
+
+  @@index([pageId, createdAt(sort: Desc)])
+  @@map("page_revision")
+}
+
+/// The lead story of the home page, at most one per language (R-HOME-04, ERD Area 4). Owned here (spec 08 §2.0); expiry is checked when read.
+model HomePin {
+  language    Language  @id
+  articleId   String    @map("article_id") @db.Uuid
+  pinnedUntil DateTime? @map("pinned_until") @db.Timestamptz
+  pinnedById  String?   @map("pinned_by") @db.Uuid
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  article     Article   @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  pinnedBy    AppUser?  @relation(fields: [pinnedById], references: [id], onDelete: Restrict)
+
+  @@map("home_pin")
 }

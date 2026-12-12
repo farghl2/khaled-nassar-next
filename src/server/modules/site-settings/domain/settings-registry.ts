@@ -1,0 +1,25 @@
+import { identityGroup } from "./groups/identity";
+import type { SettingsGroup, SettingsKey } from "./settings-group";
+
+/**
+ * Every settings group the app knows (spec 08 §3.1). Adding a group (e.g. `ads` in spec 12) is one
+ * entry here plus its value contract in src/shared/contracts/site-settings.contract.ts.
+ */
+const REGISTRY: Readonly<Record<SettingsKey, SettingsGroup>> = {
+  identity: identityGroup as unknown as SettingsGroup,
+};
+
+export const SETTINGS_KEYS = Object.keys(REGISTRY) as SettingsKey[];
+
+export function isSettingsKey(key: string): key is SettingsKey {
+  return Object.hasOwn(REGISTRY, key);
+}
+
+/** The group for a key, or null when the app doesn't know it. */
+export function findSettingsGroup(key: string): SettingsGroup | null {
+  return isSettingsKey(key) ? REGISTRY[key] : null;
+}
+
+export function settingsGroups(): SettingsGroup[] {
+  return SETTINGS_KEYS.map((key) => REGISTRY[key]);
+}

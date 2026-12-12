@@ -1,4 +1,4 @@
-import type { SecretBox } from "../../ports/secret-box.port";
+import type { SecretBox } from "@/server/platform/crypto/secret-box.port";
 
 export class ReversibleSecretBox implements SecretBox {
   seal(plain: string): Uint8Array {

@@ -2,9 +2,9 @@ import { hkdfSync } from "node:crypto";
 
 /**
  * One master key (AUTH_ENCRYPTION_KEY) gives each use its own key through HKDF,
- * so the encryption key and the hashing key are never the same bytes.
+ * so no two uses (2FA secrets, backup codes, the Google key of spec 08) ever share the same bytes.
  */
-export type AuthKeyUse = "totp-secret-encryption" | "backup-code-hashing";
+export type AuthKeyUse = "totp-secret-encryption" | "backup-code-hashing" | "google-service-account";
 
 export function deriveAuthKey(masterKeyBase64: string | undefined, use: AuthKeyUse): Buffer {
   if (!masterKeyBase64) throw new Error("AUTH_ENCRYPTION_KEY is not set");

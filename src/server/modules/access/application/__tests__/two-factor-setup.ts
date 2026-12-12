@@ -7,7 +7,7 @@ import { FakeTotp } from "./fakes/fake-totp";
 import { InMemoryBackupCodes } from "./fakes/in-memory-backup-codes";
 import { InMemorySessionRepository } from "./fakes/in-memory-session-repository";
 import { InMemoryStaffRepository } from "./fakes/in-memory-staff-repository";
-import { ReversibleSecretBox } from "./fakes/reversible-secret-box";
+import { ReversibleSecretBox } from "@/server/platform/testing/reversible-secret-box";
 import { SequentialTokens } from "./fakes/sequential-tokens";
 import { NOW, WRITER_ROLE, staffMember } from "./fixtures";
 

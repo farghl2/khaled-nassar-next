@@ -23,6 +23,10 @@ const serverEnvSchema = z.object({
   JOB_RUNNER: z.enum(["after-response", "pg-boss"]).default("after-response"),
   /** IndexNow key (T-AI-05): submissions are skipped while it is unset. Served at /indexnow-key.txt. */
   INDEXNOW_KEY: z.string().regex(/^[A-Za-z0-9-]{8,128}$/).optional(),
+  /** Set by Vercel: "production", "preview" or "development". Previews are never indexed (spec 08 §3.7). */
+  VERCEL_ENV: z.enum(["production", "preview", "development"]).optional(),
+  /** "off" hides this copy from search engines even in production, e.g. a staging server (spec 08 §3.7). */
+  SITE_INDEXING: z.enum(["on", "off"]).default("on"),
   /** Bearer token Vercel Cron sends to /api/cron/nightly. */
   CRON_SECRET: z.string().optional(),
 });
@@ -55,6 +59,8 @@ export function serverEnv(): ServerEnv {
     JOB_RUNNER: process.env.JOB_RUNNER || undefined,
     CRON_SECRET: process.env.CRON_SECRET,
     INDEXNOW_KEY: process.env.INDEXNOW_KEY || undefined,
+    VERCEL_ENV: process.env.VERCEL_ENV || undefined,
+    SITE_INDEXING: process.env.SITE_INDEXING || undefined,
   });
   return cached;
 }

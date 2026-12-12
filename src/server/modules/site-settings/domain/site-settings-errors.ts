@@ -1,0 +1,50 @@
+import { ConflictError, InvalidInputError, NotFoundError } from "@/server/platform/errors/application-errors";
+
+/** Domain errors of the site-settings module (spec 08 §3.8). platform/http maps each kind to its status. */
+
+export class SettingsGroupNotFoundError extends NotFoundError {
+  constructor() {
+    super("SETTINGS_GROUP_NOT_FOUND", "No settings group with this key");
+  }
+}
+
+/** Someone saved the group after this person loaded it (spec 08 §2.3). */
+export class SettingsChangedError extends ConflictError {
+  constructor() {
+    super("SETTINGS_CHANGED", "Someone else saved this group. Reload to see their changes.");
+  }
+}
+
+export class BrandColourLowContrastError extends InvalidInputError {
+  constructor(ratios: { onColour: number; onBackground: number }) {
+    super("BRAND_COLOUR_LOW_CONTRAST", "White text on this colour, or this colour as text, is under 4.5:1", { brandColour: ["low_contrast"] });
+    this.meta = { ...ratios };
+  }
+}
+
+/** A placeholder the template doesn't support, e.g. `{month}` in the copyright line. */
+export class TemplatePlaceholderInvalidError extends InvalidInputError {
+  constructor(field: string, allowed: readonly string[]) {
+    super("TEMPLATE_PLACEHOLDER_INVALID", `Only these placeholders are allowed: ${allowed.map((name) => `{${name}}`).join(", ")}`, { [field]: ["placeholder"] });
+  }
+}
+
+/** A media item, page or section the value points to can't be used. */
+export class SettingsReferenceInvalidError extends InvalidInputError {
+  constructor(field: string, reason: string) {
+    super("SETTINGS_REFERENCE_INVALID", "Choose an item that exists and is ready", { [field]: [reason] });
+  }
+}
+
+export class SettingsHistoryEntryNotFoundError extends NotFoundError {
+  constructor() {
+    super("SETTINGS_HISTORY_NOT_FOUND", "No history entry with this id");
+  }
+}
+
+/** The restored value fails today's rules (e.g. the old logo was deleted). Nothing changes. */
+export class RestoreInvalidError extends ConflictError {
+  constructor(fieldErrors: Record<string, string[]>, reason: string) {
+    super("SETTINGS_RESTORE_INVALID", `This change can't be restored: ${reason}`, fieldErrors);
+  }
+}

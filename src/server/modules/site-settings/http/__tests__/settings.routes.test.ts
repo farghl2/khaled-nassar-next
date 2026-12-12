@@ -1,0 +1,127 @@
+import type { IdentitySettings } from "@/shared/contracts/site-settings.contract";
+import type { ActorResolver } from "@/server/platform/permissions/actor-resolver.port";
+import { UnauthenticatedError } from "@/server/platform/errors/application-errors";
+import { IDENTITY_DEFAULTS, type IdentityValue } from "../../domain/groups/identity";
+import { GetSiteStatus } from "../../application/site-status.use-case";
+import { actorWith, owner, siteSettingsKit, socialOnly, writer } from "../../application/__tests__/site-settings-test-kit";
+import {
+  createGetSettingsGroupHandler,
+  createGetSettingsHistoryEntryHandler,
+  createGetSiteStatusHandler,
+  createListSettingsGroupsHandler,
+  createListSettingsHistoryHandler,
+  createRestoreSettingsChangeHandler,
+  createSaveSettingsGroupHandler,
+} from "../settings.routes";
+
+const SITE = "http://localhost:3000";
+const ACTORS = { owner, socialOnly, writer, navOnly: actorWith(["siteNav"], "u-nav") };
+const MISSING = "01950000-0000-7000-8000-000000000099";
+
+function routes() {
+  const k = siteSettingsKit();
+  const resolver: ActorResolver = {
+    async resolve(request: Request) {
+      const name = request.headers.get("x-test-actor");
+      if (name === "nobody") throw new UnauthenticatedError();
+      return ACTORS[(name ?? "owner") as keyof typeof ACTORS];
+    },
+  };
+  const r = () => resolver;
+  return {
+    k,
+    list: createListSettingsGroupsHandler(() => k.listGroups, r),
+    get: createGetSettingsGroupHandler(() => k.getGroup, r),
+    save: createSaveSettingsGroupHandler(() => k.save, r),
+    history: createListSettingsHistoryHandler(() => k.listHistory, r),
+    entry: createGetSettingsHistoryEntryHandler(() => k.getEntry, r),
+    restore: createRestoreSettingsChangeHandler(() => k.restore, r),
+    status: createGetSiteStatusHandler(() => new GetSiteStatus({ indexable: false }), r),
+  };
+}
+
+const get = (path: string, actor = "owner") => new Request(`${SITE}${path}`, { headers: { "x-test-actor": actor } });
+const send = (method: string, path: string, body: unknown, actor = "owner") =>
+  new Request(`${SITE}${path}`, { method, headers: { "x-test-actor": actor, Origin: SITE, "Content-Type": "application/json" }, body: JSON.stringify(body) });
+const key = (value: string) => ({ params: Promise.resolve({ key: value }) });
+const entry = (id: string) => ({ params: Promise.resolve({ id }) });
+const blue = { ...IDENTITY_DEFAULTS, brandColour: "#1F4E8C" };
+
+describe("site settings routes (spec 08 §5)", () => {
+  it("keeps the identity contract and the domain value the same shape", () => {
+    expectTypeOf<IdentitySettings>().toEqualTypeOf<IdentityValue>();
+  });
+
+  it("GET /api/settings lists the actor's groups; 401 without a session", async () => {
+    const r = routes();
+    expect((await (await r.list(get("/api/settings"), undefined)).json()).data).toEqual([expect.objectContaining({ key: "identity" })]);
+    expect((await (await r.list(get("/api/settings", "socialOnly"), undefined)).json()).data).toEqual([]);
+    expect((await r.list(get("/api/settings", "nobody"), undefined)).status).toBe(401);
+  });
+
+  it("GET /api/settings/{key}: default at version 0; 404 unknown; 403 without the group's permission", async () => {
+    const r = routes();
+    const response = await r.get(get("/api/settings/identity"), key("identity"));
+    expect(response.status).toBe(200);
+    expect((await response.json()).data).toMatchObject({ key: "identity", version: 0, value: IDENTITY_DEFAULTS });
+    expect((await r.get(get("/api/settings/ads"), key("ads"))).status).toBe(404);
+    expect((await r.get(get("/api/settings/identity", "socialOnly"), key("identity"))).status).toBe(403);
+  });
+
+  it("PUT /api/settings/{key} saves, lowercases the colour and answers 422 for a bad shape or a low contrast", async () => {
+    const r = routes();
+    const saved = await r.save(send("PUT", "/api/settings/identity", { value: blue, version: 0 }), key("identity"));
+    expect(saved.status).toBe(200);
+    expect((await saved.json()).data).toMatchObject({ version: 1, value: { brandColour: "#1f4e8c" } });
+
+    const shape = await r.save(send("PUT", "/api/settings/identity", { value: { ...blue, brandColour: "blue" }, version: 1 }), key("identity"));
+    expect(shape.status).toBe(422);
+    expect((await shape.json()).error).toMatchObject({ code: "VALIDATION_FAILED", fieldErrors: { brandColour: expect.any(Array) } });
+
+    const contrast = await r.save(send("PUT", "/api/settings/identity", { value: { ...blue, brandColour: "#4fbfa8" }, version: 1 }), key("identity"));
+    expect(contrast.status).toBe(422);
+    expect((await contrast.json()).error).toMatchObject({ code: "BRAND_COLOUR_LOW_CONTRAST", fieldErrors: { brandColour: ["low_contrast"] } });
+  });
+
+  it("PUT answers 409 SETTINGS_CHANGED for a stale version", async () => {
+    const r = routes();
+    await r.save(send("PUT", "/api/settings/identity", { value: blue, version: 0 }), key("identity"));
+    const stale = await r.save(send("PUT", "/api/settings/identity", { value: IDENTITY_DEFAULTS, version: 0 }), key("identity"));
+    expect(stale.status).toBe(409);
+    expect(await stale.json()).toMatchObject({ error: { code: "SETTINGS_CHANGED", message: expect.stringContaining("Reload") } });
+  });
+
+  it("PUT refuses an actor with only siteNav (403), a missing Origin (403) and no session (401)", async () => {
+    const r = routes();
+    expect((await r.save(send("PUT", "/api/settings/identity", { value: blue, version: 0 }, "navOnly"), key("identity"))).status).toBe(403);
+    const noOrigin = new Request(`${SITE}/api/settings/identity`, { method: "PUT", headers: { "x-test-actor": "owner" }, body: JSON.stringify({ value: blue, version: 0 }) });
+    expect((await r.save(noOrigin, key("identity"))).status).toBe(403);
+    expect((await r.save(send("PUT", "/api/settings/identity", { value: blue, version: 0 }, "nobody"), key("identity"))).status).toBe(401);
+    expect(r.k.settings.saves).toBe(0);
+  });
+
+  it("history: list with meta, entry detail, restore; 404 and 422 for bad ids or queries", async () => {
+    const r = routes();
+    await r.save(send("PUT", "/api/settings/identity", { value: blue, version: 0 }), key("identity"));
+    const list = await (await r.history(get("/api/settings/history?pageSize=10"), undefined)).json();
+    expect(list.meta).toEqual({ page: 1, pageSize: 10, total: 1 });
+    const id = list.data[0].id as string;
+    expect((await r.history(get("/api/settings/history?page=0"), undefined)).status).toBe(422);
+
+    expect((await (await r.entry(get(`/api/settings/history/${id}`), entry(id))).json()).data).toMatchObject({ before: { brandColour: "#0e6b5c" }, after: { brandColour: "#1f4e8c" } });
+    expect((await r.entry(get(`/api/settings/history/${MISSING}`), entry(MISSING))).status).toBe(404);
+    expect((await r.entry(get("/api/settings/history/nope"), entry("nope"))).status).toBe(422);
+    expect((await r.entry(get(`/api/settings/history/${id}`, "socialOnly"), entry(id))).status).toBe(403);
+
+    const restored = await r.restore(send("POST", `/api/settings/history/${id}/restore`, {}), entry(id));
+    expect(restored.status).toBe(200);
+    expect(await restored.json()).toMatchObject({ data: { value: { brandColour: "#0e6b5c" } }, meta: { alreadyLikeThis: false } });
+    expect((await r.restore(send("POST", `/api/settings/history/${MISSING}/restore`, {}), entry(MISSING))).status).toBe(404);
+  });
+
+  it("GET /api/site-status for any signed-in staff member", async () => {
+    const r = routes();
+    expect((await (await r.status(get("/api/site-status", "writer"), undefined)).json()).data).toEqual({ hiddenFromSearch: true, reason: "not_production", googleConnection: "not_connected" });
+    expect((await r.status(get("/api/site-status", "nobody"), undefined)).status).toBe(401);
+  });
+});

@@ -1,5 +1,5 @@
 import { createCipheriv, createDecipheriv, randomBytes } from "node:crypto";
-import type { SecretBox } from "../application/ports/secret-box.port";
+import type { SecretBox } from "./secret-box.port";
 
 const VERSION = 1;
 const IV_BYTES = 12;

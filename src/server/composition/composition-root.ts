@@ -33,8 +33,8 @@ import { ChangePassword } from "@/server/modules/access/application/change-passw
 import { ConfirmTwoFactorSetup } from "@/server/modules/access/application/confirm-two-factor-setup.use-case";
 import { StartTwoFactorSetup } from "@/server/modules/access/application/start-two-factor-setup.use-case";
 import { VerifyTwoFactor } from "@/server/modules/access/application/verify-two-factor.use-case";
-import { AesGcmSecretBox } from "@/server/modules/access/infrastructure/aes-gcm-secret-box";
-import { deriveAuthKey } from "@/server/modules/access/infrastructure/auth-keys";
+import { AesGcmSecretBox } from "@/server/platform/crypto/aes-gcm-secret-box";
+import { deriveAuthKey } from "@/server/platform/crypto/derive-key";
 import { HmacKeyedHasher } from "@/server/modules/access/infrastructure/hmac-keyed-hasher";
 import { OtplibTotpService } from "@/server/modules/access/infrastructure/otplib-totp-service";
 import { PrismaBackupCodeRepository } from "@/server/modules/access/infrastructure/prisma-backup-code-repository";
@@ -214,6 +214,13 @@ import {
   type MediaGateway,
 } from "@/server/modules/articles/application/ports/article-ports";
 import { ApplicationError } from "@/server/platform/errors/application-errors";
+import { GetSiteIdentity, type SettingsMedia, type SettingsStaffNames, type SiteDeployment } from "@/server/modules/site-settings";
+import { GetSettingsHistoryEntry, ListSettingsHistory, RestoreSettingsChange } from "@/server/modules/site-settings/application/history.use-cases";
+import { SettingsReader } from "@/server/modules/site-settings/application/settings-reader";
+import { GetSettingsGroup, ListSettingsGroups, SaveSettingsGroup } from "@/server/modules/site-settings/application/settings.use-cases";
+import { SettingsWriter } from "@/server/modules/site-settings/application/settings-writer";
+import { GetSiteStatus } from "@/server/modules/site-settings/application/site-status.use-case";
+import { PrismaSettingChangeRepository, PrismaSettingsRepository } from "@/server/modules/site-settings/infrastructure/prisma-settings-repositories";
 
 /**
  * Builds use cases with their real adapters (manual dependency injection, ADR 012).
@@ -410,6 +417,29 @@ const fileStatusDeps = () => [storyFileRepo(), storyFileReader(), storyFileEdito
 const timelineDeps = () => [storyFileRepo(), timelineEventRepo(), storyFileReader(), afterFileChange(), audit(), txRunner(), clock] as const;
 const questionDeps = () => [storyFileRepo(), keyQuestionRepo(), linkedArticles(), storyFileReader(), afterFileChange(), audit(), txRunner(), clock] as const;
 
+// ─── Site settings (spec 08) ───
+const settingsRepo = () => new PrismaSettingsRepository(database());
+const settingChangeRepo = () => new PrismaSettingChangeRepository(database());
+/** Settings images go through the media module like article images (spec 08 §4, step 4 and 7). */
+const settingsMedia = (): SettingsMedia => ({
+  checkImage: (mediaId, role) => articleMedia().check(mediaId, "image", role),
+  recordUsage: (ownerId, role, mediaIds) => articleMedia().recordUsage("site_setting", ownerId, role, mediaIds),
+  async previews(mediaIds) {
+    const summaries = await articleMediaSummaries().summaries(mediaIds);
+    return new Map([...summaries].map(([id, image]) => [id, { url: image.url, width: image.width, height: image.height }]));
+  },
+});
+const settingsStaffNames = (): SettingsStaffNames => staffNames();
+const settingsReader = () => new SettingsReader(settingsRepo(), settingsMedia(), settingsStaffNames());
+/** Settings changes must show on the next page view (spec 08 §2.4): immediate expiry. */
+const settingsRevalidator = new NextPageRevalidator("immediate");
+const settingsWriter = () =>
+  new SettingsWriter(settingsRepo(), settingChangeRepo(), settingsReader(), settingsMedia(), settingsRevalidator, audit(), txRunner(), clock, ids);
+const siteDeployment = (): SiteDeployment => {
+  const env = serverEnv();
+  return { indexable: (env.VERCEL_ENV === undefined || env.VERCEL_ENV === "production") && env.SITE_INDEXING !== "off" };
+};
+
 export const useCases = {
   checkHealth: (): CheckHealth => new CheckHealth(new PrismaDatabaseHealth(database()), clock, serverEnv().APP_VERSION),
   signIn: (): SignIn =>
@@ -570,6 +600,13 @@ export const useCases = {
   renderShareCard: (): RenderShareCard => new RenderShareCard(articleRepo(), revisionRepo(), staffNames(), cardRenderer, serverEnv().NEXT_PUBLIC_SITE_URL, articleStoryFiles()),
   replaceChecklistQuestions: (): ReplaceChecklistQuestions => new ReplaceChecklistQuestions(checklistRepo(), audit(), txRunner()),
   resolveArticlePath: (): ResolveArticlePath => new ResolveArticlePath(articleRepo(), articleRedirects()),
+  listSettingsGroups: (): ListSettingsGroups => new ListSettingsGroups(settingsRepo(), settingsStaffNames()),
+  getSettingsGroup: (): GetSettingsGroup => new GetSettingsGroup(settingsReader()),
+  saveSettingsGroup: (): SaveSettingsGroup => new SaveSettingsGroup(settingsReader(), settingsWriter()),
+  listSettingsHistory: (): ListSettingsHistory => new ListSettingsHistory(settingChangeRepo(), settingsStaffNames()),
+  getSettingsHistoryEntry: (): GetSettingsHistoryEntry => new GetSettingsHistoryEntry(settingChangeRepo(), settingsStaffNames()),
+  restoreSettingsChange: (): RestoreSettingsChange => new RestoreSettingsChange(settingChangeRepo(), settingsReader(), settingsWriter()),
+  getSiteStatus: (): GetSiteStatus => new GetSiteStatus(siteDeployment()),
 };
 
 /**

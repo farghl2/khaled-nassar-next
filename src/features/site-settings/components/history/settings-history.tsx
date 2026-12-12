@@ -13,6 +13,8 @@ import { formatWhen } from "../../lib/history-values";
 import { HistoryEntryDetail } from "./history-entry-detail";
 
 const PAGE_SIZE = 30;
+// Settings screens keep 44 px targets on every screen size, so the chips skip their smaller desktop height.
+const TAP_SIZE = "sm:min-h-11";
 
 /** The change history of every settings save, with restore (A-SITE-08, spec 08 §8.1). */
 export function SettingsHistory({ canEditPages = false }: { canEditPages?: boolean }) {
@@ -30,7 +32,7 @@ export function SettingsHistory({ canEditPages = false }: { canEditPages?: boole
     <div className="flex w-full flex-col gap-4">
       {(groups.data?.length ?? 0) + (canEditPages ? 1 : 0) > 1 ? (
         <div role="group" aria-label={t("settings.history.filter")} className="flex flex-wrap gap-2">
-          <FilterChip pressed={key === undefined} onClick={() => choose(undefined)}>
+          <FilterChip className={TAP_SIZE} pressed={key === undefined} onClick={() => choose(undefined)}>
             {t("settings.history.all")}
           </FilterChip>
           {groups.data?.map((group) => (
@@ -39,7 +41,7 @@ export function SettingsHistory({ canEditPages = false }: { canEditPages?: boole
             </FilterChip>
           ))}
           {canEditPages ? (
-            <FilterChip pressed={key === "pages"} onClick={() => choose("pages")}>
+            <FilterChip className={TAP_SIZE} pressed={key === "pages"} onClick={() => choose("pages")}>
               {t("settings.groups.pages.title")}
             </FilterChip>
           ) : null}

@@ -221,6 +221,8 @@ import {
   GetSiteFrame,
   GetSiteIdentity,
   ListLeadStories,
+  GetAboutPage,
+  GetJournalistFacts,
   type LeadStoryPins,
   type SettingsMedia,
   type SettingsPublicSections,
@@ -241,14 +243,12 @@ import {
   GetRobotsTxt,
   GetSeoDefaults,
   GetSitemapStatus,
-  JOURNALIST_DEFAULTS,
   ListSitemapIndex,
   ListStaticSitemapEntries,
   RunSitemapSubmission,
   SUBMIT_SITEMAPS_JOB,
   SubmitSitemaps,
   type CrawlerPolicy,
-  type JournalistProfile,
   type RecentArticleUrls,
 } from "@/server/modules/site-settings";
 import { PrismaSiteStatusStore } from "@/server/modules/site-settings/infrastructure/prisma-site-status-store";
@@ -430,6 +430,8 @@ const timelineEventRepo = () => new PrismaTimelineEventRepository(database());
 const keyQuestionRepo = () => new PrismaKeyQuestionRepository(database());
 /** Spec 05 §2.1: the articles module owns article_story_file and answers the story-files module's questions. */
 const linkedArticles = (): LinkedArticles => new ArticlesForStoryFiles(articleRepo());
+/** Article facts with the type (the About page's cards and selected articles, spec 08). */
+const articleFacts = () => new ArticlesForStoryFiles(articleRepo());
 /** Story files ask the media module through AssertMediaUsable, RecordMediaUsage and GetMediaSummaries. */
 const storyFileMedia = (): StoryFileMedia => ({
   checkImage: (mediaId) => articleMedia().check(mediaId, "image", "featured_image"),
@@ -487,6 +489,17 @@ const settingsTargets = (): SettingsTargets => ({
     return sectionIds.filter((id) => !live.has(id));
   },
   missingPages: async (pageIds) => [...pageIds],
+  /** Selected articles on the About page: spec 03's article facts. */
+  async articles(articleIds) {
+    const facts = await articleFacts().facts(articleIds);
+    return new Map(
+      [...facts].filter(([, article]) => !article.archived).map(([id, article]) => {
+        const title = (language: "ar" | "en") => article.translations.find((translation) => translation.language === language)?.title ?? null;
+        const publishedIn = article.translations.filter((translation) => translation.published).map((translation) => translation.language);
+        return [id, { title: { ar: title("ar"), en: title("en") }, publishedIn }];
+      }),
+    );
+  },
 });
 /** The pinned lead story per language with its title in that language (spec 08 §2.0). */
 const leadStoryPins = (): LeadStoryPins => ({
@@ -500,7 +513,7 @@ const leadStoryPins = (): LeadStoryPins => ({
     }));
   },
 });
-const settingsReader = () => new SettingsReader(settingsRepo(), settingsMedia(), settingsStaffNames());
+const settingsReader = () => new SettingsReader(settingsRepo(), settingsMedia(), settingsStaffNames(), settingsTargets());
 /** Settings changes must show on the next page view (spec 08 §2.4): immediate expiry. */
 const settingsRevalidator = new NextPageRevalidator("immediate");
 const settingsWriter = () =>
@@ -509,8 +522,8 @@ const siteStatusStore = () => new PrismaSiteStatusStore(database());
 const getIndexNowKey = () => new GetIndexNowKey(siteStatusStore(), () => randomBytes(16).toString("hex"), serverEnv().INDEXNOW_KEY);
 /** robots.txt groups per crawler: the AI crawler policy plugs in here with spec 08 slice 8. */
 const crawlerPolicy: CrawlerPolicy = { rules: async () => [] };
-/** The journalist until the About settings exist (spec 08 slice 6). */
-const journalistProfile: JournalistProfile = { facts: async () => ({ ...JOURNALIST_DEFAULTS, photoUrl: null }) };
+/** The journalist for structured data and llms.txt: the About settings (spec 08 §4). */
+const journalistProfile = () => new GetJournalistFacts(settingsRepo(), settingsMedia());
 const RECENT_PAGE = 100;
 /** Article URLs first published in the last hours, both languages (IndexNow on "Submit again"). */
 const recentArticleUrls: RecentArticleUrls = {
@@ -741,9 +754,9 @@ export const useCases = {
   restoreSettingsChange: (): RestoreSettingsChange => new RestoreSettingsChange(settingChangeRepo(), settingsReader(), settingsWriter()),
   getSiteStatus: (): GetSiteStatus => new GetSiteStatus(siteDeployment(), settingsRepo()),
   getSeoDefaults: (): GetSeoDefaults => new GetSeoDefaults(settingsRepo(), settingsMedia(), siteDeployment(), serverEnv().NEXT_PUBLIC_SITE_URL),
-  getPublisherProfile: (): GetPublisherProfile => new GetPublisherProfile(settingsRepo(), settingsMedia(), journalistProfile, serverEnv().NEXT_PUBLIC_SITE_URL),
+  getPublisherProfile: (): GetPublisherProfile => new GetPublisherProfile(settingsRepo(), settingsMedia(), journalistProfile(), serverEnv().NEXT_PUBLIC_SITE_URL),
   getRobotsTxt: (): GetRobotsTxt => new GetRobotsTxt(settingsRepo(), crawlerPolicy, siteDeployment(), serverEnv().NEXT_PUBLIC_SITE_URL),
-  getLlmsTxt: (): GetLlmsTxt => new GetLlmsTxt(settingsRepo(), journalistProfile, serverEnv().NEXT_PUBLIC_SITE_URL),
+  getLlmsTxt: (): GetLlmsTxt => new GetLlmsTxt(settingsRepo(), journalistProfile(), serverEnv().NEXT_PUBLIC_SITE_URL),
   listSitemapIndex: (): ListSitemapIndex => new ListSitemapIndex(serverEnv().NEXT_PUBLIC_SITE_URL),
   listStaticSitemapEntries: (): ListStaticSitemapEntries => new ListStaticSitemapEntries(),
   getIndexNowKey: (): GetIndexNowKey => getIndexNowKey(),
@@ -753,6 +766,19 @@ export const useCases = {
   addManualRedirect: (): AddManualRedirect => new AddManualRedirect(redirectRepo(), livePages, redirectRevalidator, audit(), txRunner(), ids),
   updateRedirect: (): UpdateRedirect => new UpdateRedirect(redirectRepo(), redirectRevalidator, audit(), txRunner()),
   deleteRedirect: (): DeleteRedirect => new DeleteRedirect(redirectRepo(), redirectRevalidator, audit(), txRunner()),
+  getAboutPage: (): GetAboutPage => new GetAboutPage(settingsRepo(), settingsMedia()),
+  /** Cards for the About page's selected articles, in the given order, published in the language only. */
+  listArticleCards: () => ({
+    async execute(input: { language: "ar" | "en"; articleIds: readonly string[] }) {
+      const facts = await articleFacts().facts(input.articleIds);
+      return input.articleIds.flatMap((id) => {
+        const article = facts.get(id);
+        const translation = article?.translations.find((candidate) => candidate.language === input.language);
+        if (!article || article.archived || !article.slug || !article.type || !translation?.published || !translation.title || !translation.firstPublishedAt) return [];
+        return [{ id, slug: article.slug, title: translation.title, type: article.type, publishedAt: translation.firstPublishedAt }];
+      });
+    },
+  }),
   getSiteFrame: (): GetSiteFrame => new GetSiteFrame(new GetSiteIdentity(settingsRepo()), settingsRepo(), settingsMedia(), menuSections(), clock),
   getHomeLayout: (): GetHomeLayout => new GetHomeLayout(settingsRepo()),
   getSharingDefaults: (): GetSharingDefaults => new GetSharingDefaults(settingsRepo()),

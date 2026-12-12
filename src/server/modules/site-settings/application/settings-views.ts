@@ -1,5 +1,5 @@
 import type { SettingsValue } from "../domain/settings-group";
-import type { MediaPreview } from "./ports/site-settings-ports";
+import type { ArticleLabel, MediaPreview } from "./ports/site-settings-ports";
 
 /** A group as the settings screens get it (spec 08 §5). */
 export type SettingsGroupView = {
@@ -11,6 +11,8 @@ export type SettingsGroupView = {
   updatedBy: { id: string; name: string } | null;
   /** Preview URLs of the media the value points to, by id. */
   media: Record<string, MediaPreview>;
+  /** Titles of the articles the value points to, by id (About's selected articles). */
+  articles?: Record<string, ArticleLabel>;
   /** Non-blocking notes from the save (e.g. LOGO_SMALL). */
   warnings: string[];
 };

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { previewMessageOf, type PreviewDraft } from "@/shared/lib/settings-preview";
+import { previewMessageOf, type FormPreviewDraft, type PreviewDraft } from "@/shared/lib/settings-preview";
 import { ChoiceChips } from "../kit/choice-chips";
 
 const WIDTHS = { phone: 390, desktop: 1280 } as const;
@@ -13,7 +13,7 @@ type Device = keyof typeof WIDTHS;
  * The unsaved settings shown in the real public frame (spec 08 §2.20): an iframe at 390 or 1280 px,
  * scaled down to fit, that receives the draft by postMessage. Language and theme switch here.
  */
-export function PreviewFrame({ draft }: { draft: Omit<PreviewDraft, "language" | "theme"> }) {
+export function PreviewFrame({ draft }: { draft: FormPreviewDraft }) {
   const { t } = useTranslation();
   const frameRef = useRef<HTMLIFrameElement>(null);
   const boxRef = useRef<HTMLDivElement>(null);

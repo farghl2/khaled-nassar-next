@@ -1,5 +1,5 @@
 import type { SettingChange, SettingChangeRepository, SettingsRepository, SiteStatusStore, StoredSettings } from "../../../domain/repositories";
-import type { MediaCheck, MediaPreview, SettingsMedia, SettingsTargets, StaffNames } from "../../ports/site-settings-ports";
+import type { ArticleLabel, MediaCheck, MediaPreview, SettingsMedia, SettingsTargets, StaffNames } from "../../ports/site-settings-ports";
 
 export class InMemorySettingsRepository implements SettingsRepository {
   rows = new Map<string, StoredSettings>();
@@ -78,6 +78,13 @@ export class FakeSettingsTargets implements SettingsTargets {
 
   async missingPages(pageIds: readonly string[]) {
     return pageIds.filter((id) => !this.pages.has(id));
+  }
+
+  /** Articles that exist, with the languages they are published in. */
+  articleLabels = new Map<string, ArticleLabel>();
+
+  async articles(articleIds: readonly string[]) {
+    return new Map(articleIds.flatMap((id) => (this.articleLabels.has(id) ? [[id, this.articleLabels.get(id) as ArticleLabel] as const] : [])));
   }
 }
 

@@ -1555,6 +1555,10 @@
       "seo": {
         "title": "محركات البحث (SEO)",
         "description": "العناوين والوصف وصورة المشاركة والخرائط"
+      },
+      "about": {
+        "title": "صفحة «عنّي»",
+        "description": "الصورة والسيرة والخبرات وترتيب الصفحة"
       }
     },
     "form": {
@@ -1591,7 +1595,9 @@
       "placeholder": "فيه متغير غير مسموح أو ناقص في النص.",
       "not_found": "العنصر هذا ما عاد موجود",
       "not_usable": "الصورة هذي ما تنفع. اختر صورة جاهزة من المكتبة.",
-      "invalid": "القيمة مو صحيحة"
+      "invalid": "القيمة مو صحيحة",
+      "invalid_years": "السنة مو صحيحة: ما تكون في المستقبل، والنهاية بعد البداية.",
+      "host_not_allowed": "لازم رابط فيديو من يوتيوب أو Vimeo."
     },
     "errors": {
       "generic": "ما قدرنا نحفظ. جرّب مرة ثانية.",
@@ -1612,7 +1618,9 @@
       "REDIRECT_LOOP": "هالتحويل يرجع لنفسه.",
       "REDIRECT_SHADOWS_LIVE_PAGE": "الرابط القديم للحين يفتح صفحة، فالتحويل ما راح يشتغل.",
       "REDIRECT_PATH_INVALID": "الرابط القديم لازم يبدأ بـ /ar/ أو /en/، والجديد كذلك أو رابط https كامل.",
-      "REDIRECT_NOT_FOUND": "التحويل هذا ما عاد موجود."
+      "REDIRECT_NOT_FOUND": "التحويل هذا ما عاد موجود.",
+      "INVALID_YEARS": "فيه سنة في المستقبل، أو سنة نهاية قبل البداية.",
+      "VIDEO_HOST_NOT_ALLOWED": "الرابط لازم يكون فيديو من يوتيوب أو Vimeo."
     },
     "retry": "جرّب مرة ثانية",
     "identity": {
@@ -1794,6 +1802,52 @@
           "hideFromSearch": {
             "label": "إخفاء الموقع عن البحث",
             "synonyms": "إخفاء noindex تجريبي مخفي"
+          }
+        },
+        "about": {
+          "photoMediaId": {
+            "label": "الصورة الشخصية",
+            "synonyms": "صورة بروفايل وجه photo"
+          },
+          "name": {
+            "label": "الاسم",
+            "synonyms": "اسمي الصحفي"
+          },
+          "title": {
+            "label": "المسمى",
+            "synonyms": "الوظيفة اللقب المهنة"
+          },
+          "shortBio": {
+            "label": "نبذة قصيرة",
+            "synonyms": "نبذة تعريف bio"
+          },
+          "longBio": {
+            "label": "السيرة",
+            "synonyms": "سيرة ذاتية عني نبذة bio"
+          },
+          "specialities": {
+            "label": "التخصصات",
+            "synonyms": "تخصص مجالات اهتمامات"
+          },
+          "experience": {
+            "label": "الخبرات",
+            "synonyms": "خبرة وظائف شغل سيرة مهنية"
+          },
+          "awards": {
+            "label": "الجوائز",
+            "synonyms": "جائزة تكريم"
+          },
+          "introVideoUrl": {
+            "label": "فيديو تعريفي",
+            "synonyms": "فيديو يوتيوب vimeo"
+          },
+          "selectedArticles": {
+            "label": "مقالات مختارة",
+            "synonyms": "مقالات مميزة أعمال"
+          },
+          "sections": {
+            "label": "أقسام صفحة عنّي",
+            "synonyms": "ترتيب أقسام صفحة عني about"
           }
         }
       }
@@ -1993,6 +2047,117 @@
       "added": "انضاف التحويل",
       "updated": "انحفظ التحويل",
       "deleted": "انحذف التحويل"
+    },
+    "about": {
+      "cards": {
+        "photo": "الصورة",
+        "who": "الاسم والنبذة",
+        "bio": "السيرة",
+        "specialities": "التخصصات",
+        "experience": "الخبرات",
+        "awards": "الجوائز",
+        "socials": "الحسابات في الصفحة",
+        "video": "فيديو تعريفي",
+        "articles": "مقالات مختارة",
+        "sections": "أقسام الصفحة",
+        "preview": "المعاينة"
+      },
+      "fields": {
+        "photoMediaId": "الصورة الشخصية",
+        "photoFocus": "مركز الصورة",
+        "photoAlt": "وصف الصورة",
+        "name": "الاسم",
+        "title": "المسمى",
+        "shortBio": "نبذة قصيرة",
+        "longBio": "السيرة",
+        "specialities": "التخصصات",
+        "introVideoUrl": "رابط الفيديو",
+        "role": "المسمى",
+        "organisation": "الجهة",
+        "fromYear": "من سنة",
+        "toYear": "إلى سنة",
+        "awardName": "الجائزة",
+        "awardYear": "السنة"
+      },
+      "photoHint": "صورة واضحة للوجه، 400 بكسل على الأقل.",
+      "focusHint": "اضغط على الوجه في الصورة: الدائرة والصورة الطولية يحافظون عليه في النص.",
+      "focusLabel": "اختر مركز الصورة",
+      "focusPreviews": "شكل الصورة",
+      "photoAltHint": "لو فاضي نستخدم الاسم.",
+      "shortBioHint": "تطلع تحت الاسم وفي نتائج البحث.",
+      "bioMissing": "السيرة فاضية بـ{{language}}: قسم السيرة ما راح يطلع في صفحة {{language}}.",
+      "bioToolbar": "تنسيق السيرة",
+      "bold": "عريض",
+      "italic": "مائل",
+      "link": "رابط",
+      "removeLink": "شيل الرابط",
+      "linkPrompt": "الرابط (https:// أو mailto: أو مسار يبدأ بـ /)",
+      "specialityPlaceholder": "أضف واضغط Enter",
+      "specialitiesCount": "{{count}} من {{max}}",
+      "removeSpeciality": "شيل {{name}}",
+      "addExperience": "أضف خبرة",
+      "addAward": "أضف جائزة",
+      "removeRow": "شيل",
+      "current": "للحين",
+      "emptyExperience": "ما فيه خبرات بعد.",
+      "emptyAwards": "ما فيه جوائز بعد.",
+      "experienceHint": "تنحفظ من الأحدث للأقدم.",
+      "socialsHint": "الحسابات من إعدادات الحسابات. هني تختار اللي يطلع في صفحة «عنّي» بس.",
+      "editAccounts": "عدّل الحسابات",
+      "noAccounts": "ما فيه حسابات بعد.",
+      "showAccount": "إظهار {{name}} في صفحة «عنّي»",
+      "videoHint": "رابط يوتيوب أو Vimeo. الفيديو ما يشتغل إلا لما القارئ يضغط عليه.",
+      "articlesHint": "لين 6 مقالات لكل لغة، تطلع قبل باقي المقالات.",
+      "articlesFor": "مقالات {{language}}",
+      "removeArticle": "شيل {{name}}",
+      "articlesFull": "وصلت الحد: 6 مقالات.",
+      "notPublishedIn": "مو منشور بـ{{language}}",
+      "sectionsHint": "رتّب الأقسام وأخفي اللي ما تبيه.",
+      "showSection": "إظهار {{name}}",
+      "sectionNames": {
+        "bio": "السيرة والتخصصات",
+        "experience": "الخبرات والجوائز",
+        "works": "أعمالي",
+        "reviews": "آراء القراء",
+        "request": "اطلب تدقيق",
+        "articles": "المقالات",
+        "contact": "تواصل معي"
+      },
+      "laterSection": "يتعبّى لاحقًا",
+      "summary": {
+        "sections": "{{shown}} من {{total}} أقسام ظاهرة",
+        "bioMissing": "السيرة ناقصة بـ{{languages}}"
+      },
+      "languages": {
+        "ar": "العربي",
+        "en": "الإنجليزي"
+      }
     }
+  },
+  "about": {
+    "title": "عن {{name}}",
+    "description": "تعرّف على {{name}}: سيرته وخبرته ومقالاته.",
+    "socials": "حساباتي",
+    "specialities": "التخصصات",
+    "sections": {
+      "bio": "السيرة",
+      "experience": "الخبرة والجوائز",
+      "articles": "المقالات"
+    },
+    "experience": "الخبرة",
+    "awards": "الجوائز",
+    "present": "للحين",
+    "video": {
+      "play": "شغّل الفيديو التعريفي",
+      "title": "فيديو تعريفي عن {{name}}",
+      "opensFrom": {
+        "youtube": "يشتغل من يوتيوب",
+        "vimeo": "يشتغل من Vimeo"
+      }
+    },
+    "selected": "مختارات",
+    "allArticles": "كل المقالات",
+    "empty": "ما في شي منشور للحين",
+    "previewArticles": "هني تطلع المقالات المختارة وبعدها كل المقالات."
   }
 }

@@ -1,23 +1,34 @@
 import type { SiteFrameView } from "@/shared/contracts/site-frame.contract";
-import type { IdentitySettings } from "@/shared/contracts/site-settings.contract";
+import type { AboutSettings, IdentitySettings } from "@/shared/contracts/site-settings.contract";
+import { buildAboutPageView, type AboutPageView } from "@/shared/contracts/about-page.contract";
 import { deriveBrandTokens } from "@/shared/vocabulary/brand-colour";
 
 /**
  * Messages between a settings form and its preview iframe (spec 08 §2.20). The iframe renders the real
  * public frame at the real width; the form sends the unsaved draft. Both sides check the origin.
  */
-export const PREVIEW_KINDS = ["identity"] as const;
+export const PREVIEW_KINDS = ["identity", "about"] as const;
 export type PreviewKind = (typeof PREVIEW_KINDS)[number];
 
 export const isPreviewKind = (value: string): value is PreviewKind => (PREVIEW_KINDS as readonly string[]).includes(value);
 
-export type PreviewDraft = {
-  kind: "identity";
-  language: "ar" | "en";
-  theme: "light" | "dark";
-  value: IdentitySettings;
-  logoUrl: string | null;
+type PreviewView = { language: "ar" | "en"; theme: "light" | "dark" };
+
+export type IdentityPreviewDraft = PreviewView & { kind: "identity"; value: IdentitySettings; logoUrl: string | null };
+
+/** The About page draft with what it needs from other groups: the accounts and the opinion statement. */
+export type AboutPreviewDraft = PreviewView & {
+  kind: "about";
+  value: AboutSettings;
+  photo: { url: string; width: number; height: number } | null;
+  accounts: { key: string; url: string; visible: boolean }[];
+  opinionStatement: string;
 };
+
+export type PreviewDraft = IdentityPreviewDraft | AboutPreviewDraft;
+
+/** A draft as the form sends it to the PreviewFrame: the frame adds the language and theme picked there. */
+export type FormPreviewDraft = Omit<IdentityPreviewDraft, keyof PreviewView> | Omit<AboutPreviewDraft, keyof PreviewView>;
 
 export type PreviewMessage = { type: "kn-preview:draft"; draft: PreviewDraft } | { type: "kn-preview:ready" };
 
@@ -36,8 +47,13 @@ export function withYear(line: string, now: Date = new Date()): string {
   return line.replaceAll("{year}", String(now.getFullYear()));
 }
 
+/** The About page for an unsaved draft, built as the server builds the saved page. */
+export function previewAboutView(draft: AboutPreviewDraft): AboutPageView {
+  return buildAboutPageView({ about: draft.value, language: draft.language, photo: draft.photo, accounts: draft.accounts, opinionStatement: draft.opinionStatement });
+}
+
 /** The public frame for an unsaved draft: what the preview iframe draws (spec 08 §2.20). */
-export function previewFrameView(draft: PreviewDraft, now: Date = new Date()): SiteFrameView {
+export function previewFrameView(draft: IdentityPreviewDraft, now: Date = new Date()): SiteFrameView {
   const { value, language } = draft;
   const base = `/${language}`;
   return {

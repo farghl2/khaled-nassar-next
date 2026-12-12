@@ -4978,6 +4978,106 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/settings/seo/sitemap-status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The last sitemap submission's result per target (siteSeo) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Last submission; submittedAt null before the first */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SitemapSubmission"];
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/settings/seo/submit-sitemaps": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Send the sitemaps to Search Console and IndexNow again, in the background (siteSeo) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Queued */
+                202: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SitemapsQueued"];
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/settings/{key}": {
         parameters: {
             query?: never;
@@ -5044,7 +5144,7 @@ export interface paths {
             requestBody?: {
                 content: {
                     "application/json": {
-                        value: components["schemas"]["IdentitySettings"] | components["schemas"]["MenuSettings"] | components["schemas"]["HomeSettings"] | components["schemas"]["SocialSettings"];
+                        value: components["schemas"]["IdentitySettings"] | components["schemas"]["MenuSettings"] | components["schemas"]["HomeSettings"] | components["schemas"]["SocialSettings"] | components["schemas"]["SeoSettings"];
                         version: number;
                         confirmation?: string;
                     };
@@ -5088,7 +5188,7 @@ export interface paths {
                     };
                     content?: never;
                 };
-                /** @description VALIDATION_FAILED, BRAND_COLOUR_LOW_CONTRAST, TEMPLATE_PLACEHOLDER_INVALID, INVALID_MENU, INVALID_HOME_LAYOUT or SETTINGS_REFERENCE_INVALID */
+                /** @description VALIDATION_FAILED, BRAND_COLOUR_LOW_CONTRAST, TEMPLATE_PLACEHOLDER_INVALID, TITLE_TEMPLATE_INVALID, CONFIRMATION_MISMATCH, INVALID_MENU, INVALID_HOME_LAYOUT, INVALID_YEARS, VIDEO_HOST_NOT_ALLOWED or SETTINGS_REFERENCE_INVALID */
                 422: {
                     headers: {
                         [name: string]: unknown;
@@ -7713,6 +7813,84 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        AboutSettings: {
+            /** Format: uuid */
+            photoMediaId: string | null;
+            photoFocus: {
+                x: number;
+                y: number;
+            };
+            photoAlt: {
+                ar: string;
+                en: string;
+            };
+            name: {
+                ar: string;
+                en: string;
+            };
+            title: {
+                ar: string;
+                en: string;
+            };
+            shortBio: {
+                ar: string;
+                en: string;
+            };
+            longBio: {
+                ar: {
+                    /** @enum {string} */
+                    type: "paragraph";
+                    content: {
+                        text: string;
+                        marks?: ("bold" | "italic")[];
+                        link?: string;
+                    }[];
+                }[];
+                en: {
+                    /** @enum {string} */
+                    type: "paragraph";
+                    content: {
+                        text: string;
+                        marks?: ("bold" | "italic")[];
+                        link?: string;
+                    }[];
+                }[];
+            };
+            specialities: {
+                ar: string[];
+                en: string[];
+            };
+            experience: {
+                role: {
+                    ar: string;
+                    en: string;
+                };
+                organisation: {
+                    ar: string;
+                    en: string;
+                };
+                fromYear: number;
+                toYear: number | null;
+            }[];
+            awards: {
+                name: {
+                    ar: string;
+                    en: string;
+                };
+                year: number;
+            }[];
+            hiddenSocials: ("x" | "instagram" | "snapchat" | "youtube" | "tiktok" | "linkedin" | "facebook")[];
+            introVideoUrl: string;
+            selectedArticles: {
+                ar: string[];
+                en: string[];
+            };
+            sections: {
+                /** @enum {string} */
+                key: "bio" | "experience" | "works" | "reviews" | "request" | "articles" | "contact";
+                visible: boolean;
+            }[];
+        };
         AddKeyQuestionRequest: {
             questionAr?: string | null;
             answerAr?: string | null;
@@ -8301,7 +8479,7 @@ export interface components {
         };
         RestoredSettingsGroup: {
             key: string;
-            value: components["schemas"]["IdentitySettings"] | components["schemas"]["MenuSettings"] | components["schemas"]["HomeSettings"] | components["schemas"]["SocialSettings"];
+            value: components["schemas"]["IdentitySettings"] | components["schemas"]["MenuSettings"] | components["schemas"]["HomeSettings"] | components["schemas"]["SocialSettings"] | components["schemas"]["SeoSettings"] | components["schemas"]["AboutSettings"];
             version: number;
             /** Format: date-time */
             updatedAt: string | null;
@@ -8315,6 +8493,15 @@ export interface components {
                     url: string;
                     width: number;
                     height: number;
+                };
+            };
+            articles?: {
+                [key: string]: {
+                    title: {
+                        ar: string | null;
+                        en: string | null;
+                    };
+                    publishedIn: ("ar" | "en")[];
                 };
             };
             warnings: string[];
@@ -8367,9 +8554,41 @@ export interface components {
             /** Format: date-time */
             updatedAt: string;
         };
+        SeoSettings: {
+            titleTemplate: {
+                ar: string;
+                en: string;
+            };
+            homeTitle: {
+                ar: string;
+                en: string;
+            };
+            homeDescription: {
+                ar: string;
+                en: string;
+            };
+            defaultDescription: {
+                ar: string;
+                en: string;
+            };
+            /** Format: uuid */
+            defaultShareImageMediaId: string | null;
+            publisherName: {
+                ar: string;
+                en: string;
+            };
+            /** Format: uuid */
+            publisherLogoMediaId: string | null;
+            extraSameAs: string[];
+            verification: {
+                google: string;
+                bing: string;
+            };
+            hideFromSearch: boolean;
+        };
         SettingsGroup: {
             key: string;
-            value: components["schemas"]["IdentitySettings"] | components["schemas"]["MenuSettings"] | components["schemas"]["HomeSettings"] | components["schemas"]["SocialSettings"];
+            value: components["schemas"]["IdentitySettings"] | components["schemas"]["MenuSettings"] | components["schemas"]["HomeSettings"] | components["schemas"]["SocialSettings"] | components["schemas"]["SeoSettings"] | components["schemas"]["AboutSettings"];
             version: number;
             /** Format: date-time */
             updatedAt: string | null;
@@ -8383,6 +8602,15 @@ export interface components {
                     url: string;
                     width: number;
                     height: number;
+                };
+            };
+            articles?: {
+                [key: string]: {
+                    title: {
+                        ar: string | null;
+                        en: string | null;
+                    };
+                    publishedIn: ("ar" | "en")[];
                 };
             };
             warnings: string[];
@@ -8452,6 +8680,19 @@ export interface components {
             reason: "setting" | "not_production" | null;
             /** @enum {string} */
             googleConnection: "not_connected" | "connected" | "failing";
+        };
+        SitemapSubmission: {
+            /** Format: date-time */
+            submittedAt: string | null;
+            results: {
+                target: string;
+                /** @enum {string} */
+                code: "ok" | "not_connected" | "no_permission" | "failed";
+            }[];
+        };
+        SitemapsQueued: {
+            /** Format: date-time */
+            queuedAt: string;
         };
         SlugCheck: {
             slug: string;

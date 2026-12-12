@@ -15,8 +15,8 @@ export function useSettingsGroups(enabled = true) {
   return useQuery({ queryKey: queryKeys.settings.list(), queryFn: () => siteSettingsService.listGroups(), enabled });
 }
 
-export function useSettingsGroup<Key extends SettingsGroupKey>(key: Key) {
-  return useQuery({ queryKey: queryKeys.settings.group(key), queryFn: () => siteSettingsService.getGroup(key), meta: { silent: true } });
+export function useSettingsGroup<Key extends SettingsGroupKey>(key: Key, options: { enabled?: boolean } = {}) {
+  return useQuery({ queryKey: queryKeys.settings.group(key), queryFn: () => siteSettingsService.getGroup(key), enabled: options.enabled ?? true, meta: { silent: true } });
 }
 
 /**

@@ -2,6 +2,7 @@ export { SettingsHub } from "./components/hub/settings-hub";
 export { IdentityForm } from "./components/identity/identity-form";
 export { NavigationForm } from "./components/navigation/navigation-form";
 export { SocialForm } from "./components/social/social-form";
+export { AboutForm, type AboutAccount } from "./components/about/about-form";
 export { SeoForm } from "./components/seo/seo-form";
 export { RedirectsTable } from "./components/seo/redirects-table";
 export { SettingsHistory } from "./components/history/settings-history";

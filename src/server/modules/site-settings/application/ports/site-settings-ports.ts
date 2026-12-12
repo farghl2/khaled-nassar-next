@@ -23,7 +23,12 @@ export interface SettingsMedia {
 export interface SettingsTargets {
   missingSections(sectionIds: readonly string[]): Promise<string[]>;
   missingPages(pageIds: readonly string[]): Promise<string[]>;
+  /** Live articles among the ids (spec 03), with their titles and the languages they are published in. */
+  articles(articleIds: readonly string[]): Promise<Map<string, ArticleLabel>>;
 }
+
+/** An article a setting points to, as the settings screens name it. */
+export type ArticleLabel = { title: { ar: string | null; en: string | null }; publishedIn: ("ar" | "en")[] };
 
 export interface StaffNames {
   names(userIds: readonly string[]): Promise<Map<string, string>>;

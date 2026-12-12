@@ -5,7 +5,7 @@ import { isAxiosError } from "axios";
 import { useTranslation } from "react-i18next";
 import type { ApiErrorBody } from "@/shared/contracts/api-envelope";
 
-const REASONS = ["required", "too_long", "low_contrast", "placeholder", "not_found", "not_usable", "invalid"] as const;
+const REASONS = ["required", "too_long", "low_contrast", "placeholder", "not_found", "not_usable", "invalid", "invalid_years", "host_not_allowed"] as const;
 type Reason = (typeof REASONS)[number];
 const isReason = (value: string): value is Reason => (REASONS as readonly string[]).includes(value);
 

@@ -1555,6 +1555,10 @@
       "seo": {
         "title": "Search (SEO)",
         "description": "Titles, descriptions, share image and sitemaps"
+      },
+      "about": {
+        "title": "About page",
+        "description": "Photo, bio, experience and page order"
       }
     },
     "form": {
@@ -1591,7 +1595,9 @@
       "placeholder": "A placeholder isn't allowed here, or a required one is missing.",
       "not_found": "This item no longer exists",
       "not_usable": "This image can't be used. Choose a ready image from the library.",
-      "invalid": "Not a valid value"
+      "invalid": "Not a valid value",
+      "invalid_years": "Check the years: none in the future, and the end after the start.",
+      "host_not_allowed": "Use a YouTube or Vimeo video link."
     },
     "errors": {
       "generic": "We couldn't save. Try again.",
@@ -1612,7 +1618,9 @@
       "REDIRECT_LOOP": "This redirect leads back to itself.",
       "REDIRECT_SHADOWS_LIVE_PAGE": "This old link still opens a page, so the redirect would never be used.",
       "REDIRECT_PATH_INVALID": "Start the old link with /ar/ or /en/; the new one too, or use a full https:// link.",
-      "REDIRECT_NOT_FOUND": "This redirect no longer exists."
+      "REDIRECT_NOT_FOUND": "This redirect no longer exists.",
+      "INVALID_YEARS": "A year is in the future, or an end year comes before its start.",
+      "VIDEO_HOST_NOT_ALLOWED": "Use a YouTube or Vimeo video link."
     },
     "retry": "Try again",
     "identity": {
@@ -1794,6 +1802,52 @@
           "hideFromSearch": {
             "label": "Hide from search",
             "synonyms": "hide noindex staging hidden"
+          }
+        },
+        "about": {
+          "photoMediaId": {
+            "label": "Profile photo",
+            "synonyms": "picture headshot face"
+          },
+          "name": {
+            "label": "Name",
+            "synonyms": "journalist"
+          },
+          "title": {
+            "label": "Title",
+            "synonyms": "job role position"
+          },
+          "shortBio": {
+            "label": "Short bio",
+            "synonyms": "intro summary"
+          },
+          "longBio": {
+            "label": "Bio",
+            "synonyms": "biography about me"
+          },
+          "specialities": {
+            "label": "Specialities",
+            "synonyms": "topics beats expertise"
+          },
+          "experience": {
+            "label": "Experience",
+            "synonyms": "jobs career work history"
+          },
+          "awards": {
+            "label": "Awards",
+            "synonyms": "prizes honours"
+          },
+          "introVideoUrl": {
+            "label": "Intro video",
+            "synonyms": "video youtube vimeo"
+          },
+          "selectedArticles": {
+            "label": "Selected articles",
+            "synonyms": "featured articles best work"
+          },
+          "sections": {
+            "label": "About page sections",
+            "synonyms": "order about page layout"
           }
         }
       }
@@ -1981,6 +2035,117 @@
       "added": "Redirect added",
       "updated": "Redirect saved",
       "deleted": "Redirect deleted"
+    },
+    "about": {
+      "cards": {
+        "photo": "Photo",
+        "who": "Name and short bio",
+        "bio": "Bio",
+        "specialities": "Specialities",
+        "experience": "Experience",
+        "awards": "Awards",
+        "socials": "Accounts on the page",
+        "video": "Intro video",
+        "articles": "Selected articles",
+        "sections": "Page sections",
+        "preview": "Preview"
+      },
+      "fields": {
+        "photoMediaId": "Profile photo",
+        "photoFocus": "Photo focus",
+        "photoAlt": "Photo description",
+        "name": "Name",
+        "title": "Title",
+        "shortBio": "Short bio",
+        "longBio": "Bio",
+        "specialities": "Specialities",
+        "introVideoUrl": "Video link",
+        "role": "Role",
+        "organisation": "Organisation",
+        "fromYear": "From",
+        "toYear": "To",
+        "awardName": "Award",
+        "awardYear": "Year"
+      },
+      "photoHint": "A clear photo of the face, at least 400 px.",
+      "focusHint": "Tap the face in the photo: the circle and portrait crops keep it in view.",
+      "focusLabel": "Choose the photo's focus",
+      "focusPreviews": "How the photo is cropped",
+      "photoAltHint": "Empty: the name is used.",
+      "shortBioHint": "Shown under the name and in search results.",
+      "bioMissing": "The bio is empty in {{language}}: the Bio section won't show on the {{language}} page.",
+      "bioToolbar": "Bio formatting",
+      "bold": "Bold",
+      "italic": "Italic",
+      "link": "Link",
+      "removeLink": "Remove link",
+      "linkPrompt": "Link (https://, mailto: or a path starting with /)",
+      "specialityPlaceholder": "Add and press Enter",
+      "specialitiesCount": "{{count}} of {{max}}",
+      "removeSpeciality": "Remove {{name}}",
+      "addExperience": "Add experience",
+      "addAward": "Add award",
+      "removeRow": "Remove",
+      "current": "Present",
+      "emptyExperience": "No experience yet.",
+      "emptyAwards": "No awards yet.",
+      "experienceHint": "Saved newest first.",
+      "socialsHint": "The accounts come from the Social settings. Here you only choose which show on the About page.",
+      "editAccounts": "Edit accounts",
+      "noAccounts": "No accounts yet.",
+      "showAccount": "Show {{name}} on the About page",
+      "videoHint": "A YouTube or Vimeo link. The video loads only when a reader taps it.",
+      "articlesHint": "Up to 6 per language, shown before the other articles.",
+      "articlesFor": "{{language}} articles",
+      "removeArticle": "Remove {{name}}",
+      "articlesFull": "Limit reached: 6 articles.",
+      "notPublishedIn": "Not published in {{language}}",
+      "sectionsHint": "Order the sections and hide the ones you don't want.",
+      "showSection": "Show {{name}}",
+      "sectionNames": {
+        "bio": "Bio and specialities",
+        "experience": "Experience and awards",
+        "works": "My works",
+        "reviews": "Reader reviews",
+        "request": "Request proofreading",
+        "articles": "Articles",
+        "contact": "Contact me"
+      },
+      "laterSection": "Filled in later",
+      "summary": {
+        "sections": "{{shown}} of {{total}} sections shown",
+        "bioMissing": "Bio missing in {{languages}}"
+      },
+      "languages": {
+        "ar": "Arabic",
+        "en": "English"
+      }
     }
+  },
+  "about": {
+    "title": "About {{name}}",
+    "description": "Get to know {{name}}: background, experience and articles.",
+    "socials": "My accounts",
+    "specialities": "Specialities",
+    "sections": {
+      "bio": "Bio",
+      "experience": "Experience and awards",
+      "articles": "Articles"
+    },
+    "experience": "Experience",
+    "awards": "Awards",
+    "present": "Present",
+    "video": {
+      "play": "Play the intro video",
+      "title": "Intro video about {{name}}",
+      "opensFrom": {
+        "youtube": "Plays from YouTube",
+        "vimeo": "Plays from Vimeo"
+      }
+    },
+    "selected": "Selected",
+    "allArticles": "All articles",
+    "empty": "Nothing published yet",
+    "previewArticles": "Selected articles appear here, then all articles."
   }
 }

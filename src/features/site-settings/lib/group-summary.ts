@@ -27,6 +27,13 @@ export function groupSummaryText(t: TFunction, key: string, summary: Record<stri
     const theme = typeof summary.defaultTheme === "string" ? t(`settings.identity.themes.${summary.defaultTheme as "light"}`) : "";
     return [name, theme].filter(Boolean).join(" · ");
   }
+  if (key === "about") {
+    const sections = t("settings.about.summary.sections", { shown: count(summary.sectionsShown), total: count(summary.sectionsTotal) });
+    const missing = Array.isArray(summary.bioMissingIn) ? (summary.bioMissingIn as string[]) : [];
+    if (missing.length === 0) return sections;
+    const languages = missing.map((language) => t(`settings.about.languages.${language as "ar"}`)).join("، ");
+    return `${sections} · ${t("settings.about.summary.bioMissing", { languages })}`;
+  }
   if (key === "social") {
     const accounts = t("settings.social.summary.accounts", { count: count(summary.accountsFilled) });
     return summary.hasWhatsappChannel ? `${accounts} · ${t("settings.social.summary.whatsapp")}` : accounts;

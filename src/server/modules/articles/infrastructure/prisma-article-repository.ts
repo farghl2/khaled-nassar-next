@@ -262,6 +262,7 @@ export class PrismaArticleRepository implements ArticleRepository {
       select: {
         id: true,
         slug: true,
+        type: true,
         archivedAt: true,
         translations: {
           select: { language: true, status: true, title: true, firstPublishedAt: true, publishedRevision: { select: { snapshot: true } } },
@@ -271,6 +272,7 @@ export class PrismaArticleRepository implements ArticleRepository {
     return rows.map((row) => ({
       articleId: row.id,
       slug: row.slug,
+      type: row.type,
       archived: row.archivedAt !== null,
       translations: row.translations.map((t) => {
         const published = t.status === "published" && row.archivedAt === null;

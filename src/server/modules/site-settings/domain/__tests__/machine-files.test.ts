@@ -1,7 +1,7 @@
 import { buildLlmsTxt } from "../machine-files/llms-txt";
 import { buildRobotsTxt } from "../machine-files/robots-txt";
 import { buildSitemapIndex, sitemapUrls } from "../machine-files/sitemap-index";
-import { homeStructuredData, type PublisherFacts } from "../machine-files/structured-data";
+import { aboutProfilePage, homeStructuredData, type PublisherFacts } from "../machine-files/structured-data";
 
 const SITE = "https://example.com";
 
@@ -80,5 +80,10 @@ describe("structured data", () => {
     expect(graph[1]).not.toHaveProperty("logo");
     expect(graph[2]).toMatchObject({ name: "خالد نصار", jobTitle: "صحفي كويتي", worksFor: { "@id": `${SITE}/#publisher` } });
     expect(graph[2]).not.toHaveProperty("description");
+  });
+
+  it("makes the About page a ProfilePage about the journalist", () => {
+    const page = aboutProfilePage({ ...facts, pageName: "عن خالد نصار" });
+    expect(page).toMatchObject({ "@type": "ProfilePage", url: `${SITE}/ar/about`, name: "عن خالد نصار", inLanguage: "ar-KW", mainEntity: { "@type": "Person", "@id": `${SITE}/#person`, jobTitle: "صحفي كويتي" } });
   });
 });

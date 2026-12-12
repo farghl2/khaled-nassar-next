@@ -2,7 +2,8 @@
 
 import { useEffect, useState, type CSSProperties } from "react";
 import { createI18n } from "@/shared/i18n/create-i18n";
-import { previewFrameView, previewMessageOf, type PreviewDraft } from "@/shared/lib/settings-preview";
+import { AboutBio, AboutExperience, AboutHero, AboutSection, OpinionStatement } from "@/features/about-page";
+import { previewAboutView, previewFrameView, previewMessageOf, type AboutPreviewDraft, type PreviewDraft } from "@/shared/lib/settings-preview";
 import { menuLabel } from "./menu-label";
 import { SiteFooter } from "./site-footer";
 import { SiteHeader, type MenuEntry } from "./site-header";
@@ -22,6 +23,7 @@ export function SitePreview() {
   }, []);
 
   if (!draft) return null;
+  if (draft.kind === "about") return <AboutPreview draft={draft} />;
   const frame = previewFrameView(draft);
   const { t } = createI18n(draft.language);
   const tokens = draft.theme === "dark" ? frame.brandTokens.dark : frame.brandTokens.light;
@@ -52,6 +54,38 @@ export function SitePreview() {
         </article>
       </main>
       <SiteFooter frame={frame} menu={menu} labels={{ menu: t("site.frame.footerMenu"), social: t("site.frame.social"), links: { about: t("site.frame.footerLinks.about") }, networks: t("site.frame.networks", { returnObjects: true }) }} />
+    </div>
+  );
+}
+
+/** The About page from the unsaved About settings (spec 08 §8.1, edit-about-page), in the site's default look. */
+function AboutPreview({ draft }: { draft: AboutPreviewDraft }) {
+  const page = previewAboutView(draft);
+  const { t } = createI18n(draft.language);
+  return (
+    <div inert lang={draft.language} dir={draft.language === "ar" ? "rtl" : "ltr"} data-theme={draft.theme} className="min-h-dvh bg-background text-foreground">
+      <main className="mx-auto flex max-w-4xl flex-col gap-10 px-4 py-8">
+        <AboutHero page={page} labels={{ socials: t("about.socials"), networks: t("site.frame.networks", { returnObjects: true }) }} />
+        {page.sections.map((key) => {
+          if (key === "bio")
+            return (
+              <AboutBio
+                key={key}
+                page={page}
+                labels={{ title: t("about.sections.bio"), specialities: t("about.specialities"), video: { play: t("about.video.play"), title: t("about.video.title", { name: page.name }), opensFrom: t(`about.video.opensFrom.${page.introVideo?.provider ?? "youtube"}`) } }}
+              />
+            );
+          if (key === "experience") return <AboutExperience key={key} page={page} labels={{ title: t("about.sections.experience"), experience: t("about.experience"), awards: t("about.awards"), present: t("about.present") }} />;
+          if (key === "articles")
+            return (
+              <AboutSection key={key} id="articles" title={t("about.sections.articles")}>
+                <p className="rounded-lg border border-dashed border-border p-6 text-center text-muted-foreground">{t("about.previewArticles")}</p>
+              </AboutSection>
+            );
+          return null;
+        })}
+        <OpinionStatement text={page.opinionStatement} />
+      </main>
     </div>
   );
 }

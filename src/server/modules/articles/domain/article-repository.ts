@@ -42,6 +42,8 @@ export type PublishedListFilter = {
 export type ArticleFacts = {
   articleId: string;
   slug: string | null;
+  /** The article type (news, analysis…), for cards that list linked articles; null on a draft without one. */
+  type: string | null;
   archived: boolean;
   translations: { language: Language; status: TranslationStatus; published: boolean; title: string | null; firstPublishedAt: Date | null }[];
 };

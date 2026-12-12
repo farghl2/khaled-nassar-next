@@ -96,6 +96,12 @@ describe("hub and history display", () => {
     expect(groupSummaryText(t, "unknown", {}, "en")).toBe("");
   });
 
+  it("summarises About as the sections shown and flags a language with no bio (F-J30)", () => {
+    const words = ((key: string, options?: Record<string, unknown>) => (options ? `${key}:${JSON.stringify(options)}` : key)) as never;
+    expect(groupSummaryText(words, "about", { sectionsShown: 5, sectionsTotal: 7, bioMissingIn: [] }, "en")).toBe('settings.about.summary.sections:{"shown":5,"total":7}');
+    expect(groupSummaryText(words, "about", { sectionsShown: 5, sectionsTotal: 7, bioMissingIn: ["en"] }, "en")).toContain('settings.about.summary.bioMissing:{"languages":"settings.about.languages.en"}');
+  });
+
   it("shows colours, bilingual text and empty values", () => {
     expect(shownValue("#0e6b5c")).toEqual({ kind: "colour", hex: "#0e6b5c" });
     expect(shownValue({ ar: "أ", en: "A" })).toEqual({ kind: "bilingual", ar: "أ", en: "A" });
@@ -103,6 +109,16 @@ describe("hub and history display", () => {
     expect(shownValue(null)).toEqual({ kind: "empty" });
     expect(shownValue("dark")).toEqual({ kind: "text", text: "dark" });
     expect(shownValue([1])).toEqual({ kind: "text", text: "[1]" });
+  });
+
+  it("shows About's lists per language, the long bio as text, and experience and awards as rows", () => {
+    expect(shownValue({ ar: ["السياسة", "الاقتصاد"], en: [] })).toEqual({ kind: "bilingual", ar: "السياسة · الاقتصاد", en: "" });
+    expect(shownValue({ ar: [], en: [] })).toEqual({ kind: "empty" });
+    const bio = { ar: [{ type: "paragraph", content: [{ text: "سطر " }, { text: "أول", marks: ["bold"] }] }, { type: "paragraph", content: [{ text: "سطر ثاني" }] }], en: [] };
+    expect(shownValue(bio)).toEqual({ kind: "bilingual", ar: "سطر أول\nسطر ثاني", en: "" });
+    const experience = [{ role: { ar: "محرر", en: "Editor" }, organisation: { ar: "القبس", en: "Al-Qabas" }, fromYear: 2015, toYear: null }];
+    expect(shownValue(experience)).toEqual({ kind: "list", items: [{ name: "محرر", detail: "القبس · 2015 –", hidden: false }] });
+    expect(shownValue([{ name: { ar: "جائزة", en: "Award" }, year: 2020 }])).toEqual({ kind: "list", items: [{ name: "جائزة", detail: "2020", hidden: false }] });
   });
 
   it("opens a screen with its permission, history with any Site permission", () => {

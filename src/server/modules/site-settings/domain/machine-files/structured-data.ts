@@ -52,6 +52,19 @@ export function journalistPerson(facts: PublisherFacts): Record<string, unknown>
   };
 }
 
+/** The About page: a `ProfilePage` whose main entity is the journalist (spec 08 §8.3). */
+export function aboutProfilePage(facts: PublisherFacts & { pageName: string }): Record<string, unknown> {
+  return {
+    "@context": "https://schema.org",
+    "@type": "ProfilePage",
+    url: facts.person.aboutUrl,
+    name: facts.pageName,
+    inLanguage: IN_LANGUAGE[facts.language],
+    isPartOf: { "@id": `${new URL(`/${facts.language}`, facts.siteUrl).toString()}#website` },
+    mainEntity: journalistPerson(facts),
+  };
+}
+
 /** The home page's `WebSite` + `NewsMediaOrganization` + `Person` graph. */
 export function homeStructuredData(facts: PublisherFacts & { description: string }): Record<string, unknown> {
   const url = new URL(`/${facts.language}`, facts.siteUrl).toString();

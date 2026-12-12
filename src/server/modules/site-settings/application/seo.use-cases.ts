@@ -9,7 +9,7 @@ import { socialGroup } from "../domain/groups/social";
 import { buildLlmsTxt } from "../domain/machine-files/llms-txt";
 import { buildRobotsTxt } from "../domain/machine-files/robots-txt";
 import { sitemapUrls, type StaticSitemapEntry } from "../domain/machine-files/sitemap-index";
-import { homeStructuredData, journalistPerson, newsMediaOrganization, type PublisherFacts } from "../domain/machine-files/structured-data";
+import { aboutProfilePage, homeStructuredData, journalistPerson, newsMediaOrganization, type PublisherFacts } from "../domain/machine-files/structured-data";
 import type { SettingsRepository, SiteStatusStore } from "../domain/repositories";
 import type { SettingsGroup, SettingsValue } from "../domain/settings-group";
 import { normaliseValue } from "../domain/settings-value";
@@ -77,6 +77,8 @@ export type PublisherProfile = {
   person: Record<string, unknown>;
   /** The home page's WebSite + organisation + person graph. */
   home: Record<string, unknown>;
+  /** The About page's ProfilePage with the person as its main entity. */
+  aboutPage: Record<string, unknown>;
 };
 
 /**
@@ -124,6 +126,7 @@ export class GetPublisherProfile {
       organization: { "@context": "https://schema.org", ...newsMediaOrganization(facts) },
       person: { "@context": "https://schema.org", ...journalistPerson(facts) },
       home: homeStructuredData({ ...facts, description: seo.homeDescription[language] || seo.defaultDescription[language] }),
+      aboutPage: aboutProfilePage({ ...facts, pageName: journalist.name[language] }),
     };
   }
 }
@@ -199,7 +202,7 @@ export class ListSitemapIndex {
  */
 export class ListStaticSitemapEntries {
   execute(input: { language: Language }): StaticSitemapEntry[] {
-    return ["", "/files", "/opinion"].map((path) => ({ path: `/${input.language}${path}`, lastModified: null }));
+    return ["", "/files", "/opinion", "/about"].map((path) => ({ path: `/${input.language}${path}`, lastModified: null }));
   }
 }
 

@@ -19,7 +19,7 @@ export function siteSettingsKit() {
   const tx = new PassThroughTransactionRunner();
   const clock = new MovableClock(new Date("2026-12-12T10:00:00Z"));
   const ids = new SequentialIds();
-  const reader = new SettingsReader(settings, media, staff);
+  const reader = new SettingsReader(settings, media, staff, targets);
   const writer = new SettingsWriter(settings, changes, reader, media, targets, revalidator, audit, tx, clock, ids);
   return {
     settings,

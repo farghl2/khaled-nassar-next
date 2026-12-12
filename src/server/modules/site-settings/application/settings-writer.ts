@@ -9,7 +9,7 @@ import type { Bilingual, SettingsGroup, SettingsValue } from "../domain/settings
 import { findSettingsGroup } from "../domain/settings-registry";
 import { changedPaths } from "../domain/settings-value";
 import { SettingsChangedError, SettingsReferenceInvalidError } from "../domain/site-settings-errors";
-import type { SettingsMedia, SettingsTargets } from "./ports/site-settings-ports";
+import type { ArticleLabel, SettingsMedia, SettingsTargets } from "./ports/site-settings-ports";
 import type { CurrentSettings, SettingsReader } from "./settings-reader";
 
 export type WriteRequest = {
@@ -98,15 +98,20 @@ export class SettingsWriter {
     return names ?? { ar: "", en: "" };
   }
 
-  /** Sections and pages in a changed field must exist (spec 08 §4 step 4). */
+  /** Sections, pages and articles in a changed field must exist (spec 08 §4 step 4). */
   private async checkTargets(group: SettingsGroup, value: SettingsValue, paths: readonly string[]): Promise<void> {
     const references = group.references?.(value);
     if (!references || !paths.includes(references.field)) return;
-    const [sections, pages] = await Promise.all([
+    const articleIds = references.articleIds ? [...references.articleIds.ar, ...references.articleIds.en] : [];
+    const [sections, pages, articles] = await Promise.all([
       references.sectionIds.length > 0 ? this.targets.missingSections(references.sectionIds) : Promise.resolve([]),
       references.pageIds.length > 0 ? this.targets.missingPages(references.pageIds) : Promise.resolve([]),
+      articleIds.length > 0 ? this.targets.articles(articleIds) : Promise.resolve(new Map<string, ArticleLabel>()),
     ]);
     if (sections.length > 0 || pages.length > 0) throw new SettingsReferenceInvalidError(references.field, "not_found");
+    // Each article must be published in the language it is listed under.
+    const unpublished = (["ar", "en"] as const).some((language) => references.articleIds?.[language].some((id) => !articles.get(id)?.publishedIn.includes(language)));
+    if (unpublished) throw new SettingsReferenceInvalidError(references.field, "not_found");
   }
 
   /** Changed media fields must point to ready images (spec 08 §4 step 4). Unchanged ones aren't checked again. */

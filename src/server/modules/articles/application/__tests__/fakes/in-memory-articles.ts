@@ -168,6 +168,7 @@ export class InMemoryArticleRepository implements ArticleRepository {
         {
           articleId: id,
           slug: article.props.slug,
+          type: article.props.type,
           archived: article.isArchived,
           translations: article.translations.map((t) => ({
             language: t.props.language,

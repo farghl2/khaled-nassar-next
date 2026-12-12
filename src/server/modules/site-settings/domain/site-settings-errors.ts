@@ -77,3 +77,17 @@ export class InvalidHomeLayoutError extends InvalidInputError {
     super("INVALID_HOME_LAYOUT", "Every home block must be listed exactly once", { blocks: ["invalid"] });
   }
 }
+
+/** An experience or award year after this year, or an end before its start (spec 08 §3.1, About). */
+export class InvalidYearsError extends InvalidInputError {
+  constructor(field: "experience" | "awards") {
+    super("INVALID_YEARS", "Years must not be in the future, and an end year can't come before its start", { [field]: ["invalid_years"] });
+  }
+}
+
+/** The intro video must be a YouTube or Vimeo video link (spec 08 §3.1, About). */
+export class VideoHostNotAllowedError extends InvalidInputError {
+  constructor() {
+    super("VIDEO_HOST_NOT_ALLOWED", "Use a YouTube or Vimeo video link", { introVideoUrl: ["host_not_allowed"] });
+  }
+}

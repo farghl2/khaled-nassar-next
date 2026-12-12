@@ -1,4 +1,5 @@
-import type { HomeSettings, IdentitySettings, MenuSettings, SocialSettings } from "@/shared/contracts/site-settings.contract";
+import type { AboutSettings, HomeSettings, IdentitySettings, MenuSettings, SocialSettings } from "@/shared/contracts/site-settings.contract";
+import { ABOUT_DEFAULTS, type AboutValue } from "../../domain/groups/about";
 import type { HomeValue } from "../../domain/groups/home";
 import type { MenuValue } from "../../domain/groups/menu";
 import { SOCIAL_DEFAULTS, type SocialValue } from "../../domain/groups/social";
@@ -21,7 +22,7 @@ import {
 } from "../settings.routes";
 
 const SITE = "http://localhost:3000";
-const ACTORS = { owner, socialOnly, writer, navOnly: actorWith(["siteNav"], "u-nav") };
+const ACTORS = { owner, socialOnly, writer, navOnly: actorWith(["siteNav"], "u-nav"), aboutOnly: actorWith(["siteAbout"], "u-about") };
 const MISSING = "01950000-0000-7000-8000-000000000099";
 
 function routes() {
@@ -63,6 +64,20 @@ describe("site settings routes (spec 08 §5)", () => {
     expectTypeOf<MenuSettings>().toEqualTypeOf<MenuValue>();
     expectTypeOf<HomeSettings>().toEqualTypeOf<HomeValue>();
     expectTypeOf<SocialSettings>().toEqualTypeOf<SocialValue>();
+    expectTypeOf<AboutSettings>().toEqualTypeOf<AboutValue>();
+  });
+
+  it("PUT /api/settings/about: 200 for siteAbout; 422 for a video off YouTube and Vimeo, a future year, a javascript: link in the bio; 403 without siteAbout", async () => {
+    const r = routes();
+    const save = (value: unknown, actor = "aboutOnly", version = 0) => r.save(send("PUT", "/api/settings/about", { value, version }, actor), key("about"));
+    const bio = (link: string) => ({ ar: [{ type: "paragraph", content: [{ text: "سيرتي", link }] }], en: [] });
+    expect((await save({ ...ABOUT_DEFAULTS, longBio: bio("https://example.com/") })).status).toBe(200);
+    expect((await (await save({ ...ABOUT_DEFAULTS, introVideoUrl: "https://example.com/v.mp4" }, "aboutOnly", 1)).json()).error.code).toBe("VALIDATION_FAILED");
+    expect((await (await save({ ...ABOUT_DEFAULTS, introVideoUrl: "https://www.youtube.com/@khaled" }, "aboutOnly", 1)).json()).error.code).toBe("VIDEO_HOST_NOT_ALLOWED");
+    const future = { role: { ar: "محرر", en: "Editor" }, organisation: { ar: "أ", en: "A" }, fromYear: 2020, toYear: 2099 };
+    expect((await (await save({ ...ABOUT_DEFAULTS, experience: [future] }, "aboutOnly", 1)).json()).error.code).toBe("INVALID_YEARS");
+    expect((await (await save({ ...ABOUT_DEFAULTS, longBio: bio("javascript:alert(1)") }, "aboutOnly", 1)).json()).error.code).toBe("VALIDATION_FAILED");
+    expect((await save(ABOUT_DEFAULTS, "socialOnly", 1)).status).toBe(403);
   });
 
   it("PUT /api/settings/menu saves a reordered menu; 422 INVALID_MENU for a repeated item, VALIDATION_FAILED for an http link, SETTINGS_REFERENCE_INVALID for a missing section", async () => {
@@ -115,7 +130,7 @@ describe("site settings routes (spec 08 §5)", () => {
   it("GET /api/settings lists the actor's groups; 401 without a session", async () => {
     const r = routes();
     const keys = (response: Response) => response.json().then((body: { data: { key: string }[] }) => body.data.map((group) => group.key));
-    expect(await keys(await r.list(get("/api/settings"), undefined))).toEqual(["identity", "menu", "home", "social", "seo"]);
+    expect(await keys(await r.list(get("/api/settings"), undefined))).toEqual(["identity", "menu", "home", "social", "seo", "about"]);
     expect(await keys(await r.list(get("/api/settings", "socialOnly"), undefined))).toEqual(["social"]);
     expect(await keys(await r.list(get("/api/settings", "writer"), undefined))).toEqual([]);
     expect((await r.list(get("/api/settings", "nobody"), undefined)).status).toBe(401);

@@ -5,14 +5,22 @@ export type SettingsValue = Record<string, unknown>;
 
 export type Bilingual = { ar: string; en: string };
 
-/** Settings keys known to the app. Spec 08 slices add the others (about, seo, ai_crawlers, integrations). */
-export type SettingsKey = "identity" | "menu" | "home" | "social" | "seo";
+/** Settings keys known to the app. Spec 08 slices add the others (ai_crawlers, integrations). */
+export type SettingsKey = "identity" | "menu" | "home" | "social" | "seo" | "about";
 
 /** A media field of a group: checked on save and recorded as a usage of the image (spec 08 §4). */
 export type MediaField = { field: string; role: "logo" | "photo" | "share_image" | "publisher_logo" };
 
-/** Pages and sections a value points to; each must exist when the field changes (spec 08 §4 step 4). */
-export type SettingsReferences = { field: string; sectionIds: readonly string[]; pageIds: readonly string[] };
+/**
+ * Pages, sections and articles a value points to; each must exist when the field changes (spec 08 §4
+ * step 4). Articles are listed per language: each must be published in that language.
+ */
+export type SettingsReferences = {
+  field: string;
+  sectionIds: readonly string[];
+  pageIds: readonly string[];
+  articleIds?: { ar: readonly string[]; en: readonly string[] };
+};
 
 export type RuleContext<Value> = {
   /** The value before this save (normalised). */

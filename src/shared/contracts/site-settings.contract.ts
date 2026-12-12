@@ -3,6 +3,7 @@ import { isHexColour } from "@/shared/vocabulary/brand-colour";
 import { HOME_BLOCKS, MENU_BUILTINS, MENU_MAX_ITEMS } from "@/shared/vocabulary/site-navigation";
 import { isHttpsUrl, SOCIAL_NETWORKS, socialUrl, type SocialNetwork } from "@/shared/vocabulary/social-accounts";
 import { EXTRA_SAME_AS_MAX, verificationCodeFrom } from "@/shared/vocabulary/seo";
+import { ABOUT_LIMITS, ABOUT_SECTIONS, isAllowedVideoHost } from "@/shared/vocabulary/about-page";
 
 /**
  * Site settings API (spec 08 §5). One value schema per group, reused by the settings forms. The shape is
@@ -114,6 +115,58 @@ export const seoValueContract = z
   .meta({ id: "SeoSettings" });
 export type SeoSettings = z.infer<typeof seoValueContract>;
 
+/** Links in the long bio: https, mailto or a path on this site (spec 08 §3.3, the page allow-list). */
+export const isBioLink = (link: string) => /^(https:\/\/|mailto:)/i.test(link) || (link.startsWith("/") && !link.startsWith("//"));
+
+/** The long bio allows paragraphs with bold, italic and links only (spec 08 §2.9). */
+const bioParagraph = z.object({
+  type: z.literal("paragraph"),
+  content: z
+    .array(
+      z.object({
+        text: z.string().max(ABOUT_LIMITS.longBio),
+        marks: z.array(z.enum(["bold", "italic"])).max(2).optional(),
+        link: z.string().max(2_000).refine(isBioLink, "Use an https:// or mailto: link, or a path on this site").optional(),
+      }),
+    )
+    .max(200),
+});
+const bioText = z
+  .array(bioParagraph)
+  .max(100)
+  .refine((paragraphs) => paragraphs.flatMap((paragraph) => paragraph.content.map((run) => run.text.length)).reduce((sum, length) => sum + length, 0) <= ABOUT_LIMITS.longBio, "The bio is too long");
+
+const year = z.number().int().min(1900).max(2200);
+const specialities = z.array(z.string().trim().min(1).max(ABOUT_LIMITS.speciality)).max(ABOUT_LIMITS.specialities);
+const articleIds = z.array(z.uuid()).max(ABOUT_LIMITS.selectedArticles);
+
+export const aboutValueContract = z
+  .object({
+    photoMediaId: z.uuid().nullable(),
+    photoFocus: z.object({ x: z.number().min(0).max(1), y: z.number().min(0).max(1) }),
+    photoAlt: optionalBilingual(ABOUT_LIMITS.photoAlt),
+    name: bilingual(ABOUT_LIMITS.name),
+    title: bilingual(ABOUT_LIMITS.title),
+    shortBio: optionalBilingual(ABOUT_LIMITS.shortBio),
+    longBio: z.object({ ar: bioText, en: bioText }),
+    specialities: z.object({ ar: specialities, en: specialities }),
+    experience: z
+      .array(z.object({ role: bilingual(80), organisation: bilingual(80), fromYear: year, toYear: year.nullable() }))
+      .max(ABOUT_LIMITS.experience),
+    awards: z.array(z.object({ name: bilingual(120), year })).max(ABOUT_LIMITS.awards),
+    hiddenSocials: z.array(z.enum(SOCIAL_NETWORKS)).max(SOCIAL_NETWORKS.length),
+    introVideoUrl: z
+      .string()
+      .trim()
+      .max(500)
+      .refine((link) => link === "" || isAllowedVideoHost(link), "Use a YouTube or Vimeo link"),
+    selectedArticles: z.object({ ar: articleIds, en: articleIds }),
+    sections: z.array(z.object({ key: z.enum(ABOUT_SECTIONS), visible: z.boolean() })).max(ABOUT_SECTIONS.length),
+  })
+  .meta({ id: "AboutSettings" });
+export type AboutSettings = z.infer<typeof aboutValueContract>;
+export type AboutBioParagraph = z.infer<typeof bioParagraph>;
+
 /** Every group's value schema by key. Adding a group adds one entry here (spec 08 §3.1). */
 export const settingsValueContracts = {
   identity: identityValueContract,
@@ -121,6 +174,7 @@ export const settingsValueContracts = {
   home: homeValueContract,
   social: socialValueContract,
   seo: seoValueContract,
+  about: aboutValueContract,
 } as const;
 
 export type SettingsGroupKey = keyof typeof settingsValueContracts;
@@ -140,15 +194,18 @@ export const saveSettingsRequestContract = z
 
 const person = z.object({ id: z.uuid(), name: z.string() });
 const mediaPreview = z.object({ url: z.string(), width: z.number().int(), height: z.number().int() });
+const articleLabel = z.object({ title: z.object({ ar: z.string().nullable(), en: z.string().nullable() }), publishedIn: z.array(z.enum(["ar", "en"])) });
 
 export const settingsGroupResponseContract = z
   .object({
     key: z.string(),
-    value: z.union([identityValueContract, menuValueContract, homeValueContract, socialValueContract, seoValueContract]),
+    value: z.union([identityValueContract, menuValueContract, homeValueContract, socialValueContract, seoValueContract, aboutValueContract]),
     version: z.number().int(),
     updatedAt: z.iso.datetime().nullable(),
     updatedBy: person.nullable(),
     media: z.record(z.string(), mediaPreview),
+    /** Titles of the articles the value points to (About's selected articles), by id. */
+    articles: z.record(z.string(), articleLabel).optional(),
     warnings: z.array(z.string()),
   })
   .meta({ id: "SettingsGroup" });
@@ -198,6 +255,7 @@ export const siteStatusContract = z
 export type SettingsValues = { [Key in SettingsGroupKey]: z.infer<(typeof settingsValueContracts)[Key]> };
 
 export type MediaPreviewDto = z.infer<typeof mediaPreview>;
+export type SettingsArticleLabelDto = z.infer<typeof articleLabel>;
 export type SettingsGroupDto<Key extends SettingsGroupKey = SettingsGroupKey> = Omit<z.infer<typeof settingsGroupResponseContract>, "value" | "key"> & {
   key: Key;
   value: SettingsValues[Key];

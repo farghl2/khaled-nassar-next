@@ -154,7 +154,7 @@ describe("submitting sitemaps (spec 08 §2.11, §7)", () => {
     const s = submission();
     const result = await s.run.execute();
     expect(s.consoleCalls).toHaveLength(4);
-    expect(s.indexNowCalls).toEqual([{ key: "k1", urls: [`${SITE}/ar`, `${SITE}/ar/files`, `${SITE}/ar/opinion`, `${SITE}/en`, `${SITE}/en/files`, `${SITE}/en/opinion`, `${SITE}/ar/articles/new`] }]);
+    expect(s.indexNowCalls).toEqual([{ key: "k1", urls: [`${SITE}/ar`, `${SITE}/ar/files`, `${SITE}/ar/opinion`, `${SITE}/ar/about`, `${SITE}/en`, `${SITE}/en/files`, `${SITE}/en/opinion`, `${SITE}/en/about`, `${SITE}/ar/articles/new`] }]);
     expect(result.results.filter((entry) => entry.code === "not_connected")).toHaveLength(4);
     expect(await new GetSitemapStatus(s.status).execute(seoOnly)).toEqual(result);
   });

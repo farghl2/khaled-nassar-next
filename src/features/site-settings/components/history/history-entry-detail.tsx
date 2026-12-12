@@ -88,6 +88,21 @@ function ValueBox({ label, value }: { label: string; value: unknown }) {
         </span>
       ) : null}
       {shown.kind === "text" ? <span className="text-sm break-words">{shown.text}</span> : null}
+      {shown.kind === "list" ? (
+        <ol className="flex flex-col gap-0.5 text-sm">
+          {shown.items.map((item, index) => (
+            <li key={`${item.name}-${index}`} className={item.hidden ? "text-muted-foreground line-through" : undefined}>
+              {t(`settings.navigation.names.${item.name}`, { defaultValue: item.name })}
+              {item.detail ? (
+                <span dir="ltr" className="ms-1 break-all text-muted-foreground">
+                  {t(`settings.navigation.names.${item.detail}`, { defaultValue: item.detail })}
+                </span>
+              ) : null}
+              {item.hidden ? <span className="sr-only"> ({t("settings.history.hidden")})</span> : null}
+            </li>
+          ))}
+        </ol>
+      ) : null}
     </div>
   );
 }

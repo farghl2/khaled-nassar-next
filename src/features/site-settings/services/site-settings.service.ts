@@ -2,6 +2,7 @@ import { API_ENDPOINTS } from "@/shared/api/endpoints";
 import { httpClient } from "@/shared/api/http-client";
 import type { ApiResponse } from "@/shared/contracts/api-envelope";
 import type {
+  LeadStoryDto,
   RestoredSettingsGroupDto,
   SaveSettingsRequestDto,
   SettingsGroupDto,
@@ -46,6 +47,12 @@ export const siteSettingsService = {
 
   async restore(id: string): Promise<RestoredSettingsGroupDto> {
     const response = await httpClient.post<ApiResponse<RestoredSettingsGroupDto>>(API_ENDPOINTS.settings.restore(id));
+    return response.data.data;
+  },
+
+  /** The lead story pinned per language, shown read-only on the Navigation screen. */
+  async leadStories(): Promise<LeadStoryDto[]> {
+    const response = await httpClient.get<ApiResponse<LeadStoryDto[]>>(API_ENDPOINTS.settings.leadStories);
     return response.data.data;
   },
 

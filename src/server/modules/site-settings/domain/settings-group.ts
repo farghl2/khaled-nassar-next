@@ -5,11 +5,14 @@ export type SettingsValue = Record<string, unknown>;
 
 export type Bilingual = { ar: string; en: string };
 
-/** Settings keys known to the app. Spec 08 slices add the others (about, menu, home, seo, social, ai_crawlers, integrations). */
-export type SettingsKey = "identity";
+/** Settings keys known to the app. Spec 08 slices add the others (about, seo, ai_crawlers, integrations). */
+export type SettingsKey = "identity" | "menu" | "home" | "social";
 
 /** A media field of a group: checked on save and recorded as a usage of the image (spec 08 §4). */
 export type MediaField = { field: string; role: "logo" | "photo" | "share_image" | "publisher_logo" };
+
+/** Pages and sections a value points to; each must exist when the field changes (spec 08 §4 step 4). */
+export type SettingsReferences = { field: string; sectionIds: readonly string[]; pageIds: readonly string[] };
 
 export type RuleContext<Value> = {
   /** The value before this save (normalised). */
@@ -39,6 +42,13 @@ export interface SettingsGroup<Value extends SettingsValue = SettingsValue> {
   check(value: Value, context: RuleContext<Value>): void;
   /** Puts a valid value in its stored order (e.g. experience newest first). */
   tidy?(value: Value): Value;
+  /**
+   * Reads a stored value against today's registry (spec 08 §3.1): e.g. a menu builtin or home block
+   * shipped after the save is added at the end, hidden. Runs after the top-level fields are merged.
+   */
+  normalise?(value: Value): Value;
+  /** The pages and sections the value points to, checked when their field changed. */
+  references?(value: Value): SettingsReferences;
   /** One-line summary for the settings hub. */
   summary(value: Value): Record<string, unknown>;
   /** The words for each top-level field, for history labels. */

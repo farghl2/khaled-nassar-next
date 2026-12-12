@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { SiteFrameView } from "@/shared/contracts/site-frame.contract";
 import type { MenuEntry } from "./site-header";
 
-type Labels = { menu: string; social: string; links: Record<string, string> };
+type Labels = { menu: string; social: string; links: Record<string, string>; networks: Record<string, string> };
 
 /**
  * The opinion statement, copyright, accounts and site links (spec 08 §8.3). It also repeats the menu, so a
@@ -39,7 +39,7 @@ export function SiteFooter({ frame, menu, labels }: { frame: SiteFrameView; menu
               {frame.footer.socials.map((social) => (
                 <li key={social.key}>
                   <a href={social.url} rel="me noopener" target="_blank" className={link}>
-                    {social.key}
+                    {labels.networks[social.key] ?? social.key}
                   </a>
                 </li>
               ))}

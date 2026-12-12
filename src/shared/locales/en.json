@@ -68,12 +68,28 @@
         "headline": "A sample headline for the preview",
         "summary": "This is how a card looks in the new brand colour.",
         "button": "Read more"
+      },
+      "networks": {
+        "x": "X (Twitter)",
+        "instagram": "Instagram",
+        "snapchat": "Snapchat",
+        "youtube": "YouTube",
+        "tiktok": "TikTok",
+        "linkedin": "LinkedIn",
+        "facebook": "Facebook"
       }
     }
   },
   "home": {
-    "comingSoon": "Coming soon",
-    "intro": "News and analysis from Kuwait by Khaled Nassar: the daily brief, story files and investigations."
+    "intro": "News and analysis from Kuwait by Khaled Nassar: the daily brief, story files and investigations.",
+    "lead": "Lead story",
+    "more": "See all",
+    "blocks": {
+      "latest": "Latest",
+      "activeFiles": "Active story files",
+      "opinion": "Opinion and analysis",
+      "sections": "Sections"
+    }
   },
   "dashboard": {
     "title": "Dashboard",
@@ -1516,6 +1532,22 @@
         "title": "Site identity and appearance",
         "description": "Name, logo, colour and theme"
       },
+      "navigation": {
+        "title": "Menu and home page",
+        "description": "Menu order and home page blocks"
+      },
+      "menu": {
+        "title": "Menu",
+        "description": "Menu links and their order"
+      },
+      "home": {
+        "title": "Home page blocks",
+        "description": "Order of the home page blocks"
+      },
+      "social": {
+        "title": "Social accounts and WhatsApp",
+        "description": "Your accounts, WhatsApp channel and share template"
+      },
       "history": {
         "title": "Change history",
         "description": "Every settings save, and undo any change"
@@ -1552,7 +1584,7 @@
       "required": "Required",
       "too_long": "Too long",
       "low_contrast": "Contrast is under 4.5:1. Choose a darker colour.",
-      "placeholder": "Only {year} can be used here",
+      "placeholder": "A placeholder isn't allowed here, or a required one is missing.",
       "not_found": "This item no longer exists",
       "not_usable": "This image can't be used. Choose a ready image from the library.",
       "invalid": "Not a valid value"
@@ -1567,7 +1599,9 @@
       "SETTINGS_HISTORY_NOT_FOUND": "This change doesn't exist.",
       "SETTINGS_RESTORE_INVALID": "This value can't be restored: it breaks today's rules (for example, the image was deleted).",
       "VALIDATION_FAILED": "Some fields need fixing.",
-      "FORBIDDEN": "You don't have access to this section. Ask the owner."
+      "FORBIDDEN": "You don't have access to this section. Ask the owner.",
+      "INVALID_MENU": "The menu repeats an item, has a link that isn't https, or has more than 12 items.",
+      "INVALID_HOME_LAYOUT": "Every home page block must be listed once."
     },
     "retry": "Try again",
     "identity": {
@@ -1637,7 +1671,8 @@
       "restoreBadge": "Restore",
       "newer": "Newer",
       "older": "Older",
-      "page": "Page {{page}} of {{pages}}"
+      "page": "Page {{page}} of {{pages}}",
+      "hidden": "hidden"
     },
     "status": {
       "hidden": "The site is hidden from search engines",
@@ -1687,7 +1722,128 @@
             "label": "Copyright line",
             "synonyms": "copyright footer year"
           }
+        },
+        "navigation": {
+          "items": {
+            "label": "Menu links",
+            "synonyms": "menu navigation links order header قائمة"
+          },
+          "blocks": {
+            "label": "Home page blocks",
+            "synonyms": "home page blocks layout order الرئيسية"
+          }
+        },
+        "social": {
+          "accounts": {
+            "label": "Social accounts",
+            "synonyms": "twitter x instagram snapchat youtube tiktok linkedin facebook social حسابات"
+          },
+          "whatsappChannel": {
+            "label": "WhatsApp channel",
+            "synonyms": "whatsapp channel واتساب"
+          },
+          "whatsappTemplate": {
+            "label": "WhatsApp template",
+            "synonyms": "whatsapp share message template واتساب"
+          }
         }
+      }
+    },
+    "navigation": {
+      "cards": {
+        "menu": "Menu",
+        "home": "Home page blocks",
+        "lead": "Lead story now"
+      },
+      "menuHint": "Order the links with the arrows and hide the ones you don't want. Hidden links don't show on the site.",
+      "leadStaysFirst": "The lead story always stays at the top.",
+      "leadLanguage": {
+        "ar": "Arabic",
+        "en": "English"
+      },
+      "leadUntitled": "Untitled story",
+      "show": "Show {{name}}",
+      "rename": "Rename {{name}}",
+      "remove": "Remove {{name}} from the menu",
+      "ownLabel": "Your own label",
+      "ownLabelHint": "Leave empty to use the usual name.",
+      "linkLabel": "Link label",
+      "linkLabelHint": "The link shows only in the languages it has a label for.",
+      "linkUrl": "Link",
+      "linkProblems": {
+        "url": "Enter a link starting with https://",
+        "label": "Give the link a label in at least one language."
+      },
+      "addSection": "Add a section",
+      "addLink": "Add a link",
+      "section": "Section",
+      "chooseSection": "Choose a section",
+      "add": "Add",
+      "cancel": "Cancel",
+      "full": "The menu has {{count}} items, the most it can have.",
+      "flagged": "Section deleted",
+      "missingSection": "Deleted section",
+      "kinds": {
+        "page": "Page",
+        "section": "Section",
+        "link": "Outside link"
+      },
+      "summary": {
+        "links_one": "1 link shown",
+        "links_other": "{{count}} links shown",
+        "blocks_one": "1 home block shown",
+        "blocks_other": "{{count}} home blocks shown"
+      },
+      "names": {
+        "home": "Home",
+        "brief": "Brief",
+        "files": "Story files",
+        "opinion": "Opinion and analysis",
+        "long_reads": "Long reads",
+        "sections": "Sections",
+        "works": "Works",
+        "about": "About Khaled",
+        "breaking": "Breaking",
+        "since_last_visit": "Since your last visit",
+        "latest": "Latest",
+        "active_files": "Active story files",
+        "most_read": "Most read",
+        "whatsapp_signup": "WhatsApp signup",
+        "x": "X (Twitter)",
+        "instagram": "Instagram",
+        "snapchat": "Snapchat",
+        "youtube": "YouTube",
+        "tiktok": "TikTok",
+        "linkedin": "LinkedIn",
+        "facebook": "Facebook"
+      }
+    },
+    "social": {
+      "cards": {
+        "accounts": "Accounts",
+        "whatsapp": "WhatsApp",
+        "preview": "Message preview"
+      },
+      "accountsHint": "Type the handle (like @khaled) or the full link. Shown accounts appear in the site footer.",
+      "handlePlaceholder": "@handle or https://",
+      "show": "Show {{name}} on the site",
+      "accountInvalid": "Enter a handle or a link starting with https://",
+      "channel": {
+        "ar": "WhatsApp channel link (Arabic)",
+        "en": "WhatsApp channel link (English)"
+      },
+      "channelFallback": "If empty, the Arabic channel is used.",
+      "template": "WhatsApp share template",
+      "templateHint": "Must contain {link}. Allowed: {title}, {points} and {link}.",
+      "placeholders": "Insert a placeholder",
+      "sample": {
+        "title": "The story's headline goes here",
+        "points": "• The main point\n• The second point"
+      },
+      "summary": {
+        "accounts_one": "1 account",
+        "accounts_other": "{{count}} accounts",
+        "whatsapp": "WhatsApp channel"
       }
     }
   }

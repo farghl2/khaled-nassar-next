@@ -1,4 +1,4 @@
-import { History, Palette, type LucideIcon } from "lucide-react";
+import { History, Menu, Palette, Share2, type LucideIcon } from "lucide-react";
 import type { CurrentActorDto } from "@/shared/contracts/auth.contract";
 import { PERMISSIONS, type Permission } from "@/shared/vocabulary/permissions";
 
@@ -7,16 +7,20 @@ import { PERMISSIONS, type Permission } from "@/shared/vocabulary/permissions";
  * (its group must also be in the server registry, spec 08 §3.1).
  */
 export type SettingsScreen = {
-  key: "identity" | "history";
+  key: "identity" | "navigation" | "social" | "history";
   href: string;
+  /** The settings groups the screen edits (Navigation edits the menu and the home blocks). */
+  groups: readonly string[];
   icon: LucideIcon;
   /** null: any Site permission (the history shows only the groups the actor can edit). */
   permission: Permission | null;
 };
 
 export const SETTINGS_SCREENS: readonly SettingsScreen[] = [
-  { key: "identity", href: "/dashboard/settings/identity", icon: Palette, permission: "siteIdentity" },
-  { key: "history", href: "/dashboard/settings/history", icon: History, permission: null },
+  { key: "identity", href: "/dashboard/settings/identity", groups: ["identity"], icon: Palette, permission: "siteIdentity" },
+  { key: "navigation", href: "/dashboard/settings/navigation", groups: ["menu", "home"], icon: Menu, permission: "siteNav" },
+  { key: "social", href: "/dashboard/settings/social", groups: ["social"], icon: Share2, permission: "siteSocial" },
+  { key: "history", href: "/dashboard/settings/history", groups: [], icon: History, permission: null },
 ];
 
 /** Other dashboard screens the hub links to, when the actor may use them (spec 08 §8.1). */

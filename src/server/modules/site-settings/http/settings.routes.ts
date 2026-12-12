@@ -11,6 +11,7 @@ import {
 } from "@/shared/contracts/site-settings.contract";
 import type { GetSettingsHistoryEntry, ListSettingsHistory, RestoreSettingsChange } from "../application/history.use-cases";
 import type { GetSettingsGroup, ListSettingsGroups, SaveSettingsGroup } from "../application/settings.use-cases";
+import type { ListLeadStories } from "../application/lead-stories.use-case";
 import type { GetSiteStatus } from "../application/site-status.use-case";
 import type { SettingsGroupView } from "../application/settings-views";
 import { SettingsGroupNotFoundError } from "../domain/site-settings-errors";
@@ -102,5 +103,10 @@ export function createRestoreSettingsChangeHandler(getUseCase: () => RestoreSett
 
 /** GET /api/site-status: the dashboard banner. */
 export function createGetSiteStatusHandler(getUseCase: () => GetSiteStatus, getResolver: Resolver) {
+  return actorRoute<unknown>(getResolver, async (actor) => ok(await getUseCase().execute(actor)), { write: false });
+}
+
+/** GET /api/settings/lead-stories: the pinned lead story per language, for the Navigation screen. */
+export function createListLeadStoriesHandler(getUseCase: () => ListLeadStories, getResolver: Resolver) {
   return actorRoute<unknown>(getResolver, async (actor) => ok(await getUseCase().execute(actor)), { write: false });
 }

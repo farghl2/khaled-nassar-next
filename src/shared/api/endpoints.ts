@@ -105,6 +105,7 @@ export const API_ENDPOINTS = {
     history: "/settings/history",
     historyEntry: (id: string) => `/settings/history/${id}`,
     restore: (id: string) => `/settings/history/${id}/restore`,
+    leadStories: "/settings/lead-stories",
   },
   siteStatus: "/site-status",
 } as const;

@@ -5,13 +5,14 @@ import { GetSettingsHistoryEntry, ListSettingsHistory, RestoreSettingsChange } f
 import { SettingsReader } from "../settings-reader";
 import { GetSettingsGroup, ListSettingsGroups, SaveSettingsGroup } from "../settings.use-cases";
 import { SettingsWriter } from "../settings-writer";
-import { FakeSettingsMedia, FakeStaffNames, InMemorySettingChanges, InMemorySettingsRepository } from "./fakes/in-memory-site-settings";
+import { FakeSettingsMedia, FakeSettingsTargets, FakeStaffNames, InMemorySettingChanges, InMemorySettingsRepository } from "./fakes/in-memory-site-settings";
 
 /** Everything a site-settings use case needs, with fakes. */
 export function siteSettingsKit() {
   const settings = new InMemorySettingsRepository();
   const changes = new InMemorySettingChanges();
   const media = new FakeSettingsMedia();
+  const targets = new FakeSettingsTargets();
   const staff = new FakeStaffNames();
   const revalidator = new RecordingPageRevalidator();
   const audit = new RecordingAuditLog();
@@ -19,11 +20,12 @@ export function siteSettingsKit() {
   const clock = new MovableClock(new Date("2026-12-12T10:00:00Z"));
   const ids = new SequentialIds();
   const reader = new SettingsReader(settings, media, staff);
-  const writer = new SettingsWriter(settings, changes, reader, media, revalidator, audit, tx, clock, ids);
+  const writer = new SettingsWriter(settings, changes, reader, media, targets, revalidator, audit, tx, clock, ids);
   return {
     settings,
     changes,
     media,
+    targets,
     staff,
     revalidator,
     audit,

@@ -26,7 +26,7 @@ export function normaliseValue<Value extends SettingsValue>(group: SettingsGroup
       if (field in stored && stored[field] !== undefined) result[field] = stored[field];
     }
   }
-  return result as Value;
+  return group.normalise ? group.normalise(result as Value) : (result as Value);
 }
 
 /** The top-level fields whose value differs. A list is one field. */

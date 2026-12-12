@@ -48,3 +48,17 @@ export class RestoreInvalidError extends ConflictError {
     super("SETTINGS_RESTORE_INVALID", `This change can't be restored: ${reason}`, fieldErrors);
   }
 }
+
+/** A menu that repeats a built-in item, has a non-https link, or more than 12 items (spec 08 §3.1). */
+export class InvalidMenuError extends InvalidInputError {
+  constructor(reason: string) {
+    super("INVALID_MENU", `The menu can't be saved: ${reason}`, { items: ["invalid"] });
+  }
+}
+
+/** A home layout that leaves out or repeats a block (spec 08 §3.1). */
+export class InvalidHomeLayoutError extends InvalidInputError {
+  constructor() {
+    super("INVALID_HOME_LAYOUT", "Every home block must be listed exactly once", { blocks: ["invalid"] });
+  }
+}

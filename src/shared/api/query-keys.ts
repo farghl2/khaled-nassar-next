@@ -63,6 +63,7 @@ export const queryKeys = {
     group: (key: string) => [...queryKeys.settings.all, "group", key] as const,
     history: (filters: Record<string, unknown>) => [...queryKeys.settings.all, "history", filters] as const,
     historyEntry: (id: string) => [...queryKeys.settings.all, "history-entry", id] as const,
+    leadStories: () => [...queryKeys.settings.all, "lead-stories"] as const,
   },
   siteStatus: () => ["site-status"] as const,
   slugs: {

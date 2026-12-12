@@ -1,4 +1,8 @@
-import type { IdentitySettings } from "@/shared/contracts/site-settings.contract";
+import type { HomeSettings, IdentitySettings, MenuSettings, SocialSettings } from "@/shared/contracts/site-settings.contract";
+import type { HomeValue } from "../../domain/groups/home";
+import type { MenuValue } from "../../domain/groups/menu";
+import { SOCIAL_DEFAULTS, type SocialValue } from "../../domain/groups/social";
+import { ListLeadStories } from "../../application/lead-stories.use-case";
 import type { ActorResolver } from "@/server/platform/permissions/actor-resolver.port";
 import { UnauthenticatedError } from "@/server/platform/errors/application-errors";
 import { IDENTITY_DEFAULTS, type IdentityValue } from "../../domain/groups/identity";
@@ -8,6 +12,7 @@ import {
   createGetSettingsGroupHandler,
   createGetSettingsHistoryEntryHandler,
   createGetSiteStatusHandler,
+  createListLeadStoriesHandler,
   createListSettingsGroupsHandler,
   createListSettingsHistoryHandler,
   createRestoreSettingsChangeHandler,
@@ -37,6 +42,10 @@ function routes() {
     entry: createGetSettingsHistoryEntryHandler(() => k.getEntry, r),
     restore: createRestoreSettingsChangeHandler(() => k.restore, r),
     status: createGetSiteStatusHandler(() => new GetSiteStatus({ indexable: false }), r),
+    leadStories: createListLeadStoriesHandler(
+      () => new ListLeadStories({ current: async () => [{ language: "ar", articleId: MISSING, title: "خبر مثبت", pinnedUntil: null }] }),
+      r,
+    ),
   };
 }
 
@@ -48,14 +57,66 @@ const entry = (id: string) => ({ params: Promise.resolve({ id }) });
 const blue = { ...IDENTITY_DEFAULTS, brandColour: "#1F4E8C" };
 
 describe("site settings routes (spec 08 §5)", () => {
-  it("keeps the identity contract and the domain value the same shape", () => {
+  it("keeps each group's contract and domain value the same shape", () => {
     expectTypeOf<IdentitySettings>().toEqualTypeOf<IdentityValue>();
+    expectTypeOf<MenuSettings>().toEqualTypeOf<MenuValue>();
+    expectTypeOf<HomeSettings>().toEqualTypeOf<HomeValue>();
+    expectTypeOf<SocialSettings>().toEqualTypeOf<SocialValue>();
+  });
+
+  it("PUT /api/settings/menu saves a reordered menu; 422 INVALID_MENU for a repeated item, VALIDATION_FAILED for an http link, SETTINGS_REFERENCE_INVALID for a missing section", async () => {
+    const r = routes();
+    const items = (await (await r.get(get("/api/settings/menu", "navOnly"), key("menu"))).json()).data.value.items as MenuValue["items"];
+    const reordered = [...items].reverse();
+    const saved = await r.save(send("PUT", "/api/settings/menu", { value: { items: reordered }, version: 0 }, "navOnly"), key("menu"));
+    expect(saved.status).toBe(200);
+    expect((await saved.json()).data.value.items[0].id).toBe(reordered[0]?.id);
+    const repeated = await r.save(send("PUT", "/api/settings/menu", { value: { items: [...reordered, { ...reordered[0], id: "again" }] }, version: 1 }, "navOnly"), key("menu"));
+    expect((await repeated.json()).error.code).toBe("INVALID_MENU");
+    const httpLink = { id: "l1", kind: "link", url: "http://example.com", label: { ar: "رابط", en: "" }, visible: true };
+    expect((await (await r.save(send("PUT", "/api/settings/menu", { value: { items: [...reordered, httpLink] }, version: 1 }, "navOnly"), key("menu"))).json()).error.code).toBe("VALIDATION_FAILED");
+    const section = { id: "s1", kind: "section", sectionId: MISSING, label: { ar: "", en: "" }, visible: true };
+    const missing = await r.save(send("PUT", "/api/settings/menu", { value: { items: [...reordered, section] }, version: 1 }, "navOnly"), key("menu"));
+    expect(missing.status).toBe(422);
+    expect((await missing.json()).error.code).toBe("SETTINGS_REFERENCE_INVALID");
+    r.k.targets.sections.add(MISSING);
+    expect((await r.save(send("PUT", "/api/settings/menu", { value: { items: [...reordered, section] }, version: 1 }, "navOnly"), key("menu"))).status).toBe(200);
+  });
+
+  it("PUT /api/settings/home needs every block once (422 INVALID_HOME_LAYOUT)", async () => {
+    const r = routes();
+    const blocks = (await (await r.get(get("/api/settings/home"), key("home"))).json()).data.value.blocks as HomeValue["blocks"];
+    expect((await r.save(send("PUT", "/api/settings/home", { value: { blocks: blocks.map((block) => ({ ...block, visible: block.key !== "most_read" })) }, version: 0 }), key("home"))).status).toBe(200);
+    const short = await r.save(send("PUT", "/api/settings/home", { value: { blocks: blocks.slice(1) }, version: 1 }), key("home"));
+    expect((await short.json()).error.code).toBe("INVALID_HOME_LAYOUT");
+    expect((await r.save(send("PUT", "/api/settings/home", { value: { blocks }, version: 1 }, "socialOnly"), key("home"))).status).toBe(403);
+  });
+
+  it("PUT /api/settings/social turns handles into links and checks the WhatsApp template", async () => {
+    const r = routes();
+    const value = { ...SOCIAL_DEFAULTS, accounts: { ...SOCIAL_DEFAULTS.accounts, x: { url: "@khaled", visible: true } } };
+    const saved = await r.save(send("PUT", "/api/settings/social", { value, version: 0 }, "socialOnly"), key("social"));
+    expect(saved.status).toBe(200);
+    expect((await saved.json()).data.value.accounts.x.url).toBe("https://x.com/khaled");
+    const noLink = await r.save(send("PUT", "/api/settings/social", { value: { ...value, whatsappTemplate: "{title}" }, version: 1 }, "socialOnly"), key("social"));
+    expect((await noLink.json()).error.code).toBe("TEMPLATE_PLACEHOLDER_INVALID");
+    const badChannel = await r.save(send("PUT", "/api/settings/social", { value: { ...value, whatsappChannel: { ar: "http://wa.me/x", en: "" } }, version: 1 }, "socialOnly"), key("social"));
+    expect((await badChannel.json()).error.code).toBe("VALIDATION_FAILED");
+  });
+
+  it("GET /api/settings/lead-stories for siteNav only", async () => {
+    const r = routes();
+    expect((await (await r.leadStories(get("/api/settings/lead-stories", "navOnly"), undefined)).json()).data).toEqual([{ language: "ar", articleId: MISSING, title: "خبر مثبت", pinnedUntil: null }]);
+    expect((await r.leadStories(get("/api/settings/lead-stories", "socialOnly"), undefined)).status).toBe(403);
+    expect((await r.leadStories(get("/api/settings/lead-stories", "nobody"), undefined)).status).toBe(401);
   });
 
   it("GET /api/settings lists the actor's groups; 401 without a session", async () => {
     const r = routes();
-    expect((await (await r.list(get("/api/settings"), undefined)).json()).data).toEqual([expect.objectContaining({ key: "identity" })]);
-    expect((await (await r.list(get("/api/settings", "socialOnly"), undefined)).json()).data).toEqual([]);
+    const keys = (response: Response) => response.json().then((body: { data: { key: string }[] }) => body.data.map((group) => group.key));
+    expect(await keys(await r.list(get("/api/settings"), undefined))).toEqual(["identity", "menu", "home", "social"]);
+    expect(await keys(await r.list(get("/api/settings", "socialOnly"), undefined))).toEqual(["social"]);
+    expect(await keys(await r.list(get("/api/settings", "writer"), undefined))).toEqual([]);
     expect((await r.list(get("/api/settings", "nobody"), undefined)).status).toBe(401);
   });
 

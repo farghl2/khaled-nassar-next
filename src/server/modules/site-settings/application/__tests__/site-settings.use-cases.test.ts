@@ -1,5 +1,7 @@
 import { PermissionDeniedError } from "@/server/platform/errors/application-errors";
+import { homeGroup } from "../../domain/groups/home";
 import { IDENTITY_DEFAULTS } from "../../domain/groups/identity";
+import { menuGroup } from "../../domain/groups/menu";
 import { BrandColourLowContrastError, RestoreInvalidError, SettingsChangedError, SettingsGroupNotFoundError, SettingsHistoryEntryNotFoundError, SettingsReferenceInvalidError } from "../../domain/site-settings-errors";
 import { GetSiteStatus } from "../site-status.use-case";
 import { GetSiteIdentity } from "../public.use-cases";
@@ -81,11 +83,12 @@ describe("ListSettingsGroups", () => {
   it("lists only the groups the actor may edit, with summaries; none for an actor without Site permissions", async () => {
     const k = siteSettingsKit();
     await k.save.execute(owner, { key: "identity", value: blue, version: 0 });
-    expect(await k.listGroups.execute(owner)).toEqual([
-      { key: "identity", summary: expect.objectContaining({ brandColour: "#1f4e8c" }), updatedAt: "2026-12-12T10:00:00.000Z", updatedBy: { id: "u-owner", name: "Name of u-owner" } },
-    ]);
+    const groups = await k.listGroups.execute(owner);
+    expect(groups.map((group) => group.key)).toEqual(["identity", "menu", "home", "social"]);
+    expect(groups[0]).toEqual({ key: "identity", summary: expect.objectContaining({ brandColour: "#1f4e8c" }), updatedAt: "2026-12-12T10:00:00.000Z", updatedBy: { id: "u-owner", name: "Name of u-owner" } });
+    expect(groups[1]).toEqual({ key: "menu", summary: { linksShown: 6, linksTotal: 8 }, updatedAt: null, updatedBy: null });
     expect(await k.listGroups.execute(writer)).toEqual([]);
-    expect(await k.listGroups.execute(socialOnly)).toEqual([]);
+    expect((await k.listGroups.execute(socialOnly)).map((group) => group.key)).toEqual(["social"]);
   });
 });
 
@@ -164,5 +167,25 @@ describe("GetSiteStatus and GetSiteIdentity", () => {
     expect(await new GetSiteIdentity(k.settings).execute()).toMatchObject({ siteName: IDENTITY_DEFAULTS.siteName, brandTokens: { dark: { primary: "#4fbfa8" } } });
     await k.save.execute(owner, { key: "identity", value: blue, version: 0 });
     expect((await new GetSiteIdentity(k.settings).execute()).brandTokens.light.primary).toBe("#1f4e8c");
+  });
+});
+
+describe("navigation groups through SaveSettingsGroup (spec 08 slice 4)", () => {
+  it("refuses a menu section that doesn't exist and writes nothing", async () => {
+    const k = siteSettingsKit();
+    const section = { id: "m1", kind: "section" as const, sectionId: "sec-gone", label: { ar: "", en: "" }, visible: true };
+    await expect(k.save.execute(owner, { key: "menu", value: { items: [...menuGroup.defaults.items, section] }, version: 0 })).rejects.toMatchObject({ code: "SETTINGS_REFERENCE_INVALID" });
+    expect(await k.changes.list({ keys: ["menu"], page: 1, pageSize: 10 })).toMatchObject({ total: 0 });
+    k.targets.sections.add("sec-gone");
+    await k.save.execute(owner, { key: "menu", value: { items: [...menuGroup.defaults.items, section] }, version: 0 });
+    expect(k.revalidator.tags).toEqual(["settings:menu"]);
+  });
+
+  it("doesn't check sections again when only the home blocks change", async () => {
+    const k = siteSettingsKit();
+    const blocks = homeGroup.defaults.blocks.map((block) => ({ ...block, visible: block.key !== "breaking" }));
+    const view = await k.save.execute(actorWith(["siteNav"]), { key: "home", value: { blocks }, version: 0 });
+    expect(view.version).toBe(1);
+    expect(k.revalidator.tags).toEqual(["settings:home"]);
   });
 });

@@ -8,7 +8,7 @@ import type { SettingChangeRepository, SettingsRepository } from "../domain/repo
 import type { SettingsGroup, SettingsValue } from "../domain/settings-group";
 import { changedPaths } from "../domain/settings-value";
 import { SettingsChangedError, SettingsReferenceInvalidError } from "../domain/site-settings-errors";
-import type { SettingsMedia } from "./ports/site-settings-ports";
+import type { SettingsMedia, SettingsTargets } from "./ports/site-settings-ports";
 import type { CurrentSettings, SettingsReader } from "./settings-reader";
 
 export type WriteRequest = {
@@ -33,6 +33,7 @@ export class SettingsWriter {
     private readonly changes: SettingChangeRepository,
     private readonly reader: SettingsReader,
     private readonly media: SettingsMedia,
+    private readonly targets: SettingsTargets,
     private readonly revalidator: PageRevalidator,
     private readonly audit: AuditLog,
     private readonly tx: TransactionRunner,
@@ -50,6 +51,7 @@ export class SettingsWriter {
       group.check(after, { before: current.value, ...(request.confirmation !== undefined ? { confirmation: request.confirmation } : {}), now });
       const paths = changedPaths(current.value, after);
       if (paths.length === 0) return { current, changed: false, warnings: [] };
+      await this.checkTargets(group, after, paths);
       const warnings = await this.checkMedia(group, after, paths);
 
       const saved = await this.settings.save({ key: group.key, value: after, expectedVersion: current.version, updatedBy: actor.id, now });
@@ -80,6 +82,17 @@ export class SettingsWriter {
     });
     if (result.changed) await this.revalidator.revalidate(group.tags);
     return result;
+  }
+
+  /** Sections and pages in a changed field must exist (spec 08 §4 step 4). */
+  private async checkTargets(group: SettingsGroup, value: SettingsValue, paths: readonly string[]): Promise<void> {
+    const references = group.references?.(value);
+    if (!references || !paths.includes(references.field)) return;
+    const [sections, pages] = await Promise.all([
+      references.sectionIds.length > 0 ? this.targets.missingSections(references.sectionIds) : Promise.resolve([]),
+      references.pageIds.length > 0 ? this.targets.missingPages(references.pageIds) : Promise.resolve([]),
+    ]);
+    if (sections.length > 0 || pages.length > 0) throw new SettingsReferenceInvalidError(references.field, "not_found");
   }
 
   /** Changed media fields must point to ready images (spec 08 §4 step 4). Unchanged ones aren't checked again. */

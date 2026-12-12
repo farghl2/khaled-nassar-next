@@ -55,4 +55,18 @@ describe("Service Unit Test: siteSettingsService", () => {
     expect((await siteSettingsService.siteStatus()).reason).toBe("not_production");
     expect(httpClient.get).toHaveBeenCalledWith("/site-status");
   });
+
+  it("gets the pinned lead stories for the Navigation screen", async () => {
+    vi.mocked(httpClient.get).mockResolvedValueOnce({ data: { data: [{ language: "ar", articleId: "a1", title: "خبر", pinnedUntil: null }] } });
+    expect(await siteSettingsService.leadStories()).toEqual([{ language: "ar", articleId: "a1", title: "خبر", pinnedUntil: null }]);
+    expect(httpClient.get).toHaveBeenCalledWith("/settings/lead-stories");
+  });
+
+  it("saves the menu, home and social groups at their own paths", async () => {
+    vi.mocked(httpClient.put).mockResolvedValue({ data: { data: group } });
+    await siteSettingsService.saveGroup("menu", { value: { items: [] }, version: 1 });
+    await siteSettingsService.saveGroup("home", { value: { blocks: [] }, version: 1 });
+    await siteSettingsService.saveGroup("social", { value: {} as never, version: 1 });
+    expect(vi.mocked(httpClient.put).mock.calls.map((call) => call[0])).toEqual(["/settings/menu", "/settings/home", "/settings/social"]);
+  });
 });

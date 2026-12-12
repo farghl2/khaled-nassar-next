@@ -1,8 +1,7 @@
-import crypto from "node:crypto";
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type BrowserContext, type Page } from "@playwright/test";
-import { Pool } from "pg";
+import { expect, test, type Page } from "@playwright/test";
 import { waitForHydration } from "./support/hydration";
+import { NO_ACCESS, pool, signIn, staff } from "./support/staff";
 
 /**
  * Spec 08 · Settings hub, identity and history (F-J29, F-J31 identity part, A-SITE-08).
@@ -11,42 +10,6 @@ import { waitForHydration } from "./support/hydration";
  * statement, so these tests change only the brand colour and the header's second line, and put identity
  * back to its defaults at the end.
  */
-const sha256 = (value: string) => crypto.createHash("sha256").update(value).digest("hex");
-const DATABASE_URL = process.env.DATABASE_URL ?? "postgresql://postgres:postgres@localhost:5442/khaled_nassar?schema=public";
-let openPool: Pool | null = null;
-const pool = { query: ((...args: Parameters<Pool["query"]>) => (openPool ??= new Pool({ connectionString: DATABASE_URL })).query(...args)) as Pool["query"] };
-
-/** A signed-in staff member: the owner, or someone whose role holds only `permissions`. */
-async function staff(permissions: string[] | "owner"): Promise<string> {
-  let roleId: string;
-  if (permissions === "owner") {
-    roleId = (await pool.query<{ id: string }>("SELECT id FROM role WHERE key = 'owner'")).rows[0]!.id;
-  } else {
-    roleId = crypto.randomUUID();
-    await pool.query("INSERT INTO role (id, key, name_ar, name_en, updated_at) VALUES ($1, $2, 'دور تجريبي', 'Test role', now())", [roleId, `e2e-${roleId.slice(0, 8)}`]);
-    for (const key of permissions) await pool.query("INSERT INTO role_permission (role_id, permission_key) VALUES ($1, $2)", [roleId, key]);
-  }
-  const id = crypto.randomUUID();
-  const token = `e2e-settings-${id}`;
-  const now = new Date();
-  await pool.query(
-    `INSERT INTO app_user (id, name, email, password_hash, role_id, status, must_change_password, two_factor_enabled, dashboard_language, created_at, updated_at)
-     VALUES ($1, $2, $3, 'e2e', $4, 'active', false, true, 'ar', $5, $5)`,
-    [id, `E2E settings ${id.slice(0, 6)}`, `e2e-settings-${id}@example.com`, roleId, now],
-  );
-  await pool.query(
-    `INSERT INTO user_session (id, user_id, token_hash, level, device, country, created_at, updated_at, expires_at, last_seen_at)
-     VALUES ($1, $2, $3, 'full', 'Playwright', 'KW', $4, $4, $5, $4)`,
-    [crypto.randomUUID(), id, sha256(token), now, new Date(now.getTime() + 86_400_000)],
-  );
-  return token;
-}
-
-const NO_ACCESS = "ما عندك صلاحية لهذا القسم";
-
-async function signIn(context: BrowserContext, token: string, baseURL: string) {
-  await context.addCookies([{ name: "kn_session", value: token, url: baseURL }]);
-}
 
 /** The light brand colour the public site uses now (from the frame's <style>). */
 async function publicBrandColour(page: Page): Promise<string> {
@@ -134,14 +97,16 @@ test.describe("settings: identity and history", () => {
     await expect(page.getByText(NO_ACCESS)).toBeVisible();
     await expect(page.locator("#brandColour")).toHaveCount(0);
     await page.goto("/dashboard/settings/history");
-    await expect(page.getByText("ما فيه تغييرات بعد. أي حفظ في الإعدادات يظهر هنا.")).toBeVisible();
+    // The navigation suite may have saved Social meanwhile; whatever is listed, nothing is from Identity.
+    await expect(page.getByText("ما فيه تغييرات بعد. أي حفظ في الإعدادات يظهر هنا.").or(page.getByText("الحسابات والواتساب").first())).toBeVisible();
+    await expect(page.getByText("هوية الموقع والشكل")).toHaveCount(0);
   });
 });
 
 test.describe("settings screens on a phone and desktop", () => {
-  test("hub, identity and history: no horizontal scroll, 44 px targets, no axe violations", async ({ page, context, baseURL }) => {
+  test("hub, identity, navigation, social and history: no horizontal scroll, 44 px targets, no axe violations", async ({ page, context, baseURL }) => {
     await signIn(context, await staff("owner"), baseURL!);
-    for (const path of ["/dashboard/settings", "/dashboard/settings/identity", "/dashboard/settings/history"]) {
+    for (const path of ["/dashboard/settings", "/dashboard/settings/identity", "/dashboard/settings/navigation", "/dashboard/settings/social", "/dashboard/settings/history"]) {
       await page.goto(path);
       if (path.endsWith("/history")) await expect(page.getByText("ما فيه تغييرات بعد").or(page.getByRole("listitem").first()).first()).toBeVisible();
       else await waitForHydration(page);

@@ -4928,6 +4928,56 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/settings/lead-stories": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The lead story pinned per language, read-only for the Navigation screen (siteNav) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description One entry per pinned language; empty when nothing is pinned */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["LeadStory"][];
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/settings/{key}": {
         parameters: {
             query?: never;
@@ -4994,7 +5044,7 @@ export interface paths {
             requestBody?: {
                 content: {
                     "application/json": {
-                        value: components["schemas"]["IdentitySettings"];
+                        value: components["schemas"]["IdentitySettings"] | components["schemas"]["MenuSettings"] | components["schemas"]["HomeSettings"] | components["schemas"]["SocialSettings"];
                         version: number;
                         confirmation?: string;
                     };
@@ -5038,7 +5088,7 @@ export interface paths {
                     };
                     content?: never;
                 };
-                /** @description VALIDATION_FAILED, BRAND_COLOUR_LOW_CONTRAST, TEMPLATE_PLACEHOLDER_INVALID or SETTINGS_REFERENCE_INVALID */
+                /** @description VALIDATION_FAILED, BRAND_COLOUR_LOW_CONTRAST, TEMPLATE_PLACEHOLDER_INVALID, INVALID_MENU, INVALID_HOME_LAYOUT or SETTINGS_REFERENCE_INVALID */
                 422: {
                     headers: {
                         [name: string]: unknown;
@@ -8023,6 +8073,13 @@ export interface components {
             /** Format: date-time */
             checkedAt: string;
         };
+        HomeSettings: {
+            blocks: {
+                /** @enum {string} */
+                key: "breaking" | "since_last_visit" | "brief" | "latest" | "active_files" | "opinion" | "long_reads" | "most_read" | "sections" | "whatsapp_signup";
+                visible: boolean;
+            }[];
+        };
         IdentitySettings: {
             siteName: {
                 ar: string;
@@ -8079,6 +8136,15 @@ export interface components {
             answerUpdatedAt: string;
             warnings: ("NO_LINK_IN_AR" | "NO_LINK_IN_EN")[];
         };
+        LeadStory: {
+            /** @enum {string} */
+            language: "ar" | "en";
+            /** Format: uuid */
+            articleId: string;
+            title: string | null;
+            /** Format: date-time */
+            pinnedUntil: string | null;
+        };
         Media: {
             /** Format: uuid */
             id: string;
@@ -8131,6 +8197,52 @@ export interface components {
             role: string;
             title?: string;
             href?: string;
+        };
+        MenuSettings: {
+            items: ({
+                id: string;
+                label: {
+                    ar: string;
+                    en: string;
+                };
+                visible: boolean;
+                /** @enum {string} */
+                kind: "builtin";
+                /** @enum {string} */
+                key: "home" | "brief" | "files" | "opinion" | "long_reads" | "sections" | "works" | "about";
+            } | {
+                id: string;
+                label: {
+                    ar: string;
+                    en: string;
+                };
+                visible: boolean;
+                /** @enum {string} */
+                kind: "page";
+                /** Format: uuid */
+                pageId: string;
+            } | {
+                id: string;
+                label: {
+                    ar: string;
+                    en: string;
+                };
+                visible: boolean;
+                /** @enum {string} */
+                kind: "section";
+                /** Format: uuid */
+                sectionId: string;
+            } | {
+                id: string;
+                label: {
+                    ar: string;
+                    en: string;
+                };
+                visible: boolean;
+                /** @enum {string} */
+                kind: "link";
+                url: string;
+            })[];
         };
         MergeTagsRequest: {
             /** Format: uuid */
@@ -8189,7 +8301,7 @@ export interface components {
         };
         RestoredSettingsGroup: {
             key: string;
-            value: components["schemas"]["IdentitySettings"];
+            value: components["schemas"]["IdentitySettings"] | components["schemas"]["MenuSettings"] | components["schemas"]["HomeSettings"] | components["schemas"]["SocialSettings"];
             version: number;
             /** Format: date-time */
             updatedAt: string | null;
@@ -8257,7 +8369,7 @@ export interface components {
         };
         SettingsGroup: {
             key: string;
-            value: components["schemas"]["IdentitySettings"];
+            value: components["schemas"]["IdentitySettings"] | components["schemas"]["MenuSettings"] | components["schemas"]["HomeSettings"] | components["schemas"]["SocialSettings"];
             version: number;
             /** Format: date-time */
             updatedAt: string | null;
@@ -8345,6 +8457,43 @@ export interface components {
             slug: string;
             available: boolean;
             suggestion?: string;
+        };
+        SocialSettings: {
+            accounts: {
+                x: {
+                    url: string;
+                    visible: boolean;
+                };
+                instagram: {
+                    url: string;
+                    visible: boolean;
+                };
+                snapchat: {
+                    url: string;
+                    visible: boolean;
+                };
+                youtube: {
+                    url: string;
+                    visible: boolean;
+                };
+                tiktok: {
+                    url: string;
+                    visible: boolean;
+                };
+                linkedin: {
+                    url: string;
+                    visible: boolean;
+                };
+                facebook: {
+                    url: string;
+                    visible: boolean;
+                };
+            };
+            whatsappChannel: {
+                ar: string;
+                en: string;
+            };
+            whatsappTemplate: string;
         };
         StaffActivityEntry: {
             /** Format: uuid */

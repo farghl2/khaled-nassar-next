@@ -1,8 +1,12 @@
 import { z } from "zod";
 import { openApiRegistry } from "@/server/platform/openapi/openapi-registry";
 import {
+  homeValueContract,
   identityValueContract,
+  leadStoryContract,
   listSettingsHistoryQueryContract,
+  menuValueContract,
+  socialValueContract,
   restoreSettingsResponseContract,
   settingsGroupResponseContract,
   settingsGroupSummaryContract,
@@ -45,7 +49,7 @@ openApiRegistry.registerPath({
     body: {
       content: {
         "application/json": {
-          schema: z.object({ value: z.union([identityValueContract]), version: z.number().int().min(0), confirmation: z.string().optional() }),
+          schema: z.object({ value: z.union([identityValueContract, menuValueContract, homeValueContract, socialValueContract]), version: z.number().int().min(0), confirmation: z.string().optional() }),
         },
       },
     },
@@ -55,7 +59,7 @@ openApiRegistry.registerPath({
     ...AUTH,
     404: error("SETTINGS_GROUP_NOT_FOUND"),
     409: error("SETTINGS_CHANGED"),
-    422: error("VALIDATION_FAILED, BRAND_COLOUR_LOW_CONTRAST, TEMPLATE_PLACEHOLDER_INVALID or SETTINGS_REFERENCE_INVALID"),
+    422: error("VALIDATION_FAILED, BRAND_COLOUR_LOW_CONTRAST, TEMPLATE_PLACEHOLDER_INVALID, INVALID_MENU, INVALID_HOME_LAYOUT or SETTINGS_REFERENCE_INVALID"),
   },
 });
 
@@ -97,4 +101,12 @@ openApiRegistry.registerPath({
   summary: "Whether the site is hidden from search, for the dashboard banner (signed in)",
   tags,
   responses: { 200: json(siteStatusContract, "Status"), 401: error("UNAUTHENTICATED") },
+});
+
+openApiRegistry.registerPath({
+  method: "get",
+  path: "/api/settings/lead-stories",
+  summary: "The lead story pinned per language, read-only for the Navigation screen (siteNav)",
+  tags,
+  responses: { 200: json(z.array(leadStoryContract), "One entry per pinned language; empty when nothing is pinned"), ...AUTH },
 });

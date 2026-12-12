@@ -3,12 +3,33 @@ import type { TFunction } from "i18next";
 type Bilingual = { ar: string; en: string };
 const isBilingual = (value: unknown): value is Bilingual => typeof value === "object" && value !== null && "ar" in value && "en" in value;
 
-/** The one-line summary under a group on the hub, e.g. "آخر الأخبار مع خالد نصار · فاتح". */
+const count = (value: unknown) => (typeof value === "number" ? value : 0);
+
+/**
+ * The one-line summary under a screen on the hub, from its groups' summaries: e.g. "آخر الأخبار مع خالد
+ * نصار · فاتح" for Identity, "6 روابط ظاهرة · 9 أقسام ظاهرة" for Navigation. "" when nothing is loaded.
+ */
+export function screenSummaryText(t: TFunction, screen: string, summaries: Readonly<Record<string, Record<string, unknown>>>, language: "ar" | "en"): string {
+  if (screen === "navigation") {
+    const parts = [];
+    if (summaries.menu) parts.push(t("settings.navigation.summary.links", { count: count(summaries.menu.linksShown) }));
+    if (summaries.home) parts.push(t("settings.navigation.summary.blocks", { count: count(summaries.home.blocksShown) }));
+    return parts.join(" · ");
+  }
+  const summary = summaries[screen];
+  return summary ? groupSummaryText(t, screen, summary, language) : "";
+}
+
+/** The one-line summary of one group, e.g. "آخر الأخبار مع خالد نصار · فاتح". */
 export function groupSummaryText(t: TFunction, key: string, summary: Record<string, unknown>, language: "ar" | "en"): string {
   if (key === "identity") {
     const name = isBilingual(summary.siteName) ? summary.siteName[language] : "";
     const theme = typeof summary.defaultTheme === "string" ? t(`settings.identity.themes.${summary.defaultTheme as "light"}`) : "";
     return [name, theme].filter(Boolean).join(" · ");
+  }
+  if (key === "social") {
+    const accounts = t("settings.social.summary.accounts", { count: count(summary.accountsFilled) });
+    return summary.hasWhatsappChannel ? `${accounts} · ${t("settings.social.summary.whatsapp")}` : accounts;
   }
   return "";
 }

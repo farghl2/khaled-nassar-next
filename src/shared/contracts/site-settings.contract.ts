@@ -1,5 +1,7 @@
 import { z } from "zod";
 import { isHexColour } from "@/shared/vocabulary/brand-colour";
+import { HOME_BLOCKS, MENU_BUILTINS, MENU_MAX_ITEMS } from "@/shared/vocabulary/site-navigation";
+import { isHttpsUrl, SOCIAL_NETWORKS, socialUrl, type SocialNetwork } from "@/shared/vocabulary/social-accounts";
 
 /**
  * Site settings API (spec 08 §5). One value schema per group, reused by the settings forms. The shape is
@@ -29,9 +31,64 @@ export const identityValueContract = z
 
 export type IdentitySettings = z.infer<typeof identityValueContract>;
 
+/** Empty strings: the item's own words aren't changed. */
+const menuLabel = z.object({ ar: z.string().trim().max(40), en: z.string().trim().max(40) });
+const menuItemBase = { id: z.string().min(1).max(40), label: menuLabel, visible: z.boolean() };
+
+export const menuItemContract = z.discriminatedUnion("kind", [
+  z.object({ ...menuItemBase, kind: z.literal("builtin"), key: z.enum(MENU_BUILTINS) }),
+  z.object({ ...menuItemBase, kind: z.literal("page"), pageId: z.uuid() }),
+  z.object({ ...menuItemBase, kind: z.literal("section"), sectionId: z.uuid() }),
+  z.object({ ...menuItemBase, kind: z.literal("link"), url: z.string().trim().max(500).refine(isHttpsUrl, "Use an https:// link") }),
+]);
+
+export const menuValueContract = z.object({ items: z.array(menuItemContract).max(MENU_MAX_ITEMS) }).meta({ id: "MenuSettings" });
+export type MenuSettings = z.infer<typeof menuValueContract>;
+export type MenuItemDto = z.infer<typeof menuItemContract>;
+
+export const homeValueContract = z
+  .object({ blocks: z.array(z.object({ key: z.enum(HOME_BLOCKS), visible: z.boolean() })).max(HOME_BLOCKS.length) })
+  .meta({ id: "HomeSettings" });
+export type HomeSettings = z.infer<typeof homeValueContract>;
+
+/** A typed handle or link becomes the account's link ("" = no account), as the form shows it. */
+const socialAccount = (network: SocialNetwork) =>
+  z.object({
+    url: z
+      .string()
+      .max(300)
+      .transform((input, context) => {
+        const url = socialUrl(network, input);
+        if (url === null) {
+          context.addIssue({ code: "custom", message: "Use a handle or an https:// link" });
+          return z.NEVER;
+        }
+        return url;
+      }),
+    visible: z.boolean(),
+  });
+
+const channelLink = z
+  .string()
+  .trim()
+  .max(300)
+  .refine((link) => link === "" || isHttpsUrl(link), "Use an https:// link");
+
+export const socialValueContract = z
+  .object({
+    accounts: z.object(Object.fromEntries(SOCIAL_NETWORKS.map((network) => [network, socialAccount(network)])) as Record<SocialNetwork, ReturnType<typeof socialAccount>>),
+    whatsappChannel: z.object({ ar: channelLink, en: channelLink }),
+    whatsappTemplate: z.string().trim().min(1).max(1000),
+  })
+  .meta({ id: "SocialSettings" });
+export type SocialSettings = z.infer<typeof socialValueContract>;
+
 /** Every group's value schema by key. Adding a group adds one entry here (spec 08 §3.1). */
 export const settingsValueContracts = {
   identity: identityValueContract,
+  menu: menuValueContract,
+  home: homeValueContract,
+  social: socialValueContract,
 } as const;
 
 export type SettingsGroupKey = keyof typeof settingsValueContracts;
@@ -55,7 +112,7 @@ const mediaPreview = z.object({ url: z.string(), width: z.number().int(), height
 export const settingsGroupResponseContract = z
   .object({
     key: z.string(),
-    value: z.union([identityValueContract]),
+    value: z.union([identityValueContract, menuValueContract, homeValueContract, socialValueContract]),
     version: z.number().int(),
     updatedAt: z.iso.datetime().nullable(),
     updatedBy: person.nullable(),
@@ -120,3 +177,8 @@ export type SettingsHistoryEntryDto = z.infer<typeof settingsHistoryEntryContrac
 export type SettingsHistoryEntryDetailDto = z.infer<typeof settingsHistoryEntryDetailContract>;
 export type SiteStatusDto = z.infer<typeof siteStatusContract>;
 export type SaveSettingsRequestDto<Key extends SettingsGroupKey = SettingsGroupKey> = { value: SettingsValues[Key]; version: number; confirmation?: string };
+
+export const leadStoryContract = z
+  .object({ language: z.enum(["ar", "en"]), articleId: z.uuid(), title: z.string().nullable(), pinnedUntil: z.iso.datetime().nullable() })
+  .meta({ id: "LeadStory" });
+export type LeadStoryDto = z.infer<typeof leadStoryContract>;

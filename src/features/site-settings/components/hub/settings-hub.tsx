@@ -8,7 +8,7 @@ import { Input } from "@/shared/components/ui/input";
 import { Skeleton } from "@/shared/components/ui/skeleton";
 import type { CurrentActorDto } from "@/shared/contracts/auth.contract";
 import { useSettingsGroups } from "../../hooks/use-site-settings";
-import { groupSummaryText } from "../../lib/group-summary";
+import { screenSummaryText } from "../../lib/group-summary";
 import { canOpenScreen, SETTINGS_ELSEWHERE, SETTINGS_SCREENS } from "../../lib/settings-screens";
 import { normalise, searchSettings } from "../../lib/settings-search";
 
@@ -22,7 +22,7 @@ export function SettingsHub({ actor }: { actor: Actor }) {
   const { data: groups, isPending } = useSettingsGroups();
 
   const screens = useMemo(
-    () => SETTINGS_SCREENS.filter((screen) => canOpenScreen(actor, screen) && (screen.key === "history" || groups?.some((group) => group.key === screen.key))),
+    () => SETTINGS_SCREENS.filter((screen) => canOpenScreen(actor, screen) && (screen.key === "history" || groups?.some((group) => screen.groups.includes(group.key)))),
     [actor, groups],
   );
   const openable = useMemo(() => new Set<string>(screens.map((screen) => screen.key)), [screens]);
@@ -72,8 +72,8 @@ export function SettingsHub({ actor }: { actor: Actor }) {
             <ul className="grid gap-3 md:grid-cols-2">
               {screens.map((screen) => {
                 const Icon = screen.icon;
-                const group = groups?.find((item) => item.key === screen.key);
-                const summary = group ? groupSummaryText(t, screen.key, group.summary, language) : t(`settings.groups.${screen.key}.description`);
+                const summaries = Object.fromEntries((groups ?? []).filter((item) => screen.groups.includes(item.key)).map((item) => [item.key, item.summary]));
+                const summary = screenSummaryText(t, screen.key, summaries, language) || t(`settings.groups.${screen.key}.description`);
                 return (
                   <li key={screen.key}>
                     <Link href={screen.href} className="flex min-h-24 items-center gap-3 rounded-xl border border-border bg-card p-4 hover:border-primary focus-visible:outline-2 focus-visible:outline-ring">

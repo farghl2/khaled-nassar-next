@@ -214,7 +214,21 @@ import {
   type MediaGateway,
 } from "@/server/modules/articles/application/ports/article-ports";
 import { ApplicationError } from "@/server/platform/errors/application-errors";
-import { GetDefaultLanguage, GetSiteFrame, GetSiteIdentity, type SettingsMedia, type SettingsPublicSections, type SettingsStaffNames, type SiteDeployment } from "@/server/modules/site-settings";
+import {
+  GetDefaultLanguage,
+  GetHomeLayout,
+  GetSharingDefaults,
+  GetSiteFrame,
+  GetSiteIdentity,
+  ListLeadStories,
+  type LeadStoryPins,
+  type SettingsMedia,
+  type SettingsPublicSections,
+  type SettingsStaffNames,
+  type SettingsTargets,
+  type SiteDeployment,
+} from "@/server/modules/site-settings";
+import { PrismaHomePins } from "@/server/modules/site-settings/infrastructure/prisma-home-pins";
 import { GetSettingsHistoryEntry, ListSettingsHistory, RestoreSettingsChange } from "@/server/modules/site-settings/application/history.use-cases";
 import { SettingsReader } from "@/server/modules/site-settings/application/settings-reader";
 import { GetSettingsGroup, ListSettingsGroups, SaveSettingsGroup } from "@/server/modules/site-settings/application/settings.use-cases";
@@ -434,11 +448,34 @@ const settingsStaffNames = (): SettingsStaffNames => staffNames();
 const menuSections = (): SettingsPublicSections => ({
   list: (language) => new ListPublicSections(sectionRepo(), articleTaxonomyUsage).execute({ language }),
 });
+/**
+ * Menu items must point to existing sections (spec 04) and pages. Pages arrive with spec 08 slice 7:
+ * until then no page id exists, so a page item can't be saved.
+ */
+const settingsTargets = (): SettingsTargets => ({
+  async missingSections(sectionIds) {
+    const live = new Set((await sectionRepo().findLive()).map((section) => section.props.id));
+    return sectionIds.filter((id) => !live.has(id));
+  },
+  missingPages: async (pageIds) => [...pageIds],
+});
+/** The pinned lead story per language with its title in that language (spec 08 §2.0). */
+const leadStoryPins = (): LeadStoryPins => ({
+  async current() {
+    const pins = await new PrismaHomePins(database()).current();
+    if (pins.length === 0) return [];
+    const facts = await linkedArticles().facts(pins.map((pin) => pin.articleId));
+    return pins.map((pin) => ({
+      ...pin,
+      title: facts.get(pin.articleId)?.translations.find((translation) => translation.language === pin.language)?.title ?? null,
+    }));
+  },
+});
 const settingsReader = () => new SettingsReader(settingsRepo(), settingsMedia(), settingsStaffNames());
 /** Settings changes must show on the next page view (spec 08 §2.4): immediate expiry. */
 const settingsRevalidator = new NextPageRevalidator("immediate");
 const settingsWriter = () =>
-  new SettingsWriter(settingsRepo(), settingChangeRepo(), settingsReader(), settingsMedia(), settingsRevalidator, audit(), txRunner(), clock, ids);
+  new SettingsWriter(settingsRepo(), settingChangeRepo(), settingsReader(), settingsMedia(), settingsTargets(), settingsRevalidator, audit(), txRunner(), clock, ids);
 const siteDeployment = (): SiteDeployment => {
   const env = serverEnv();
   return { indexable: (env.VERCEL_ENV === undefined || env.VERCEL_ENV === "production") && env.SITE_INDEXING !== "off" };
@@ -611,7 +648,10 @@ export const useCases = {
   getSettingsHistoryEntry: (): GetSettingsHistoryEntry => new GetSettingsHistoryEntry(settingChangeRepo(), settingsStaffNames()),
   restoreSettingsChange: (): RestoreSettingsChange => new RestoreSettingsChange(settingChangeRepo(), settingsReader(), settingsWriter()),
   getSiteStatus: (): GetSiteStatus => new GetSiteStatus(siteDeployment()),
-  getSiteFrame: (): GetSiteFrame => new GetSiteFrame(new GetSiteIdentity(settingsRepo()), settingsMedia(), menuSections(), clock),
+  getSiteFrame: (): GetSiteFrame => new GetSiteFrame(new GetSiteIdentity(settingsRepo()), settingsRepo(), settingsMedia(), menuSections(), clock),
+  getHomeLayout: (): GetHomeLayout => new GetHomeLayout(settingsRepo()),
+  getSharingDefaults: (): GetSharingDefaults => new GetSharingDefaults(settingsRepo()),
+  listLeadStories: (): ListLeadStories => new ListLeadStories(leadStoryPins()),
   getDefaultLanguage: (): GetDefaultLanguage => new GetDefaultLanguage(new GetSiteIdentity(settingsRepo())),
 };
 

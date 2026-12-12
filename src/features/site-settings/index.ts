@@ -1,5 +1,7 @@
 export { SettingsHub } from "./components/hub/settings-hub";
 export { IdentityForm } from "./components/identity/identity-form";
+export { NavigationForm } from "./components/navigation/navigation-form";
+export { SocialForm } from "./components/social/social-form";
 export { SettingsHistory } from "./components/history/settings-history";
 export { SiteStatusBanner } from "./components/site-status-banner";
 export { BilingualField } from "./components/kit/bilingual-field";
@@ -9,7 +11,8 @@ export { ReorderList } from "./components/kit/reorder-list";
 export { SettingsFormPage } from "./components/kit/settings-form-page";
 export { PreviewFrame } from "./components/preview/preview-frame";
 export { useSettingsForm } from "./hooks/use-settings-form";
-export { useSettingsGroup, useSettingsGroups, useSaveSettingsGroup, useSiteStatus } from "./hooks/use-site-settings";
+export { useLeadStories, useSettingsGroup, useSettingsGroups, useSaveSettingsGroup, useSiteStatus } from "./hooks/use-site-settings";
+export type { MenuSectionOption } from "./lib/navigation";
 export { canOpenScreen, hasAnySitePermission, SETTINGS_SCREENS } from "./lib/settings-screens";
 export type { SettingsSlots } from "./lib/settings-slots";
 export { siteSettingsService } from "./services/site-settings.service";

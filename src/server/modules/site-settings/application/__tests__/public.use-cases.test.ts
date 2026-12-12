@@ -1,7 +1,9 @@
 import { MovableClock } from "@/server/platform/testing/fakes";
 import { IDENTITY_DEFAULTS } from "../../domain/groups/identity";
 import type { PublicMenuSection, PublicSections } from "../ports/site-settings-ports";
-import { GetDefaultLanguage, GetSiteFrame, GetSiteIdentity } from "../public.use-cases";
+import { SOCIAL_DEFAULTS } from "../../domain/groups/social";
+import { HOME_BLOCKS } from "@/shared/vocabulary/site-navigation";
+import { GetDefaultLanguage, GetHomeLayout, GetSharingDefaults, GetSiteFrame, GetSiteIdentity } from "../public.use-cases";
 import { FakeSettingsMedia, InMemorySettingsRepository } from "./fakes/in-memory-site-settings";
 
 class StubSections implements PublicSections {
@@ -15,10 +17,20 @@ function frameKit(sections: PublicMenuSection[] = []) {
   const settings = new InMemorySettingsRepository();
   const media = new FakeSettingsMedia();
   const identity = new GetSiteIdentity(settings);
-  const frame = new GetSiteFrame(identity, media, new StubSections(sections), new MovableClock(new Date("2026-12-12T10:00:00Z")));
+  const frame = new GetSiteFrame(identity, settings, media, new StubSections(sections), new MovableClock(new Date("2026-12-12T10:00:00Z")));
   const saveIdentity = (change: Partial<typeof IDENTITY_DEFAULTS>) =>
     settings.save({ key: "identity", value: { ...IDENTITY_DEFAULTS, ...change }, expectedVersion: 0, now: new Date(), updatedBy: "u1" });
-  return { settings, media, frame, saveIdentity, defaultLanguage: new GetDefaultLanguage(identity) };
+  const saveGroup = (key: string, value: Record<string, unknown>) => settings.save({ key, value, expectedVersion: 0, now: new Date(), updatedBy: "u1" });
+  return {
+    settings,
+    media,
+    frame,
+    saveIdentity,
+    saveGroup,
+    defaultLanguage: new GetDefaultLanguage(identity),
+    homeLayout: new GetHomeLayout(settings),
+    sharing: new GetSharingDefaults(settings),
+  };
 }
 
 describe("GetSiteFrame", () => {
@@ -52,16 +64,68 @@ describe("GetSiteFrame", () => {
 
   it("lists only the sections with articles in the language under Sections", async () => {
     const { frame } = frameKit([
-      { slug: "politics", nameAr: "سياسة", nameEn: "Politics", hasArticles: true },
-      { slug: "economy", nameAr: "اقتصاد", nameEn: "Economy", hasArticles: false },
+      { id: "s1", slug: "politics", nameAr: "سياسة", nameEn: "Politics", hasArticles: true },
+      { id: "s2", slug: "economy", nameAr: "اقتصاد", nameEn: "Economy", hasArticles: false },
     ]);
     const sections = (await frame.execute({ language: "en" })).menu.find((item) => item.kind === "sections");
     expect(sections).toEqual({ kind: "sections", key: "sections", label: null, sections: [{ name: "Politics", href: "/en/sections/politics" }] });
   });
 
   it("drops Sections when no section has articles", async () => {
-    const { frame } = frameKit([{ slug: "economy", nameAr: "اقتصاد", nameEn: "Economy", hasArticles: false }]);
+    const { frame } = frameKit([{ id: "s2", slug: "economy", nameAr: "اقتصاد", nameEn: "Economy", hasArticles: false }]);
     expect((await frame.execute({ language: "ar" })).menu.some((item) => item.kind === "sections")).toBe(false);
+  });
+});
+
+describe("GetSiteFrame with saved navigation and accounts", () => {
+  it("follows the saved menu: order, hidden items, own labels, section items", async () => {
+    const { frame, saveGroup } = frameKit([{ id: "s1", slug: "politics", nameAr: "سياسة", nameEn: "Politics", hasArticles: true }]);
+    await saveGroup("menu", {
+      items: [
+        { id: "opinion", kind: "builtin", key: "opinion", label: { ar: "رأيي", en: "" }, visible: true },
+        { id: "files", kind: "builtin", key: "files", label: { ar: "", en: "" }, visible: false },
+        { id: "m1", kind: "section", sectionId: "s1", label: { ar: "", en: "" }, visible: true },
+      ],
+    });
+    const menu = (await frame.execute({ language: "ar" })).menu;
+    expect(menu.slice(0, 2)).toEqual([
+      { kind: "link", key: "opinion", href: "/ar/opinion", label: "رأيي" },
+      { kind: "link", key: "m1", href: "/ar/sections/politics", label: "سياسة" },
+    ]);
+    // Built-ins missing from the saved menu are added hidden, so nothing else shows.
+    expect(menu).toHaveLength(2);
+  });
+
+  it("shows the accounts with a link that are switched on, in network order", async () => {
+    const { frame, saveGroup } = frameKit();
+    await saveGroup("social", {
+      ...SOCIAL_DEFAULTS,
+      accounts: { ...SOCIAL_DEFAULTS.accounts, youtube: { url: "https://www.youtube.com/@kn", visible: true }, x: { url: "https://x.com/kn", visible: true }, instagram: { url: "https://www.instagram.com/kn", visible: false } },
+    });
+    expect((await frame.execute({ language: "en" })).footer.socials).toEqual([
+      { key: "x", url: "https://x.com/kn" },
+      { key: "youtube", url: "https://www.youtube.com/@kn" },
+    ]);
+  });
+});
+
+describe("GetHomeLayout", () => {
+  it("gives every block before the first save, then the visible ones in the saved order", async () => {
+    const { homeLayout, saveGroup } = frameKit();
+    expect(await homeLayout.execute()).toEqual([...HOME_BLOCKS]);
+    await saveGroup("home", { blocks: [...HOME_BLOCKS].reverse().map((key) => ({ key, visible: key !== "most_read" })) });
+    const blocks = await homeLayout.execute();
+    expect(blocks[0]).toBe("whatsapp_signup");
+    expect(blocks).not.toContain("most_read");
+  });
+});
+
+describe("GetSharingDefaults", () => {
+  it("gives the template, the English channel falling back to Arabic, and the X handle", async () => {
+    const { sharing, saveGroup } = frameKit();
+    expect(await sharing.execute()).toEqual({ whatsappTemplate: SOCIAL_DEFAULTS.whatsappTemplate, whatsappChannel: { ar: null, en: null }, xHandle: null });
+    await saveGroup("social", { ...SOCIAL_DEFAULTS, accounts: { ...SOCIAL_DEFAULTS.accounts, x: { url: "https://x.com/kn", visible: false } }, whatsappChannel: { ar: "https://whatsapp.com/channel/ar", en: "" } });
+    expect(await sharing.execute()).toMatchObject({ whatsappChannel: { ar: "https://whatsapp.com/channel/ar", en: "https://whatsapp.com/channel/ar" }, xHandle: "@kn" });
   });
 });
 

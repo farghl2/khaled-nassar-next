@@ -17,3 +17,19 @@ export async function loadSiteFrame(language: Language) {
   cacheTag(CACHE_TAGS.settings("identity"), CACHE_TAGS.settings("menu"), CACHE_TAGS.settings("social"), CACHE_TAGS.sections, CACHE_TAGS.pages);
   return useCases.getSiteFrame().execute({ language });
 }
+
+/** The visible home blocks in the saved order (spec 08 §4, GetHomeLayout); refreshed when `home` is saved. */
+export async function loadHomeLayout() {
+  "use cache";
+  cacheLife("max");
+  cacheTag(CACHE_TAGS.settings("home"));
+  return useCases.getHomeLayout().execute();
+}
+
+/** The WhatsApp template and channels and the X handle, for spec 03's share buttons and metadata. */
+export async function loadSharingDefaults() {
+  "use cache";
+  cacheLife("max");
+  cacheTag(CACHE_TAGS.settings("social"));
+  return useCases.getSharingDefaults().execute();
+}

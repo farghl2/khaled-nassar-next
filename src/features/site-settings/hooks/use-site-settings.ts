@@ -83,3 +83,7 @@ export function useRestoreSettingsChange() {
 export function useSiteStatus() {
   return useQuery({ queryKey: queryKeys.siteStatus(), queryFn: () => siteSettingsService.siteStatus(), meta: { silent: true }, staleTime: 60_000 });
 }
+
+export function useLeadStories() {
+  return useQuery({ queryKey: queryKeys.settings.leadStories(), queryFn: () => siteSettingsService.leadStories(), meta: { silent: true } });
+}

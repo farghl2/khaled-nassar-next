@@ -30,12 +30,44 @@
       "partOf": "Part of:",
       "latestInFile": "Latest in this file",
       "openFile": "Open the file:"
+    },
+    "frame": {
+      "skipToContent": "Skip to content",
+      "home": "Home page",
+      "mainMenu": "Main menu",
+      "footerMenu": "Site links",
+      "menu": "Menu",
+      "closeMenu": "Close",
+      "menuItems": {
+        "home": "Home",
+        "brief": "Brief",
+        "files": "Story files",
+        "opinion": "Opinion",
+        "long_reads": "Long reads",
+        "sections": "Sections",
+        "works": "Works I proofread",
+        "about": "About"
+      },
+      "footerLinks": {
+        "about": "About"
+      },
+      "social": "My accounts",
+      "languageSwitch": "عربي",
+      "suggestion": {
+        "text": "تبي تقرا بالعربي؟",
+        "switch": "إيه",
+        "dismiss": "لا"
+      },
+      "unavailable": {
+        "ar": "This article is available in Arabic only",
+        "en": "This article is available in English only",
+        "close": "Dismiss"
+      }
     }
   },
   "home": {
     "comingSoon": "Coming soon",
-    "intro": "News and analysis from Kuwait by Khaled Nassar: the daily brief, story files and investigations.",
-    "switchLanguage": "عربي"
+    "intro": "News and analysis from Kuwait by Khaled Nassar: the daily brief, story files and investigations."
   },
   "dashboard": {
     "title": "Dashboard",
@@ -1445,5 +1477,18 @@
       "ar": "Arabic",
       "en": "English"
     }
+  },
+  "consent": {
+    "text": "We use analytics to improve the site. OK with that?",
+    "accept": "Accept",
+    "decline": "Decline",
+    "privacy": "Privacy",
+    "label": "Analytics consent"
+  },
+  "readingPreferences": {
+    "label": "Reading preferences",
+    "dark": "Dark mode",
+    "smaller": "Smaller text",
+    "larger": "Larger text"
   }
 }

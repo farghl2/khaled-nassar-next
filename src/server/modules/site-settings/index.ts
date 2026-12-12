@@ -10,5 +10,5 @@ export {
   createRestoreSettingsChangeHandler,
   createSaveSettingsGroupHandler,
 } from "./http/settings.routes";
-export type { MediaCheck as SettingsMediaCheck, MediaPreview as SettingsMediaPreview, SettingsMedia, SiteDeployment, StaffNames as SettingsStaffNames } from "./application/ports/site-settings-ports";
-export { GetSiteIdentity, type SiteIdentity } from "./application/public.use-cases";
+export type { MediaCheck as SettingsMediaCheck, MediaPreview as SettingsMediaPreview, PublicSections as SettingsPublicSections, SettingsMedia, SiteDeployment, StaffNames as SettingsStaffNames } from "./application/ports/site-settings-ports";
+export { GetDefaultLanguage, GetSiteFrame, GetSiteIdentity, type SiteFrame, type SiteIdentity } from "./application/public.use-cases";

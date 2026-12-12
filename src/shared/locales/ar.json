@@ -30,12 +30,44 @@
       "partOf": "هذا جزء من ملف:",
       "latestInFile": "آخر التحديثات في الملف",
       "openFile": "افتح الملف:"
+    },
+    "frame": {
+      "skipToContent": "انتقل للمحتوى",
+      "home": "الصفحة الرئيسية",
+      "mainMenu": "القائمة الرئيسية",
+      "footerMenu": "روابط الموقع",
+      "menu": "القائمة",
+      "closeMenu": "إغلاق",
+      "menuItems": {
+        "home": "الرئيسية",
+        "brief": "الموجز",
+        "files": "الملفات",
+        "opinion": "الرأي",
+        "long_reads": "قراءات طويلة",
+        "sections": "الأقسام",
+        "works": "أعمال دقّقتها",
+        "about": "عن الصحفي"
+      },
+      "footerLinks": {
+        "about": "عن الصحفي"
+      },
+      "social": "حساباتي",
+      "languageSwitch": "English",
+      "suggestion": {
+        "text": "Read in English?",
+        "switch": "Switch",
+        "dismiss": "Dismiss"
+      },
+      "unavailable": {
+        "ar": "هالمقال موجود بالعربي بس",
+        "en": "هالمقال موجود بالإنجليزي بس",
+        "close": "إخفاء"
+      }
     }
   },
   "home": {
     "comingSoon": "قريبًا",
-    "intro": "أخبار وتحليلات من الكويت بصوت خالد نصار: الموجز اليومي، الملفات، والتحقيقات.",
-    "switchLanguage": "English"
+    "intro": "أخبار وتحليلات من الكويت بصوت خالد نصار: الموجز اليومي، الملفات، والتحقيقات."
   },
   "dashboard": {
     "title": "لوحة التحكم",
@@ -1445,5 +1477,18 @@
       "ar": "العربي",
       "en": "الإنجليزي"
     }
+  },
+  "consent": {
+    "text": "نستخدم أدوات تحليل عشان نطوّر الموقع. توافق؟",
+    "accept": "أوافق",
+    "decline": "لا",
+    "privacy": "الخصوصية",
+    "label": "موافقة التحليلات"
+  },
+  "readingPreferences": {
+    "label": "إعدادات القراءة",
+    "dark": "الوضع الليلي",
+    "smaller": "صغّر الخط",
+    "larger": "كبّر الخط"
   }
 }

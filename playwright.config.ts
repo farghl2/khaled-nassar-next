@@ -25,6 +25,9 @@ export default defineConfig({
   use: {
     baseURL: `http://localhost:${port}`,
     trace: "on-first-retry",
+    // Consent already answered, so the fixed consent bar never covers what a test clicks. e2e/site-frame.spec.ts
+    // starts without it to test the bar itself.
+    storageState: { cookies: [], origins: [{ origin: `http://localhost:${port}`, localStorage: [{ name: "kn-consent", value: "denied" }] }] },
   },
   projects: [
     { name: "desktop", use: { ...devices["Desktop Chrome"] } },

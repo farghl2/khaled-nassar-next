@@ -25,3 +25,10 @@ export type SiteDeployment = {
   /** `VERCEL_ENV` is "production" (or not on Vercel) and `SITE_INDEXING` isn't "off". */
   indexable: boolean;
 };
+
+/** A section in the public menu (spec 04's ListPublicSections), with whether it has articles in the language. */
+export type PublicMenuSection = { slug: string; nameAr: string; nameEn: string; hasArticles: boolean };
+
+export interface PublicSections {
+  list(language: "ar" | "en"): Promise<PublicMenuSection[]>;
+}

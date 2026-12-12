@@ -214,7 +214,7 @@ import {
   type MediaGateway,
 } from "@/server/modules/articles/application/ports/article-ports";
 import { ApplicationError } from "@/server/platform/errors/application-errors";
-import { GetSiteIdentity, type SettingsMedia, type SettingsStaffNames, type SiteDeployment } from "@/server/modules/site-settings";
+import { GetDefaultLanguage, GetSiteFrame, GetSiteIdentity, type SettingsMedia, type SettingsPublicSections, type SettingsStaffNames, type SiteDeployment } from "@/server/modules/site-settings";
 import { GetSettingsHistoryEntry, ListSettingsHistory, RestoreSettingsChange } from "@/server/modules/site-settings/application/history.use-cases";
 import { SettingsReader } from "@/server/modules/site-settings/application/settings-reader";
 import { GetSettingsGroup, ListSettingsGroups, SaveSettingsGroup } from "@/server/modules/site-settings/application/settings.use-cases";
@@ -430,6 +430,10 @@ const settingsMedia = (): SettingsMedia => ({
   },
 });
 const settingsStaffNames = (): SettingsStaffNames => staffNames();
+/** "Sections" in the public menu: spec 04's public section list. */
+const menuSections = (): SettingsPublicSections => ({
+  list: (language) => new ListPublicSections(sectionRepo(), articleTaxonomyUsage).execute({ language }),
+});
 const settingsReader = () => new SettingsReader(settingsRepo(), settingsMedia(), settingsStaffNames());
 /** Settings changes must show on the next page view (spec 08 §2.4): immediate expiry. */
 const settingsRevalidator = new NextPageRevalidator("immediate");
@@ -607,6 +611,8 @@ export const useCases = {
   getSettingsHistoryEntry: (): GetSettingsHistoryEntry => new GetSettingsHistoryEntry(settingChangeRepo(), settingsStaffNames()),
   restoreSettingsChange: (): RestoreSettingsChange => new RestoreSettingsChange(settingChangeRepo(), settingsReader(), settingsWriter()),
   getSiteStatus: (): GetSiteStatus => new GetSiteStatus(siteDeployment()),
+  getSiteFrame: (): GetSiteFrame => new GetSiteFrame(new GetSiteIdentity(settingsRepo()), settingsMedia(), menuSections(), clock),
+  getDefaultLanguage: (): GetDefaultLanguage => new GetDefaultLanguage(new GetSiteIdentity(settingsRepo())),
 };
 
 /**

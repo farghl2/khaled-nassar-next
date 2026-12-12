@@ -35,10 +35,10 @@ test.describe("settings: navigation, home and social", () => {
     await page.goto("/dashboard/settings/navigation");
     await waitForHydration(page);
 
-    await page.getByRole("switch", { name: "إظهار رأي وتحليل" }).click();
+    await page.getByRole("switch", { name: "إظهار رأي وتحليل", exact: true }).click();
     const aboutUp = page.getByRole("button", { name: "حرّك عن خالد فوق" });
     while (await aboutUp.isEnabled()) await aboutUp.click();
-    await page.getByRole("switch", { name: "إظهار آخر الأخبار" }).click();
+    await page.getByRole("switch", { name: "إظهار آخر الأخبار في الرئيسية" }).click();
     await expect(page.getByText("عندك تغييرات ما انحفظت")).toBeVisible();
     await page.getByRole("button", { name: "احفظ", exact: true }).click();
     await expect(page.getByText("انحفظ · الموقع تحدّث").first()).toBeVisible();

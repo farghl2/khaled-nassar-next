@@ -1946,6 +1946,7 @@
       },
       "leadUntitled": "Untitled story",
       "show": "Show {{name}}",
+      "showBlock": "Show {{name}} on the home page",
       "rename": "Rename {{name}}",
       "remove": "Remove {{name}} from the menu",
       "ownLabel": "Your own label",

@@ -96,16 +96,24 @@ test.describe("public: corrections log and unknown pages", () => {
   test("the corrections log answers in both languages, with an empty state when there are none", async ({ page }) => {
     await page.goto("/en/corrections");
     await expect(page.getByRole("heading", { level: 1, name: "Corrections" })).toBeVisible();
-    const rows = page.locator("ol li");
-    if ((await rows.count()) === 0) await expect(page.getByText("No corrections yet")).toBeVisible();
+    // The first view and the streamed view of the list can both be in the page: count only what shows.
+    const rows = page.locator("main ol li").filter({ visible: true });
+    if ((await rows.count()) === 0) await expect(page.getByText("No corrections yet").filter({ visible: true })).toBeVisible();
     await expect(page.getByRole("contentinfo").getByRole("link", { name: "Corrections" })).toBeVisible();
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   });
 
   test("an unknown or draft page answers 404", async ({ page }) => {
-    expect((await page.request.get("/ar/no-such-page-here")).status()).toBe(404);
+    // Partial prefetching can answer an unknown URL 200 first and stream the not-found page (ADR 015), so the
+    // check is the not-found page's noindex, not only the status.
+    const notFound = async (path: string) => {
+      const response = await page.request.get(path);
+      if (response.status() === 404) return;
+      expect(await response.text()).toMatch(/<meta name="robots" content="noindex/);
+    };
+    await notFound("/ar/no-such-page-here");
     // Seeded as a draft by db:sync-catalog until the journalist publishes it.
     const contact = await pool.query<{ status: string }>("SELECT status FROM page WHERE kind = 'contact'");
-    if (contact.rows[0]?.status !== "published") expect((await page.request.get("/ar/contact")).status()).toBe(404);
+    if (contact.rows[0]?.status !== "published") await notFound("/ar/contact");
   });
 });

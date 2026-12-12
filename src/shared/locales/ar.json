@@ -1946,6 +1946,7 @@
       },
       "leadUntitled": "خبر بدون عنوان",
       "show": "إظهار {{name}}",
+      "showBlock": "إظهار {{name}} في الرئيسية",
       "rename": "غيّر اسم {{name}}",
       "remove": "احذف {{name}} من القائمة",
       "ownLabel": "اسم من عندك",

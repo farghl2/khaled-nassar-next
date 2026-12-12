@@ -119,7 +119,7 @@ export function NavigationForm({ menu, home, sections, leadStories }: Navigation
                   <Switch size="touch"
                     checked={block.visible}
                     onCheckedChange={(visible) => homeForm.set("blocks")(homeForm.values.blocks.map((current) => (current.key === block.key ? { ...current, visible } : current)))}
-                    aria-label={t("settings.navigation.show", { name: t(`settings.navigation.names.${block.key}`) })}
+                    aria-label={t("settings.navigation.showBlock", { name: t(`settings.navigation.names.${block.key}`) })}
                   />
                 </label>
                 <span className={block.visible ? "font-medium" : "font-medium text-muted-foreground"}>{t(`settings.navigation.names.${block.key}`)}</span>

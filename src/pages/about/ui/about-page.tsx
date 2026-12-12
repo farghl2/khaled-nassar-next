@@ -30,7 +30,7 @@ export async function AboutPage({ params, searchParams }: Props) {
   const { t } = createI18n(language);
   const [page, publisher] = await Promise.all([loadAboutPage(language), loadPublisherProfile(language)]);
   return (
-    <main className="mx-auto flex max-w-4xl flex-col gap-10 px-4 py-8">
+    <main className="mx-auto flex max-w-[680px] flex-col gap-[26px] px-4 py-8">
       <JsonLd data={publisher.aboutPage} />
       <AboutHero page={page} labels={{ socials: t("about.socials"), networks: t("site.frame.networks", { returnObjects: true }) }} />
       {page.sections.map((key) => {
@@ -58,7 +58,7 @@ export async function AboutPage({ params, searchParams }: Props) {
         // Works, reviews and request are spec 10's slots; the contact form is spec 09's.
         return null;
       })}
-      <OpinionStatement text={page.opinionStatement} />
+      <OpinionStatement text={page.opinionStatement} note={t("about.statementNote")} />
     </main>
   );
 }
@@ -75,13 +75,13 @@ async function AboutArticles({ language, about, page }: { language: Language; ab
       {selected.length > 0 ? (
         <div className="flex flex-col gap-3">
           <h3 className="font-semibold">{t("about.selected")}</h3>
-          <CollectionArticleList language={language} articles={selected} />
+          <CollectionArticleList language={language} articles={selected} narrow />
         </div>
       ) : null}
       {rest.length > 0 ? (
         <div className="flex flex-col gap-3">
           {selected.length > 0 ? <h3 className="font-semibold">{t("about.allArticles")}</h3> : null}
-          <CollectionArticleList language={language} articles={rest} />
+          <CollectionArticleList language={language} articles={rest} narrow />
         </div>
       ) : null}
       <LoadMoreLink language={language} basePath={`/${language}/about`} page={page} group="all" shown={all.items.length} total={all.meta.total} />

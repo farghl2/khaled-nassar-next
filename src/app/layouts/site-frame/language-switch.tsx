@@ -23,7 +23,7 @@ export function LanguageLink({ to, text, href = `/${to}` }: Props & { href?: str
       onClick={() => {
         document.cookie = languageCookie(to);
       }}
-      className="flex min-h-11 shrink-0 items-center rounded-lg px-3 font-semibold text-primary hover:bg-muted"
+      className="flex min-h-11 shrink-0 items-center rounded-[10px] border px-2.5 text-sm font-bold hover:bg-muted"
     >
       {text}
     </Link>

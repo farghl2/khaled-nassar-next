@@ -44,7 +44,7 @@ export async function StaticPage({ params }: Props) {
   const [frame, credits] = await Promise.all([loadSiteFrame(language), page.kind === "credits" ? loadImageCredits(language) : Promise.resolve([])]);
   const url = new URL(`/${language}/${page.slug}`, siteUrl()).toString();
   return (
-    <main id="content" className="mx-auto flex w-full max-w-[680px] flex-col gap-6 px-4 py-8">
+    <main id="content" className="mx-auto flex w-full max-w-[680px] flex-col gap-4 px-4 py-8">
       <JsonLd
         data={{
           "@context": "https://schema.org",
@@ -56,7 +56,7 @@ export async function StaticPage({ params }: Props) {
         }}
       />
       <header className="flex flex-col gap-2">
-        <h1 className="font-display text-3xl font-bold">{page.title}</h1>
+        <h1 className="font-display text-[2rem] font-bold leading-tight">{page.title}</h1>
         {page.contentUpdatedAt ? (
           <p className="text-sm text-muted-foreground">
             {t("staticPages.lastUpdated")}{" "}

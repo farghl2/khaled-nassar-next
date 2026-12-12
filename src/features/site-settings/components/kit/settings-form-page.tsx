@@ -141,7 +141,8 @@ export function SettingsFormPage({ title, form, saveBlocked = false, children }:
         <span className="flex-1 text-sm text-muted-foreground" aria-live="polite">
           {form.dirty ? t("settings.form.unsaved") : t("settings.form.savedState")}
         </span>
-        <Button type="submit" className="min-h-11" disabled={!form.dirty || saveBlocked || form.saving}>
+        {/* Wide on phones, as the prototype's full-width Save; its usual size on desktop. */}
+        <Button type="submit" className="min-h-11 flex-[2] sm:flex-none" disabled={!form.dirty || saveBlocked || form.saving}>
           <Save className="size-4" aria-hidden />
           {form.saving ? t("settings.form.saving") : t("settings.form.save")}
         </Button>

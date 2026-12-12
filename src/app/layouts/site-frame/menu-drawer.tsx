@@ -36,7 +36,7 @@ export function MenuDrawer({ items, labels, children }: { items: DrawerItem[]; l
         onClick={closeOnBackdrop}
         className="m-0 h-dvh max-h-none w-[min(20rem,85vw)] max-w-none bg-transparent p-0 backdrop:bg-foreground/40"
       >
-        <div className="flex h-full flex-col gap-1 overflow-y-auto bg-background p-3 text-foreground shadow-xl">
+        <div className="flex h-full flex-col gap-1 overflow-y-auto bg-card p-4 text-foreground shadow-xl">
           <div className="flex items-center justify-between gap-2 ps-2">
             <h2 id="menu-drawer-title" className="font-display text-lg font-bold">
               {labels.title}
@@ -50,11 +50,11 @@ export function MenuDrawer({ items, labels, children }: { items: DrawerItem[]; l
               {items.map((item) =>
                 item.kind === "sections" ? (
                   <li key={item.key}>
-                    <p className="px-3 pt-3 pb-1 text-sm font-semibold text-muted-foreground">{item.text}</p>
+                    <p className="px-3 pt-3 pb-1 text-xs font-bold text-muted-foreground">{item.text}</p>
                     <ul>
                       {item.sections.map((section) => (
                         <li key={section.href}>
-                          <Link href={section.href} onClick={close} className="flex min-h-11 items-center rounded-lg px-3 ps-6 hover:bg-muted">
+                          <Link href={section.href} onClick={close} className="flex min-h-12 items-center rounded-[10px] px-3 font-semibold hover:bg-muted">
                             {section.name}
                           </Link>
                         </li>
@@ -63,7 +63,7 @@ export function MenuDrawer({ items, labels, children }: { items: DrawerItem[]; l
                   </li>
                 ) : (
                   <li key={item.key}>
-                    <Link href={item.href} onClick={close} className="flex min-h-11 items-center rounded-lg px-3 font-medium hover:bg-muted">
+                    <Link href={item.href} onClick={close} className="flex min-h-12 items-center rounded-[10px] px-3 font-semibold hover:bg-muted">
                       {item.text}
                     </Link>
                   </li>

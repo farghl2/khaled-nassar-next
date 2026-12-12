@@ -37,6 +37,7 @@
       "home": "Home page",
       "mainMenu": "Main menu",
       "footerMenu": "Site links",
+      "footerPages": "Site pages",
       "menu": "Menu",
       "closeMenu": "Close",
       "menuItems": {
@@ -1535,7 +1536,7 @@
         "description": "Name, logo, colour and theme"
       },
       "navigation": {
-        "title": "Menu and home page",
+        "title": "Navigation and home page",
         "description": "Menu order and home page blocks"
       },
       "menu": {
@@ -1547,11 +1548,11 @@
         "description": "Order of the home page blocks"
       },
       "social": {
-        "title": "Social accounts and WhatsApp",
+        "title": "Social and sharing",
         "description": "Your accounts, WhatsApp channel and share template"
       },
       "seo": {
-        "title": "Search (SEO)",
+        "title": "SEO",
         "description": "Titles, descriptions, share image and sitemaps"
       },
       "about": {
@@ -1559,7 +1560,7 @@
         "description": "Photo, bio, experience and page order"
       },
       "pages": {
-        "title": "Pages",
+        "title": "Site pages",
         "description": "Editorial policy, corrections, privacy and your own pages"
       },
       "history": {
@@ -1571,7 +1572,7 @@
         "description": "Which AI bots may read your site"
       },
       "integrations": {
-        "title": "Google connection",
+        "title": "Google Analytics and Search Console",
         "description": "Google Analytics and Search Console"
       }
     },
@@ -2436,6 +2437,7 @@
     "experience": "Experience",
     "awards": "Awards",
     "present": "Present",
+    "statementNote": "Everything here is my personal view. I always separate reporting from opinion and correct my mistakes publicly in the corrections log.",
     "video": {
       "play": "Play the intro video",
       "title": "Intro video about {{name}}",

@@ -61,7 +61,7 @@ export function SiteFrame({ frame, children }: { frame: SiteFrameView; children:
       <div id="main-content" tabIndex={-1} className="outline-none">
         {children}
       </div>
-      <SiteFooter frame={frame} menu={menu} labels={{ menu: t("site.frame.footerMenu"), social: t("site.frame.social"), links: { about: t("site.frame.footerLinks.about") }, networks: t("site.frame.networks", { returnObjects: true }) }} />
+      <SiteFooter frame={frame} menu={menu} labels={{ menu: t("site.frame.footerMenu"), pages: t("site.frame.footerPages"), social: t("site.frame.social"), links: { about: t("site.frame.footerLinks.about") }, networks: t("site.frame.networks", { returnObjects: true }) }} />
       <ConsentBar
         privacyHref={`/${frame.language}/privacy`}
         labels={{ text: t("consent.text"), accept: t("consent.accept"), decline: t("consent.decline"), privacy: t("consent.privacy"), label: t("consent.label") }}

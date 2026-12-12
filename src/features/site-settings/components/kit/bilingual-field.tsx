@@ -33,9 +33,8 @@ export function BilingualField({ id, label, value, onChange, max, recommendedMin
   const noteId = `${id}-note`;
   return (
     <fieldset id={`field-${id}`} tabIndex={-1} className="flex scroll-mt-28 flex-col gap-2 rounded-lg outline-none sm:col-span-2" aria-describedby={error || hint ? noteId : undefined}>
-      <legend className="mb-1.5 text-sm font-medium">
-        {label} {optional ? <span className="font-normal text-muted-foreground">{t("settings.form.optional")}</span> : null}
-      </legend>
+      {/* The prototype labels each box "Label · عربي"; the group name stays for screen readers. */}
+      <legend className="sr-only">{label}</legend>
       <div className="grid gap-3 lg:grid-cols-2">
         {(["ar", "en"] as const).map((language) => {
           const text = value[language];
@@ -55,8 +54,9 @@ export function BilingualField({ id, label, value, onChange, max, recommendedMin
           return (
             <div key={language} className="space-y-1.5">
               <div className="flex items-baseline justify-between gap-2">
-                <Label htmlFor={inputId} className="text-xs text-muted-foreground">
-                  {t(`settings.form.languages.${language}`)}
+                <Label htmlFor={inputId} className="text-sm font-semibold">
+                  {label} · {t(`settings.form.languages.${language}`)}{" "}
+                  {optional ? <span className="font-normal text-muted-foreground">{t("settings.form.optional")}</span> : null}
                 </Label>
                 <span className={cn("text-xs tabular-nums", over ? "text-destructive" : short ? "text-warning" : "text-muted-foreground")} aria-hidden>
                   {text.length} / {max}

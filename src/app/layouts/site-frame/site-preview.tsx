@@ -60,7 +60,7 @@ export function SitePreview() {
           <span className="w-fit rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">{t("site.frame.preview.button")}</span>
         </article>
       </main>
-      <SiteFooter frame={frame} menu={menu} labels={{ menu: t("site.frame.footerMenu"), social: t("site.frame.social"), links: { about: t("site.frame.footerLinks.about") }, networks: t("site.frame.networks", { returnObjects: true }) }} />
+      <SiteFooter frame={frame} menu={menu} labels={{ menu: t("site.frame.footerMenu"), pages: t("site.frame.footerPages"), social: t("site.frame.social"), links: { about: t("site.frame.footerLinks.about") }, networks: t("site.frame.networks", { returnObjects: true }) }} />
     </div>
   );
 }
@@ -91,7 +91,7 @@ function AboutPreview({ draft }: { draft: AboutPreviewDraft }) {
             );
           return null;
         })}
-        <OpinionStatement text={page.opinionStatement} />
+        <OpinionStatement text={page.opinionStatement} note={t("about.statementNote")} />
       </main>
     </div>
   );

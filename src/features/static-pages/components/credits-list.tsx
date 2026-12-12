@@ -12,22 +12,31 @@ export function CreditsList({ credits, labels }: { credits: readonly ImageCredit
       {credits.length === 0 ? (
         <p className="text-muted-foreground">{labels.empty}</p>
       ) : (
-        <ul className="grid gap-3 sm:grid-cols-2">
+        // The prototype's list: a 96 px square, then what the photo shows, who took it, and its licence and source.
+        <ul className="divide-y divide-border">
           {credits.map((credit) => (
-            <li key={credit.id} className="flex gap-3 rounded-lg border border-border bg-card p-3">
+            <li key={credit.id} className="grid grid-cols-[96px_1fr] items-center gap-3 py-3">
               {/* eslint-disable-next-line @next/next/no-img-element -- small thumbnails from the media CDN */}
-              <img src={credit.url} alt={credit.alt ?? ""} width={64} height={64} loading="lazy" className="size-16 shrink-0 rounded object-cover" />
-              <div className="flex min-w-0 flex-col gap-0.5 text-sm">
-                <p className="font-semibold">{credit.credit ?? labels.noCredit}</p>
-                {credit.license ? (
-                  <p className="text-muted-foreground">
-                    {labels.license}: {credit.license}
+              <img src={credit.url} alt={credit.alt ?? ""} width={96} height={96} loading="lazy" className="aspect-square w-24 rounded-lg bg-muted object-cover" />
+              <div className="flex min-w-0 flex-col gap-0.5">
+                {credit.alt ? <p className="font-semibold">{credit.alt}</p> : null}
+                <p className="text-[0.85rem]">
+                  <bdi>{credit.credit ?? labels.noCredit}</bdi>
+                </p>
+                {credit.license || credit.sourceUrl ? (
+                  <p className="flex flex-wrap items-center gap-x-1.5 text-[0.85rem] text-muted-foreground">
+                    {credit.license ? (
+                      <span>
+                        {labels.license}: {credit.license}
+                      </span>
+                    ) : null}
+                    {credit.license && credit.sourceUrl ? <span aria-hidden>·</span> : null}
+                    {credit.sourceUrl ? (
+                      <a href={credit.sourceUrl} rel="noopener nofollow" target="_blank" className="inline-flex min-h-11 items-center font-semibold text-primary">
+                        {labels.source} ↗
+                      </a>
+                    ) : null}
                   </p>
-                ) : null}
-                {credit.sourceUrl ? (
-                  <a href={credit.sourceUrl} rel="noopener nofollow" className="truncate text-primary underline underline-offset-4">
-                    {labels.source}
-                  </a>
                 ) : null}
               </div>
             </li>

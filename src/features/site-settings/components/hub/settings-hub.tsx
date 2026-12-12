@@ -77,15 +77,16 @@ export function SettingsHub({ actor }: { actor: Actor }) {
                 return (
                   // min-w-0: a grid item would otherwise grow to its one-line summary and scroll the phone sideways.
                   <li key={screen.key} className="min-w-0">
-                    <Link href={screen.href} className="flex min-h-24 items-center gap-3 rounded-xl border border-border bg-card p-4 hover:border-primary focus-visible:outline-2 focus-visible:outline-ring">
-                      <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-primary-soft text-primary">
-                        <Icon className="size-5" aria-hidden />
+                    {/* The prototype's card: icon and title on one line, the summary under it, an arrow at the end. */}
+                    <Link href={screen.href} className="flex min-h-24 items-center gap-3 rounded-[14px] border border-border bg-card p-4 hover:border-primary focus-visible:outline-2 focus-visible:outline-ring">
+                      <span className="flex min-w-0 flex-1 flex-col gap-1.5">
+                        <span className="flex items-center gap-1.5 font-bold">
+                          <Icon className="size-[18px] shrink-0" aria-hidden />
+                          {t(`settings.groups.${screen.key}.title`)}
+                        </span>
+                        <span className="block truncate text-[0.85rem] text-muted-foreground">{summary}</span>
                       </span>
-                      <span className="min-w-0 flex-1">
-                        <span className="block font-semibold">{t(`settings.groups.${screen.key}.title`)}</span>
-                        <span className="block truncate text-sm text-muted-foreground">{summary}</span>
-                      </span>
-                      <ChevronLeft className="size-4 shrink-0 text-muted-foreground ltr:rotate-180" aria-hidden />
+                      <ChevronLeft className="size-5 shrink-0 ltr:rotate-180" aria-hidden />
                     </Link>
                   </li>
                 );

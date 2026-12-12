@@ -98,7 +98,7 @@ test.describe("settings: identity and history", () => {
     await expect(page.locator("#brandColour")).toHaveCount(0);
     await page.goto("/dashboard/settings/history");
     // The navigation suite may have saved Social meanwhile; whatever is listed, nothing is from Identity.
-    await expect(page.getByText("ما فيه تغييرات بعد. أي حفظ في الإعدادات يظهر هنا.").or(page.getByText("الحسابات والواتساب").first())).toBeVisible();
+    await expect(page.getByText("ما فيه تغييرات بعد. أي حفظ في الإعدادات يظهر هنا.").or(page.getByText("الحسابات والمشاركة").first())).toBeVisible();
     await expect(page.getByText("هوية الموقع والشكل")).toHaveCount(0);
   });
 });

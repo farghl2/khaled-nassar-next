@@ -14,11 +14,12 @@ const isTypeKey = (value: string): value is TypeKey => (TYPE_KEYS as readonly st
  * Article cards, one column on phones and three on desktop. A stand-in for spec 03's public ArticleCard,
  * which replaces it when the articles branch is merged. Each card has an id so "Load more" can jump to it.
  */
-export function CollectionArticleList({ language, articles }: { language: Language; articles: CollectionArticle[] }) {
+/** `narrow`: inside a 680 px reading column (the About page), at most two cards a row. */
+export function CollectionArticleList({ language, articles, narrow = false }: { language: Language; articles: CollectionArticle[]; narrow?: boolean }) {
   const { t } = createI18n(language);
   const date = new Intl.DateTimeFormat(localeOf(language), { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kuwait" });
   return (
-    <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <ol className={narrow ? "grid gap-4 sm:grid-cols-2" : "grid gap-4 sm:grid-cols-2 lg:grid-cols-3"}>
       {articles.map((article, index) => (
         <li key={article.id} id={`item-${index + 1}`} className="scroll-mt-24">
           <Link href={`/${language}/articles/${article.slug}`} className="flex h-full flex-col gap-2 rounded-lg border border-border bg-card p-4 hover:border-primary">

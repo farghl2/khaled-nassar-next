@@ -86,7 +86,7 @@ test.describe("settings: the About page", () => {
     await expect(page.getByText("انحفظ · الموقع تحدّث").first()).toBeVisible();
 
     await page.goto("/dashboard/settings/history");
-    await expect(page.getByText("صفحة «عنّي»").first()).toBeVisible();
+    await expect(page.getByText("صفحة عن الصحفي").first()).toBeVisible();
   });
 
   test("the About page plays no third-party video until the reader taps it", async ({ page }) => {

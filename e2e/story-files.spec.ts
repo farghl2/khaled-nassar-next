@@ -176,8 +176,11 @@ test.describe("F-R06 · Story file pages", () => {
     const closed = page.getByRole("link", { name: new RegExp(`مغلق ${w}`) });
     await expect(active).toBeVisible();
     await expect(closed).toBeVisible();
-    const activeTop = (await active.boundingBox())!.y;
-    expect((await closed.boundingBox())!.y).toBeGreaterThan(activeTop);
+    // The list can re-render after hydration, so a read can land on a detached node: retry both reads together.
+    await expect(async () => {
+      const [activeBox, closedBox] = [await active.boundingBox(), await closed.boundingBox()];
+      expect(activeBox && closedBox && closedBox.y > activeBox.y).toBe(true);
+    }).toPass({ timeout: 10_000 });
     await expect(page.getByRole("heading", { name: "ملفات مغلقة" })).toBeVisible();
     await expectAccessible(page);
 

@@ -78,7 +78,7 @@ export function GoogleKeyCard({ connection }: { connection: GoogleConnectionDto 
             </span>
           </div>
         ) : null}
-        <input ref={input} id="google-key-file" type="file" accept="application/json,.json" className="sr-only" onChange={(event) => void choose(event)} />
+        <input ref={input} id="google-key-file" type="file" accept="application/json,.json" hidden onChange={(event) => void choose(event)} />
         <Button type="button" variant="outline" className="min-h-11 self-start" disabled={save.isPending} onClick={() => input.current?.click()}>
           <Upload className="size-4" aria-hidden />
           {connection.key ? t("settings.google.key.replace") : t("settings.google.key.upload")}

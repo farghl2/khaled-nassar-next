@@ -83,3 +83,25 @@ export type JournalistFacts = { name: { ar: string; en: string }; jobTitle: { ar
 export interface JournalistProfile {
   facts(): Promise<JournalistFacts>;
 }
+
+/** Page slugs and the shared redirects module (spec 04 §2.4): `/{lang}/{slug}` paths of kind "pages". */
+export interface PageRedirects {
+  /** The slug's paths redirect somewhere other than this page's own current slug. */
+  isReserved(slug: string, currentSlug?: string): Promise<boolean>;
+  /** Old slug → new slug in both languages, after a published page's slug changed. */
+  add(oldSlug: string, newSlug: string, actorId: string): Promise<void>;
+}
+
+/** One entry of the corrections log (spec 03's `ListPublishedCorrections`, spec 08 §2.18). */
+export type PublishedCorrection = { id: string; description: string; correctedAt: Date; articleTitle: string; articlePath: string };
+
+export interface CorrectionsLog {
+  list(input: { language: "ar" | "en"; page: number; pageSize: number }): Promise<{ items: PublishedCorrection[]; total: number }>;
+}
+
+/** A public image in use with its credit (the media module's `ListPublicImageCredits`, spec 08 §2.17). */
+export type ImageCredit = { id: string; url: string; alt: string | null; credit: string | null; sourceUrl: string | null; license: string | null };
+
+export interface ImageCredits {
+  list(language: "ar" | "en"): Promise<ImageCredit[]>;
+}

@@ -19,3 +19,7 @@ export type { MenuSectionOption } from "./lib/navigation";
 export { canOpenScreen, hasAnySitePermission, SETTINGS_SCREENS } from "./lib/settings-screens";
 export type { SettingsSlots } from "./lib/settings-slots";
 export { siteSettingsService } from "./services/site-settings.service";
+export { PagesList } from "./components/pages/pages-list";
+export { NewPageForm } from "./components/pages/new-page-form";
+export { PageEditor } from "./components/pages/page-editor";
+export { usePage } from "./hooks/use-pages";

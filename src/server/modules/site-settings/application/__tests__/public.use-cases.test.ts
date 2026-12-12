@@ -4,6 +4,7 @@ import type { PublicMenuSection, PublicSections } from "../ports/site-settings-p
 import { SOCIAL_DEFAULTS } from "../../domain/groups/social";
 import { HOME_BLOCKS } from "@/shared/vocabulary/site-navigation";
 import { GetDefaultLanguage, GetHomeLayout, GetSharingDefaults, GetSiteFrame, GetSiteIdentity } from "../public.use-cases";
+import type { PublishedPageLink } from "../public-pages.use-cases";
 import { FakeSettingsMedia, InMemorySettingsRepository } from "./fakes/in-memory-site-settings";
 
 class StubSections implements PublicSections {
@@ -13,11 +14,14 @@ class StubSections implements PublicSections {
   }
 }
 
-function frameKit(sections: PublicMenuSection[] = []) {
+const PRIVACY: PublishedPageLink = { id: "page-privacy", kind: "privacy", slug: "privacy", title: { ar: "سياسة الخصوصية", en: "Privacy policy" }, contentUpdatedAt: null };
+const CUSTOM: PublishedPageLink = { id: "page-faq", kind: "custom", slug: "faq", title: { ar: "أسئلة", en: "FAQ" }, contentUpdatedAt: null };
+
+function frameKit(sections: PublicMenuSection[] = [], published: PublishedPageLink[] = []) {
   const settings = new InMemorySettingsRepository();
   const media = new FakeSettingsMedia();
   const identity = new GetSiteIdentity(settings);
-  const frame = new GetSiteFrame(identity, settings, media, new StubSections(sections), new MovableClock(new Date("2026-12-12T10:00:00Z")));
+  const frame = new GetSiteFrame(identity, settings, media, new StubSections(sections), new MovableClock(new Date("2026-12-12T10:00:00Z")), { execute: async () => published });
   const saveIdentity = (change: Partial<typeof IDENTITY_DEFAULTS>) =>
     settings.save({ key: "identity", value: { ...IDENTITY_DEFAULTS, ...change }, expectedVersion: 0, now: new Date(), updatedBy: "u1" });
   const saveGroup = (key: string, value: Record<string, unknown>) => settings.save({ key, value, expectedVersion: 0, now: new Date(), updatedBy: "u1" });
@@ -34,6 +38,25 @@ function frameKit(sections: PublicMenuSection[] = []) {
 }
 
 describe("GetSiteFrame", () => {
+  it("links About, the published pages and the corrections log in the footer, and resolves menu page items", async () => {
+    const { frame, saveGroup } = frameKit([], [PRIVACY, CUSTOM]);
+    await saveGroup("menu", {
+      items: [
+        { id: "faq-item", kind: "page", pageId: "page-faq", label: { ar: "", en: "" }, visible: true },
+        { id: "gone-item", kind: "page", pageId: "page-deleted", label: { ar: "محذوفة", en: "Gone" }, visible: true },
+      ],
+    });
+    const en = await frame.execute({ language: "en" });
+    expect(en.footer.links).toEqual([
+      { key: "about", href: "/en/about", label: null },
+      { key: "page-privacy", href: "/en/privacy", label: "Privacy policy" },
+      { key: "page-faq", href: "/en/faq", label: "FAQ" },
+      { key: "corrections", href: "/en/corrections", label: null },
+    ]);
+    expect(en.menu.filter((item) => item.kind === "link" && item.href === "/en/faq")).toEqual([{ kind: "link", key: "faq-item", href: "/en/faq", label: "FAQ" }]);
+    expect(en.menu.some((item) => item.key === "gone-item")).toBe(false);
+  });
+
   it("gives the defaults before the first save, in the language asked for", async () => {
     const { frame } = frameKit();
     const ar = await frame.execute({ language: "ar" });

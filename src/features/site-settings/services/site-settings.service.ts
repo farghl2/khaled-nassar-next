@@ -15,6 +15,7 @@ import type {
   SitemapSubmissionDto,
 } from "@/shared/contracts/site-settings.contract";
 import type { AddRedirectRequestDto, RedirectDto, RedirectsQueryDto } from "@/shared/contracts/redirects.contract";
+import type { CreatePageRequest, PageDto, PageRevisionDto, PageRowDto, UpdatePageRequest } from "@/shared/contracts/pages.contract";
 
 export type HistoryPageMeta = { page: number; pageSize: number; total: number };
 
@@ -87,6 +88,51 @@ export const siteSettingsService = {
 
   async deleteRedirect(id: string): Promise<void> {
     await httpClient.delete(API_ENDPOINTS.redirects.detail(id));
+  },
+
+  async listPages(): Promise<PageRowDto[]> {
+    const response = await httpClient.get<ApiResponse<PageRowDto[]>>(API_ENDPOINTS.pages.list);
+    return response.data.data;
+  },
+
+  async getPage(id: string): Promise<PageDto> {
+    const response = await httpClient.get<ApiResponse<PageDto>>(API_ENDPOINTS.pages.detail(id));
+    return response.data.data;
+  },
+
+  async createPage(body: CreatePageRequest): Promise<PageDto> {
+    const response = await httpClient.post<ApiResponse<PageDto>>(API_ENDPOINTS.pages.list, body);
+    return response.data.data;
+  },
+
+  /** The working copy only; readers keep the published copy until "Publish" (spec 08 §2.6). */
+  async updatePage(id: string, body: UpdatePageRequest): Promise<PageDto> {
+    const response = await httpClient.patch<ApiResponse<PageDto>>(API_ENDPOINTS.pages.detail(id), body);
+    return response.data.data;
+  },
+
+  async publishPage(id: string): Promise<PageDto> {
+    const response = await httpClient.post<ApiResponse<PageDto>>(API_ENDPOINTS.pages.publish(id));
+    return response.data.data;
+  },
+
+  async unpublishPage(id: string): Promise<PageDto> {
+    const response = await httpClient.post<ApiResponse<PageDto>>(API_ENDPOINTS.pages.unpublish(id));
+    return response.data.data;
+  },
+
+  async deletePage(id: string): Promise<void> {
+    await httpClient.delete(API_ENDPOINTS.pages.detail(id));
+  },
+
+  async listPageRevisions(id: string): Promise<PageRevisionDto[]> {
+    const response = await httpClient.get<ApiResponse<PageRevisionDto[]>>(API_ENDPOINTS.pages.revisions(id), { params: { pageSize: 50 } });
+    return response.data.data;
+  },
+
+  async restorePageRevision(id: string, revisionId: string): Promise<PageDto> {
+    const response = await httpClient.post<ApiResponse<PageDto>>(API_ENDPOINTS.pages.restore(id, revisionId));
+    return response.data.data;
   },
 
   async siteStatus(): Promise<SiteStatusDto> {

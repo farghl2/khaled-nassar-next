@@ -34,6 +34,8 @@ export type HistoryEntryView = {
   restoredFromId: string | null;
   changedBy: { id: string; name: string };
   createdAt: string;
+  /** Set on "Pages" entries (settingKey "pages"): a page publish, unpublish or restore (§3.2). Restore goes through the page's revision. */
+  page?: { pageId: string; revisionId: string; action: "published" | "unpublished" | "restored"; title: string };
 };
 
 export type HistoryEntryDetailView = HistoryEntryView & {

@@ -63,4 +63,11 @@ export class InMemoryMediaRepository implements MediaRepository {
       this.usages.push({ ownerType, ownerId, role, mediaId } as MediaUsageRef & { mediaId: string });
     }
   }
+
+  async listUsedPublicImages(): Promise<Media[]> {
+    const used = new Set(this.usages.map((usage) => (usage as MediaUsageRef & { mediaId?: string }).mediaId));
+    return [...this.items.values()]
+      .filter((item) => item.props.kind === "image" && item.props.bucket === "public" && item.props.status === "ready" && used.has(item.id))
+      .map((item) => new Media({ ...item.props }));
+  }
 }

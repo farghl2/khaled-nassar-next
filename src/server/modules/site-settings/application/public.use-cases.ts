@@ -12,6 +12,16 @@ import { copyrightFor, resolveMenu } from "../domain/site-menu";
 import { SOCIAL_NETWORKS, xHandleFromUrl } from "@/shared/vocabulary/social-accounts";
 import type { HomeBlockKey } from "@/shared/vocabulary/site-navigation";
 import type { PublicSections, SettingsMedia } from "./ports/site-settings-ports";
+import type { PublishedPageLink } from "./public-pages.use-cases";
+
+/** The published static pages (ListPublishedPages): menu page items, footer links, policy links. */
+export type PublishedPagesSource = { execute(): Promise<PublishedPageLink[]> };
+export const NO_PUBLISHED_PAGES: PublishedPagesSource = { execute: async () => [] };
+
+/** `/{lang}/{slug}` and the title in the language of every published page. */
+export function pageLinks(pages: readonly PublishedPageLink[], language: Language) {
+  return pages.map((page) => ({ id: page.id, kind: page.kind, title: page.title[language], href: `/${language}/${page.slug}` }));
+}
 
 /** "ar" | "en": server layers don't import shared/config (ADR 011). */
 type Language = "ar" | "en";
@@ -36,7 +46,7 @@ export type SiteFrame = SiteFrameView;
 /**
  * The public frame for a language. The composition root calls it inside `"use cache"` with the
  * `settings:*`, `sections` and `pages` tags (§3.6), so a page view never reads settings from the database.
- * Static page links (menu items and footer) come with the pages (slice 7).
+ * The footer links the About page, every published static page and the corrections log.
  */
 export class GetSiteFrame {
   constructor(
@@ -45,16 +55,19 @@ export class GetSiteFrame {
     private readonly media: SettingsMedia,
     private readonly sections: PublicSections,
     private readonly clock: ClockPort,
+    private readonly pages: PublishedPagesSource = NO_PUBLISHED_PAGES,
   ) {}
 
   async execute(input: { language: Language }): Promise<SiteFrame> {
     const { language } = input;
-    const [identity, sections, menu, social] = await Promise.all([
+    const [identity, sections, menu, social, published] = await Promise.all([
       this.identity.execute(),
       this.sections.list(language),
       readGroup(this.settings, menuGroup),
       readGroup(this.settings, socialGroup),
+      this.pages.execute(),
     ]);
+    const pages = pageLinks(published, language);
     const logo = identity.logoMediaId ? ((await this.media.previews([identity.logoMediaId])).get(identity.logoMediaId) ?? null) : null;
     const menuSections = sections
       .filter((section) => section.hasArticles)
@@ -70,12 +83,16 @@ export class GetSiteFrame {
       brandTokens: identity.brandTokens,
       defaultTheme: identity.defaultTheme,
       defaultLanguage: identity.defaultLanguage,
-      menu: resolveMenu(menu.items, language, menuSections),
+      menu: resolveMenu(menu.items, language, menuSections, pages),
       footer: {
         statement: identity.opinionStatement[language],
         copyright: copyrightFor(identity.copyrightLine[language], this.clock.now().getUTCFullYear()),
         socials: visibleSocials(social),
-        links: [{ key: "about", href: `/${language}/about`, label: null }],
+        links: [
+          { key: "about", href: `/${language}/about`, label: null },
+          ...pages.map((page) => ({ key: page.id, href: page.href, label: page.title })),
+          { key: "corrections", href: `/${language}/corrections`, label: null },
+        ],
       },
     };
   }

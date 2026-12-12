@@ -256,6 +256,27 @@ import { FetchIndexNowSubmitter, NotConnectedSearchConsole } from "@/server/modu
 import { AddManualRedirect, DeleteRedirect, ListRedirects, UpdateRedirect, type LivePages } from "@/server/modules/redirects";
 import { randomBytes } from "node:crypto";
 import { PrismaSettingChangeRepository, PrismaSettingsRepository } from "@/server/modules/site-settings/infrastructure/prisma-settings-repositories";
+import { PrismaPageRepository, PrismaPageRevisionRepository } from "@/server/modules/site-settings/infrastructure/prisma-page-repositories";
+import {
+  CreatePage,
+  DeletePage,
+  GetCorrectionsLog,
+  GetPage,
+  GetPublishedPage,
+  ListImageCredits,
+  ListPageRevisions,
+  ListPages,
+  ListPublishedPages,
+  PublishPage,
+  RestorePageRevision,
+  UnpublishPage,
+  UpdatePageDraft,
+  type CorrectionsLog,
+  type ImageCredits,
+  type PageRedirects,
+} from "@/server/modules/site-settings";
+import { ListPublishedCorrections } from "@/server/modules/articles";
+import { ListPublicImageCredits } from "@/server/modules/media";
 
 /**
  * Builds use cases with their real adapters (manual dependency injection, ADR 012).
@@ -479,16 +500,16 @@ const settingsStaffNames = (): SettingsStaffNames => staffNames();
 const menuSections = (): SettingsPublicSections => ({
   list: (language) => new ListPublicSections(sectionRepo(), articleTaxonomyUsage).execute({ language }),
 });
-/**
- * Menu items must point to existing sections (spec 04) and pages. Pages arrive with spec 08 slice 7:
- * until then no page id exists, so a page item can't be saved.
- */
+/** Menu items must point to existing sections (spec 04) and live static pages (spec 08 §3.3). */
 const settingsTargets = (): SettingsTargets => ({
   async missingSections(sectionIds) {
     const live = new Set((await sectionRepo().findLive()).map((section) => section.props.id));
     return sectionIds.filter((id) => !live.has(id));
   },
-  missingPages: async (pageIds) => [...pageIds],
+  async missingPages(pageIds) {
+    const live = new Set((await pageRepo().listLive()).map((page) => page.props.id));
+    return pageIds.filter((id) => !live.has(id));
+  },
   /** Selected articles on the About page: spec 03's article facts. */
   async articles(articleIds) {
     const facts = await articleFacts().facts(articleIds);
@@ -513,6 +534,31 @@ const leadStoryPins = (): LeadStoryPins => ({
     }));
   },
 });
+const pageRepo = () => new PrismaPageRepository(database());
+const pageRevisionRepo = () => new PrismaPageRevisionRepository(database());
+/** Page slugs share the redirects table with the other kinds (spec 04 §2.4): /{lang}/{slug}. */
+const pageRedirects = (): PageRedirects => ({
+  isReserved: (slug, currentSlug) => isSlugReserved().execute({ kind: "pages", slug, ...(currentSlug ? { currentSlug } : {}) }),
+  add: (oldSlug, newSlug, actorId) => addSlugRedirect().execute({ kind: "pages", oldSlug, newSlug, actorId }),
+});
+/** Static page changes must show at once, like settings (spec 08 §2.4). */
+const staticPageRevalidator = new NextPageRevalidator("immediate");
+const pageCommandDeps = () => [pageRepo(), pageRevisionRepo(), pageRedirects(), staticPageRevalidator, audit(), txRunner(), clock, ids] as const;
+const listPublishedPages = () => new ListPublishedPages(pageRepo());
+/** The corrections log reads spec 03's corrections (spec 08 §2.18). */
+const correctionsLog: CorrectionsLog = {
+  async list(input) {
+    const { items, total } = await new ListPublishedCorrections(correctionRepo()).execute(input);
+    return { items: items.map((item) => ({ id: item.id, description: item.description, correctedAt: item.correctedAt, articleTitle: item.articleTitle, articlePath: `/${input.language}/articles/${item.articleSlug}` })), total };
+  },
+};
+/** The photo credits page's generated list (spec 08 §2.17), alt text in the page's language. */
+const imageCredits: ImageCredits = {
+  async list(language) {
+    const credits = await new ListPublicImageCredits(mediaRepo(), serverEnv().NEXT_PUBLIC_MEDIA_URL).execute();
+    return credits.map((credit) => ({ id: credit.id, url: credit.url, alt: (language === "ar" ? credit.altAr : credit.altEn) ?? null, credit: credit.credit, sourceUrl: credit.sourceUrl, license: credit.license }));
+  },
+};
 const settingsReader = () => new SettingsReader(settingsRepo(), settingsMedia(), settingsStaffNames(), settingsTargets());
 /** Settings changes must show on the next page view (spec 08 §2.4): immediate expiry. */
 const settingsRevalidator = new NextPageRevalidator("immediate");
@@ -547,7 +593,7 @@ const runSitemapSubmission = () =>
     new FetchIndexNowSubmitter(serverEnv().NEXT_PUBLIC_SITE_URL),
     getIndexNowKey(),
     recentArticleUrls,
-    new ListStaticSitemapEntries(),
+    new ListStaticSitemapEntries(listPublishedPages()),
     siteStatusStore(),
     clock,
     serverEnv().NEXT_PUBLIC_SITE_URL,
@@ -559,13 +605,13 @@ const sitemapJobs = (): JobQueue => new AfterResponseJobQueue({ [SUBMIT_SITEMAPS
 const FIXED_PUBLIC_PATHS = new Set(["files", "opinion", "about", "corrections", "article-not-found", "no-longer-available", "preview"]);
 /**
  * Does a path still open a page (spec 08 §3.5)? A redirect from it would never be used. Static pages
- * (/ar/{slug}) join with spec 08 slice 7.
+ * are /{lang}/{slug}.
  */
 const livePages: LivePages = {
   async isLive(path) {
     const [, language, kind, slug, ...rest] = path.split("/");
     if ((language !== "ar" && language !== "en") || !kind) return false;
-    if (!slug) return FIXED_PUBLIC_PATHS.has(kind);
+    if (!slug) return FIXED_PUBLIC_PATHS.has(kind) || (await new GetPublishedPage(pageRepo()).execute({ language, slug: decodeURIComponent(kind) })) !== null;
     if (rest.length > 0) return false;
     const decoded = decodeURIComponent(slug);
     if (kind === "articles") return (await useCases.resolveArticlePath().execute({ language, slug: decoded })).kind === "live";
@@ -749,16 +795,16 @@ export const useCases = {
   listSettingsGroups: (): ListSettingsGroups => new ListSettingsGroups(settingsRepo(), settingsStaffNames()),
   getSettingsGroup: (): GetSettingsGroup => new GetSettingsGroup(settingsReader()),
   saveSettingsGroup: (): SaveSettingsGroup => new SaveSettingsGroup(settingsReader(), settingsWriter()),
-  listSettingsHistory: (): ListSettingsHistory => new ListSettingsHistory(settingChangeRepo(), settingsStaffNames()),
+  listSettingsHistory: (): ListSettingsHistory => new ListSettingsHistory(settingChangeRepo(), settingsStaffNames(), pageRevisionRepo()),
   getSettingsHistoryEntry: (): GetSettingsHistoryEntry => new GetSettingsHistoryEntry(settingChangeRepo(), settingsStaffNames()),
   restoreSettingsChange: (): RestoreSettingsChange => new RestoreSettingsChange(settingChangeRepo(), settingsReader(), settingsWriter()),
   getSiteStatus: (): GetSiteStatus => new GetSiteStatus(siteDeployment(), settingsRepo()),
   getSeoDefaults: (): GetSeoDefaults => new GetSeoDefaults(settingsRepo(), settingsMedia(), siteDeployment(), serverEnv().NEXT_PUBLIC_SITE_URL),
-  getPublisherProfile: (): GetPublisherProfile => new GetPublisherProfile(settingsRepo(), settingsMedia(), journalistProfile(), serverEnv().NEXT_PUBLIC_SITE_URL),
+  getPublisherProfile: (): GetPublisherProfile => new GetPublisherProfile(settingsRepo(), settingsMedia(), journalistProfile(), serverEnv().NEXT_PUBLIC_SITE_URL, listPublishedPages()),
   getRobotsTxt: (): GetRobotsTxt => new GetRobotsTxt(settingsRepo(), crawlerPolicy, siteDeployment(), serverEnv().NEXT_PUBLIC_SITE_URL),
-  getLlmsTxt: (): GetLlmsTxt => new GetLlmsTxt(settingsRepo(), journalistProfile(), serverEnv().NEXT_PUBLIC_SITE_URL),
+  getLlmsTxt: (): GetLlmsTxt => new GetLlmsTxt(settingsRepo(), journalistProfile(), serverEnv().NEXT_PUBLIC_SITE_URL, listPublishedPages()),
   listSitemapIndex: (): ListSitemapIndex => new ListSitemapIndex(serverEnv().NEXT_PUBLIC_SITE_URL),
-  listStaticSitemapEntries: (): ListStaticSitemapEntries => new ListStaticSitemapEntries(),
+  listStaticSitemapEntries: (): ListStaticSitemapEntries => new ListStaticSitemapEntries(listPublishedPages()),
   getIndexNowKey: (): GetIndexNowKey => getIndexNowKey(),
   submitSitemaps: (): SubmitSitemaps => new SubmitSitemaps(sitemapJobs(), clock),
   getSitemapStatus: (): GetSitemapStatus => new GetSitemapStatus(siteStatusStore()),
@@ -779,7 +825,20 @@ export const useCases = {
       });
     },
   }),
-  getSiteFrame: (): GetSiteFrame => new GetSiteFrame(new GetSiteIdentity(settingsRepo()), settingsRepo(), settingsMedia(), menuSections(), clock),
+  getSiteFrame: (): GetSiteFrame => new GetSiteFrame(new GetSiteIdentity(settingsRepo()), settingsRepo(), settingsMedia(), menuSections(), clock, listPublishedPages()),
+  listPages: (): ListPages => new ListPages(pageRepo()),
+  getPage: (): GetPage => new GetPage(pageRepo(), pageRevisionRepo()),
+  createPage: (): CreatePage => new CreatePage(...pageCommandDeps()),
+  updatePageDraft: (): UpdatePageDraft => new UpdatePageDraft(...pageCommandDeps()),
+  publishPage: (): PublishPage => new PublishPage(...pageCommandDeps()),
+  unpublishPage: (): UnpublishPage => new UnpublishPage(...pageCommandDeps()),
+  deletePage: (): DeletePage => new DeletePage(...pageCommandDeps()),
+  listPageRevisions: (): ListPageRevisions => new ListPageRevisions(pageRepo(), pageRevisionRepo()),
+  restorePageRevision: (): RestorePageRevision => new RestorePageRevision(...pageCommandDeps()),
+  getPublishedPage: (): GetPublishedPage => new GetPublishedPage(pageRepo()),
+  listPublishedPages: (): ListPublishedPages => listPublishedPages(),
+  getCorrectionsLog: (): GetCorrectionsLog => new GetCorrectionsLog(correctionsLog),
+  listImageCredits: (): ListImageCredits => new ListImageCredits(imageCredits),
   getHomeLayout: (): GetHomeLayout => new GetHomeLayout(settingsRepo()),
   getSharingDefaults: (): GetSharingDefaults => new GetSharingDefaults(settingsRepo()),
   listLeadStories: (): ListLeadStories => new ListLeadStories(leadStoryPins()),

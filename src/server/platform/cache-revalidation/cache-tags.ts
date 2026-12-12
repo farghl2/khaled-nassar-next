@@ -23,4 +23,6 @@ export const CACHE_TAGS = {
   /** The list of published static pages: footer, menu, sitemaps (spec 08 §3.6). */
   pages: "pages",
   page: (id: string) => `page:${id}`,
+  /** The corrections log (spec 08 §3.6); spec 03 also refreshes the language's article lists. */
+  corrections: "corrections",
 } as const;

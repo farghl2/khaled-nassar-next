@@ -1,4 +1,4 @@
-import { History, Menu, Palette, Search, Share2, UserRound, type LucideIcon } from "lucide-react";
+import { FileText, History, Menu, Palette, Search, Share2, UserRound, type LucideIcon } from "lucide-react";
 import type { CurrentActorDto } from "@/shared/contracts/auth.contract";
 import { PERMISSIONS, type Permission } from "@/shared/vocabulary/permissions";
 
@@ -7,9 +7,9 @@ import { PERMISSIONS, type Permission } from "@/shared/vocabulary/permissions";
  * (its group must also be in the server registry, spec 08 §3.1).
  */
 export type SettingsScreen = {
-  key: "identity" | "about" | "navigation" | "social" | "seo" | "history";
+  key: "identity" | "about" | "navigation" | "social" | "seo" | "pages" | "history";
   href: string;
-  /** The settings groups the screen edits (Navigation edits the menu and the home blocks). */
+  /** The settings groups the screen edits (Navigation edits the menu and the home blocks); none for Pages and History, which are always listed. */
   groups: readonly string[];
   icon: LucideIcon;
   /** null: any Site permission (the history shows only the groups the actor can edit). */
@@ -22,6 +22,7 @@ export const SETTINGS_SCREENS: readonly SettingsScreen[] = [
   { key: "navigation", href: "/dashboard/settings/navigation", groups: ["menu", "home"], icon: Menu, permission: "siteNav" },
   { key: "social", href: "/dashboard/settings/social", groups: ["social"], icon: Share2, permission: "siteSocial" },
   { key: "seo", href: "/dashboard/settings/seo", groups: ["seo"], icon: Search, permission: "siteSeo" },
+  { key: "pages", href: "/dashboard/settings/pages", groups: [], icon: FileText, permission: "sitePages" },
   { key: "history", href: "/dashboard/settings/history", groups: [], icon: History, permission: null },
 ];
 

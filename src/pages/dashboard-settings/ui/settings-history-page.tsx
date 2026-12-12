@@ -20,7 +20,7 @@ export function SettingsHistoryPage() {
         <ChevronRight className="size-4 ltr:rotate-180" aria-hidden />
         {t("settings.hub.title")}
       </Link>
-      <SettingsHistory />
+      <SettingsHistory canEditPages={actor.isOwner || actor.permissions.includes("sitePages")} />
     </div>
   );
 }

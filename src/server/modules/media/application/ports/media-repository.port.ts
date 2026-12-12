@@ -20,4 +20,6 @@ export interface MediaRepository {
   usageOf(mediaId: string): Promise<MediaUsageRef[]>;
   countUsage(mediaId: string): Promise<number>;
   replaceUsage(ownerType: string, ownerId: string, role: string, mediaIds: readonly string[]): Promise<void>;
+  /** Ready public images that something uses, newest first (the photo credits page, spec 08 §2.17). */
+  listUsedPublicImages(): Promise<Media[]>;
 }

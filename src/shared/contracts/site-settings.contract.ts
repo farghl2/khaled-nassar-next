@@ -236,6 +236,10 @@ export const settingsHistoryEntryContract = z
     restoredFromId: z.uuid().nullable(),
     changedBy: person,
     createdAt: z.iso.datetime(),
+    /** "Pages" entries (settingKey "pages"): restore through POST /api/pages/{pageId}/revisions/{revisionId}/restore. */
+    page: z
+      .object({ pageId: z.uuid(), revisionId: z.uuid(), action: z.enum(["published", "unpublished", "restored"]), title: z.string() })
+      .optional(),
   })
   .meta({ id: "SettingsHistoryEntry" });
 

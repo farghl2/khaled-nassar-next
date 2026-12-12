@@ -22,7 +22,7 @@ export function SettingsHub({ actor }: { actor: Actor }) {
   const { data: groups, isPending } = useSettingsGroups();
 
   const screens = useMemo(
-    () => SETTINGS_SCREENS.filter((screen) => canOpenScreen(actor, screen) && (screen.key === "history" || groups?.some((group) => screen.groups.includes(group.key)))),
+    () => SETTINGS_SCREENS.filter((screen) => canOpenScreen(actor, screen) && (screen.groups.length === 0 || groups?.some((group) => screen.groups.includes(group.key)))),
     [actor, groups],
   );
   const openable = useMemo(() => new Set<string>(screens.map((screen) => screen.key)), [screens]);

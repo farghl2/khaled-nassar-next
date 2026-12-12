@@ -8,13 +8,14 @@ import { Button } from "@/shared/components/ui/button";
 import { Skeleton } from "@/shared/components/ui/skeleton";
 import type { SettingsHistoryEntryDto } from "@/shared/contracts/site-settings.contract";
 import { useSettingsGroups, useSettingsHistory } from "../../hooks/use-site-settings";
+import { PageHistoryDetail } from "../pages/page-history-detail";
 import { formatWhen } from "../../lib/history-values";
 import { HistoryEntryDetail } from "./history-entry-detail";
 
 const PAGE_SIZE = 30;
 
 /** The change history of every settings save, with restore (A-SITE-08, spec 08 §8.1). */
-export function SettingsHistory() {
+export function SettingsHistory({ canEditPages = false }: { canEditPages?: boolean }) {
   const { t } = useTranslation();
   const [key, setKey] = useState<string | undefined>(undefined);
   const [page, setPage] = useState(1);
@@ -27,7 +28,7 @@ export function SettingsHistory() {
 
   return (
     <div className="flex w-full flex-col gap-4">
-      {(groups.data?.length ?? 0) > 1 ? (
+      {(groups.data?.length ?? 0) + (canEditPages ? 1 : 0) > 1 ? (
         <div role="group" aria-label={t("settings.history.filter")} className="flex flex-wrap gap-2">
           <FilterChip pressed={key === undefined} onClick={() => choose(undefined)}>
             {t("settings.history.all")}
@@ -37,6 +38,11 @@ export function SettingsHistory() {
               {t(`settings.groups.${group.key as "identity"}.title`)}
             </FilterChip>
           ))}
+          {canEditPages ? (
+            <FilterChip pressed={key === "pages"} onClick={() => choose("pages")}>
+              {t("settings.groups.pages.title")}
+            </FilterChip>
+          ) : null}
         </div>
       ) : null}
 
@@ -108,7 +114,7 @@ function HistoryRow({ entry }: { entry: SettingsHistoryEntryDto }) {
       </button>
       {open ? (
         <div id={detailId} className="border-t border-border p-4">
-          <HistoryEntryDetail id={entry.id} />
+          {entry.page ? <PageHistoryDetail entry={entry.page} /> : <HistoryEntryDetail id={entry.id} />}
         </div>
       ) : null}
     </li>

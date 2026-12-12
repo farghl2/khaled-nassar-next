@@ -1,7 +1,8 @@
 import type { Prisma } from "@/server/platform/database/generated/client";
 import type { PrismaClient } from "@/server/platform/database/prisma-client";
 import { activePrismaClient } from "@/server/platform/database/prisma-transaction-runner";
-import type { ChecklistQuestionRepository, CorrectionRepository, RevisionRepository } from "../domain/article-repository";
+import type { ChecklistQuestionRepository, CorrectionRepository, PublishedCorrectionRow, RevisionRepository } from "../domain/article-repository";
+import type { Language } from "../domain/working-copy";
 import type { ArticleRevision, Correction, RevisionKind, RevisionSnapshot } from "../domain/article-revision";
 import type { ChecklistQuestion, RiskyAnswer } from "../domain/publish-rules";
 
@@ -115,6 +116,10 @@ export class PrismaCorrectionRepository implements CorrectionRepository {
     await this.db.correction.update({ where: { id }, data: { description } });
   }
 
+  listPublished(input: { language: Language; page: number; pageSize: number }) {
+    return listPublishedCorrections(this.db, input);
+  }
+
   async listForTranslation(translationId: string): Promise<Correction[]> {
     const rows = await this.db.correction.findMany({ where: { articleTranslationId: translationId }, orderBy: { correctedAt: "desc" } });
     return rows.map((row) => ({
@@ -126,6 +131,33 @@ export class PrismaCorrectionRepository implements CorrectionRepository {
       createdBy: row.createdById,
     }));
   }
+}
+
+
+type CorrectionLogRow = { id: string; description: string; correctedAt: Date; translation: { article: { slug: string | null }; publishedRevision: { snapshot: unknown } | null } };
+
+/** Corrections log entries (spec 08 §2.18): only of articles published in the language and not archived. */
+async function listPublishedCorrections(
+  db: ReturnType<typeof activePrismaClient>,
+  input: { language: Language; page: number; pageSize: number },
+): Promise<{ items: PublishedCorrectionRow[]; total: number }> {
+  const where = { translation: { language: input.language, status: "published" as const, article: { archivedAt: null, slug: { not: null } } } };
+  const [rows, total] = await Promise.all([
+    db.correction.findMany({
+      where,
+      select: { id: true, description: true, correctedAt: true, translation: { select: { article: { select: { slug: true } }, publishedRevision: { select: { snapshot: true } } } } },
+      orderBy: [{ correctedAt: "desc" }, { id: "desc" }],
+      skip: (input.page - 1) * input.pageSize,
+      take: input.pageSize,
+    }),
+    db.correction.count({ where }),
+  ]);
+  const items = (rows as CorrectionLogRow[]).flatMap((row) => {
+    const snapshot = row.translation.publishedRevision?.snapshot as RevisionSnapshot | undefined;
+    if (!snapshot || !row.translation.article.slug) return [];
+    return [{ id: row.id, description: row.description, correctedAt: row.correctedAt, articleTitle: snapshot.title, articleSlug: row.translation.article.slug }];
+  });
+  return { items, total };
 }
 
 export class PrismaChecklistQuestionRepository implements ChecklistQuestionRepository {

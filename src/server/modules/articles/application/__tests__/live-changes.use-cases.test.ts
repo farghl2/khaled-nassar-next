@@ -15,6 +15,7 @@ import { PublishChanges } from "../publish-changes.use-case";
 import { PublishGate } from "../publish-gate";
 import { PublishTranslation } from "../publish-translation.use-case";
 import { RestoreRevision } from "../restore-revision.use-case";
+import { ListPublishedCorrections } from "../list-published-corrections.use-case";
 import { RewordCorrection } from "../reword-correction.use-case";
 import { ArticleSlugAvailability } from "../slug-availability";
 import { UnpublishTranslation } from "../unpublish-translation.use-case";
@@ -47,7 +48,7 @@ describe("changes to live articles (spec 03 §4, slice 4)", () => {
   beforeEach(() => {
     revisions = new InMemoryRevisionRepository();
     articles = new InMemoryArticleRepository(revisions);
-    corrections = new InMemoryCorrectionRepository();
+    corrections = new InMemoryCorrectionRepository(articles);
     refresh = new RecordingRefresh();
     audit = new RecordingAuditLog();
     clock = new MovableClock(new Date("2026-12-03T08:00:00Z"));
@@ -124,6 +125,10 @@ describe("changes to live articles (spec 03 §4, slice 4)", () => {
       });
       await changes().execute(editorActor, { id: "a3", language: "ar", kind: "correction", correctionDescription: "  The date was wrong  ", checklist: SAFE_ANSWERS });
       expect(corrections.rows).toEqual([expect.objectContaining({ description: "The date was wrong", translationId: "a3-ar", revisionId: revisions.rows.at(-1)!.id })]);
+      // The corrections log (spec 08 §2.18) lists it in the article's language only.
+      const log = new ListPublishedCorrections(corrections);
+      expect(await log.execute({ language: "ar", page: 1, pageSize: 20 })).toMatchObject({ total: 1, items: [{ description: "The date was wrong", articleSlug: expect.any(String) }] });
+      expect((await log.execute({ language: "en", page: 1, pageSize: 20 })).total).toBe(0);
     });
 
     it("refuses an unchanged or not-published translation", async () => {

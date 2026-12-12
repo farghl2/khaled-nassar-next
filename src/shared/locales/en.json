@@ -49,7 +49,8 @@
         "about": "About"
       },
       "footerLinks": {
-        "about": "About"
+        "about": "About",
+        "corrections": "Corrections"
       },
       "social": "My accounts",
       "languageSwitch": "عربي",
@@ -1548,10 +1549,6 @@
         "title": "Social accounts and WhatsApp",
         "description": "Your accounts, WhatsApp channel and share template"
       },
-      "history": {
-        "title": "Change history",
-        "description": "Every settings save, and undo any change"
-      },
       "seo": {
         "title": "Search (SEO)",
         "description": "Titles, descriptions, share image and sitemaps"
@@ -1559,6 +1556,14 @@
       "about": {
         "title": "About page",
         "description": "Photo, bio, experience and page order"
+      },
+      "pages": {
+        "title": "Pages",
+        "description": "Editorial policy, corrections, privacy and your own pages"
+      },
+      "history": {
+        "title": "Change history",
+        "description": "Every settings save, and undo any change"
       }
     },
     "form": {
@@ -1597,7 +1602,9 @@
       "not_usable": "This image can't be used. Choose a ready image from the library.",
       "invalid": "Not a valid value",
       "invalid_years": "Check the years: none in the future, and the end after the start.",
-      "host_not_allowed": "Use a YouTube or Vimeo video link."
+      "host_not_allowed": "Use a YouTube or Vimeo video link.",
+      "taken": "Another page uses it",
+      "reserved": "Reserved by the site"
     },
     "errors": {
       "generic": "We couldn't save. Try again.",
@@ -1620,7 +1627,15 @@
       "REDIRECT_PATH_INVALID": "Start the old link with /ar/ or /en/; the new one too, or use a full https:// link.",
       "REDIRECT_NOT_FOUND": "This redirect no longer exists.",
       "INVALID_YEARS": "A year is in the future, or an end year comes before its start.",
-      "VIDEO_HOST_NOT_ALLOWED": "Use a YouTube or Vimeo video link."
+      "VIDEO_HOST_NOT_ALLOWED": "Use a YouTube or Vimeo video link.",
+      "PAGE_NOT_FOUND": "We couldn't find this page.",
+      "PAGE_REQUIRED": "This page is required: it can't be deleted or unpublished.",
+      "PAGE_INCOMPLETE": "Write the title and text in both languages before publishing.",
+      "PAGE_SLUG_TAKEN": "Another page uses this address.",
+      "PAGE_SLUG_INVALID": "Use lowercase English letters, digits and hyphens.",
+      "SLUG_RESERVED": "The site uses this address, or it redirects somewhere.",
+      "PAGE_BLOCK_NOT_ALLOWED": "The text has something pages can't hold.",
+      "PAGE_REVISION_NOT_FOUND": "We couldn't find this version."
     },
     "retry": "Try again",
     "identity": {
@@ -1848,6 +1863,12 @@
           "sections": {
             "label": "About page sections",
             "synonyms": "order about page layout"
+          }
+        },
+        "pages": {
+          "list": {
+            "label": "Static pages",
+            "synonyms": "page pages policy editorial corrections privacy contact credits photo"
           }
         }
       }
@@ -2120,6 +2141,62 @@
         "ar": "Arabic",
         "en": "English"
       }
+    },
+    "pages": {
+      "new": "New page",
+      "create": "Create page",
+      "required": "Required",
+      "lastUpdated": "Last updated",
+      "titleAr": "Arabic title",
+      "titleEn": "English title",
+      "slug": "Address",
+      "slugHint": "Lowercase English letters, digits and hyphens, like how-we-work",
+      "slugChangeHint": "A new address applies at the next publish; the old one redirects to it",
+      "slugFixed": "This page's address is fixed",
+      "content": "Page content",
+      "bodyLanguage": "Text language",
+      "arabic": "Arabic",
+      "english": "English",
+      "bodyAr": "Arabic text",
+      "bodyEn": "English text",
+      "toolbar": "Text formatting",
+      "heading2": "Heading",
+      "heading3": "Subheading",
+      "bulletList": "Bulleted list",
+      "orderedList": "Numbered list",
+      "quote": "Quote",
+      "saveDraft": "Save draft",
+      "preview": "Preview",
+      "publish": "Publish",
+      "unpublish": "Unpublish",
+      "delete": "Delete page",
+      "deleteConfirm": "Delete this page? Its address will answer \"not found\".",
+      "deleteYes": "Yes, delete it",
+      "saved": "Draft saved · readers still see the published copy",
+      "published": "Page published",
+      "unpublished": "Page unpublished",
+      "deleted": "Page deleted",
+      "restored": "Version restored",
+      "publishedOn": "Published {{when}}",
+      "unpublishedChanges": "Unpublished changes",
+      "status": {
+        "draft": "Draft",
+        "published": "Published",
+        "unpublished": "Unpublished"
+      },
+      "revisions": "Published versions",
+      "noRevisions": "Not published yet",
+      "restore": "Restore this version",
+      "open": "Open page",
+      "actions": {
+        "published": "Published",
+        "unpublished": "Unpublished",
+        "restored": "Restored"
+      },
+      "creditsNote": "The photo credits list is added under the text automatically.",
+      "privacyNote": "The analytics consent buttons are added under the text automatically.",
+      "previewNote": "Previewing the last saved copy; save the draft to see your latest changes.",
+      "cancel": "Cancel"
     }
   },
   "about": {
@@ -2147,5 +2224,28 @@
     "allArticles": "All articles",
     "empty": "Nothing published yet",
     "previewArticles": "Selected articles appear here, then all articles."
+  },
+  "staticPages": {
+    "lastUpdated": "Last updated",
+    "consent": {
+      "title": "Analytics on your device",
+      "granted": "You allowed Google Analytics.",
+      "denied": "You declined Google Analytics.",
+      "undecided": "You haven't chosen yet.",
+      "accept": "Accept",
+      "decline": "Decline"
+    },
+    "credits": {
+      "title": "Images on this site",
+      "empty": "No published images yet.",
+      "source": "Source",
+      "license": "License",
+      "noCredit": "No photographer named"
+    },
+    "corrections": {
+      "title": "Corrections",
+      "intro": "Every correction to a published article, newest first.",
+      "empty": "No corrections yet"
+    }
   }
 }

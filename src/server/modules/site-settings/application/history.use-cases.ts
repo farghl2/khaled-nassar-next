@@ -1,6 +1,7 @@
 import { ApplicationError } from "@/server/platform/errors/application-errors";
-import { requirePermission, type Actor } from "@/server/platform/permissions/actor";
-import type { SettingChange, SettingChangeRepository } from "../domain/repositories";
+import { can, requirePermission, type Actor } from "@/server/platform/permissions/actor";
+import type { PageRevision } from "../domain/page";
+import type { PageRevisionRepository, SettingChange, SettingChangeRepository } from "../domain/repositories";
 import { findSettingsGroup } from "../domain/settings-registry";
 import { pickFields, restoredValue } from "../domain/settings-value";
 import { RestoreInvalidError, SettingsHistoryEntryNotFoundError } from "../domain/site-settings-errors";
@@ -33,21 +34,66 @@ async function toViews(entries: readonly SettingChange[], actor: Actor, staff: S
   }));
 }
 
-/** Change history of the groups the actor may edit, newest first (A-SITE-08). Page publishes join in slice 7. */
+/** The "Pages" group of the history filter: page publishes, unpublishes and restores. */
+export const PAGES_HISTORY_KEY = "pages";
+
+const PAGE_ACTION_LABELS = {
+  published: { ar: "نشر", en: "Published" },
+  unpublished: { ar: "إلغاء نشر", en: "Unpublished" },
+  restored: { ar: "استرجاع", en: "Restored" },
+} as const;
+
+async function pageViews(revisions: readonly PageRevision[], actor: Actor, staff: StaffNames): Promise<HistoryEntryView[]> {
+  const names = revisions.length > 0 ? await staff.names(revisions.map((revision) => revision.createdBy)) : new Map<string, string>();
+  const language = actor.dashboardLanguage;
+  return revisions.map((revision) => {
+    const title = language === "ar" ? revision.snapshot.titleAr || revision.snapshot.titleEn : revision.snapshot.titleEn || revision.snapshot.titleAr;
+    return {
+      id: revision.id,
+      settingKey: PAGES_HISTORY_KEY,
+      changedPaths: [revision.action],
+      label: `${PAGE_ACTION_LABELS[revision.action][language]}: ${title}`,
+      version: 0,
+      restoredFromId: null,
+      changedBy: { id: revision.createdBy, name: names.get(revision.createdBy) ?? "" },
+      createdAt: revision.createdAt.toISOString(),
+      page: { pageId: revision.pageId, revisionId: revision.id, action: revision.action, title },
+    };
+  });
+}
+
+/**
+ * Change history of the groups the actor may edit, newest first (A-SITE-08), with page publish events
+ * for actors with `sitePages` (§3.2). Both lists are read up to this page and merged by date.
+ */
 export class ListSettingsHistory {
   constructor(
     private readonly changes: SettingChangeRepository,
     private readonly staff: StaffNames,
+    private readonly pageRevisions?: PageRevisionRepository,
   ) {}
 
   async execute(actor: Actor, input: ListSettingsHistoryInput): Promise<HistoryPage> {
     const keys = editableGroups(actor)
       .map((group) => group.key as string)
       .filter((key) => input.key === undefined || key === input.key);
+    const withPages = this.pageRevisions !== undefined && can(actor, "sitePages") && (input.key === undefined || input.key === PAGES_HISTORY_KEY);
     const meta = { page: input.page, pageSize: input.pageSize };
-    if (keys.length === 0) return { items: [], meta: { ...meta, total: 0 } };
-    const { items, total } = await this.changes.list({ keys, page: input.page, pageSize: input.pageSize });
-    return { items: await toViews(items, actor, this.staff), meta: { ...meta, total } };
+    if (!withPages) {
+      if (keys.length === 0) return { items: [], meta: { ...meta, total: 0 } };
+      const { items, total } = await this.changes.list({ keys, page: input.page, pageSize: input.pageSize });
+      return { items: await toViews(items, actor, this.staff), meta: { ...meta, total } };
+    }
+    const upTo = input.page * input.pageSize;
+    const [settings, revisions, revisionCount] = await Promise.all([
+      keys.length > 0 ? this.changes.list({ keys, page: 1, pageSize: upTo }) : Promise.resolve({ items: [], total: 0 }),
+      this.pageRevisions!.latest(upTo),
+      this.pageRevisions!.count(),
+    ]);
+    const merged = [...(await toViews(settings.items, actor, this.staff)), ...(await pageViews(revisions, actor, this.staff))]
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+      .slice((input.page - 1) * input.pageSize, upTo);
+    return { items: merged, meta: { ...meta, total: settings.total + revisionCount } };
   }
 }
 

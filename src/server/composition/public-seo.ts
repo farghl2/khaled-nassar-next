@@ -44,8 +44,11 @@ export async function loadSitemapIndex() {
   return buildSitemapIndex(siteUrl());
 }
 
-/** This module's pages in a language's sitemap (home, files, opinion). */
+/** This module's pages in a language's sitemap: home, files, opinion, About, corrections, static pages. */
 export async function loadStaticSitemapEntries(language: Language) {
+  "use cache";
+  cacheLife("max");
+  cacheTag(CACHE_TAGS.pages);
   return useCases.listStaticSitemapEntries().execute({ language });
 }
 

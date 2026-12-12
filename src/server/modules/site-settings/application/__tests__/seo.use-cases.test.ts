@@ -97,6 +97,17 @@ describe("public SEO reads", () => {
     const profile = await new GetPublisherProfile(k.settings, k.media, journalist, SITE).execute({ language: "ar" });
     expect(profile.organization).toMatchObject({ "@type": "NewsMediaOrganization", name: SEO_DEFAULTS.publisherName.ar, sameAs: ["https://x.com/kn", "https://www.wikidata.org/wiki/Q1"] });
     expect(profile.person).toMatchObject({ "@type": "Person", name: "خالد نصار", url: `${SITE}/ar/about` });
+    expect(profile.organization).not.toHaveProperty("publishingPrinciples");
+  });
+
+  it("links the published editorial and corrections policies (T-AI-02)", async () => {
+    const k = siteSettingsKit();
+    const pages = { execute: async () => [{ id: "p1", kind: "editorial" as const, slug: "editorial-policy", title: { ar: "", en: "" }, contentUpdatedAt: null }, { id: "p2", kind: "corrections" as const, slug: "corrections-policy", title: { ar: "", en: "" }, contentUpdatedAt: null }] };
+    const profile = await new GetPublisherProfile(k.settings, k.media, journalist, SITE, pages).execute({ language: "en" });
+    expect(profile.organization).toMatchObject({ publishingPrinciples: `${SITE}/en/editorial-policy`, ethicsPolicy: `${SITE}/en/editorial-policy`, correctionsPolicy: `${SITE}/en/corrections-policy` });
+    const llms = await new GetLlmsTxt(k.settings, journalist, SITE, pages).execute();
+    expect(llms).toContain(`(${SITE}/en/editorial-policy)`);
+    expect(llms).toContain(`- [Corrections log](${SITE}/en/corrections)`);
   });
 
   it("writes robots.txt from the policy, or disallows all when hidden", async () => {
@@ -138,7 +149,7 @@ describe("submitting sitemaps (spec 08 §2.11, §7)", () => {
     const searchConsole: SearchConsole = { submitSitemap: async (url) => (consoleCalls.push(url), codes.console ?? "not_connected") };
     const indexNow: IndexNowSubmitter = { submit: async (key, urls) => (indexNowCalls.push({ key, urls }), codes.indexNow ?? "ok") };
     const k = siteSettingsKit();
-    const run = new RunSitemapSubmission(searchConsole, indexNow, new GetIndexNowKey(status, () => "k1"), { list: async () => [`${SITE}/ar/articles/new`] }, new ListStaticSitemapEntries(), status, k.clock, SITE);
+    const run = new RunSitemapSubmission(searchConsole, indexNow, new GetIndexNowKey(status, () => "k1"), { list: async () => [`${SITE}/ar/articles/new`] }, new ListStaticSitemapEntries({ execute: async () => [{ id: "p1", kind: "privacy", slug: "privacy", title: { ar: "الخصوصية", en: "Privacy" }, contentUpdatedAt: null }] }), status, k.clock, SITE);
     return { run, status, consoleCalls, indexNowCalls, k };
   }
 
@@ -154,7 +165,10 @@ describe("submitting sitemaps (spec 08 §2.11, §7)", () => {
     const s = submission();
     const result = await s.run.execute();
     expect(s.consoleCalls).toHaveLength(4);
-    expect(s.indexNowCalls).toEqual([{ key: "k1", urls: [`${SITE}/ar`, `${SITE}/ar/files`, `${SITE}/ar/opinion`, `${SITE}/ar/about`, `${SITE}/en`, `${SITE}/en/files`, `${SITE}/en/opinion`, `${SITE}/en/about`, `${SITE}/ar/articles/new`] }]);
+    expect(s.indexNowCalls).toEqual([{ key: "k1", urls: [
+      ...["ar", "en"].flatMap((language) => ["", "/files", "/opinion", "/about", "/corrections", "/privacy"].map((path) => `${SITE}/${language}${path}`)),
+      `${SITE}/ar/articles/new`,
+    ] }]);
     expect(result.results.filter((entry) => entry.code === "not_connected")).toHaveLength(4);
     expect(await new GetSitemapStatus(s.status).execute(seoOnly)).toEqual(result);
   });

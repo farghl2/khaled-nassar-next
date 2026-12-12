@@ -91,3 +91,56 @@ export class VideoHostNotAllowedError extends InvalidInputError {
     super("VIDEO_HOST_NOT_ALLOWED", "Use a YouTube or Vimeo video link", { introVideoUrl: ["host_not_allowed"] });
   }
 }
+
+export class PageNotFoundError extends NotFoundError {
+  constructor() {
+    super("PAGE_NOT_FOUND", "No page with this id");
+  }
+}
+
+export class PageRevisionNotFoundError extends NotFoundError {
+  constructor() {
+    super("PAGE_REVISION_NOT_FOUND", "No revision with this id for this page");
+  }
+}
+
+export class PageSlugInvalidError extends InvalidInputError {
+  constructor() {
+    super("PAGE_SLUG_INVALID", "Use lowercase English letters, digits and single hyphens (2 to 80 characters)", { slug: ["invalid"] });
+  }
+}
+
+/** Another page has (or had) this slug: page slugs stay reserved, deleted pages included (§3.3). */
+export class PageSlugTakenError extends ConflictError {
+  constructor() {
+    super("PAGE_SLUG_TAKEN", "Another page uses this address", { slug: ["taken"] });
+  }
+}
+
+/** The address is a site route, or an old address that now redirects (§2.7). */
+export class SlugReservedError extends ConflictError {
+  constructor() {
+    super("SLUG_RESERVED", "This address is used by the site or redirects somewhere", { slug: ["reserved"] });
+  }
+}
+
+/** Editorial, corrections and privacy pages can't be deleted or unpublished; only custom pages are deleted (§2.8). */
+export class PageRequiredError extends ConflictError {
+  constructor() {
+    super("PAGE_REQUIRED", "This page is required: it can't be deleted or unpublished");
+  }
+}
+
+/** Publishing needs both titles and both bodies (§2.8 A). */
+export class PageIncompleteError extends InvalidInputError {
+  constructor(missing: readonly string[]) {
+    super("PAGE_INCOMPLETE", "Fill in the title and text in both languages before publishing", Object.fromEntries(missing.map((field) => [field, ["required"]])));
+  }
+}
+
+/** A block a page body can't hold, or a link that isn't https, mailto or a site path (§2.9, §3.3). */
+export class PageBlockNotAllowedError extends InvalidInputError {
+  constructor(field: "bodyAr" | "bodyEn", what: string) {
+    super("PAGE_BLOCK_NOT_ALLOWED", `Pages can't hold this: ${what}`, { [field]: [what === "link" ? "link" : "block"] });
+  }
+}

@@ -1,5 +1,6 @@
 // Public surface of the site-settings module (spec 08). Importing it also registers its routes in the OpenAPI document.
 import "./http/settings.openapi";
+import "./http/pages.openapi";
 
 export {
   createGetSettingsGroupHandler,
@@ -37,3 +38,19 @@ export type { CrawlerPolicy, IndexNowSubmitter, JournalistProfile, RecentArticle
 export { buildSitemapIndex } from "./domain/machine-files/sitemap-index";
 export { JOURNALIST_DEFAULTS } from "./domain/journalist-defaults";
 export { createLlmsTxtHandler, createRobotsTxtHandler, createSitemapIndexHandler } from "./http/machine-files.routes";
+export {
+  createCreatePageHandler,
+  createDeletePageHandler,
+  createGetPageHandler,
+  createListPageRevisionsHandler,
+  createListPagesHandler,
+  createPublishPageHandler,
+  createRestorePageRevisionHandler,
+  createUnpublishPageHandler,
+  createUpdatePageHandler,
+} from "./http/pages.routes";
+export { CreatePage, DeletePage, GetPage, ListPageRevisions, ListPages, PublishPage, RestorePageRevision, UnpublishPage, UpdatePageDraft } from "./application/pages.use-cases";
+export { CORRECTIONS_PAGE_SIZE, GetCorrectionsLog, GetPublishedPage, ListImageCredits, ListPublishedPages, type PublicPage, type PublishedPageLink } from "./application/public-pages.use-cases";
+export type { CorrectionsLog, ImageCredit, ImageCredits, PageRedirects, PublishedCorrection } from "./application/ports/site-settings-ports";
+export { BUILT_IN_PAGE_SLUGS, Page, type BuiltInPageKind, type PageBlock } from "./domain/page";
+export { SeedBuiltInPages } from "./application/seed-built-in-pages.use-case";

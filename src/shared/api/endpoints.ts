@@ -109,6 +109,14 @@ export const API_ENDPOINTS = {
     submitSitemaps: "/settings/seo/submit-sitemaps",
     sitemapStatus: "/settings/seo/sitemap-status",
   },
+  pages: {
+    list: "/pages",
+    detail: (id: string) => `/pages/${id}`,
+    publish: (id: string) => `/pages/${id}/publish`,
+    unpublish: (id: string) => `/pages/${id}/unpublish`,
+    revisions: (id: string) => `/pages/${id}/revisions`,
+    restore: (id: string, revisionId: string) => `/pages/${id}/revisions/${revisionId}/restore`,
+  },
   redirects: {
     list: "/redirects",
     detail: (id: string) => `/redirects/${id}`,

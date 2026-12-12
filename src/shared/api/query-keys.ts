@@ -66,6 +66,12 @@ export const queryKeys = {
     leadStories: () => [...queryKeys.settings.all, "lead-stories"] as const,
     sitemapStatus: () => [...queryKeys.settings.all, "sitemap-status"] as const,
   },
+  pages: {
+    all: ["pages"] as const,
+    list: () => [...queryKeys.pages.all, "list"] as const,
+    detail: (id: string) => [...queryKeys.pages.all, "detail", id] as const,
+    revisions: (id: string) => [...queryKeys.pages.all, "revisions", id] as const,
+  },
   redirects: {
     all: ["redirects"] as const,
     list: (filters: Record<string, unknown>) => [...queryKeys.redirects.all, "list", filters] as const,

@@ -153,4 +153,13 @@ export class PrismaMediaRepository implements MediaRepository {
       }
     });
   }
+
+  async listUsedPublicImages(): Promise<Media[]> {
+    const rows = await this.prisma.media.findMany({
+      where: { kind: "image", bucket: "public", status: "ready", usages: { some: {} } },
+      orderBy: { createdAt: "desc" },
+      take: 1000,
+    });
+    return rows.map(toDomain);
+  }
 }

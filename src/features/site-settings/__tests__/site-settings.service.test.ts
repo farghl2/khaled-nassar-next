@@ -100,4 +100,45 @@ describe("Service Unit Test: siteSettingsService", () => {
     vi.mocked(httpClient.post).mockRejectedValueOnce(loop);
     await expect(siteSettingsService.addRedirect({ fromPath: "/ar/a", toPath: "/ar/a" })).rejects.toBe(loop);
   });
+
+  it("lists, creates, saves, publishes, unpublishes, deletes and restores pages", async () => {
+    const page = { id: "p1", status: "draft" };
+    vi.mocked(httpClient.get).mockResolvedValueOnce({ data: { data: [page] } });
+    expect(await siteSettingsService.listPages()).toEqual([page]);
+    expect(httpClient.get).toHaveBeenCalledWith("/pages");
+
+    vi.mocked(httpClient.post).mockResolvedValueOnce({ data: { data: page } });
+    await siteSettingsService.createPage({ titleAr: "صفحة", titleEn: "Page", slug: "page" });
+    expect(httpClient.post).toHaveBeenCalledWith("/pages", { titleAr: "صفحة", titleEn: "Page", slug: "page" });
+
+    vi.mocked(httpClient.patch).mockResolvedValueOnce({ data: { data: page } });
+    await siteSettingsService.updatePage("p1", { titleEn: "New" });
+    expect(httpClient.patch).toHaveBeenCalledWith("/pages/p1", { titleEn: "New" });
+
+    vi.mocked(httpClient.post).mockResolvedValueOnce({ data: { data: { ...page, status: "published" } } });
+    expect((await siteSettingsService.publishPage("p1")).status).toBe("published");
+    expect(httpClient.post).toHaveBeenCalledWith("/pages/p1/publish");
+
+    vi.mocked(httpClient.post).mockResolvedValueOnce({ data: { data: page } });
+    await siteSettingsService.unpublishPage("p1");
+    expect(httpClient.post).toHaveBeenCalledWith("/pages/p1/unpublish");
+
+    vi.mocked(httpClient.get).mockResolvedValueOnce({ data: { data: [{ id: "r1" }] } });
+    expect(await siteSettingsService.listPageRevisions("p1")).toEqual([{ id: "r1" }]);
+    expect(httpClient.get).toHaveBeenCalledWith("/pages/p1/revisions", { params: { pageSize: 50 } });
+
+    vi.mocked(httpClient.post).mockResolvedValueOnce({ data: { data: page } });
+    await siteSettingsService.restorePageRevision("p1", "r1");
+    expect(httpClient.post).toHaveBeenCalledWith("/pages/p1/revisions/r1/restore");
+
+    vi.mocked(httpClient.delete).mockResolvedValueOnce({});
+    await siteSettingsService.deletePage("p1");
+    expect(httpClient.delete).toHaveBeenCalledWith("/pages/p1");
+  });
+
+  it("passes on PAGE_INCOMPLETE for the editor to show under the fields", async () => {
+    const incomplete = Object.assign(new Error("invalid"), { isAxiosError: true, response: { status: 422, data: { error: { code: "PAGE_INCOMPLETE", message: "", fieldErrors: { bodyEn: ["required"] } } } } });
+    vi.mocked(httpClient.post).mockRejectedValueOnce(incomplete);
+    await expect(siteSettingsService.publishPage("p1")).rejects.toBe(incomplete);
+  });
 });

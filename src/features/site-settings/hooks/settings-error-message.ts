@@ -18,6 +18,14 @@ const KNOWN = new Set([
   "REDIRECT_SHADOWS_LIVE_PAGE",
   "REDIRECT_PATH_INVALID",
   "REDIRECT_NOT_FOUND",
+  "PAGE_NOT_FOUND",
+  "PAGE_REQUIRED",
+  "PAGE_INCOMPLETE",
+  "PAGE_SLUG_TAKEN",
+  "PAGE_SLUG_INVALID",
+  "SLUG_RESERVED",
+  "PAGE_BLOCK_NOT_ALLOWED",
+  "PAGE_REVISION_NOT_FOUND",
 ]);
 
 /** The toast for a failed settings call, in the dashboard language. */

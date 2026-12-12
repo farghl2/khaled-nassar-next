@@ -98,7 +98,12 @@ export interface CorrectionRepository {
   findById(id: string): Promise<Correction | null>;
   updateDescription(id: string, description: string): Promise<void>;
   listForTranslation(translationId: string): Promise<Correction[]>;
+  /** Corrections of articles published in the language, newest first: the corrections log (spec 08 §2.18). */
+  listPublished(input: { language: Language; page: number; pageSize: number }): Promise<{ items: PublishedCorrectionRow[]; total: number }>;
 }
+
+/** A corrections log entry with the article's published title and slug. */
+export type PublishedCorrectionRow = { id: string; description: string; correctedAt: Date; articleTitle: string; articleSlug: string };
 
 export interface ChecklistQuestionRepository {
   list(): Promise<ChecklistQuestion[]>;

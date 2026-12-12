@@ -13,6 +13,7 @@ import { aboutProfilePage, homeStructuredData, journalistPerson, newsMediaOrgani
 import type { SettingsRepository, SiteStatusStore } from "../domain/repositories";
 import type { SettingsGroup, SettingsValue } from "../domain/settings-group";
 import { normaliseValue } from "../domain/settings-value";
+import { NO_PUBLISHED_PAGES, type PublishedPagesSource } from "./public.use-cases";
 import type { CrawlerPolicy, IndexNowSubmitter, JournalistProfile, RecentArticleUrls, SearchConsole, SettingsMedia, SiteDeployment, SubmissionCode } from "./ports/site-settings-ports";
 
 type Language = "ar" | "en";
@@ -82,8 +83,8 @@ export type PublisherProfile = {
 };
 
 /**
- * `NewsMediaOrganization` and `Person` structured data (T-AI-02, spec 08 §4). Policy links come with the
- * static pages (slice 7); the person comes from the About settings once they exist (slice 6).
+ * `NewsMediaOrganization` and `Person` structured data (T-AI-02, spec 08 §4), with the editorial and
+ * corrections policy pages once they are published; the person comes from the About settings.
  */
 export class GetPublisherProfile {
   constructor(
@@ -91,16 +92,22 @@ export class GetPublisherProfile {
     private readonly media: SettingsMedia,
     private readonly journalist: JournalistProfile,
     private readonly siteUrl: string,
+    private readonly pages: PublishedPagesSource = NO_PUBLISHED_PAGES,
   ) {}
 
   async execute(input: { language: Language }): Promise<PublisherProfile> {
     const { language } = input;
-    const [seo, identity, social, journalist] = await Promise.all([
+    const [seo, identity, social, journalist, pages] = await Promise.all([
       readGroup(this.settings, seoGroup),
       readGroup(this.settings, identityGroup),
       readGroup(this.settings, socialGroup),
       this.journalist.facts(),
+      this.pages.execute(),
     ]);
+    const policyUrl = (kind: "editorial" | "corrections") => {
+      const page = pages.find((candidate) => candidate.kind === kind);
+      return page ? new URL(`/${language}/${page.slug}`, this.siteUrl).toString() : null;
+    };
     const logoId = seo.publisherLogoMediaId ?? identity.logoMediaId;
     const logo = logoId ? (await this.media.previews([logoId])).get(logoId) : undefined;
     const sameAs = [...SOCIAL_NETWORKS.map((network) => social.accounts[network].url).filter((url) => url !== ""), ...seo.extraSameAs];
@@ -111,8 +118,8 @@ export class GetPublisherProfile {
       siteName: identity.siteName[language],
       logo: logo ? { url: new URL(logo.url, this.siteUrl).toString(), width: logo.width, height: logo.height } : null,
       sameAs: [...new Set(sameAs)],
-      editorialPolicyUrl: null,
-      correctionsPolicyUrl: null,
+      editorialPolicyUrl: policyUrl("editorial"),
+      correctionsPolicyUrl: policyUrl("corrections"),
       person: {
         name: journalist.name[language],
         jobTitle: journalist.jobTitle[language],
@@ -153,10 +160,11 @@ export class GetLlmsTxt {
     private readonly settings: SettingsRepository,
     private readonly journalist: JournalistProfile,
     private readonly siteUrl: string,
+    private readonly pages: PublishedPagesSource = NO_PUBLISHED_PAGES,
   ) {}
 
   async execute(): Promise<string> {
-    const [seo, identity, journalist] = await Promise.all([readGroup(this.settings, seoGroup), readGroup(this.settings, identityGroup), this.journalist.facts()]);
+    const [seo, identity, journalist, pages] = await Promise.all([readGroup(this.settings, seoGroup), readGroup(this.settings, identityGroup), this.journalist.facts(), this.pages.execute()]);
     const url = (path: string) => new URL(path, this.siteUrl).toString();
     const author = journalist.jobTitle.en ? `${journalist.name.en}, ${journalist.jobTitle.en}` : journalist.name.en;
     return buildLlmsTxt({
@@ -174,6 +182,9 @@ export class GetLlmsTxt {
             { title: "Opinion", url: url("/en/opinion") },
           ],
         },
+        ...(pages.length > 0
+          ? [{ heading: "About this site", links: [...pages.map((page) => ({ title: page.title.en, url: url(`/en/${page.slug}`) })), { title: "Corrections log", url: url("/en/corrections") }] }]
+          : []),
         {
           heading: "Feeds and sitemaps",
           links: [
@@ -197,12 +208,16 @@ export class ListSitemapIndex {
 }
 
 /**
- * This module's pages in a language's sitemap: home, story files, opinion. The About page and the
- * published static pages join with slices 6 and 7.
+ * This module's pages in a language's sitemap: home, story files, opinion, About, the corrections log and
+ * every published static page with its "Last updated".
  */
 export class ListStaticSitemapEntries {
-  execute(input: { language: Language }): StaticSitemapEntry[] {
-    return ["", "/files", "/opinion", "/about"].map((path) => ({ path: `/${input.language}${path}`, lastModified: null }));
+  constructor(private readonly pages: PublishedPagesSource = NO_PUBLISHED_PAGES) {}
+
+  async execute(input: { language: Language }): Promise<StaticSitemapEntry[]> {
+    const fixed = ["", "/files", "/opinion", "/about", "/corrections"].map((path) => ({ path: `/${input.language}${path}`, lastModified: null }));
+    const pages = (await this.pages.execute()).map((page) => ({ path: `/${input.language}/${page.slug}`, lastModified: page.contentUpdatedAt }));
+    return [...fixed, ...pages];
   }
 }
 
@@ -271,7 +286,7 @@ export class RunSitemapSubmission {
     const results: SitemapSubmissionResult[] = [];
     for (const sitemap of sitemapUrls(this.siteUrl)) results.push({ target: sitemap, code: await this.searchConsole.submitSitemap(sitemap) });
     const urls = [
-      ...(["ar", "en"] as const).flatMap((language) => this.staticEntries.execute({ language }).map((entry) => new URL(entry.path, this.siteUrl).toString())),
+      ...(await Promise.all((["ar", "en"] as const).map((language) => this.staticEntries.execute({ language })))).flat().map((entry) => new URL(entry.path, this.siteUrl).toString()),
       ...(await this.recent.list(RECENT_HOURS)),
     ];
     const key = await this.indexNowKey.execute();

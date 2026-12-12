@@ -1,3 +1,4 @@
+import type { Page, PageKind, PageRevision } from "./page";
 import type { SettingsValue } from "./settings-group";
 
 /** A saved group. `version` is 0 for a group never saved (the code default applies). */
@@ -48,4 +49,27 @@ export interface SiteStatusStore {
   put(key: string, value: unknown): Promise<void>;
   /** Writes only when there is no row yet; returns the stored value either way (two first visits agree). */
   putIfMissing(key: string, value: unknown): Promise<unknown>;
+}
+
+/** Static pages (spec 08 §3.3). Deleted pages stay as rows: their slugs stay reserved. */
+export interface PageRepository {
+  findById(id: string): Promise<Page | null>;
+  /** Live pages (not deleted). */
+  listLive(): Promise<Page[]>;
+  findLiveByKind(kind: PageKind): Promise<Page | null>;
+  /** A public page by the slug readers use (the published snapshot's). */
+  findPublicBySlug(slug: string): Promise<Page | null>;
+  /** Is the slug used by another page, as its slug or as its published slug, deleted pages included? */
+  isSlugUsed(slug: string, exceptId?: string): Promise<boolean>;
+  save(page: Page): Promise<void>;
+}
+
+export interface PageRevisionRepository {
+  append(revision: PageRevision): Promise<void>;
+  find(id: string): Promise<PageRevision | null>;
+  /** Newest first. */
+  listForPage(pageId: string, input: { page: number; pageSize: number }): Promise<{ items: PageRevision[]; total: number }>;
+  /** The newest `limit` revisions of every page: the "Pages" entries of the change history (§3.2). */
+  latest(limit: number): Promise<PageRevision[]>;
+  count(): Promise<number>;
 }

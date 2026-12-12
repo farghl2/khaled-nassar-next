@@ -12,6 +12,8 @@ describe("cache tags (engineering instructions, Rule 13)", () => {
     expect(CACHE_TAGS.sections).toBe("sections");
     expect(CACHE_TAGS.redirects).toBe("redirects");
     expect(CACHE_TAGS.tags).toBe("tags");
+    expect(CACHE_TAGS.settings("identity")).toBe("settings:identity");
+    expect(CACHE_TAGS.page("p1")).toBe("page:p1");
   });
 });
 
@@ -25,6 +27,11 @@ describe("NextPageRevalidator", () => {
       ["sections", "max"],
       ["section:s1", "max"],
     ]);
+  });
+
+  it("expires at once in immediate mode (spec 08 §2.4)", async () => {
+    await new NextPageRevalidator("immediate").revalidate(["settings:identity"]);
+    expect(revalidateTag.mock.calls).toEqual([["settings:identity", { expire: 0 }]]);
   });
 
   it("never fails the write that asked for it: a failing tag is logged and the rest still run", async () => {

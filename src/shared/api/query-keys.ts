@@ -57,6 +57,28 @@ export const queryKeys = {
     detail: (id: string) => [...queryKeys.storyFiles.all, "detail", id] as const,
     options: (q: string) => [...queryKeys.storyFiles.all, "options", q] as const,
   },
+  settings: {
+    all: ["settings"] as const,
+    list: () => [...queryKeys.settings.all, "list"] as const,
+    group: (key: string) => [...queryKeys.settings.all, "group", key] as const,
+    history: (filters: Record<string, unknown>) => [...queryKeys.settings.all, "history", filters] as const,
+    historyEntry: (id: string) => [...queryKeys.settings.all, "history-entry", id] as const,
+    leadStories: () => [...queryKeys.settings.all, "lead-stories"] as const,
+    sitemapStatus: () => [...queryKeys.settings.all, "sitemap-status"] as const,
+    aiCrawlerCheck: () => [...queryKeys.settings.all, "ai-crawler-check"] as const,
+    google: () => [...queryKeys.settings.all, "google"] as const,
+  },
+  pages: {
+    all: ["pages"] as const,
+    list: () => [...queryKeys.pages.all, "list"] as const,
+    detail: (id: string) => [...queryKeys.pages.all, "detail", id] as const,
+    revisions: (id: string) => [...queryKeys.pages.all, "revisions", id] as const,
+  },
+  redirects: {
+    all: ["redirects"] as const,
+    list: (filters: Record<string, unknown>) => [...queryKeys.redirects.all, "list", filters] as const,
+  },
+  siteStatus: () => ["site-status"] as const,
   slugs: {
     check: (kind: string, slug: string, excludeId?: string) => ["slugs", kind, slug, excludeId ?? null] as const,
   },

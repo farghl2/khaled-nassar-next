@@ -1,1 +1,1 @@
-export { HomePage as default } from "@/pages/home";
+export { HomePage as default, generateHomeMetadata as generateMetadata } from "@/pages/home";

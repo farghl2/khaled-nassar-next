@@ -3,7 +3,7 @@ import type { BodyBlockDto } from "@/shared/contracts/article-blocks.contract";
 import type { PublicImage } from "@/shared/contracts/public-articles.contract";
 import { youtubeEmbedUrl } from "../lib/video-embed";
 import { ArticleFigure } from "./article-figure";
-import { RichText } from "./rich-text";
+import { RichText } from "@/shared/components/common/rich-text";
 
 type Labels = { why: string; take: string; video: string };
 

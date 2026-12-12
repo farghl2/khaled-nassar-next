@@ -18,4 +18,11 @@ export const CACHE_TAGS = {
   /** The /files page of a language. */
   storyFiles: (language: string) => `story-files:${language}`,
   storyFileFeed: (id: string) => `feed:story-file:${id}`,
+  /** One settings group (spec 08 §3.6): `settings:identity`, `settings:menu`… */
+  settings: (key: string) => `settings:${key}`,
+  /** The list of published static pages: footer, menu, sitemaps (spec 08 §3.6). */
+  pages: "pages",
+  page: (id: string) => `page:${id}`,
+  /** The corrections log (spec 08 §3.6); spec 03 also refreshes the language's article lists. */
+  corrections: "corrections",
 } as const;

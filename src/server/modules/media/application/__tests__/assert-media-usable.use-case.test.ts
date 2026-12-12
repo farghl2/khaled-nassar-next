@@ -86,4 +86,15 @@ describe("AssertMediaUsable", () => {
       warnings: [],
     });
   });
+
+  it("warns for settings images that are too small (spec 08 §4)", async () => {
+    const repo = new InMemoryMediaRepository();
+    const small = makeMedia({ id: "00000000-0000-7000-8000-000000000031", width: 600, height: 300 });
+    await repo.save(small);
+    const useCase = new AssertMediaUsable(repo);
+    const check = (use: string) => useCase.execute({ mediaId: small.props.id, kind: "image", use });
+    expect((await check("logo")).warnings).toEqual(["IMAGE_UNDER_400PX"]);
+    expect((await check("share_image")).warnings).toEqual(["SHARE_IMAGE_TOO_SMALL"]);
+    expect((await check("featured_image")).warnings).toEqual(["FEATURED_IMAGE_TOO_NARROW"]);
+  });
 });

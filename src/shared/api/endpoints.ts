@@ -98,4 +98,32 @@ export const API_ENDPOINTS = {
     question: (id: string, questionId: string) => `/story-files/${id}/questions/${questionId}`,
     questionOrder: (id: string) => `/story-files/${id}/questions/order`,
   },
+  settings: {
+    list: "/settings",
+    /** Group keys are snake_case as stored and kebab-case in URLs (`ai_crawlers` → `/settings/ai-crawlers`). */
+    group: (key: string) => `/settings/${key.replace(/_/g, "-")}`,
+    history: "/settings/history",
+    historyEntry: (id: string) => `/settings/history/${id}`,
+    restore: (id: string) => `/settings/history/${id}/restore`,
+    leadStories: "/settings/lead-stories",
+    submitSitemaps: "/settings/seo/submit-sitemaps",
+    sitemapStatus: "/settings/seo/sitemap-status",
+    aiCrawlerCheck: "/settings/ai-crawlers/check",
+    google: "/settings/integrations/google",
+    googleKey: "/settings/integrations/google/key",
+    googleTest: "/settings/integrations/google/test",
+  },
+  pages: {
+    list: "/pages",
+    detail: (id: string) => `/pages/${id}`,
+    publish: (id: string) => `/pages/${id}/publish`,
+    unpublish: (id: string) => `/pages/${id}/unpublish`,
+    revisions: (id: string) => `/pages/${id}/revisions`,
+    restore: (id: string, revisionId: string) => `/pages/${id}/revisions/${revisionId}/restore`,
+  },
+  redirects: {
+    list: "/redirects",
+    detail: (id: string) => `/redirects/${id}`,
+  },
+  siteStatus: "/site-status",
 } as const;

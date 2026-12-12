@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { Media, type MediaProps } from "../../domain/media";
 import { GetMediaSummaries } from "../get-media-summaries.use-case";
+import { ListPublicImageCredits } from "../list-public-image-credits.use-case";
 import { InMemoryMediaRepository } from "./fakes/in-memory-media-repository";
 
 const now = new Date("2026-12-03T10:00:00.000Z");
@@ -64,5 +65,17 @@ describe("GetMediaSummaries (public, for spec 03)", () => {
       dominantColor: "#112233",
     });
     expect(result.get("id-nosize")).toMatchObject({ width: 1200, height: 675 });
+  });
+});
+
+describe("ListPublicImageCredits (spec 08 §2.17)", () => {
+  it("lists ready public images that something uses, with their credits", async () => {
+    const repo = new InMemoryMediaRepository();
+    await repo.save(media({ id: "00000000-0000-7000-8000-000000000001", credit: "Reuters", license: "CC BY 4.0" }));
+    await repo.save(media({ id: "00000000-0000-7000-8000-000000000002" }));
+    await repo.save(media({ id: "00000000-0000-7000-8000-000000000003", bucket: "private" }));
+    await repo.replaceUsage("article", "a1", "featured", ["00000000-0000-7000-8000-000000000001", "00000000-0000-7000-8000-000000000003"]);
+    const credits = await new ListPublicImageCredits(repo, "https://media.example.com").execute();
+    expect(credits).toEqual([expect.objectContaining({ id: "00000000-0000-7000-8000-000000000001", credit: "Reuters", license: "CC BY 4.0", altEn: "Kuwait Towers" })]);
   });
 });

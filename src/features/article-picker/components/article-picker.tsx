@@ -44,7 +44,7 @@ export function ArticlePicker({ id, value, onChange }: { id: string; value: Pick
     return (
       <div className="flex items-center gap-2 rounded-md bg-muted p-2 ps-3 text-sm">
         <span className="min-w-0 flex-1 font-medium">{value.title || t("articlePicker.untitled")}</span>
-        <button type="button" id={id} className="inline-flex size-11 items-center justify-center rounded-full hover:bg-background sm:size-8" aria-label={t("articlePicker.change")} onClick={() => onChange(null)}>
+        <button type="button" id={id} className="inline-flex size-11 items-center justify-center rounded-full hover:bg-background" aria-label={t("articlePicker.change")} onClick={() => onChange(null)}>
           <X className="size-4" aria-hidden />
         </button>
       </div>
@@ -66,7 +66,7 @@ export function ArticlePicker({ id, value, onChange }: { id: string; value: Pick
         onKeyDown={onKeyDown}
         placeholder={t("articlePicker.placeholder")}
         autoComplete="off"
-        className="min-h-11 w-full rounded-md border border-input bg-background ps-9 pe-3 text-sm outline-none focus:ring-2 focus:ring-ring sm:min-h-9"
+        className="min-h-11 w-full rounded-md border border-input bg-background ps-9 pe-3 text-sm outline-none focus:ring-2 focus:ring-ring"
       />
       {open ? (
         <ul id={`${id}-results`} role="listbox" className="mt-1 max-h-72 overflow-y-auto rounded-md border border-border bg-card shadow-sm">

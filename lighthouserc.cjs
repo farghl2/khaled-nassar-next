@@ -2,10 +2,10 @@
  * Lab Core Web Vitals budgets (docs: 03-architecture/testing-and-ci.md, story R-PERF).
  * Lighthouse's default run emulates a mid-range phone on a slow 4G connection.
  * INP can only be measured on real visitors; Total Blocking Time is its lab stand-in.
- * Add the article and long-read pages here as soon as those routes exist.
+ * The About page joins with spec 08. Add the article and long-read pages here as soon as those routes exist.
  */
 const port = process.env.LHCI_PORT ?? "3300";
-const pages = ["/ar", "/en"];
+const pages = ["/ar", "/en", "/ar/about"];
 
 module.exports = {
   ci: {

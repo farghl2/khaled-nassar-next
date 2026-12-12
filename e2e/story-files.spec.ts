@@ -156,27 +156,31 @@ test.describe("F-R06 · Story file pages", () => {
     await publicFile(api, baseURL!, { ownerId: me.id, slug: `e2e-closed-${w}`, nameAr: `مغلق ${w}`, whereAr: `خلص ${w}`, eventAr: `آخر حدث ${w}`, day: "2026-10-01", close: true });
     await api.dispose();
 
-    // A file page is complete HTML: readable with JavaScript off.
+    // The /files list and a file page are complete HTML: readable with JavaScript off (ADR 015, spec 08 §2.22).
     const noScript = await browser.newContext({ baseURL, javaScriptEnabled: false });
     const plain = await noScript.newPage();
+    await expect(async () => {
+      await plain.goto("/ar/files");
+      await expect(plain.getByRole("link", { name: new RegExp(`نشط ${w}`) })).toBeVisible({ timeout: 2_000 });
+    }).toPass({ timeout: 30_000 });
+    await expect(plain.getByRole("link", { name: new RegExp(`مغلق ${w}`) })).toBeVisible();
+    await plain.goto("/ar/opinion");
+    await expect(plain.getByRole("heading", { level: 1 })).toBeVisible();
     await plain.goto(`/ar/files/e2e-active-${w}`);
     await expect(plain.getByRole("heading", { level: 1, name: `نشط ${w}` })).toBeVisible();
     await expect(plain.getByText(`حدث ${w}`)).toBeVisible();
     await noScript.close();
-    // The /files list streams (it has no [slug] to render on first visit), but it is in the HTML, active first.
-    await expect(async () => {
-      const html = await (await request.get("/ar/files")).text();
-      expect(html.indexOf(`مغلق ${w}`)).toBeGreaterThan(html.indexOf(`نشط ${w}`));
-      expect(html.indexOf(`نشط ${w}`)).toBeGreaterThan(-1);
-    }).toPass({ timeout: 30_000 });
 
     await page.goto("/ar/files");
     const active = page.getByRole("link", { name: new RegExp(`نشط ${w}`) });
     const closed = page.getByRole("link", { name: new RegExp(`مغلق ${w}`) });
     await expect(active).toBeVisible();
     await expect(closed).toBeVisible();
-    const activeTop = (await active.boundingBox())!.y;
-    expect((await closed.boundingBox())!.y).toBeGreaterThan(activeTop);
+    // The list can re-render after hydration, so a read can land on a detached node: retry both reads together.
+    await expect(async () => {
+      const [activeBox, closedBox] = [await active.boundingBox(), await closed.boundingBox()];
+      expect(activeBox && closedBox && closedBox.y > activeBox.y).toBe(true);
+    }).toPass({ timeout: 10_000 });
     await expect(page.getByRole("heading", { name: "ملفات مغلقة" })).toBeVisible();
     await expectAccessible(page);
 

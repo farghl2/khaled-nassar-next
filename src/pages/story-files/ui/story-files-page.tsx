@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ChevronDown, FolderOpen } from "lucide-react";
 import { loadPublicStoryFiles } from "@/server/composition/public-story-files";
 import { StoryFileCard } from "@/features/story-files-public";
-import { CollectionHeader, CollectionSkeleton } from "@/features/taxonomy-pages";
+import { CollectionHeader } from "@/features/taxonomy-pages";
 import { collectionMetadata } from "@/shared/collection/collection-seo";
 import { QueryView } from "@/shared/collection/query-view";
 import type { Language } from "@/shared/config/languages";
@@ -29,7 +29,7 @@ async function StoryFilesContent({ params, searchParams }: Props) {
   return (
     <>
       <CollectionHeader label={t("site.storyFiles.label")} icon={FolderOpen} title={t("site.storyFiles.title")} description={t("site.storyFiles.intro")} />
-      <QueryView searchParams={searchParams} parse={closedParam} fallback={<CollectionSkeleton />}>
+      <QueryView searchParams={searchParams} parse={closedParam}>
         {(closedPage) => <StoryFilesList language={language} closedPage={closedPage} />}
       </QueryView>
     </>
@@ -51,11 +51,15 @@ async function StoryFilesList({ language, closedPage }: { language: Language; cl
         </div>
       ) : null}
       {active.length > 0 ? (
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {active.map((file) => (
-            <li key={file.id}><StoryFileCard file={file} language={language} labels={labels} /></li>
-          ))}
-        </ul>
+        <section aria-labelledby="active-files">
+          {/* Cards use h3: this h2 keeps the heading order h1 → h2 → h3 (axe heading-order). */}
+          <h2 id="active-files" className="sr-only">{t("site.storyFiles.activeTitle")}</h2>
+          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {active.map((file) => (
+              <li key={file.id}><StoryFileCard file={file} language={language} labels={labels} /></li>
+            ))}
+          </ul>
+        </section>
       ) : null}
       {closed.length > 0 ? (
         <section className="flex flex-col gap-4" aria-labelledby="closed-files">

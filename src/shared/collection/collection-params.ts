@@ -1,6 +1,6 @@
 /**
  * Section, tag and opinion pages (spec 04 §8): "Load more" is a link to ?page=N that shows the first
- * 10 × N articles (works without JavaScript); the type filter is ?type=<group> (§2.9 A).
+ * 10 × N articles; the type filter is ?type=<group> (§2.9 A). Both need JavaScript; page 1 doesn't (ADR 015).
  * Type names follow the article_type enum (ERD Area 2); spec 03 owns the type labels.
  */
 export const COLLECTION_PAGE_SIZE = 10;

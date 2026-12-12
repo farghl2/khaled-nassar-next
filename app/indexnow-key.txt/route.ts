@@ -1,4 +1,4 @@
 import { createIndexNowKeyHandler } from "@/server/modules/articles";
-import { indexNowKey } from "@/server/composition/composition-root";
+import { loadIndexNowKey } from "@/server/composition/public-seo";
 
-export const GET = createIndexNowKeyHandler(indexNowKey);
+export const GET = createIndexNowKeyHandler(loadIndexNowKey);

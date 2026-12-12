@@ -127,3 +127,17 @@ body {
   background: var(--background);
   color: var(--foreground);
 }
+
+/*
+ * Radix Switch adds a hidden checkbox inside forms, shifted one width back (`translateX(-100%)`). In
+ * right-to-left screens that pushes it past the left edge of a phone and scrolls the page sideways, so it
+ * is laid over the switch itself instead.
+ */
+:where(*:has(> [data-slot="switch"] + input[aria-hidden="true"])) {
+  position: relative;
+}
+[data-slot="switch"] + input[aria-hidden="true"] {
+  inset: 0;
+  transform: none !important;
+}
+

@@ -23,6 +23,7 @@ export {
   type ListPublishedArticlesOutput,
 } from "./application/list-published-articles.use-case";
 export { GetPublishedArticle } from "./application/get-published-article.use-case";
+export { ListPublishedCorrections } from "./application/list-published-corrections.use-case";
 export { ResolveArticlePath } from "./application/resolve-article-path.use-case";
 export {
   createAddTranslationHandler,

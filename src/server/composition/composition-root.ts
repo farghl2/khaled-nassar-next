@@ -33,8 +33,8 @@ import { ChangePassword } from "@/server/modules/access/application/change-passw
 import { ConfirmTwoFactorSetup } from "@/server/modules/access/application/confirm-two-factor-setup.use-case";
 import { StartTwoFactorSetup } from "@/server/modules/access/application/start-two-factor-setup.use-case";
 import { VerifyTwoFactor } from "@/server/modules/access/application/verify-two-factor.use-case";
-import { AesGcmSecretBox } from "@/server/modules/access/infrastructure/aes-gcm-secret-box";
-import { deriveAuthKey } from "@/server/modules/access/infrastructure/auth-keys";
+import { AesGcmSecretBox } from "@/server/platform/crypto/aes-gcm-secret-box";
+import { deriveAuthKey } from "@/server/platform/crypto/derive-key";
 import { HmacKeyedHasher } from "@/server/modules/access/infrastructure/hmac-keyed-hasher";
 import { OtplibTotpService } from "@/server/modules/access/infrastructure/otplib-totp-service";
 import { PrismaBackupCodeRepository } from "@/server/modules/access/infrastructure/prisma-backup-code-repository";
@@ -204,7 +204,7 @@ import { GetMediaSummaries } from "@/server/modules/media";
 import {
   NoArticleViews,
   NoBreakingAnnouncements,
-  NoIndexNow,
+  type IndexNowClient,
   type ArticleRedirects,
   type ArticleStoryFiles,
   type MediaSummaries,
@@ -214,6 +214,85 @@ import {
   type MediaGateway,
 } from "@/server/modules/articles/application/ports/article-ports";
 import { ApplicationError } from "@/server/platform/errors/application-errors";
+import {
+  GetDefaultLanguage,
+  GetHomeLayout,
+  GetSharingDefaults,
+  GetSiteFrame,
+  GetSiteIdentity,
+  ListLeadStories,
+  GetAboutPage,
+  GetJournalistFacts,
+  type LeadStoryPins,
+  type SettingsMedia,
+  type SettingsPublicSections,
+  type SettingsStaffNames,
+  type SettingsTargets,
+  type SiteDeployment,
+} from "@/server/modules/site-settings";
+import { PrismaHomePins } from "@/server/modules/site-settings/infrastructure/prisma-home-pins";
+import { GetSettingsHistoryEntry, ListSettingsHistory, RestoreSettingsChange } from "@/server/modules/site-settings/application/history.use-cases";
+import { SettingsReader } from "@/server/modules/site-settings/application/settings-reader";
+import { GetSettingsGroup, ListSettingsGroups, SaveSettingsGroup } from "@/server/modules/site-settings/application/settings.use-cases";
+import { SettingsWriter } from "@/server/modules/site-settings/application/settings-writer";
+import { GetSiteStatus } from "@/server/modules/site-settings/application/site-status.use-case";
+import {
+  GetIndexNowKey,
+  GetLlmsTxt,
+  GetPublisherProfile,
+  GetRobotsTxt,
+  GetSeoDefaults,
+  GetSitemapStatus,
+  ListSitemapIndex,
+  ListStaticSitemapEntries,
+  RunSitemapSubmission,
+  SUBMIT_SITEMAPS_JOB,
+  SubmitSitemaps,
+  type CrawlerPolicy,
+  type RecentArticleUrls,
+} from "@/server/modules/site-settings";
+import { PrismaSiteStatusStore } from "@/server/modules/site-settings/infrastructure/prisma-site-status-store";
+import { FetchCrawlerProbe } from "@/server/modules/site-settings/infrastructure/fetch-crawler-probe";
+import { AiCrawlerPolicy, CheckAiCrawlerAccess, GetAiCrawlerCheck } from "@/server/modules/site-settings/application/ai-crawlers.use-cases";
+import { FetchIndexNowSubmitter } from "@/server/modules/site-settings/infrastructure/fetch-index-now-submitter";
+import { FetchGoogleApis, GOOGLE_HOSTS, googleHostsAt } from "@/server/modules/site-settings/infrastructure/fetch-google-apis";
+import { NodeServiceAccountKeys } from "@/server/modules/site-settings/infrastructure/node-service-account-keys";
+import { PrismaSiteSecretStore } from "@/server/modules/site-settings/infrastructure/prisma-site-secret-store";
+import {
+  DeleteGoogleKey,
+  GetGoogleConnection,
+  GetGoogleConnectionStatus,
+  GetGoogleCredentials,
+  GoogleConnectionCheck,
+  GoogleKeyVault,
+  GoogleSearchConsole,
+  SaveGoogleKey,
+  TestGoogleConnection,
+} from "@/server/modules/site-settings/application/google.use-cases";
+import { AddManualRedirect, DeleteRedirect, ListRedirects, UpdateRedirect, type LivePages } from "@/server/modules/redirects";
+import { randomBytes } from "node:crypto";
+import { PrismaSettingChangeRepository, PrismaSettingsRepository } from "@/server/modules/site-settings/infrastructure/prisma-settings-repositories";
+import { PrismaPageRepository, PrismaPageRevisionRepository } from "@/server/modules/site-settings/infrastructure/prisma-page-repositories";
+import {
+  CreatePage,
+  DeletePage,
+  GetCorrectionsLog,
+  GetPage,
+  GetPublishedPage,
+  ListImageCredits,
+  ListPageRevisions,
+  ListPages,
+  ListPublishedPages,
+  PublishPage,
+  RestorePageRevision,
+  UnpublishPage,
+  UpdatePageDraft,
+  type CorrectionsLog,
+  type ImageCredits,
+  type PageRedirects,
+} from "@/server/modules/site-settings";
+import { ListPublishedCorrections } from "@/server/modules/articles";
+import { ListPublicImageCredits } from "@/server/modules/media";
 
 /**
  * Builds use cases with their real adapters (manual dependency injection, ADR 012).
@@ -320,10 +399,18 @@ const articleRedirects = (): ArticleRedirects => ({
   isReserved: (slug, currentSlug) => isSlugReserved().execute({ kind: "articles", slug, ...(currentSlug ? { currentSlug } : {}) }),
 });
 const publishGate = () => new PublishGate(articleEditor(), checklistRepo());
-const indexNow = () => {
-  const key = serverEnv().INDEXNOW_KEY;
-  return key ? new FetchIndexNowClient(key, serverEnv().NEXT_PUBLIC_SITE_URL) : new NoIndexNow();
-};
+/** Articles and story files ping IndexNow with the key kept in site_status (spec 08 §6). */
+const indexNow = (): IndexNowClient => ({
+  async submit(urls) {
+    if (urls.length === 0) return;
+    try {
+      const key = await getIndexNowKey().execute();
+      await new FetchIndexNowClient(key, serverEnv().NEXT_PUBLIC_SITE_URL).submit(urls);
+    } catch (error) {
+      console.warn("IndexNow skipped: no key", error);
+    }
+  },
+});
 const afterPublicChange = () => new AfterPublicChange(articleRepo(), articleRefresh, clock, indexNow(), serverEnv().NEXT_PUBLIC_SITE_URL);
 const cardRenderer = new CanvasShareCardRenderer();
 const previewLinkRepo = () => new PrismaPreviewLinkRepository(database());
@@ -380,6 +467,8 @@ const timelineEventRepo = () => new PrismaTimelineEventRepository(database());
 const keyQuestionRepo = () => new PrismaKeyQuestionRepository(database());
 /** Spec 05 §2.1: the articles module owns article_story_file and answers the story-files module's questions. */
 const linkedArticles = (): LinkedArticles => new ArticlesForStoryFiles(articleRepo());
+/** Article facts with the type (the About page's cards and selected articles, spec 08). */
+const articleFacts = () => new ArticlesForStoryFiles(articleRepo());
 /** Story files ask the media module through AssertMediaUsable, RecordMediaUsage and GetMediaSummaries. */
 const storyFileMedia = (): StoryFileMedia => ({
   checkImage: (mediaId) => articleMedia().check(mediaId, "image", "featured_image"),
@@ -409,6 +498,162 @@ const afterFileChange = () => new AfterFileChange(storyFileRepo(), storyFileRefr
 const fileStatusDeps = () => [storyFileRepo(), storyFileReader(), storyFileEditor(), afterFileChange(), audit(), txRunner(), clock] as const;
 const timelineDeps = () => [storyFileRepo(), timelineEventRepo(), storyFileReader(), afterFileChange(), audit(), txRunner(), clock] as const;
 const questionDeps = () => [storyFileRepo(), keyQuestionRepo(), linkedArticles(), storyFileReader(), afterFileChange(), audit(), txRunner(), clock] as const;
+
+// ─── Site settings (spec 08) ───
+const settingsRepo = () => new PrismaSettingsRepository(database());
+const settingChangeRepo = () => new PrismaSettingChangeRepository(database());
+/** Settings images go through the media module like article images (spec 08 §4, step 4 and 7). */
+const settingsMedia = (): SettingsMedia => ({
+  checkImage: (mediaId, role) => articleMedia().check(mediaId, "image", role),
+  recordUsage: (ownerId, role, mediaIds) => articleMedia().recordUsage("site_setting", ownerId, role, mediaIds),
+  async previews(mediaIds) {
+    const summaries = await articleMediaSummaries().summaries(mediaIds);
+    return new Map([...summaries].map(([id, image]) => [id, { url: image.url, width: image.width, height: image.height }]));
+  },
+});
+const settingsStaffNames = (): SettingsStaffNames => staffNames();
+/** "Sections" in the public menu: spec 04's public section list. */
+const menuSections = (): SettingsPublicSections => ({
+  list: (language) => new ListPublicSections(sectionRepo(), articleTaxonomyUsage).execute({ language }),
+});
+/** Menu items must point to existing sections (spec 04) and live static pages (spec 08 §3.3). */
+const settingsTargets = (): SettingsTargets => ({
+  async missingSections(sectionIds) {
+    const live = new Set((await sectionRepo().findLive()).map((section) => section.props.id));
+    return sectionIds.filter((id) => !live.has(id));
+  },
+  async missingPages(pageIds) {
+    const live = new Set((await pageRepo().listLive()).map((page) => page.props.id));
+    return pageIds.filter((id) => !live.has(id));
+  },
+  /** Selected articles on the About page: spec 03's article facts. */
+  async articles(articleIds) {
+    const facts = await articleFacts().facts(articleIds);
+    return new Map(
+      [...facts].filter(([, article]) => !article.archived).map(([id, article]) => {
+        const title = (language: "ar" | "en") => article.translations.find((translation) => translation.language === language)?.title ?? null;
+        const publishedIn = article.translations.filter((translation) => translation.published).map((translation) => translation.language);
+        return [id, { title: { ar: title("ar"), en: title("en") }, publishedIn }];
+      }),
+    );
+  },
+});
+/** The pinned lead story per language with its title in that language (spec 08 §2.0). */
+const leadStoryPins = (): LeadStoryPins => ({
+  async current() {
+    const pins = await new PrismaHomePins(database()).current();
+    if (pins.length === 0) return [];
+    const facts = await linkedArticles().facts(pins.map((pin) => pin.articleId));
+    return pins.map((pin) => ({
+      ...pin,
+      title: facts.get(pin.articleId)?.translations.find((translation) => translation.language === pin.language)?.title ?? null,
+    }));
+  },
+});
+const pageRepo = () => new PrismaPageRepository(database());
+const pageRevisionRepo = () => new PrismaPageRevisionRepository(database());
+/** Page slugs share the redirects table with the other kinds (spec 04 §2.4): /{lang}/{slug}. */
+const pageRedirects = (): PageRedirects => ({
+  isReserved: (slug, currentSlug) => isSlugReserved().execute({ kind: "pages", slug, ...(currentSlug ? { currentSlug } : {}) }),
+  add: (oldSlug, newSlug, actorId) => addSlugRedirect().execute({ kind: "pages", oldSlug, newSlug, actorId }),
+});
+/** Static page changes must show at once, like settings (spec 08 §2.4). */
+const staticPageRevalidator = new NextPageRevalidator("immediate");
+const pageCommandDeps = () => [pageRepo(), pageRevisionRepo(), pageRedirects(), staticPageRevalidator, audit(), txRunner(), clock, ids] as const;
+const listPublishedPages = () => new ListPublishedPages(pageRepo());
+/** The corrections log reads spec 03's corrections (spec 08 §2.18). */
+const correctionsLog: CorrectionsLog = {
+  async list(input) {
+    const { items, total } = await new ListPublishedCorrections(correctionRepo()).execute(input);
+    return { items: items.map((item) => ({ id: item.id, description: item.description, correctedAt: item.correctedAt, articleTitle: item.articleTitle, articlePath: `/${input.language}/articles/${item.articleSlug}` })), total };
+  },
+};
+/** The photo credits page's generated list (spec 08 §2.17), alt text in the page's language. */
+const imageCredits: ImageCredits = {
+  async list(language) {
+    const credits = await new ListPublicImageCredits(mediaRepo(), serverEnv().NEXT_PUBLIC_MEDIA_URL).execute();
+    return credits.map((credit) => ({ id: credit.id, url: credit.url, alt: (language === "ar" ? credit.altAr : credit.altEn) ?? null, credit: credit.credit, sourceUrl: credit.sourceUrl, license: credit.license }));
+  },
+};
+const settingsReader = () => new SettingsReader(settingsRepo(), settingsMedia(), settingsStaffNames(), settingsTargets());
+/** Settings changes must show on the next page view (spec 08 §2.4): immediate expiry. */
+const settingsRevalidator = new NextPageRevalidator("immediate");
+const settingsWriter = () =>
+  new SettingsWriter(settingsRepo(), settingChangeRepo(), settingsReader(), settingsMedia(), settingsTargets(), settingsRevalidator, audit(), txRunner(), clock, ids);
+const siteStatusStore = () => new PrismaSiteStatusStore(database());
+const getIndexNowKey = () => new GetIndexNowKey(siteStatusStore(), () => randomBytes(16).toString("hex"), serverEnv().INDEXNOW_KEY);
+/** robots.txt groups per crawler from the AI crawler policy (spec 08 §3.7). */
+const crawlerPolicy = (): CrawlerPolicy => new AiCrawlerPolicy(settingsRepo());
+const getRobotsTxt = () => new GetRobotsTxt(settingsRepo(), crawlerPolicy(), siteDeployment(), serverEnv().NEXT_PUBLIC_SITE_URL);
+/** The journalist for structured data and llms.txt: the About settings (spec 08 §4). */
+const journalistProfile = () => new GetJournalistFacts(settingsRepo(), settingsMedia());
+const RECENT_PAGE = 100;
+/** Article URLs first published in the last hours, both languages (IndexNow on "Submit again"). */
+const recentArticleUrls: RecentArticleUrls = {
+  async list(hours) {
+    const since = clock.now().getTime() - hours * 60 * 60 * 1000;
+    const urls: string[] = [];
+    for (const language of ["ar", "en"] as const) {
+      for (let page = 1; page <= 20; page += 1) {
+        const { items } = await useCases.listPublishedArticles().execute({ language, page, pageSize: RECENT_PAGE });
+        const recent = items.filter((card) => new Date(card.publishedAt).getTime() >= since);
+        urls.push(...recent.map((card) => new URL(`/${language}/articles/${card.slug}`, serverEnv().NEXT_PUBLIC_SITE_URL).toString()));
+        if (recent.length < items.length || items.length < RECENT_PAGE) break;
+      }
+    }
+    return urls;
+  },
+};
+/** The Google connection (spec 08 §2.14): the key sealed with its own purpose key, the REST APIs with fetch. */
+const googleVault = () => new GoogleKeyVault(new PrismaSiteSecretStore(database()), new AesGcmSecretBox(deriveAuthKey(serverEnv().AUTH_ENCRYPTION_KEY, "google-service-account")));
+const googleApis = () => new FetchGoogleApis(serverEnv().GOOGLE_API_BASE_URL ? googleHostsAt(serverEnv().GOOGLE_API_BASE_URL!) : GOOGLE_HOSTS);
+const googleCheck = () => new GoogleConnectionCheck(googleApis(), clock);
+const getGoogleConnection = () => new GetGoogleConnection(settingsRepo(), googleVault(), siteStatusStore());
+const getGoogleCredentials = () => new GetGoogleCredentials(settingsRepo(), googleVault());
+const runSitemapSubmission = () =>
+  new RunSitemapSubmission(
+    new GoogleSearchConsole(getGoogleCredentials(), googleApis()),
+    new FetchIndexNowSubmitter(serverEnv().NEXT_PUBLIC_SITE_URL),
+    getIndexNowKey(),
+    recentArticleUrls,
+    new ListStaticSitemapEntries(listPublishedPages()),
+    siteStatusStore(),
+    clock,
+    serverEnv().NEXT_PUBLIC_SITE_URL,
+  );
+/** "Submit again" runs after the response, also on the VPS: it is a few HTTP calls (spec 08 §7). */
+const sitemapJobs = (): JobQueue => new AfterResponseJobQueue({ [SUBMIT_SITEMAPS_JOB]: async () => void (await runSitemapSubmission().execute()) }, after);
+
+/** Built routes without a slug, per language (the language home is never a redirect source). */
+const FIXED_PUBLIC_PATHS = new Set(["files", "opinion", "about", "corrections", "article-not-found", "no-longer-available", "preview"]);
+/**
+ * Does a path still open a page (spec 08 §3.5)? A redirect from it would never be used. Static pages
+ * are /{lang}/{slug}.
+ */
+const livePages: LivePages = {
+  async isLive(path) {
+    const [, language, kind, slug, ...rest] = path.split("/");
+    if ((language !== "ar" && language !== "en") || !kind) return false;
+    if (!slug) return FIXED_PUBLIC_PATHS.has(kind) || (await new GetPublishedPage(pageRepo()).execute({ language, slug: decodeURIComponent(kind) })) !== null;
+    if (rest.length > 0) return false;
+    const decoded = decodeURIComponent(slug);
+    if (kind === "articles") return (await useCases.resolveArticlePath().execute({ language, slug: decoded })).kind === "live";
+    if (kind === "sections") return (await sectionRepo().findBySlug(decoded)) !== null;
+    if (kind === "tags") return (await tagRepo().findBySlug(decoded)) !== null;
+    if (kind === "files") {
+      const file = await storyFileRepo().findBySlug(decoded);
+      return file !== null && file.props.status !== "draft";
+    }
+    return false;
+  },
+};
+/** Redirect edits must reach proxy.ts's lookups; its in-memory cache keeps a minute (spec 04 §2.4). */
+const redirectRevalidator = new NextPageRevalidator("immediate");
+
+const siteDeployment = (): SiteDeployment => {
+  const env = serverEnv();
+  return { indexable: (env.VERCEL_ENV === undefined || env.VERCEL_ENV === "production") && env.SITE_INDEXING !== "off" };
+};
 
 export const useCases = {
   checkHealth: (): CheckHealth => new CheckHealth(new PrismaDatabaseHealth(database()), clock, serverEnv().APP_VERSION),
@@ -570,6 +815,68 @@ export const useCases = {
   renderShareCard: (): RenderShareCard => new RenderShareCard(articleRepo(), revisionRepo(), staffNames(), cardRenderer, serverEnv().NEXT_PUBLIC_SITE_URL, articleStoryFiles()),
   replaceChecklistQuestions: (): ReplaceChecklistQuestions => new ReplaceChecklistQuestions(checklistRepo(), audit(), txRunner()),
   resolveArticlePath: (): ResolveArticlePath => new ResolveArticlePath(articleRepo(), articleRedirects()),
+  listSettingsGroups: (): ListSettingsGroups => new ListSettingsGroups(settingsRepo(), settingsStaffNames()),
+  getSettingsGroup: (): GetSettingsGroup => new GetSettingsGroup(settingsReader()),
+  saveSettingsGroup: (): SaveSettingsGroup => new SaveSettingsGroup(settingsReader(), settingsWriter()),
+  listSettingsHistory: (): ListSettingsHistory => new ListSettingsHistory(settingChangeRepo(), settingsStaffNames(), pageRevisionRepo()),
+  getSettingsHistoryEntry: (): GetSettingsHistoryEntry => new GetSettingsHistoryEntry(settingChangeRepo(), settingsStaffNames()),
+  restoreSettingsChange: (): RestoreSettingsChange => new RestoreSettingsChange(settingChangeRepo(), settingsReader(), settingsWriter()),
+  getSiteStatus: (): GetSiteStatus => new GetSiteStatus(siteDeployment(), settingsRepo(), new GetGoogleConnectionStatus(googleVault(), siteStatusStore())),
+  getGoogleConnection: (): GetGoogleConnection => getGoogleConnection(),
+  saveGoogleKey: (): SaveGoogleKey =>
+    new SaveGoogleKey(settingsRepo(), new PrismaSiteSecretStore(database()), googleVault(), new NodeServiceAccountKeys(), googleCheck(), siteStatusStore(), audit(), txRunner(), clock, getGoogleConnection()),
+  deleteGoogleKey: (): DeleteGoogleKey => new DeleteGoogleKey(new PrismaSiteSecretStore(database()), googleVault(), siteStatusStore(), audit(), txRunner()),
+  testGoogleConnection: (): TestGoogleConnection => new TestGoogleConnection(settingsRepo(), googleVault(), googleCheck(), siteStatusStore()),
+  /** Spec 11's analytics sync: the opened key and the ids, server only. */
+  getGoogleCredentials: (): GetGoogleCredentials => getGoogleCredentials(),
+  getGoogleConnectionStatus: (): GetGoogleConnectionStatus => new GetGoogleConnectionStatus(googleVault(), siteStatusStore()),
+  getSeoDefaults: (): GetSeoDefaults => new GetSeoDefaults(settingsRepo(), settingsMedia(), siteDeployment(), serverEnv().NEXT_PUBLIC_SITE_URL),
+  getPublisherProfile: (): GetPublisherProfile => new GetPublisherProfile(settingsRepo(), settingsMedia(), journalistProfile(), serverEnv().NEXT_PUBLIC_SITE_URL, listPublishedPages()),
+  getRobotsTxt: (): GetRobotsTxt => getRobotsTxt(),
+  getAiCrawlerCheck: (): GetAiCrawlerCheck => new GetAiCrawlerCheck(siteStatusStore()),
+  checkAiCrawlerAccess: (): CheckAiCrawlerAccess =>
+    new CheckAiCrawlerAccess(settingsRepo(), getRobotsTxt(), new FetchCrawlerProbe(), siteStatusStore(), clock, serverEnv().NEXT_PUBLIC_SITE_URL),
+  getLlmsTxt: (): GetLlmsTxt => new GetLlmsTxt(settingsRepo(), journalistProfile(), serverEnv().NEXT_PUBLIC_SITE_URL, listPublishedPages()),
+  listSitemapIndex: (): ListSitemapIndex => new ListSitemapIndex(serverEnv().NEXT_PUBLIC_SITE_URL),
+  listStaticSitemapEntries: (): ListStaticSitemapEntries => new ListStaticSitemapEntries(listPublishedPages()),
+  getIndexNowKey: (): GetIndexNowKey => getIndexNowKey(),
+  submitSitemaps: (): SubmitSitemaps => new SubmitSitemaps(sitemapJobs(), clock),
+  getSitemapStatus: (): GetSitemapStatus => new GetSitemapStatus(siteStatusStore()),
+  listRedirects: (): ListRedirects => new ListRedirects(redirectRepo()),
+  addManualRedirect: (): AddManualRedirect => new AddManualRedirect(redirectRepo(), livePages, redirectRevalidator, audit(), txRunner(), ids),
+  updateRedirect: (): UpdateRedirect => new UpdateRedirect(redirectRepo(), redirectRevalidator, audit(), txRunner()),
+  deleteRedirect: (): DeleteRedirect => new DeleteRedirect(redirectRepo(), redirectRevalidator, audit(), txRunner()),
+  getAboutPage: (): GetAboutPage => new GetAboutPage(settingsRepo(), settingsMedia()),
+  /** Cards for the About page's selected articles, in the given order, published in the language only. */
+  listArticleCards: () => ({
+    async execute(input: { language: "ar" | "en"; articleIds: readonly string[] }) {
+      const facts = await articleFacts().facts(input.articleIds);
+      return input.articleIds.flatMap((id) => {
+        const article = facts.get(id);
+        const translation = article?.translations.find((candidate) => candidate.language === input.language);
+        if (!article || article.archived || !article.slug || !article.type || !translation?.published || !translation.title || !translation.firstPublishedAt) return [];
+        return [{ id, slug: article.slug, title: translation.title, type: article.type, publishedAt: translation.firstPublishedAt }];
+      });
+    },
+  }),
+  getSiteFrame: (): GetSiteFrame => new GetSiteFrame(new GetSiteIdentity(settingsRepo()), settingsRepo(), settingsMedia(), menuSections(), clock, listPublishedPages()),
+  listPages: (): ListPages => new ListPages(pageRepo()),
+  getPage: (): GetPage => new GetPage(pageRepo(), pageRevisionRepo()),
+  createPage: (): CreatePage => new CreatePage(...pageCommandDeps()),
+  updatePageDraft: (): UpdatePageDraft => new UpdatePageDraft(...pageCommandDeps()),
+  publishPage: (): PublishPage => new PublishPage(...pageCommandDeps()),
+  unpublishPage: (): UnpublishPage => new UnpublishPage(...pageCommandDeps()),
+  deletePage: (): DeletePage => new DeletePage(...pageCommandDeps()),
+  listPageRevisions: (): ListPageRevisions => new ListPageRevisions(pageRepo(), pageRevisionRepo()),
+  restorePageRevision: (): RestorePageRevision => new RestorePageRevision(...pageCommandDeps()),
+  getPublishedPage: (): GetPublishedPage => new GetPublishedPage(pageRepo()),
+  listPublishedPages: (): ListPublishedPages => listPublishedPages(),
+  getCorrectionsLog: (): GetCorrectionsLog => new GetCorrectionsLog(correctionsLog),
+  listImageCredits: (): ListImageCredits => new ListImageCredits(imageCredits),
+  getHomeLayout: (): GetHomeLayout => new GetHomeLayout(settingsRepo()),
+  getSharingDefaults: (): GetSharingDefaults => new GetSharingDefaults(settingsRepo()),
+  listLeadStories: (): ListLeadStories => new ListLeadStories(leadStoryPins()),
+  getDefaultLanguage: (): GetDefaultLanguage => new GetDefaultLanguage(new GetSiteIdentity(settingsRepo())),
 };
 
 /**
@@ -597,4 +904,5 @@ export const cronSecret = (): string | undefined => serverEnv().CRON_SECRET;
 export const actorResolver = (): ActorResolver => new CookieActorResolver(useCases.getCurrentActor);
 
 export const siteUrl = (): string => serverEnv().NEXT_PUBLIC_SITE_URL;
-export const indexNowKey = (): string | undefined => serverEnv().INDEXNOW_KEY;
+/** The IndexNow key file's text (spec 08 §6); made on first use. */
+export const indexNowKey = (): Promise<string> => getIndexNowKey().execute();

@@ -1,8 +1,8 @@
-import { FolderOpen, FolderTree, Images, LayoutDashboard, ListChecks, Newspaper, Shield, Tags, Upload, UserCog, Users, Zap, type LucideIcon } from "lucide-react";
+import { FolderOpen, Settings, FolderTree, Images, LayoutDashboard, ListChecks, Newspaper, Shield, Tags, Upload, UserCog, Users, Zap, type LucideIcon } from "lucide-react";
 import type { CurrentActorDto } from "@/shared/contracts/auth.contract";
-import type { Permission } from "@/shared/vocabulary/permissions";
+import { PERMISSIONS, type Permission } from "@/shared/vocabulary/permissions";
 
-export type DashboardNavGroup = "overview" | "content" | "people";
+export type DashboardNavGroup = "overview" | "content" | "people" | "site";
 
 export type DashboardNavItem = {
   key: string;
@@ -19,6 +19,7 @@ export type DashboardNavItem = {
     | "dashboard.nav.upload"
     | "dashboard.nav.team"
     | "dashboard.nav.roles"
+    | "dashboard.nav.settings"
     | "dashboard.nav.account";
   icon: LucideIcon;
   /** Sidebar group; items without one (My account) live in the account menu instead. */
@@ -33,7 +34,7 @@ export type DashboardNavItem = {
   ownerOnly?: boolean;
 };
 
-export const DASHBOARD_NAV_GROUPS: readonly DashboardNavGroup[] = ["overview", "content", "people"];
+export const DASHBOARD_NAV_GROUPS: readonly DashboardNavGroup[] = ["overview", "content", "people", "site"];
 
 /** One list for the sidebar, the phone's bottom bar and "More". New modules add their entries here. */
 export const DASHBOARD_NAV_ITEMS: readonly DashboardNavItem[] = [
@@ -65,6 +66,7 @@ export const DASHBOARD_NAV_ITEMS: readonly DashboardNavItem[] = [
   { key: "checklist", href: "/dashboard/articles/checklist", labelKey: "dashboard.nav.checklist", icon: ListChecks, group: "content", ownerOnly: true },
   { key: "team", href: "/dashboard/team", labelKey: "dashboard.nav.team", icon: Users, group: "people", anyPermission: ["people"] },
   { key: "roles", href: "/dashboard/roles", labelKey: "dashboard.nav.roles", icon: Shield, group: "people", anyPermission: ["people"] },
+  { key: "settings", href: "/dashboard/settings", labelKey: "dashboard.nav.settings", icon: Settings, group: "site", anyPermission: PERMISSIONS.site },
   { key: "account", href: "/dashboard/account", labelKey: "dashboard.nav.account", icon: UserCog },
 ];
 

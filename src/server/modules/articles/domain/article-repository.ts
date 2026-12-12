@@ -42,6 +42,8 @@ export type PublishedListFilter = {
 export type ArticleFacts = {
   articleId: string;
   slug: string | null;
+  /** The article type (news, analysis…), for cards that list linked articles; null on a draft without one. */
+  type: string | null;
   archived: boolean;
   translations: { language: Language; status: TranslationStatus; published: boolean; title: string | null; firstPublishedAt: Date | null }[];
 };
@@ -96,7 +98,12 @@ export interface CorrectionRepository {
   findById(id: string): Promise<Correction | null>;
   updateDescription(id: string, description: string): Promise<void>;
   listForTranslation(translationId: string): Promise<Correction[]>;
+  /** Corrections of articles published in the language, newest first: the corrections log (spec 08 §2.18). */
+  listPublished(input: { language: Language; page: number; pageSize: number }): Promise<{ items: PublishedCorrectionRow[]; total: number }>;
 }
+
+/** A corrections log entry with the article's published title and slug. */
+export type PublishedCorrectionRow = { id: string; description: string; correctedAt: Date; articleTitle: string; articleSlug: string };
 
 export interface ChecklistQuestionRepository {
   list(): Promise<ChecklistQuestion[]>;

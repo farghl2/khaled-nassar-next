@@ -17,7 +17,8 @@ export function FormCard({ title, icon, children }: { title: string; icon: React
           {title}
         </CardTitle>
       </CardHeader>
-      <CardContent className="grid gap-4 sm:grid-cols-2">{children}</CardContent>
+      {/* min-w-0 on every field: a grid item is otherwise as wide as its widest unbreakable text (a truncated URL), which pushes the page sideways on phones. */}
+      <CardContent className="grid gap-4 sm:grid-cols-2 [&>*]:min-w-0">{children}</CardContent>
     </Card>
   );
 }

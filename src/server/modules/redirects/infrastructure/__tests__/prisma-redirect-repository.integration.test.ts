@@ -50,4 +50,19 @@ describe("PrismaRedirectRepository (PostgreSQL)", () => {
   it("refuses a redirect to itself", async () => {
     await expect(repo.upsert({ id: ids.newId(), fromPath: `/ar/tags/${slug("z")}`, toPath: `/ar/tags/${slug("z")}`, isAutomatic: false, createdBy: null })).rejects.toThrow();
   });
+
+  it("lists newest first with search and the automatic filter, and finds and deletes by id", async () => {
+    await repo.upsert({ id: ids.newId(), fromPath: `/ar/manual-${run}`, toPath: "/ar", isAutomatic: false, createdBy: null });
+    await add.execute({ kind: "sections", oldSlug: slug("s1"), newSlug: slug("s2"), actorId: null });
+    const manual = await repo.list({ q: `MANUAL-${run}`, automatic: false, page: 1, pageSize: 10 });
+    expect(manual.items.map((row) => row.fromPath)).toEqual([`/ar/manual-${run}`]);
+    expect(manual.total).toBe(1);
+    const automatic = await repo.list({ q: slug("s1"), automatic: true, page: 1, pageSize: 1 });
+    expect(automatic.total).toBe(2);
+    expect(automatic.items).toHaveLength(1);
+    const row = manual.items[0]!;
+    expect(await repo.findById(row.id)).toMatchObject({ fromPath: row.fromPath, isAutomatic: false, createdAt: expect.any(Date) });
+    await repo.deleteById(row.id);
+    expect(await repo.findById(row.id)).toBeNull();
+  });
 });

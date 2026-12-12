@@ -12,6 +12,7 @@
       "closed": "Closed",
       "updates_one": "{{count}} update",
       "updates_other": "{{count}} updates",
+      "activeTitle": "Active files",
       "closedTitle": "Closed files",
       "loadMore": "Load more",
       "empty": "No story files yet ✱",
@@ -30,12 +31,68 @@
       "partOf": "Part of:",
       "latestInFile": "Latest in this file",
       "openFile": "Open the file:"
+    },
+    "frame": {
+      "skipToContent": "Skip to content",
+      "home": "Home page",
+      "mainMenu": "Main menu",
+      "footerMenu": "Site links",
+      "footerPages": "Site pages",
+      "menu": "Menu",
+      "closeMenu": "Close",
+      "menuItems": {
+        "home": "Home",
+        "brief": "Brief",
+        "files": "Story files",
+        "opinion": "Opinion",
+        "long_reads": "Long reads",
+        "sections": "Sections",
+        "works": "Works I proofread",
+        "about": "About"
+      },
+      "footerLinks": {
+        "about": "About",
+        "corrections": "Corrections"
+      },
+      "social": "My accounts",
+      "languageSwitch": "عربي",
+      "suggestion": {
+        "text": "تبي تقرا بالعربي؟",
+        "switch": "إيه",
+        "dismiss": "لا"
+      },
+      "unavailable": {
+        "ar": "This article is available in Arabic only",
+        "en": "This article is available in English only",
+        "close": "Dismiss"
+      },
+      "preview": {
+        "label": "Analysis",
+        "headline": "A sample headline for the preview",
+        "summary": "This is how a card looks in the new brand colour.",
+        "button": "Read more"
+      },
+      "networks": {
+        "x": "X (Twitter)",
+        "instagram": "Instagram",
+        "snapchat": "Snapchat",
+        "youtube": "YouTube",
+        "tiktok": "TikTok",
+        "linkedin": "LinkedIn",
+        "facebook": "Facebook"
+      }
     }
   },
   "home": {
-    "comingSoon": "Coming soon",
     "intro": "News and analysis from Kuwait by Khaled Nassar: the daily brief, story files and investigations.",
-    "switchLanguage": "عربي"
+    "lead": "Lead story",
+    "more": "See all",
+    "blocks": {
+      "latest": "Latest",
+      "activeFiles": "Active story files",
+      "opinion": "Opinion and analysis",
+      "sections": "Sections"
+    }
   },
   "dashboard": {
     "title": "Dashboard",
@@ -53,7 +110,7 @@
       "team": "Team",
       "roles": "Roles & permissions",
       "media": "Media library",
-      "settings": "Site settings",
+      "settings": "Settings",
       "account": "My account",
       "upload": "Upload",
       "quickPublish": "Breaking",
@@ -71,7 +128,8 @@
       "groups": {
         "overview": "Overview",
         "content": "Content",
-        "people": "Team and access"
+        "people": "Team and access",
+        "site": "Site"
       },
       "viewSite": "View site",
       "more": "More",
@@ -1444,6 +1502,976 @@
     "languages": {
       "ar": "Arabic",
       "en": "English"
+    }
+  },
+  "consent": {
+    "text": "We use analytics to improve the site. OK with that?",
+    "accept": "Accept",
+    "decline": "Decline",
+    "privacy": "Privacy",
+    "label": "Analytics consent"
+  },
+  "readingPreferences": {
+    "label": "Reading preferences",
+    "dark": "Dark mode",
+    "smaller": "Smaller text",
+    "larger": "Larger text"
+  },
+  "settings": {
+    "hub": {
+      "title": "Settings",
+      "search": "Search settings",
+      "searchPlaceholder": "Search settings… (logo, favicon, WhatsApp)",
+      "noMatch": "No setting matches",
+      "results": "Search results",
+      "elsewhere": "More settings",
+      "links": {
+        "team": "Team and permissions",
+        "checklist": "Publishing questions"
+      }
+    },
+    "groups": {
+      "identity": {
+        "title": "Site identity and appearance",
+        "description": "Name, logo, colour and theme"
+      },
+      "navigation": {
+        "title": "Navigation and home page",
+        "description": "Menu order and home page blocks"
+      },
+      "menu": {
+        "title": "Menu",
+        "description": "Menu links and their order"
+      },
+      "home": {
+        "title": "Home page blocks",
+        "description": "Order of the home page blocks"
+      },
+      "social": {
+        "title": "Social and sharing",
+        "description": "Your accounts, WhatsApp channel and share template"
+      },
+      "seo": {
+        "title": "SEO",
+        "description": "Titles, descriptions, share image and sitemaps"
+      },
+      "about": {
+        "title": "About page",
+        "description": "Photo, bio, experience and page order"
+      },
+      "pages": {
+        "title": "Site pages",
+        "description": "Editorial policy, corrections, privacy and your own pages"
+      },
+      "history": {
+        "title": "Change history",
+        "description": "Every settings save, and undo any change"
+      },
+      "ai_crawlers": {
+        "title": "AI crawlers",
+        "description": "Which AI bots may read your site"
+      },
+      "integrations": {
+        "title": "Google Analytics and Search Console",
+        "description": "Google Analytics and Search Console"
+      }
+    },
+    "form": {
+      "save": "Save",
+      "saving": "Saving…",
+      "saved": "Saved · the site is updated",
+      "savedState": "Saved",
+      "unsaved": "Unsaved changes",
+      "unsavedPill": "You have unsaved changes",
+      "reload": "Reload",
+      "optional": "(optional)",
+      "draftRestored": "We brought back the changes you didn't save last time on this device.",
+      "languages": {
+        "ar": "Arabic",
+        "en": "English"
+      },
+      "moveUp": "Move {{name}} up",
+      "moveDown": "Move {{name}} down",
+      "leave": {
+        "save": "Save",
+        "discard": "Discard",
+        "stay": "Stay"
+      },
+      "media": {
+        "choose": "Choose from the library",
+        "change": "Change",
+        "remove": "Remove"
+      }
+    },
+    "fieldErrors": {
+      "required": "Required",
+      "too_long": "Too long",
+      "low_contrast": "Contrast is under 4.5:1. Choose a darker colour.",
+      "placeholder": "A placeholder isn't allowed here, or a required one is missing.",
+      "not_found": "This item no longer exists",
+      "not_usable": "This image can't be used. Choose a ready image from the library.",
+      "invalid": "Not a valid value",
+      "invalid_years": "Check the years: none in the future, and the end after the start.",
+      "host_not_allowed": "Use a YouTube or Vimeo video link.",
+      "taken": "Another page uses it",
+      "reserved": "Reserved by the site"
+    },
+    "errors": {
+      "generic": "We couldn't save. Try again.",
+      "SETTINGS_CHANGED": "Someone else saved this group. Reload to see their changes.",
+      "SETTINGS_GROUP_NOT_FOUND": "This settings group doesn't exist.",
+      "BRAND_COLOUR_LOW_CONTRAST": "This colour is too light: white text on it is hard to read. Choose a darker colour.",
+      "TEMPLATE_PLACEHOLDER_INVALID": "The text uses a placeholder that isn't allowed.",
+      "SETTINGS_REFERENCE_INVALID": "A chosen image or page can't be used.",
+      "SETTINGS_HISTORY_NOT_FOUND": "This change doesn't exist.",
+      "SETTINGS_RESTORE_INVALID": "This value can't be restored: it breaks today's rules (for example, the image was deleted).",
+      "VALIDATION_FAILED": "Some fields need fixing.",
+      "FORBIDDEN": "You don't have access to this section. Ask the owner.",
+      "INVALID_MENU": "The menu repeats an item, has a link that isn't https, or has more than 12 items.",
+      "INVALID_HOME_LAYOUT": "Every home page block must be listed once.",
+      "TITLE_TEMPLATE_INVALID": "The title template needs {title} exactly once and at most 80 characters of its own.",
+      "CONFIRMATION_MISMATCH": "Type the site name exactly to confirm hiding.",
+      "REDIRECT_DUPLICATE": "This old link already redirects somewhere.",
+      "REDIRECT_LOOP": "This redirect leads back to itself.",
+      "REDIRECT_SHADOWS_LIVE_PAGE": "This old link still opens a page, so the redirect would never be used.",
+      "REDIRECT_PATH_INVALID": "Start the old link with /ar/ or /en/; the new one too, or use a full https:// link.",
+      "REDIRECT_NOT_FOUND": "This redirect no longer exists.",
+      "INVALID_YEARS": "A year is in the future, or an end year comes before its start.",
+      "VIDEO_HOST_NOT_ALLOWED": "Use a YouTube or Vimeo video link.",
+      "PAGE_NOT_FOUND": "We couldn't find this page.",
+      "PAGE_REQUIRED": "This page is required: it can't be deleted or unpublished.",
+      "PAGE_INCOMPLETE": "Write the title and text in both languages before publishing.",
+      "PAGE_SLUG_TAKEN": "Another page uses this address.",
+      "PAGE_SLUG_INVALID": "Use lowercase English letters, digits and hyphens.",
+      "SLUG_RESERVED": "The site uses this address, or it redirects somewhere.",
+      "PAGE_BLOCK_NOT_ALLOWED": "The text has something pages can't hold.",
+      "PAGE_REVISION_NOT_FOUND": "We couldn't find this version.",
+      "GOOGLE_KEY_INVALID": "This isn't a Google service account key file. Download the JSON from Google Cloud → IAM → Service accounts → Keys.",
+      "GOOGLE_KEY_REJECTED": "The new key failed the test, so the old key is still in use. Add the new key's email in Google and try again.",
+      "GOOGLE_NOT_CONFIGURED": "Fill in the Property ID and the Search Console site, and upload the key, before testing."
+    },
+    "retry": "Try again",
+    "identity": {
+      "cards": {
+        "name": "Name",
+        "brand": "Logo and colour",
+        "footer": "Footer"
+      },
+      "fields": {
+        "siteName": "Full site name",
+        "headerName": "Header name",
+        "headerSecondLine": "Header second line",
+        "letterMark": "Letter mark",
+        "logoMediaId": "Logo",
+        "brandColour": "Brand colour",
+        "defaultTheme": "Default theme",
+        "defaultLanguage": "Default language",
+        "opinionStatement": "Personal opinion statement",
+        "copyrightLine": "Copyright line"
+      },
+      "logoHint": "Without a logo, the letter mark is used. A square of 512 × 512 or larger works best.",
+      "letterMarkHint": "One to three characters. Shown when there's no logo.",
+      "icons": {
+        "title": "Site icon",
+        "hint": "The browser icon (favicon) and phone icon are made from the logo or the letter mark."
+      },
+      "colour": {
+        "hex": "Colour code",
+        "format": "Write the colour as #RRGGBB",
+        "ok": "Contrast {{ratio}}:1 · readable",
+        "lowMargin": "Contrast {{ratio}}:1 · readable, but close to the limit",
+        "nearRed": "Contrast {{ratio}}:1 · readable, but close to the breaking-news red: breaking news may not stand out.",
+        "blocked": "Contrast {{ratio}}:1 · white text is hard to read. Choose a darker colour."
+      },
+      "themes": {
+        "light": "Light",
+        "dark": "Dark",
+        "system": "Follow device"
+      },
+      "themeHint": "Readers can still change it with the theme button.",
+      "languageHint": "Visitors to the address without a language go here, unless they chose a language before.",
+      "copyrightHint": "Write {year} where the year goes; it updates itself."
+    },
+    "preview": {
+      "cardTitle": "Preview",
+      "title": "Site preview",
+      "device": "Size",
+      "phone": "Phone",
+      "desktop": "Desktop",
+      "language": "Language",
+      "theme": "Theme"
+    },
+    "history": {
+      "filter": "Filter by group",
+      "all": "All",
+      "empty": "No changes yet. Every settings save appears here.",
+      "loadError": "We couldn't load the history.",
+      "before": "Before",
+      "after": "After",
+      "emptyValue": "Empty",
+      "restore": "Restore the old value",
+      "confirm": "Restore the old value? The site updates straight away.",
+      "confirmYes": "Restore",
+      "confirmNo": "No",
+      "restored": "Old value restored",
+      "alreadyLikeThis": "It's already like this",
+      "restoreBadge": "Restore",
+      "newer": "Newer",
+      "older": "Older",
+      "page": "Page {{page}} of {{pages}}",
+      "hidden": "hidden"
+    },
+    "status": {
+      "hidden": "The site is hidden from search engines",
+      "notProduction": "This copy isn't production, so it's hidden from search",
+      "openSeo": "Open search settings"
+    },
+    "search": {
+      "index": {
+        "identity": {
+          "siteName": {
+            "label": "Site name",
+            "synonyms": "name title platform"
+          },
+          "headerName": {
+            "label": "Header name",
+            "synonyms": "header masthead"
+          },
+          "headerSecondLine": {
+            "label": "Header second line",
+            "synonyms": "header tagline"
+          },
+          "logoMediaId": {
+            "label": "Logo",
+            "synonyms": "logo icon favicon image"
+          },
+          "letterMark": {
+            "label": "Letter mark",
+            "synonyms": "letter initials icon"
+          },
+          "brandColour": {
+            "label": "Brand colour",
+            "synonyms": "colour color brand"
+          },
+          "defaultTheme": {
+            "label": "Default theme",
+            "synonyms": "theme dark light mode appearance"
+          },
+          "defaultLanguage": {
+            "label": "Default language",
+            "synonyms": "language arabic english"
+          },
+          "opinionStatement": {
+            "label": "Personal opinion statement",
+            "synonyms": "footer opinion disclaimer"
+          },
+          "copyrightLine": {
+            "label": "Copyright line",
+            "synonyms": "copyright footer year"
+          }
+        },
+        "navigation": {
+          "items": {
+            "label": "Menu links",
+            "synonyms": "menu navigation links order header قائمة"
+          },
+          "blocks": {
+            "label": "Home page blocks",
+            "synonyms": "home page blocks layout order الرئيسية"
+          }
+        },
+        "social": {
+          "accounts": {
+            "label": "Social accounts",
+            "synonyms": "twitter x instagram snapchat youtube tiktok linkedin facebook social حسابات"
+          },
+          "whatsappChannel": {
+            "label": "WhatsApp channel",
+            "synonyms": "whatsapp channel واتساب"
+          },
+          "whatsappTemplate": {
+            "label": "WhatsApp template",
+            "synonyms": "whatsapp share message template واتساب"
+          }
+        },
+        "seo": {
+          "titleTemplate": {
+            "label": "Title template",
+            "synonyms": "title template headline google"
+          },
+          "homeTitle": {
+            "label": "Home title",
+            "synonyms": "home title meta"
+          },
+          "homeDescription": {
+            "label": "Home description",
+            "synonyms": "description meta"
+          },
+          "defaultShareImageMediaId": {
+            "label": "Default share image",
+            "synonyms": "share image og open graph"
+          },
+          "extraSameAs": {
+            "label": "Profile links (sameAs)",
+            "synonyms": "wikipedia wikidata sameAs links"
+          },
+          "verification-google": {
+            "label": "Google verification",
+            "synonyms": "google search console verification"
+          },
+          "verification-bing": {
+            "label": "Bing verification",
+            "synonyms": "bing webmaster verification"
+          },
+          "sitemaps": {
+            "label": "Sitemaps",
+            "synonyms": "sitemap indexnow indexing"
+          },
+          "hideFromSearch": {
+            "label": "Hide from search",
+            "synonyms": "hide noindex staging hidden"
+          }
+        },
+        "about": {
+          "photoMediaId": {
+            "label": "Profile photo",
+            "synonyms": "picture headshot face"
+          },
+          "name": {
+            "label": "Name",
+            "synonyms": "journalist"
+          },
+          "title": {
+            "label": "Title",
+            "synonyms": "job role position"
+          },
+          "shortBio": {
+            "label": "Short bio",
+            "synonyms": "intro summary"
+          },
+          "longBio": {
+            "label": "Bio",
+            "synonyms": "biography about me"
+          },
+          "specialities": {
+            "label": "Specialities",
+            "synonyms": "topics beats expertise"
+          },
+          "experience": {
+            "label": "Experience",
+            "synonyms": "jobs career work history"
+          },
+          "awards": {
+            "label": "Awards",
+            "synonyms": "prizes honours"
+          },
+          "introVideoUrl": {
+            "label": "Intro video",
+            "synonyms": "video youtube vimeo"
+          },
+          "selectedArticles": {
+            "label": "Selected articles",
+            "synonyms": "featured articles best work"
+          },
+          "sections": {
+            "label": "About page sections",
+            "synonyms": "order about page layout"
+          }
+        },
+        "pages": {
+          "list": {
+            "label": "Static pages",
+            "synonyms": "page pages policy editorial corrections privacy contact credits photo"
+          }
+        },
+        "ai_crawlers": {
+          "bots-answer": {
+            "label": "Answer bots",
+            "synonyms": "ai chatgpt perplexity claude crawler bot search"
+          },
+          "bots-training": {
+            "label": "Training bots",
+            "synonyms": "ai training gptbot ccbot crawler models"
+          },
+          "extraRules": {
+            "label": "Extra rules",
+            "synonyms": "bot crawler rule block"
+          },
+          "aiAssistantReferrers": {
+            "label": "AI assistant sites",
+            "synonyms": "assistant referrer visits statistics"
+          },
+          "robots": {
+            "label": "robots.txt",
+            "synonyms": "crawlers block robots"
+          },
+          "check": {
+            "label": "Crawler access check",
+            "synonyms": "cloudflare check bot"
+          }
+        },
+        "integrations": {
+          "measurementId": {
+            "label": "Measurement ID",
+            "synonyms": "google analytics ga4 tracking"
+          },
+          "propertyId": {
+            "label": "Property ID",
+            "synonyms": "google analytics ga4 property"
+          },
+          "searchConsoleSite": {
+            "label": "Search Console site",
+            "synonyms": "google search console"
+          },
+          "key": {
+            "label": "Service account key",
+            "synonyms": "google key json connect"
+          },
+          "test": {
+            "label": "Test connection",
+            "synonyms": "google test connect"
+          }
+        }
+      }
+    },
+    "navigation": {
+      "cards": {
+        "menu": "Menu",
+        "home": "Home page blocks",
+        "lead": "Lead story now"
+      },
+      "menuHint": "Order the links with the arrows and hide the ones you don't want. Hidden links don't show on the site.",
+      "leadStaysFirst": "The lead story always stays at the top.",
+      "leadLanguage": {
+        "ar": "Arabic",
+        "en": "English"
+      },
+      "leadUntitled": "Untitled story",
+      "show": "Show {{name}}",
+      "showBlock": "Show {{name}} on the home page",
+      "rename": "Rename {{name}}",
+      "remove": "Remove {{name}} from the menu",
+      "ownLabel": "Your own label",
+      "ownLabelHint": "Leave empty to use the usual name.",
+      "linkLabel": "Link label",
+      "linkLabelHint": "The link shows only in the languages it has a label for.",
+      "linkUrl": "Link",
+      "linkProblems": {
+        "url": "Enter a link starting with https://",
+        "label": "Give the link a label in at least one language."
+      },
+      "addSection": "Add a section",
+      "addLink": "Add a link",
+      "section": "Section",
+      "chooseSection": "Choose a section",
+      "add": "Add",
+      "cancel": "Cancel",
+      "full": "The menu has {{count}} items, the most it can have.",
+      "flagged": "Section deleted",
+      "missingSection": "Deleted section",
+      "kinds": {
+        "page": "Page",
+        "section": "Section",
+        "link": "Outside link"
+      },
+      "summary": {
+        "links_one": "1 link shown",
+        "links_other": "{{count}} links shown",
+        "blocks_one": "1 home block shown",
+        "blocks_other": "{{count}} home blocks shown"
+      },
+      "names": {
+        "home": "Home",
+        "brief": "Brief",
+        "files": "Story files",
+        "opinion": "Opinion and analysis",
+        "long_reads": "Long reads",
+        "sections": "Sections",
+        "works": "Works",
+        "about": "About Khaled",
+        "breaking": "Breaking",
+        "since_last_visit": "Since your last visit",
+        "latest": "Latest",
+        "active_files": "Active story files",
+        "most_read": "Most read",
+        "whatsapp_signup": "WhatsApp signup",
+        "x": "X (Twitter)",
+        "instagram": "Instagram",
+        "snapchat": "Snapchat",
+        "youtube": "YouTube",
+        "tiktok": "TikTok",
+        "linkedin": "LinkedIn",
+        "facebook": "Facebook"
+      }
+    },
+    "social": {
+      "cards": {
+        "accounts": "Accounts",
+        "whatsapp": "WhatsApp",
+        "preview": "Message preview"
+      },
+      "accountsHint": "Type the handle (like @khaled) or the full link. Shown accounts appear in the site footer.",
+      "handlePlaceholder": "@handle or https://",
+      "show": "Show {{name}} on the site",
+      "accountInvalid": "Enter a handle or a link starting with https://",
+      "channel": {
+        "ar": "WhatsApp channel link (Arabic)",
+        "en": "WhatsApp channel link (English)"
+      },
+      "channelFallback": "If empty, the Arabic channel is used.",
+      "template": "WhatsApp share template",
+      "templateHint": "Must contain {link}. Allowed: {title}, {points} and {link}.",
+      "placeholders": "Insert a placeholder",
+      "sample": {
+        "title": "The story's headline goes here",
+        "points": "• The main point\n• The second point"
+      },
+      "summary": {
+        "accounts_one": "1 account",
+        "accounts_other": "{{count}} accounts",
+        "whatsapp": "WhatsApp channel"
+      }
+    },
+    "seo": {
+      "cards": {
+        "template": "Title template",
+        "home": "Home page",
+        "share": "Default share image",
+        "publisher": "Publisher",
+        "verification": "Verification",
+        "sitemaps": "Sitemaps and redirects",
+        "hide": "Hide the whole site from search engines"
+      },
+      "fields": {
+        "titleTemplate": "Page title template",
+        "homeTitle": "Home title",
+        "homeDescription": "Home description",
+        "defaultDescription": "Default description",
+        "defaultShareImageMediaId": "Image",
+        "publisherName": "Publisher name",
+        "publisherLogoMediaId": "Publisher logo",
+        "extraSameAs": "Profile links (sameAs)",
+        "verification": {
+          "google": "Google Search Console",
+          "bing": "Bing Webmaster Tools"
+        }
+      },
+      "titleTemplateHint": "Use {title} where the page headline goes.",
+      "descriptionHint": "Best between {{min}} and {{max}} characters.",
+      "defaultDescriptionHint": "For pages without their own description. Best between 70 and 160 characters.",
+      "shareImageHint": "1200 × 630 pixels. Shown when a shared link has no image of its own.",
+      "publisherLogoHint": "Empty: the site logo is used.",
+      "sameAsHint": "One link per line. Used in structured data for Google and AI.",
+      "verificationHint": "Paste the code or the whole <meta> tag; only the code is kept.",
+      "searchPreview": "How it looks in Google",
+      "sharePreview": "How a shared link looks",
+      "sampleHeadline": "National Assembly passes the new media law",
+      "noShareImage": "No image",
+      "openRedirects": "Redirects (301)",
+      "sitemaps": {
+        "submit": "Submit sitemaps again (Google + IndexNow)",
+        "queued": "Sitemaps queued; the result shows in a few seconds",
+        "never": "Not submitted yet.",
+        "lastSubmitted": "Last submitted: {{when}}",
+        "codes": {
+          "ok": "Sent",
+          "not_connected": "Google isn't connected yet",
+          "no_permission": "No permission",
+          "failed": "Failed"
+        }
+      },
+      "hide": {
+        "note": "For a staging copy only. Adds noindex to every page and blocks every crawler in robots.txt.",
+        "visible": "Visible in search",
+        "hiddenNow": "Hidden now",
+        "confirm": "Type the site name to confirm (Arabic or English)",
+        "confirmHint": "After saving, the site disappears from Google and AI answers."
+      },
+      "summary": {
+        "visible": "Visible in search",
+        "hidden": "⚠ Hidden from search",
+        "verified": "Verified: {{engines}}"
+      }
+    },
+    "redirects": {
+      "title": "Redirects (301)",
+      "description": "Old links send readers to new ones. Automatic redirects are added when a link changes.",
+      "search": "Search links",
+      "filter": "Redirect type",
+      "filters": {
+        "all": "All",
+        "manual": "Manual",
+        "automatic": "Automatic"
+      },
+      "empty": "No redirects",
+      "add": "Add redirect",
+      "addButton": "Add",
+      "from": "Old link",
+      "to": "New link",
+      "pathHint": "For example /en/old-page → /en/new-page, or a full https:// link.",
+      "automatic": "Added automatically after a link change",
+      "edit": "Change the new link",
+      "delete": "Delete",
+      "deleteConfirm": "Delete this redirect? The old link will stop working.",
+      "deleteAutomatic": "This redirect was added automatically. Deleting it breaks the old link for everyone who has it.",
+      "deleteYes": "Delete it",
+      "added": "Redirect added",
+      "updated": "Redirect saved",
+      "deleted": "Redirect deleted"
+    },
+    "about": {
+      "cards": {
+        "photo": "Photo",
+        "who": "Name and short bio",
+        "bio": "Bio",
+        "specialities": "Specialities",
+        "experience": "Experience",
+        "awards": "Awards",
+        "socials": "Accounts on the page",
+        "video": "Intro video",
+        "articles": "Selected articles",
+        "sections": "Page sections",
+        "preview": "Preview"
+      },
+      "fields": {
+        "photoMediaId": "Profile photo",
+        "photoFocus": "Photo focus",
+        "photoAlt": "Photo description",
+        "name": "Name",
+        "title": "Title",
+        "shortBio": "Short bio",
+        "longBio": "Bio",
+        "specialities": "Specialities",
+        "introVideoUrl": "Video link",
+        "role": "Role",
+        "organisation": "Organisation",
+        "fromYear": "From",
+        "toYear": "To",
+        "awardName": "Award",
+        "awardYear": "Year"
+      },
+      "photoHint": "A clear photo of the face, at least 400 px.",
+      "focusHint": "Tap the face in the photo: the circle and portrait crops keep it in view.",
+      "focusLabel": "Choose the photo's focus",
+      "focusPreviews": "How the photo is cropped",
+      "photoAltHint": "Empty: the name is used.",
+      "shortBioHint": "Shown under the name and in search results.",
+      "bioMissing": "The bio is empty in {{language}}: the Bio section won't show on the {{language}} page.",
+      "bioToolbar": "Bio formatting",
+      "bold": "Bold",
+      "italic": "Italic",
+      "link": "Link",
+      "removeLink": "Remove link",
+      "linkPrompt": "Link (https://, mailto: or a path starting with /)",
+      "specialityPlaceholder": "Add and press Enter",
+      "specialitiesCount": "{{count}} of {{max}}",
+      "removeSpeciality": "Remove {{name}}",
+      "addExperience": "Add experience",
+      "addAward": "Add award",
+      "removeRow": "Remove",
+      "current": "Present",
+      "emptyExperience": "No experience yet.",
+      "emptyAwards": "No awards yet.",
+      "experienceHint": "Saved newest first.",
+      "socialsHint": "The accounts come from the Social settings. Here you only choose which show on the About page.",
+      "editAccounts": "Edit accounts",
+      "noAccounts": "No accounts yet.",
+      "showAccount": "Show {{name}} on the About page",
+      "videoHint": "A YouTube or Vimeo link. The video loads only when a reader taps it.",
+      "articlesHint": "Up to 6 per language, shown before the other articles.",
+      "articlesFor": "{{language}} articles",
+      "removeArticle": "Remove {{name}}",
+      "articlesFull": "Limit reached: 6 articles.",
+      "notPublishedIn": "Not published in {{language}}",
+      "sectionsHint": "Order the sections and hide the ones you don't want.",
+      "showSection": "Show {{name}}",
+      "sectionNames": {
+        "bio": "Bio and specialities",
+        "experience": "Experience and awards",
+        "works": "My works",
+        "reviews": "Reader reviews",
+        "request": "Request proofreading",
+        "articles": "Articles",
+        "contact": "Contact me"
+      },
+      "laterSection": "Filled in later",
+      "summary": {
+        "sections": "{{shown}} of {{total}} sections shown",
+        "bioMissing": "Bio missing in {{languages}}"
+      },
+      "languages": {
+        "ar": "Arabic",
+        "en": "English"
+      }
+    },
+    "pages": {
+      "new": "New page",
+      "create": "Create page",
+      "required": "Required",
+      "lastUpdated": "Last updated",
+      "titleAr": "Arabic title",
+      "titleEn": "English title",
+      "slug": "Address",
+      "slugHint": "Lowercase English letters, digits and hyphens, like how-we-work",
+      "slugChangeHint": "A new address applies at the next publish; the old one redirects to it",
+      "slugFixed": "This page's address is fixed",
+      "content": "Page content",
+      "bodyLanguage": "Text language",
+      "arabic": "Arabic",
+      "english": "English",
+      "bodyAr": "Arabic text",
+      "bodyEn": "English text",
+      "toolbar": "Text formatting",
+      "heading2": "Heading",
+      "heading3": "Subheading",
+      "bulletList": "Bulleted list",
+      "orderedList": "Numbered list",
+      "quote": "Quote",
+      "saveDraft": "Save draft",
+      "preview": "Preview",
+      "publish": "Publish",
+      "unpublish": "Unpublish",
+      "delete": "Delete page",
+      "deleteConfirm": "Delete this page? Its address will answer \"not found\".",
+      "deleteYes": "Yes, delete it",
+      "saved": "Draft saved · readers still see the published copy",
+      "published": "Page published",
+      "unpublished": "Page unpublished",
+      "deleted": "Page deleted",
+      "restored": "Version restored",
+      "publishedOn": "Published {{when}}",
+      "unpublishedChanges": "Unpublished changes",
+      "status": {
+        "draft": "Draft",
+        "published": "Published",
+        "unpublished": "Unpublished"
+      },
+      "revisions": "Published versions",
+      "noRevisions": "Not published yet",
+      "restore": "Restore this version",
+      "open": "Open page",
+      "actions": {
+        "published": "Published",
+        "unpublished": "Unpublished",
+        "restored": "Restored"
+      },
+      "creditsNote": "The photo credits list is added under the text automatically.",
+      "privacyNote": "The analytics consent buttons are added under the text automatically.",
+      "previewNote": "Previewing the last saved copy; save the draft to see your latest changes.",
+      "cancel": "Cancel"
+    },
+    "aiCrawlers": {
+      "groups": {
+        "answer": {
+          "title": "Answer and search bots",
+          "note": "Allowed by default so you appear in AI answers."
+        },
+        "training": {
+          "title": "Model training bots",
+          "note": "Your call: allowing them may help your name appear; blocking keeps your writing out of model training."
+        }
+      },
+      "cards": {
+        "extraRules": "Extra rules",
+        "referrers": "AI assistant sites",
+        "robots": "robots.txt",
+        "check": "Check access"
+      },
+      "allowBot": "Allow {{name}}",
+      "extraRulesHint": "For a bot not listed above: type its name as it appears in robots.txt.",
+      "userAgent": "Bot name",
+      "access": "Access",
+      "allow": "Allowed",
+      "block": "Blocked",
+      "addRule": "Add a rule",
+      "removeRule": "Remove the {{name}} rule",
+      "referrersHint": "Visits from these sites count as AI assistant visits in your statistics.",
+      "addSite": "Add a site",
+      "add": "Add",
+      "removeSite": "Remove {{name}}",
+      "siteInvalid": "Type a site name only, such as chatgpt.com",
+      "robotsHint": "This is the file every bot reads once you save. The dashboard is always blocked for everyone.",
+      "question": {
+        "title": "Allow training bots to read your site?",
+        "body": "Answer bots are allowed so your name shows up in AI answers. Training bots stay blocked until you decide: writing used for training can't be taken back.",
+        "block": "Keep them blocked",
+        "allow": "Allow them"
+      },
+      "check": {
+        "hint": "Our server opens the home page as each allowed bot. A blocked result is reliable; an allowed result is a good sign only, because Cloudflare may treat the real bot differently.",
+        "run": "Check",
+        "running": "Checking…",
+        "unsaved": "The check uses the saved settings. Save your changes first.",
+        "checkedAt": "Last checked: {{when}}",
+        "never": "Not checked yet.",
+        "none": "No answer bots are allowed, so there is nothing to check.",
+        "results": {
+          "allowed": "Can reach the site",
+          "blocked_by_cdn": "Blocked by Cloudflare",
+          "blocked_by_robots": "Blocked in robots.txt",
+          "error": "Couldn't check"
+        },
+        "fix": {
+          "blocked_by_cdn": "In Cloudflare, Security → Bots: turn off “Block AI bots” or add an exception for this bot so it matches your choice here.",
+          "blocked_by_robots": "The site is hidden from search, or this isn't the live site. See the search engine settings.",
+          "error": "The page didn't answer within 5 seconds. Try again in a moment."
+        }
+      },
+      "summary": {
+        "answer": "Answer bots: {{allowed}} of {{total}}",
+        "trainingBlocked": "Training blocked",
+        "trainingAllowed_one": "1 training bot allowed",
+        "trainingAllowed_other": "{{count}} training bots allowed"
+      }
+    },
+    "google": {
+      "cards": {
+        "ids": "IDs",
+        "key": "Service account key",
+        "test": "Test the connection"
+      },
+      "step": "Step {{step}}",
+      "ids": {
+        "measurementId": {
+          "label": "Measurement ID",
+          "hint": "In GA4: Admin → Data streams → Web. Starts with G-. It turns on tracking on the site.",
+          "invalid": "A Measurement ID looks like G-ABC123XYZ"
+        },
+        "propertyId": {
+          "label": "Property ID",
+          "hint": "In GA4: Admin → Property settings. Digits only.",
+          "invalid": "A Property ID is digits only, e.g. 412345678"
+        },
+        "searchConsoleSite": {
+          "label": "Search Console site",
+          "hint": "Such as sc-domain:example.com or https://example.com/, as Search Console shows it.",
+          "invalid": "Write it as sc-domain:example.com or https://example.com/"
+        }
+      },
+      "key": {
+        "title": "Upload the key file",
+        "instructions": {
+          "create": "In Google Cloud: IAM → Service accounts → create a service account.",
+          "download": "Keys → Add key → JSON. A file downloads to your device.",
+          "upload": "Upload the file here. It is stored encrypted on the server and never sent back.",
+          "grant": "Add the account's email as a Viewer in GA4 and as a Full user in Search Console."
+        },
+        "email": "Add this email in GA4 and Search Console:",
+        "copy": "Copy",
+        "copied": "Email copied",
+        "copyFailed": "Couldn't copy. Select the email and copy it yourself.",
+        "facts": "Project {{project}} · fingerprint {{fingerprint}} · added {{when}}",
+        "upload": "Upload the JSON file",
+        "replace": "Replace the key",
+        "replaceHint": "A new key is saved only if the test passes with it; otherwise the old one stays.",
+        "saved": "Key saved",
+        "removed": "Key removed"
+      },
+      "status": {
+        "not_connected": "Google isn't connected",
+        "untested": "Key saved, not tested yet",
+        "connected": "Connected",
+        "failing": "The connection has a problem"
+      },
+      "lastTest": "Last test: {{when}}",
+      "lastSync": "Last sync: {{when}}",
+      "test": {
+        "run": "Test connection",
+        "running": "Testing…",
+        "saveFirst": "Save the IDs first.",
+        "never": "Not tested yet.",
+        "ga4": "GA4 data",
+        "searchConsole": "Search Console",
+        "dimensions": "Custom dimensions",
+        "needsFull": "Your Search Console access is restricted. “Submit again” needs Full access.",
+        "missingDimensions": "These dimensions are missing in GA4 (Admin → Custom definitions):"
+      },
+      "codes": {
+        "ok": "Working",
+        "no_access": "No access",
+        "not_found": "Wrong ID",
+        "api_disabled": "API turned off",
+        "key_invalid": "Key refused",
+        "unavailable": "Google didn't answer"
+      },
+      "fix": {
+        "ga4": {
+          "no_access": "The service account has no access to this property. Add it as a Viewer in GA4.",
+          "not_found": "Check the Property ID (digits only, e.g. 412345678).",
+          "api_disabled": "Turn on the Google Analytics Data API and Admin API in the Google Cloud project.",
+          "key_invalid": "The key was deleted or disabled in Google Cloud. Upload a new key.",
+          "unavailable": "Google didn't answer. Try again in a moment."
+        },
+        "searchConsole": {
+          "no_access": "Add the service account's email as a user in Search Console.",
+          "not_found": "Check the Search Console site (sc-domain:example.com or https://example.com/).",
+          "api_disabled": "Turn on the Search Console API in the Google Cloud project.",
+          "key_invalid": "The key was deleted or disabled in Google Cloud. Upload a new key.",
+          "unavailable": "Google didn't answer. Try again in a moment."
+        }
+      },
+      "remove": {
+        "title": "Remove the key",
+        "hint": "The site stops reading from Google until you upload a new key. Tracking on the site carries on.",
+        "button": "Remove key",
+        "confirm": "Remove the key?",
+        "yes": "Remove it",
+        "no": "No"
+      },
+      "summary": {
+        "ids_one": "1 ID",
+        "ids_other": "{{count}} IDs"
+      }
+    }
+  },
+  "about": {
+    "title": "About {{name}}",
+    "description": "Get to know {{name}}: background, experience and articles.",
+    "socials": "My accounts",
+    "specialities": "Specialities",
+    "sections": {
+      "bio": "Bio",
+      "experience": "Experience and awards",
+      "articles": "Articles"
+    },
+    "experience": "Experience",
+    "awards": "Awards",
+    "present": "Present",
+    "statementNote": "Everything here is my personal view. I always separate reporting from opinion and correct my mistakes publicly in the corrections log.",
+    "video": {
+      "play": "Play the intro video",
+      "title": "Intro video about {{name}}",
+      "opensFrom": {
+        "youtube": "Plays from YouTube",
+        "vimeo": "Plays from Vimeo"
+      }
+    },
+    "selected": "Selected",
+    "allArticles": "All articles",
+    "empty": "Nothing published yet",
+    "previewArticles": "Selected articles appear here, then all articles."
+  },
+  "staticPages": {
+    "lastUpdated": "Last updated",
+    "consent": {
+      "title": "Analytics on your device",
+      "granted": "You allowed Google Analytics.",
+      "denied": "You declined Google Analytics.",
+      "undecided": "You haven't chosen yet.",
+      "accept": "Accept",
+      "decline": "Decline"
+    },
+    "credits": {
+      "title": "Images on this site",
+      "empty": "No published images yet.",
+      "source": "Source",
+      "license": "License",
+      "noCredit": "No photographer named"
+    },
+    "corrections": {
+      "title": "Corrections",
+      "intro": "Every correction to a published article, newest first.",
+      "empty": "No corrections yet"
     }
   }
 }

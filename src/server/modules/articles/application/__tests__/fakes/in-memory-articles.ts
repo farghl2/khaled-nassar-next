@@ -168,6 +168,7 @@ export class InMemoryArticleRepository implements ArticleRepository {
         {
           articleId: id,
           slug: article.props.slug,
+          type: article.props.type,
           archived: article.isArchived,
           translations: article.translations.map((t) => ({
             language: t.props.language,
@@ -233,6 +234,9 @@ export class InMemoryRevisionRepository implements RevisionRepository {
 export class InMemoryCorrectionRepository implements CorrectionRepository {
   rows: Correction[] = [];
 
+  /** Articles, to join corrections with the published title and slug like the database does. */
+  constructor(private readonly articles?: InMemoryArticleRepository) {}
+
   async add(correction: Correction) {
     this.rows.push({ ...correction });
   }
@@ -246,6 +250,19 @@ export class InMemoryCorrectionRepository implements CorrectionRepository {
   }
   async listForTranslation(translationId: string) {
     return this.rows.filter((row) => row.translationId === translationId);
+  }
+
+  async listPublished(input: { language: Language; page: number; pageSize: number }) {
+    const all = this.articles ? [...this.articles.rows.values()] : [];
+    const items = this.rows
+      .flatMap((row) => {
+        const article = all.find((candidate) => candidate.translations.some((translation) => translation.props.id === row.translationId));
+        const translation = article?.translations.find((candidate) => candidate.props.id === row.translationId);
+        if (!article || !translation || translation.props.language !== input.language || translation.props.status !== "published" || article.props.archivedAt || !article.props.slug) return [];
+        return [{ id: row.id, description: row.description, correctedAt: row.correctedAt, articleTitle: translation.props.copy.title, articleSlug: article.props.slug }];
+      })
+      .sort((a, b) => b.correctedAt.getTime() - a.correctedAt.getTime());
+    return { items: items.slice((input.page - 1) * input.pageSize, input.page * input.pageSize), total: items.length };
   }
 }
 

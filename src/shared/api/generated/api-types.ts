@@ -3933,6 +3933,561 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/pages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Static pages, built-in kinds first (sitePages) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Live pages */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PageRow"][];
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        /** Create a custom page as a draft (sitePages) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        titleAr: string;
+                        titleEn: string;
+                        slug: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Page"];
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PAGE_SLUG_TAKEN or SLUG_RESERVED */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description VALIDATION_FAILED or PAGE_SLUG_INVALID */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/pages/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A page's working copy and what readers see (sitePages) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Page */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Page"];
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PAGE_NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        /** Delete a custom page; its slug stays reserved (sitePages) */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Deleted */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PAGE_NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PAGE_REQUIRED */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        /** Save the working copy; readers keep the published copy (sitePages) */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        titleAr?: string;
+                        titleEn?: string;
+                        bodyAr?: components["schemas"]["PageBlock"][];
+                        bodyEn?: components["schemas"]["PageBlock"][];
+                        slug?: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Saved */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Page"];
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PAGE_NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PAGE_SLUG_TAKEN or SLUG_RESERVED */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description VALIDATION_FAILED, PAGE_SLUG_INVALID or PAGE_BLOCK_NOT_ALLOWED */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/api/pages/{id}/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Publish the working copy in both languages; an old slug redirects to the new one (sitePages) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Page */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Page"];
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PAGE_NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PAGE_REQUIRED */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PAGE_INCOMPLETE */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/pages/{id}/revisions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A page's publishes, unpublishes and restores, newest first (sitePages) */
+        get: {
+            parameters: {
+                query?: {
+                    page?: number;
+                    pageSize?: number;
+                };
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Revisions; meta has page, pageSize and total */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PageRevision"][];
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PAGE_NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/pages/{id}/revisions/{revisionId}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Put a revision back in the working copy, and publish it again if the page is public (sitePages) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                    revisionId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Restored */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Page"];
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PAGE_NOT_FOUND or PAGE_REVISION_NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PAGE_SLUG_TAKEN or SLUG_RESERVED */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/pages/{id}/unpublish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Take a page off the site; refused for the required pages (sitePages) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Page */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Page"];
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PAGE_NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PAGE_REQUIRED */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PAGE_INCOMPLETE */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/permissions": {
         parameters: {
             query?: never;
@@ -3983,6 +4538,231 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/api/redirects": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Redirects, newest first; search both paths, filter automatic or manual */
+        get: {
+            parameters: {
+                query?: {
+                    q?: string;
+                    automatic?: "true" | "false";
+                    page?: number;
+                    pageSize?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Redirects; meta has page, pageSize and total */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Redirect"][];
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED (siteSeo) or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description VALIDATION_FAILED */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        /** Add a permanent redirect by hand */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["AddRedirectRequest"];
+                };
+            };
+            responses: {
+                /** @description Added; chains are collapsed */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Redirect"];
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED (siteSeo) or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description REDIRECT_DUPLICATE */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description VALIDATION_FAILED, REDIRECT_LOOP, REDIRECT_SHADOWS_LIVE_PAGE or REDIRECT_PATH_INVALID */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/redirects/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete a redirect; the old link stops working */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Deleted */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED (siteSeo) or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description REDIRECT_NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        /** Change where a redirect goes */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["UpdateRedirectRequest"];
+                };
+            };
+            responses: {
+                /** @description Updated */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Redirect"];
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED (siteSeo) or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description REDIRECT_NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description VALIDATION_FAILED, REDIRECT_LOOP, REDIRECT_SHADOWS_LIVE_PAGE or REDIRECT_PATH_INVALID */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
         trace?: never;
     };
     "/api/roles": {
@@ -4686,6 +5466,845 @@ export interface paths {
                 };
             };
         };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Settings hub: the groups the actor may edit, with summaries (any Site permission) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Groups; empty without Site permissions */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SettingsGroupSummary"][];
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/settings/ai-crawlers/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The last AI crawler check (siteAi) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description checkedAt null before the first check */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AiCrawlerCheck"];
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        /** Fetch the Arabic home as each allowed answer bot and report allowed, blocked or error (siteAi) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description One row per allowed answer bot */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AiCrawlerCheck"];
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/settings/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Change history of the groups the actor may edit, newest first */
+        get: {
+            parameters: {
+                query?: {
+                    key?: string;
+                    page?: number;
+                    pageSize?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Entries; meta has page, pageSize and total */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SettingsHistoryEntry"][];
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description VALIDATION_FAILED */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/settings/history/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One history entry with the old and new values of the changed fields */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Entry */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SettingsHistoryEntryDetail"];
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description SETTINGS_HISTORY_NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/settings/history/{id}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Put back the fields this entry changed, on top of today's value */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Restored; alreadyLikeThis when nothing had to change */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RestoredSettingsGroup"];
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description SETTINGS_HISTORY_NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description SETTINGS_RESTORE_INVALID or SETTINGS_CHANGED */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/settings/integrations/google": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The Google connection: ids, the key's public facts, last test and sync; never the key (siteIntegrations) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Connection */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["GoogleConnection"];
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/settings/integrations/google/key": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Upload or replace the service account key; a replacement for a working key must pass the test (siteIntegrations) */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["SaveGoogleKeyRequest"];
+                };
+            };
+            responses: {
+                /** @description Saved */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["GoogleConnection"];
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description VALIDATION_FAILED, GOOGLE_KEY_INVALID or GOOGLE_KEY_REJECTED (meta.result) */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        post?: never;
+        /** Remove the service account key (siteIntegrations) */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Removed */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/settings/integrations/google/test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Test GA4 data, the custom dimensions and Search Console with the stored key (siteIntegrations) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Result per check */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["GoogleTestResult"];
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description GOOGLE_NOT_CONFIGURED (meta.missing) */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/settings/lead-stories": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The lead story pinned per language, read-only for the Navigation screen (siteNav) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description One entry per pinned language; empty when nothing is pinned */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["LeadStory"][];
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/settings/seo/sitemap-status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The last sitemap submission's result per target (siteSeo) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Last submission; submittedAt null before the first */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SitemapSubmission"];
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/settings/seo/submit-sitemaps": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Send the sitemaps to Search Console and IndexNow again, in the background (siteSeo) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Queued */
+                202: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SitemapsQueued"];
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/settings/{key}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One settings group, the code default until its first save (the group's permission) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description Group key in kebab-case, e.g. identity, ai-crawlers */
+                    key: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Group with version */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SettingsGroup"];
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description SETTINGS_GROUP_NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        /** Save a whole settings group from the version it was loaded at (the group's permission) */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description Group key in kebab-case, e.g. identity, ai-crawlers */
+                    key: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        value: components["schemas"]["IdentitySettings"] | components["schemas"]["MenuSettings"] | components["schemas"]["HomeSettings"] | components["schemas"]["SocialSettings"] | components["schemas"]["SeoSettings"] | components["schemas"]["AboutSettings"] | components["schemas"]["AiCrawlerSettings"] | components["schemas"]["IntegrationSettings"];
+                        version: number;
+                        confirmation?: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Saved; meta.warnings may hold media size notes */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SettingsGroup"];
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description SETTINGS_GROUP_NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description SETTINGS_CHANGED */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description VALIDATION_FAILED, BRAND_COLOUR_LOW_CONTRAST, TEMPLATE_PLACEHOLDER_INVALID, TITLE_TEMPLATE_INVALID, CONFIRMATION_MISMATCH, INVALID_MENU, INVALID_HOME_LAYOUT, INVALID_YEARS, VIDEO_HOST_NOT_ALLOWED or SETTINGS_REFERENCE_INVALID */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/site-status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Whether the site is hidden from search, for the dashboard banner (signed in) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Status */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SiteStatus"];
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -7258,6 +8877,84 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        AboutSettings: {
+            /** Format: uuid */
+            photoMediaId: string | null;
+            photoFocus: {
+                x: number;
+                y: number;
+            };
+            photoAlt: {
+                ar: string;
+                en: string;
+            };
+            name: {
+                ar: string;
+                en: string;
+            };
+            title: {
+                ar: string;
+                en: string;
+            };
+            shortBio: {
+                ar: string;
+                en: string;
+            };
+            longBio: {
+                ar: {
+                    /** @enum {string} */
+                    type: "paragraph";
+                    content: {
+                        text: string;
+                        marks?: ("bold" | "italic")[];
+                        link?: string;
+                    }[];
+                }[];
+                en: {
+                    /** @enum {string} */
+                    type: "paragraph";
+                    content: {
+                        text: string;
+                        marks?: ("bold" | "italic")[];
+                        link?: string;
+                    }[];
+                }[];
+            };
+            specialities: {
+                ar: string[];
+                en: string[];
+            };
+            experience: {
+                role: {
+                    ar: string;
+                    en: string;
+                };
+                organisation: {
+                    ar: string;
+                    en: string;
+                };
+                fromYear: number;
+                toYear: number | null;
+            }[];
+            awards: {
+                name: {
+                    ar: string;
+                    en: string;
+                };
+                year: number;
+            }[];
+            hiddenSocials: ("x" | "instagram" | "snapchat" | "youtube" | "tiktok" | "linkedin" | "facebook")[];
+            introVideoUrl: string;
+            selectedArticles: {
+                ar: string[];
+                en: string[];
+            };
+            sections: {
+                /** @enum {string} */
+                key: "bio" | "experience" | "works" | "reviews" | "request" | "articles" | "contact";
+                visible: boolean;
+            }[];
+        };
         AddKeyQuestionRequest: {
             questionAr?: string | null;
             answerAr?: string | null;
@@ -7265,6 +8962,10 @@ export interface components {
             answerEn?: string | null;
             /** Format: uuid */
             supportingArticleId: string;
+        };
+        AddRedirectRequest: {
+            fromPath: string;
+            toPath: string;
         };
         AddTimelineEventRequest: {
             eventDate: string;
@@ -7274,6 +8975,39 @@ export interface components {
             sourceEn?: string | null;
             sourceUrl?: string | null;
             isKey?: boolean;
+        };
+        AiCrawlerCheck: {
+            /** Format: date-time */
+            checkedAt: string | null;
+            results: {
+                userAgent: string;
+                /** @enum {string} */
+                result: "allowed" | "blocked_by_cdn" | "blocked_by_robots" | "error";
+                status: number | null;
+            }[];
+        };
+        AiCrawlerSettings: {
+            bots: {
+                "OAI-SearchBot": boolean;
+                "ChatGPT-User": boolean;
+                PerplexityBot: boolean;
+                "Perplexity-User": boolean;
+                "Claude-SearchBot": boolean;
+                "Claude-User": boolean;
+                Bingbot: boolean;
+                Applebot: boolean;
+                GPTBot: boolean;
+                ClaudeBot: boolean;
+                "Google-Extended": boolean;
+                "Applebot-Extended": boolean;
+                CCBot: boolean;
+                "Meta-ExternalAgent": boolean;
+            };
+            extraRules: {
+                userAgent: string;
+                allow: boolean;
+            }[];
+            aiAssistantReferrers: string[];
         };
         AnswerReadiness: {
             passed: number;
@@ -7607,6 +9341,40 @@ export interface components {
             /** Format: date-time */
             lockedUntil: string;
         };
+        GoogleConnection: {
+            /** @enum {string} */
+            status: "not_connected" | "untested" | "connected" | "failing";
+            ids: components["schemas"]["IntegrationSettings"];
+            key: components["schemas"]["GoogleKeyInfo"];
+            lastTest: components["schemas"]["GoogleTestResult"];
+            /** Format: date-time */
+            lastSyncAt: string | null;
+        };
+        GoogleKeyInfo: {
+            clientEmail: string;
+            projectId: string;
+            fingerprint: string;
+            /** Format: date-time */
+            addedAt: string;
+        } | null;
+        GoogleTestResult: {
+            /** @enum {string} */
+            ga4: "ok" | "no_access" | "not_found" | "api_disabled" | "key_invalid" | "unavailable";
+            customDimensions: {
+                /** @enum {string} */
+                code: "ok" | "no_access" | "not_found" | "api_disabled" | "key_invalid" | "unavailable";
+                missing: string[];
+            };
+            searchConsole: {
+                /** @enum {string} */
+                code: "ok" | "no_access" | "not_found" | "api_disabled" | "key_invalid" | "unavailable";
+                permissionLevel: string | null;
+                canSubmitSitemaps: boolean;
+            };
+            passed: boolean;
+            /** Format: date-time */
+            testedAt: string;
+        } | null;
         HealthReport: {
             /** @enum {string} */
             status: "ok" | "degraded";
@@ -7618,10 +9386,55 @@ export interface components {
             /** Format: date-time */
             checkedAt: string;
         };
+        HomeSettings: {
+            blocks: {
+                /** @enum {string} */
+                key: "breaking" | "since_last_visit" | "brief" | "latest" | "active_files" | "opinion" | "long_reads" | "most_read" | "sections" | "whatsapp_signup";
+                visible: boolean;
+            }[];
+        };
+        IdentitySettings: {
+            siteName: {
+                ar: string;
+                en: string;
+            };
+            headerName: {
+                ar: string;
+                en: string;
+            };
+            headerSecondLine: {
+                ar: string;
+                en: string;
+            };
+            letterMark: {
+                ar: string;
+                en: string;
+            };
+            /** Format: uuid */
+            logoMediaId: string | null;
+            brandColour: string;
+            /** @enum {string} */
+            defaultTheme: "light" | "dark" | "system";
+            /** @enum {string} */
+            defaultLanguage: "ar" | "en";
+            opinionStatement: {
+                ar: string;
+                en: string;
+            };
+            copyrightLine: {
+                ar: string;
+                en: string;
+            };
+        };
         InlineRun: {
             text: string;
             marks?: ("bold" | "italic")[];
             link?: string;
+        };
+        IntegrationSettings: {
+            measurementId: "" | string;
+            propertyId: "" | string;
+            searchConsoleSite: "" | string;
         };
         KeyQuestionAdmin: {
             /** Format: uuid */
@@ -7640,6 +9453,15 @@ export interface components {
             /** Format: date-time */
             answerUpdatedAt: string;
             warnings: ("NO_LINK_IN_AR" | "NO_LINK_IN_EN")[];
+        };
+        LeadStory: {
+            /** @enum {string} */
+            language: "ar" | "en";
+            /** Format: uuid */
+            articleId: string;
+            title: string | null;
+            /** Format: date-time */
+            pinnedUntil: string | null;
         };
         Media: {
             /** Format: uuid */
@@ -7694,6 +9516,52 @@ export interface components {
             title?: string;
             href?: string;
         };
+        MenuSettings: {
+            items: ({
+                id: string;
+                label: {
+                    ar: string;
+                    en: string;
+                };
+                visible: boolean;
+                /** @enum {string} */
+                kind: "builtin";
+                /** @enum {string} */
+                key: "home" | "brief" | "files" | "opinion" | "long_reads" | "sections" | "works" | "about";
+            } | {
+                id: string;
+                label: {
+                    ar: string;
+                    en: string;
+                };
+                visible: boolean;
+                /** @enum {string} */
+                kind: "page";
+                /** Format: uuid */
+                pageId: string;
+            } | {
+                id: string;
+                label: {
+                    ar: string;
+                    en: string;
+                };
+                visible: boolean;
+                /** @enum {string} */
+                kind: "section";
+                /** Format: uuid */
+                sectionId: string;
+            } | {
+                id: string;
+                label: {
+                    ar: string;
+                    en: string;
+                };
+                visible: boolean;
+                /** @enum {string} */
+                kind: "link";
+                url: string;
+            })[];
+        };
         MergeTagsRequest: {
             /** Format: uuid */
             mergeTagId: string;
@@ -7719,6 +9587,91 @@ export interface components {
             lastSeenAt: string;
             current: boolean;
         };
+        Page: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            kind: "editorial" | "corrections" | "privacy" | "contact" | "advertise" | "credits" | "custom";
+            slug: string;
+            isRequired: boolean;
+            /** @enum {string} */
+            status: "draft" | "published" | "unpublished";
+            title: {
+                ar: string;
+                en: string;
+            };
+            /** Format: date-time */
+            contentUpdatedAt: string | null;
+            hasUnpublishedChanges: boolean;
+            /** Format: date-time */
+            updatedAt: string;
+            titleAr: string;
+            titleEn: string;
+            bodyAr: components["schemas"]["PageBlock"][];
+            bodyEn: components["schemas"]["PageBlock"][];
+            published: {
+                titleAr: string;
+                titleEn: string;
+                slug: string;
+            } | null;
+            /** Format: date-time */
+            publishedAt: string | null;
+            revisionsCount: number;
+        };
+        PageBlock: {
+            /** @enum {string} */
+            type: "paragraph";
+            content: components["schemas"]["InlineRun"][];
+        } | {
+            /** @enum {string} */
+            type: "heading";
+            level: 2 | 3;
+            content: components["schemas"]["InlineRun"][];
+        } | {
+            /** @enum {string} */
+            type: "list";
+            ordered: boolean;
+            items: components["schemas"]["InlineRun"][][];
+        } | {
+            /** @enum {string} */
+            type: "quote";
+            content: components["schemas"]["InlineRun"][];
+            cite?: string;
+        };
+        PageRevision: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            action: "published" | "unpublished" | "restored";
+            title: {
+                ar: string;
+                en: string;
+            };
+            slug: string;
+            /** Format: uuid */
+            createdBy: string;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        PageRow: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            kind: "editorial" | "corrections" | "privacy" | "contact" | "advertise" | "credits" | "custom";
+            slug: string;
+            isRequired: boolean;
+            /** @enum {string} */
+            status: "draft" | "published" | "unpublished";
+            title: {
+                ar: string;
+                en: string;
+            };
+            /** Format: date-time */
+            contentUpdatedAt: string | null;
+            hasUnpublishedChanges: boolean;
+            /** Format: date-time */
+            updatedAt: string;
+        };
         PermissionCatalogItem: {
             /** @enum {string} */
             key: "draft" | "editOwn" | "editOthers" | "publish" | "breaking" | "delete" | "corrections" | "translate" | "longreads" | "files" | "taxonomy" | "brief" | "live" | "media" | "viewContent" | "shareCards" | "messages" | "questions" | "requests" | "worksEdit" | "reviewsEdit" | "reviewsShow" | "analytics" | "export" | "followers" | "siteIdentity" | "siteAbout" | "siteNav" | "sitePages" | "siteSeo" | "siteSocial" | "siteAi" | "siteIntegrations" | "adsManage" | "adsApprove" | "adsReports" | "adsMoney" | "people";
@@ -7737,6 +9690,15 @@ export interface components {
             group: "content" | "audience" | "works" | "analytics" | "site" | "ads" | "people";
             permissions: components["schemas"]["PermissionCatalogItem"][];
         };
+        Redirect: {
+            /** Format: uuid */
+            id: string;
+            fromPath: string;
+            toPath: string;
+            isAutomatic: boolean;
+            /** Format: date-time */
+            createdAt: string;
+        };
         RegenerateBackupCodesRequest: {
             code: string;
         };
@@ -7748,6 +9710,36 @@ export interface components {
         };
         ResetStaffPasswordRequest: {
             password: string;
+        };
+        RestoredSettingsGroup: {
+            key: string;
+            value: components["schemas"]["IdentitySettings"] | components["schemas"]["MenuSettings"] | components["schemas"]["HomeSettings"] | components["schemas"]["SocialSettings"] | components["schemas"]["SeoSettings"] | components["schemas"]["AboutSettings"] | components["schemas"]["AiCrawlerSettings"] | components["schemas"]["IntegrationSettings"];
+            version: number;
+            /** Format: date-time */
+            updatedAt: string | null;
+            updatedBy: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+            } | null;
+            media: {
+                [key: string]: {
+                    url: string;
+                    width: number;
+                    height: number;
+                };
+            };
+            articles?: {
+                [key: string]: {
+                    title: {
+                        ar: string | null;
+                        en: string | null;
+                    };
+                    publishedIn: ("ar" | "en")[];
+                };
+            };
+            warnings: string[];
+            alreadyLikeThis: boolean;
         };
         RevisionSummary: {
             /** Format: uuid */
@@ -7770,6 +9762,9 @@ export interface components {
             isFixed: boolean;
             memberCount: number;
             permissions: ("draft" | "editOwn" | "editOthers" | "publish" | "breaking" | "delete" | "corrections" | "translate" | "longreads" | "files" | "taxonomy" | "brief" | "live" | "media" | "viewContent" | "shareCards" | "messages" | "questions" | "requests" | "worksEdit" | "reviewsEdit" | "reviewsShow" | "analytics" | "export" | "followers" | "siteIdentity" | "siteAbout" | "siteNav" | "sitePages" | "siteSeo" | "siteSocial" | "siteAi" | "siteIntegrations" | "adsManage" | "adsApprove" | "adsReports" | "adsMoney" | "people")[];
+        };
+        SaveGoogleKeyRequest: {
+            key: string;
         };
         SaveWorkingCopyResult: {
             workingVersion: number;
@@ -7796,16 +9791,205 @@ export interface components {
             /** Format: date-time */
             updatedAt: string;
         };
+        SeoSettings: {
+            titleTemplate: {
+                ar: string;
+                en: string;
+            };
+            homeTitle: {
+                ar: string;
+                en: string;
+            };
+            homeDescription: {
+                ar: string;
+                en: string;
+            };
+            defaultDescription: {
+                ar: string;
+                en: string;
+            };
+            /** Format: uuid */
+            defaultShareImageMediaId: string | null;
+            publisherName: {
+                ar: string;
+                en: string;
+            };
+            /** Format: uuid */
+            publisherLogoMediaId: string | null;
+            extraSameAs: string[];
+            verification: {
+                google: string;
+                bing: string;
+            };
+            hideFromSearch: boolean;
+        };
+        SettingsGroup: {
+            key: string;
+            value: components["schemas"]["IdentitySettings"] | components["schemas"]["MenuSettings"] | components["schemas"]["HomeSettings"] | components["schemas"]["SocialSettings"] | components["schemas"]["SeoSettings"] | components["schemas"]["AboutSettings"] | components["schemas"]["AiCrawlerSettings"] | components["schemas"]["IntegrationSettings"];
+            version: number;
+            /** Format: date-time */
+            updatedAt: string | null;
+            updatedBy: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+            } | null;
+            media: {
+                [key: string]: {
+                    url: string;
+                    width: number;
+                    height: number;
+                };
+            };
+            articles?: {
+                [key: string]: {
+                    title: {
+                        ar: string | null;
+                        en: string | null;
+                    };
+                    publishedIn: ("ar" | "en")[];
+                };
+            };
+            warnings: string[];
+        };
+        SettingsGroupSummary: {
+            key: string;
+            summary: {
+                [key: string]: unknown;
+            };
+            /** Format: date-time */
+            updatedAt: string | null;
+            updatedBy: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+            } | null;
+        };
+        SettingsHistoryEntry: {
+            /** Format: uuid */
+            id: string;
+            settingKey: string;
+            changedPaths: string[];
+            label: string;
+            version: number;
+            /** Format: uuid */
+            restoredFromId: string | null;
+            changedBy: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+            };
+            /** Format: date-time */
+            createdAt: string;
+            page?: {
+                /** Format: uuid */
+                pageId: string;
+                /** Format: uuid */
+                revisionId: string;
+                /** @enum {string} */
+                action: "published" | "unpublished" | "restored";
+                title: string;
+            };
+        };
+        SettingsHistoryEntryDetail: {
+            /** Format: uuid */
+            id: string;
+            settingKey: string;
+            changedPaths: string[];
+            label: string;
+            version: number;
+            /** Format: uuid */
+            restoredFromId: string | null;
+            changedBy: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+            };
+            /** Format: date-time */
+            createdAt: string;
+            page?: {
+                /** Format: uuid */
+                pageId: string;
+                /** Format: uuid */
+                revisionId: string;
+                /** @enum {string} */
+                action: "published" | "unpublished" | "restored";
+                title: string;
+            };
+            before: {
+                [key: string]: unknown;
+            };
+            after: {
+                [key: string]: unknown;
+            };
+        };
         SignInRequest: {
             email: string;
             password: string;
         };
         /** @enum {string} */
         SignInStep: "change_password" | "setup_two_factor" | "verify_two_factor" | "done";
+        SiteStatus: {
+            hiddenFromSearch: boolean;
+            /** @enum {string|null} */
+            reason: "setting" | "not_production" | null;
+            /** @enum {string} */
+            googleConnection: "not_connected" | "untested" | "connected" | "failing";
+        };
+        SitemapSubmission: {
+            /** Format: date-time */
+            submittedAt: string | null;
+            results: {
+                target: string;
+                /** @enum {string} */
+                code: "ok" | "not_connected" | "no_permission" | "failed";
+            }[];
+        };
+        SitemapsQueued: {
+            /** Format: date-time */
+            queuedAt: string;
+        };
         SlugCheck: {
             slug: string;
             available: boolean;
             suggestion?: string;
+        };
+        SocialSettings: {
+            accounts: {
+                x: {
+                    url: string;
+                    visible: boolean;
+                };
+                instagram: {
+                    url: string;
+                    visible: boolean;
+                };
+                snapchat: {
+                    url: string;
+                    visible: boolean;
+                };
+                youtube: {
+                    url: string;
+                    visible: boolean;
+                };
+                tiktok: {
+                    url: string;
+                    visible: boolean;
+                };
+                linkedin: {
+                    url: string;
+                    visible: boolean;
+                };
+                facebook: {
+                    url: string;
+                    visible: boolean;
+                };
+            };
+            whatsappChannel: {
+                ar: string;
+                en: string;
+            };
+            whatsappTemplate: string;
         };
         StaffActivityEntry: {
             /** Format: uuid */
@@ -8070,6 +10254,9 @@ export interface components {
         UpdateMyPreferencesRequest: {
             /** @enum {string} */
             dashboardLanguage: "ar" | "en";
+        };
+        UpdateRedirectRequest: {
+            toPath: string;
         };
         UpdateRoleRequest: {
             nameAr?: string;

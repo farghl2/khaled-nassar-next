@@ -31,13 +31,16 @@ export function SegmentedControl<Value extends string>({ label, options, value, 
 }
 
 /** A rounded on/off filter next to a segmented control (the prototype's "chip"). */
-export function FilterChip({ pressed, onClick, children }: { pressed: boolean; onClick: () => void; children: ReactNode }) {
+export function FilterChip({ pressed, onClick, children, className }: { pressed: boolean; onClick: () => void; children: ReactNode; className?: string }) {
   return (
     <button
       type="button"
       aria-pressed={pressed}
       onClick={onClick}
-      className="min-h-11 shrink-0 rounded-full border border-border bg-card px-3 text-[0.85rem] font-semibold whitespace-nowrap outline-none hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-pressed:border-primary aria-pressed:bg-primary-soft aria-pressed:text-primary sm:min-h-9"
+      className={cn(
+        "min-h-11 shrink-0 rounded-full border border-border bg-card px-3 text-[0.85rem] font-semibold whitespace-nowrap outline-none hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-pressed:border-primary aria-pressed:bg-primary-soft aria-pressed:text-primary sm:min-h-9",
+        className,
+      )}
     >
       {children}
     </button>

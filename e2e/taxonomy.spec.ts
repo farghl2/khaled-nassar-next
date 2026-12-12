@@ -107,7 +107,8 @@ test.describe("F-J12 · Sections and tags", () => {
     await page.goto(`/en/sections/sports-${word}`);
     await expect(page).toHaveURL(new RegExp(`/en/sections/games-${word}$`));
     await expect(page.getByRole("heading", { level: 1, name: nameEn })).toBeVisible();
-    await expect(page.getByText("Nothing published in this section yet")).toBeVisible();
+    // The list's first view and the streamed view for the URL are both in the page until React swaps them.
+    await expect(page.getByText("Nothing published in this section yet").filter({ visible: true })).toBeVisible();
     await expectAccessibleAndNoOverflow(page);
 
     await page.goto("/dashboard/sections");

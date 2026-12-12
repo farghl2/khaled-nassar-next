@@ -12,6 +12,7 @@
       "closed": "مغلق",
       "updates_one": "{{count}} تحديث",
       "updates_other": "{{count}} تحديث",
+      "activeTitle": "الملفات النشطة",
       "closedTitle": "ملفات مغلقة",
       "loadMore": "شوف أكثر",
       "empty": "ما فيه ملفات للحين ✱",
@@ -30,12 +31,68 @@
       "partOf": "هذا جزء من ملف:",
       "latestInFile": "آخر التحديثات في الملف",
       "openFile": "افتح الملف:"
+    },
+    "frame": {
+      "skipToContent": "انتقل للمحتوى",
+      "home": "الصفحة الرئيسية",
+      "mainMenu": "القائمة الرئيسية",
+      "footerMenu": "روابط الموقع",
+      "footerPages": "صفحات الموقع",
+      "menu": "القائمة",
+      "closeMenu": "إغلاق",
+      "menuItems": {
+        "home": "الرئيسية",
+        "brief": "الموجز",
+        "files": "الملفات",
+        "opinion": "الرأي",
+        "long_reads": "قراءات طويلة",
+        "sections": "الأقسام",
+        "works": "أعمال دقّقتها",
+        "about": "عن الصحفي"
+      },
+      "footerLinks": {
+        "about": "عن الصحفي",
+        "corrections": "سجل التصحيحات"
+      },
+      "social": "حساباتي",
+      "languageSwitch": "English",
+      "suggestion": {
+        "text": "Read in English?",
+        "switch": "Switch",
+        "dismiss": "Dismiss"
+      },
+      "unavailable": {
+        "ar": "هالمقال موجود بالعربي بس",
+        "en": "هالمقال موجود بالإنجليزي بس",
+        "close": "إخفاء"
+      },
+      "preview": {
+        "label": "تحليل",
+        "headline": "عنوان مقال للمعاينة",
+        "summary": "كذا يبين الكارت بلون العلامة الجديد.",
+        "button": "اقرأ المزيد"
+      },
+      "networks": {
+        "x": "X (تويتر)",
+        "instagram": "إنستغرام",
+        "snapchat": "سناب شات",
+        "youtube": "يوتيوب",
+        "tiktok": "تيك توك",
+        "linkedin": "لينكدإن",
+        "facebook": "فيسبوك"
+      }
     }
   },
   "home": {
-    "comingSoon": "قريبًا",
     "intro": "أخبار وتحليلات من الكويت بصوت خالد نصار: الموجز اليومي، الملفات، والتحقيقات.",
-    "switchLanguage": "English"
+    "lead": "الخبر الرئيسي",
+    "more": "شوف الكل",
+    "blocks": {
+      "latest": "آخر الأخبار",
+      "activeFiles": "ملفات مفتوحة",
+      "opinion": "رأي وتحليل",
+      "sections": "الأقسام"
+    }
   },
   "dashboard": {
     "title": "لوحة التحكم",
@@ -53,7 +110,7 @@
       "team": "الفريق",
       "roles": "الأدوار والصلاحيات",
       "media": "مكتبة الوسائط",
-      "settings": "إعدادات الموقع",
+      "settings": "الإعدادات",
       "account": "حسابي",
       "upload": "رفع",
       "quickPublish": "عاجل",
@@ -71,7 +128,8 @@
       "groups": {
         "overview": "نظرة عامة",
         "content": "المحتوى",
-        "people": "الفريق والصلاحيات"
+        "people": "الفريق والصلاحيات",
+        "site": "الموقع"
       },
       "viewSite": "عرض الموقع",
       "more": "المزيد",
@@ -1444,6 +1502,996 @@
     "languages": {
       "ar": "العربي",
       "en": "الإنجليزي"
+    }
+  },
+  "consent": {
+    "text": "نستخدم أدوات تحليل عشان نطوّر الموقع. توافق؟",
+    "accept": "أوافق",
+    "decline": "لا",
+    "privacy": "الخصوصية",
+    "label": "موافقة التحليلات"
+  },
+  "readingPreferences": {
+    "label": "إعدادات القراءة",
+    "dark": "الوضع الليلي",
+    "smaller": "صغّر الخط",
+    "larger": "كبّر الخط"
+  },
+  "settings": {
+    "hub": {
+      "title": "الإعدادات",
+      "search": "بحث في الإعدادات",
+      "searchPlaceholder": "دوّر في الإعدادات… (شعار، favicon، واتساب)",
+      "noMatch": "ما لقينا إعداد بهالاسم",
+      "results": "نتائج البحث",
+      "elsewhere": "إعدادات ثانية",
+      "links": {
+        "team": "الفريق والصلاحيات",
+        "checklist": "أسئلة النشر"
+      }
+    },
+    "groups": {
+      "identity": {
+        "title": "هوية الموقع والشكل",
+        "description": "الاسم والشعار واللون والثيم"
+      },
+      "navigation": {
+        "title": "القائمة والرئيسية",
+        "description": "ترتيب القائمة وأقسام الصفحة الرئيسية"
+      },
+      "menu": {
+        "title": "القائمة",
+        "description": "روابط القائمة وترتيبها"
+      },
+      "home": {
+        "title": "أقسام الرئيسية",
+        "description": "ترتيب أقسام الصفحة الرئيسية"
+      },
+      "social": {
+        "title": "الحسابات والمشاركة",
+        "description": "حساباتك وقناة الواتساب وقالب المشاركة"
+      },
+      "seo": {
+        "title": "محركات البحث (SEO)",
+        "description": "العناوين والوصف وصورة المشاركة والخرائط"
+      },
+      "about": {
+        "title": "صفحة عن الصحفي",
+        "description": "الصورة والسيرة والخبرات وترتيب الصفحة"
+      },
+      "pages": {
+        "title": "صفحات الموقع",
+        "description": "السياسة التحريرية والتصحيحات والخصوصية وصفحاتك"
+      },
+      "history": {
+        "title": "سجل التغييرات",
+        "description": "كل حفظ في الإعدادات، وترجّع أي تغيير"
+      },
+      "ai_crawlers": {
+        "title": "زواحف الذكاء الاصطناعي",
+        "description": "مين من بوتات الذكاء الاصطناعي يقدر يقرا موقعك"
+      },
+      "integrations": {
+        "title": "Google Analytics و Search Console",
+        "description": "Google Analytics و Search Console"
+      }
+    },
+    "form": {
+      "save": "احفظ",
+      "saving": "يحفظ…",
+      "saved": "انحفظ · الموقع تحدّث",
+      "savedState": "محفوظ",
+      "unsaved": "تغييرات ما انحفظت",
+      "unsavedPill": "عندك تغييرات ما انحفظت",
+      "reload": "حدّث الصفحة",
+      "optional": "(اختياري)",
+      "draftRestored": "رجّعنا التغييرات اللي ما انحفظت من آخر مرة على هالجهاز.",
+      "languages": {
+        "ar": "عربي",
+        "en": "English"
+      },
+      "moveUp": "حرّك {{name}} فوق",
+      "moveDown": "حرّك {{name}} تحت",
+      "leave": {
+        "save": "احفظ",
+        "discard": "تجاهلها",
+        "stay": "ارجع"
+      },
+      "media": {
+        "choose": "اختر من المكتبة",
+        "change": "غيّر",
+        "remove": "شيله"
+      }
+    },
+    "fieldErrors": {
+      "required": "مطلوب",
+      "too_long": "أطول من المسموح",
+      "low_contrast": "التباين أقل من 4.5:1. اختر لون أغمق.",
+      "placeholder": "فيه متغير غير مسموح أو ناقص في النص.",
+      "not_found": "العنصر هذا ما عاد موجود",
+      "not_usable": "الصورة هذي ما تنفع. اختر صورة جاهزة من المكتبة.",
+      "invalid": "القيمة مو صحيحة",
+      "invalid_years": "السنة مو صحيحة: ما تكون في المستقبل، والنهاية بعد البداية.",
+      "host_not_allowed": "لازم رابط فيديو من يوتيوب أو Vimeo.",
+      "taken": "مستخدم في صفحة ثانية",
+      "reserved": "محجوز في الموقع"
+    },
+    "errors": {
+      "generic": "ما قدرنا نحفظ. جرّب مرة ثانية.",
+      "SETTINGS_CHANGED": "أحد ثاني حفظ هالقسم. حدّث الصفحة عشان تشوف تغييراته.",
+      "SETTINGS_GROUP_NOT_FOUND": "هالقسم من الإعدادات مو موجود.",
+      "BRAND_COLOUR_LOW_CONTRAST": "اللون فاتح وايد: النص الأبيض صعب يتقرا. اختر لون أغمق.",
+      "TEMPLATE_PLACEHOLDER_INVALID": "فيه متغير غير مسموح في النص.",
+      "SETTINGS_REFERENCE_INVALID": "فيه صورة أو صفحة مختارة ما تنفع.",
+      "SETTINGS_HISTORY_NOT_FOUND": "التغيير هذا مو موجود.",
+      "SETTINGS_RESTORE_INVALID": "ما نقدر نرجّع هالقيمة: ما تمشي مع قواعد اليوم (مثلًا الصورة انحذفت).",
+      "VALIDATION_FAILED": "فيه حقول تحتاج تصحيح.",
+      "FORBIDDEN": "ما عندك صلاحية لهالقسم. اطلبها من صاحب المنصة.",
+      "INVALID_MENU": "القائمة فيها رابط مكرر أو رابط مو https، أو أكثر من 12 رابط.",
+      "INVALID_HOME_LAYOUT": "لازم كل أقسام الرئيسية تكون موجودة مرة وحدة.",
+      "TITLE_TEMPLATE_INVALID": "قالب العنوان لازم يحتوي {title} مرة وحدة بس، وما يزيد عن 80 حرف.",
+      "CONFIRMATION_MISMATCH": "اكتب اسم الموقع بالضبط عشان تأكد الإخفاء.",
+      "REDIRECT_DUPLICATE": "الرابط القديم هذا عنده تحويل من قبل.",
+      "REDIRECT_LOOP": "هالتحويل يرجع لنفسه.",
+      "REDIRECT_SHADOWS_LIVE_PAGE": "الرابط القديم للحين يفتح صفحة، فالتحويل ما راح يشتغل.",
+      "REDIRECT_PATH_INVALID": "الرابط القديم لازم يبدأ بـ /ar/ أو /en/، والجديد كذلك أو رابط https كامل.",
+      "REDIRECT_NOT_FOUND": "التحويل هذا ما عاد موجود.",
+      "INVALID_YEARS": "فيه سنة في المستقبل، أو سنة نهاية قبل البداية.",
+      "VIDEO_HOST_NOT_ALLOWED": "الرابط لازم يكون فيديو من يوتيوب أو Vimeo.",
+      "PAGE_NOT_FOUND": "ما لقينا الصفحة.",
+      "PAGE_REQUIRED": "هذي الصفحة مطلوبة: ما تنحذف وما يوقف نشرها.",
+      "PAGE_INCOMPLETE": "اكتب العنوان والنص باللغتين قبل النشر.",
+      "PAGE_SLUG_TAKEN": "فيه صفحة ثانية بنفس الرابط.",
+      "PAGE_SLUG_INVALID": "الرابط حروف إنجليزية صغيرة وأرقام وشرطات.",
+      "SLUG_RESERVED": "هذا الرابط مستخدم في الموقع أو يحول لمكان ثاني.",
+      "PAGE_BLOCK_NOT_ALLOWED": "النص فيه شي ما ينقبل في الصفحات.",
+      "PAGE_REVISION_NOT_FOUND": "ما لقينا هذي النسخة.",
+      "GOOGLE_KEY_INVALID": "هذا مو ملف مفتاح حساب خدمة من جوجل. نزّل ملف JSON من Google Cloud ← IAM ← Service accounts ← Keys.",
+      "GOOGLE_KEY_REJECTED": "المفتاح الجديد ما نجح في الاختبار، فخلينا القديم شغّال. أضف إيميل المفتاح الجديد في جوجل وجرّب مرة ثانية.",
+      "GOOGLE_NOT_CONFIGURED": "أكمل معرّف الموقع وموقع Search Console وارفع المفتاح قبل الاختبار."
+    },
+    "retry": "جرّب مرة ثانية",
+    "identity": {
+      "cards": {
+        "name": "الاسم",
+        "brand": "الشعار والألوان",
+        "footer": "الفوتر"
+      },
+      "fields": {
+        "siteName": "اسم الموقع الكامل",
+        "headerName": "الاسم في الهيدر",
+        "headerSecondLine": "السطر الثاني في الهيدر",
+        "letterMark": "حرف الاسم",
+        "logoMediaId": "الشعار",
+        "brandColour": "لون العلامة",
+        "defaultTheme": "الثيم الافتراضي",
+        "defaultLanguage": "اللغة الافتراضية",
+        "opinionStatement": "جملة الرأي الشخصي",
+        "copyrightLine": "سطر الحقوق"
+      },
+      "logoHint": "لو ما فيه شعار نستخدم حرف الاسم. يفضّل مربع 512 × 512 أو أكبر.",
+      "letterMarkHint": "حرف إلى ثلاثة أحرف. يظهر لو ما فيه شعار.",
+      "icons": {
+        "title": "أيقونة الموقع",
+        "hint": "أيقونة الموقع (favicon) والهاتف تتولد منه."
+      },
+      "colour": {
+        "hex": "كود اللون",
+        "format": "اكتب اللون بالشكل ‎#RRGGBB",
+        "ok": "التباين {{ratio}}:1 · مقروء",
+        "lowMargin": "التباين {{ratio}}:1 · مقروء، بس قريب من الحد",
+        "nearRed": "التباين {{ratio}}:1 · مقروء، بس قريب من لون العاجل: الأخبار العاجلة يمكن ما تبين.",
+        "blocked": "التباين {{ratio}}:1 · النص الأبيض صعب يتقرا. اختر لون أغمق."
+      },
+      "themes": {
+        "light": "فاتح",
+        "dark": "داكن",
+        "system": "حسب الجهاز"
+      },
+      "themeHint": "القارئ يقدر يغيّره من زر الثيم.",
+      "languageHint": "اللي يدخل على الرابط بدون لغة يروح لها، إلا لو اختار لغة قبل.",
+      "copyrightHint": "اكتب {year} مكان السنة، وتتحدث كل سنة بروحها."
+    },
+    "preview": {
+      "cardTitle": "معاينة",
+      "title": "معاينة الموقع",
+      "device": "المقاس",
+      "phone": "هاتف",
+      "desktop": "كمبيوتر",
+      "language": "اللغة",
+      "theme": "الثيم"
+    },
+    "history": {
+      "filter": "فلتر حسب القسم",
+      "all": "الكل",
+      "empty": "ما فيه تغييرات بعد. أي حفظ في الإعدادات يظهر هنا.",
+      "loadError": "ما قدرنا نجيب السجل.",
+      "before": "قبل",
+      "after": "بعد",
+      "emptyValue": "فاضي",
+      "restore": "رجّع القيمة القديمة",
+      "confirm": "ترجّع القيمة القديمة؟ الموقع بيتحدث على طول.",
+      "confirmYes": "رجّعه",
+      "confirmNo": "لا",
+      "restored": "رجعت القيمة القديمة",
+      "alreadyLikeThis": "هو أصلًا كذا",
+      "restoreBadge": "استرجاع",
+      "newer": "الأحدث",
+      "older": "الأقدم",
+      "page": "صفحة {{page}} من {{pages}}",
+      "hidden": "مخفي"
+    },
+    "status": {
+      "hidden": "الموقع مخفي عن محركات البحث",
+      "notProduction": "هذي نسخة تجريبية، فهي مخفية عن محركات البحث",
+      "openSeo": "افتح إعدادات البحث"
+    },
+    "search": {
+      "index": {
+        "identity": {
+          "siteName": {
+            "label": "اسم الموقع",
+            "synonyms": "الاسم العنوان اسم المنصة"
+          },
+          "headerName": {
+            "label": "الاسم في الهيدر",
+            "synonyms": "هيدر رأس الصفحة"
+          },
+          "headerSecondLine": {
+            "label": "السطر الثاني في الهيدر",
+            "synonyms": "هيدر شعار نصي"
+          },
+          "logoMediaId": {
+            "label": "الشعار",
+            "synonyms": "شعار لوقو أيقونة فافيكون favicon"
+          },
+          "letterMark": {
+            "label": "حرف الاسم",
+            "synonyms": "حرف أيقونة"
+          },
+          "brandColour": {
+            "label": "لون العلامة",
+            "synonyms": "لون ألوان"
+          },
+          "defaultTheme": {
+            "label": "الثيم الافتراضي",
+            "synonyms": "ثيم داكن فاتح ليلي مظهر"
+          },
+          "defaultLanguage": {
+            "label": "اللغة الافتراضية",
+            "synonyms": "لغة عربي انجليزي"
+          },
+          "opinionStatement": {
+            "label": "جملة الرأي الشخصي",
+            "synonyms": "فوتر تذييل رأي"
+          },
+          "copyrightLine": {
+            "label": "سطر الحقوق",
+            "synonyms": "حقوق فوتر تذييل سنة"
+          }
+        },
+        "navigation": {
+          "items": {
+            "label": "روابط القائمة",
+            "synonyms": "قائمة منيو روابط ترتيب أقسام menu navigation"
+          },
+          "blocks": {
+            "label": "أقسام الرئيسية",
+            "synonyms": "الرئيسية الصفحة الرئيسية ترتيب بلوكات home"
+          }
+        },
+        "social": {
+          "accounts": {
+            "label": "الحسابات",
+            "synonyms": "تويتر إكس انستغرام سناب يوتيوب تيك توك لينكدإن فيسبوك سوشال"
+          },
+          "whatsappChannel": {
+            "label": "قناة الواتساب",
+            "synonyms": "واتساب واتس قناة whatsapp"
+          },
+          "whatsappTemplate": {
+            "label": "قالب رسالة الواتساب",
+            "synonyms": "واتساب مشاركة رسالة قالب"
+          }
+        },
+        "seo": {
+          "titleTemplate": {
+            "label": "قالب العنوان",
+            "synonyms": "عنوان قالب تايتل title template جوجل"
+          },
+          "homeTitle": {
+            "label": "عنوان الصفحة الرئيسية",
+            "synonyms": "عنوان الرئيسية ميتا meta"
+          },
+          "homeDescription": {
+            "label": "وصف الصفحة الرئيسية",
+            "synonyms": "وصف ميتا description meta"
+          },
+          "defaultShareImageMediaId": {
+            "label": "صورة المشاركة الافتراضية",
+            "synonyms": "صورة مشاركة واتساب og image"
+          },
+          "extraSameAs": {
+            "label": "روابط الملفات (sameAs)",
+            "synonyms": "ويكيبيديا ويكي داتا sameAs روابط"
+          },
+          "verification-google": {
+            "label": "تحقق جوجل",
+            "synonyms": "جوجل سيرش كونسول تحقق verification search console"
+          },
+          "verification-bing": {
+            "label": "تحقق بينق",
+            "synonyms": "بينق bing تحقق webmaster"
+          },
+          "sitemaps": {
+            "label": "خرائط الموقع",
+            "synonyms": "خريطة خرائط sitemap indexnow فهرسة"
+          },
+          "hideFromSearch": {
+            "label": "إخفاء الموقع عن البحث",
+            "synonyms": "إخفاء noindex تجريبي مخفي"
+          }
+        },
+        "about": {
+          "photoMediaId": {
+            "label": "الصورة الشخصية",
+            "synonyms": "صورة بروفايل وجه photo"
+          },
+          "name": {
+            "label": "الاسم",
+            "synonyms": "اسمي الصحفي"
+          },
+          "title": {
+            "label": "المسمى",
+            "synonyms": "الوظيفة اللقب المهنة"
+          },
+          "shortBio": {
+            "label": "نبذة قصيرة",
+            "synonyms": "نبذة تعريف bio"
+          },
+          "longBio": {
+            "label": "السيرة",
+            "synonyms": "سيرة ذاتية عني نبذة bio"
+          },
+          "specialities": {
+            "label": "التخصصات",
+            "synonyms": "تخصص مجالات اهتمامات"
+          },
+          "experience": {
+            "label": "الخبرات",
+            "synonyms": "خبرة وظائف شغل سيرة مهنية"
+          },
+          "awards": {
+            "label": "الجوائز",
+            "synonyms": "جائزة تكريم"
+          },
+          "introVideoUrl": {
+            "label": "رابط الفيديو التعريفي",
+            "synonyms": "فيديو يوتيوب vimeo"
+          },
+          "selectedArticles": {
+            "label": "مقالات مختارة",
+            "synonyms": "مقالات مميزة أعمال"
+          },
+          "sections": {
+            "label": "أقسام صفحة عنّي",
+            "synonyms": "ترتيب أقسام صفحة عني about"
+          }
+        },
+        "pages": {
+          "list": {
+            "label": "الصفحات الثابتة",
+            "synonyms": "صفحة صفحات سياسة تحريرية تصحيحات خصوصية تواصل حقوق الصور"
+          }
+        },
+        "ai_crawlers": {
+          "bots-answer": {
+            "label": "بوتات الإجابات",
+            "synonyms": "ذكاء اصطناعي شات جي بي تي بربلكستي كلود بوت زاحف ai chatgpt perplexity"
+          },
+          "bots-training": {
+            "label": "بوتات التدريب",
+            "synonyms": "تدريب نماذج ذكاء اصطناعي جي بي تي بوت gptbot ccbot زاحف"
+          },
+          "extraRules": {
+            "label": "قواعد إضافية",
+            "synonyms": "بوت زاحف قاعدة منع"
+          },
+          "aiAssistantReferrers": {
+            "label": "مواقع المساعدات الذكية",
+            "synonyms": "مساعد ذكي زيارات احصائيات"
+          },
+          "robots": {
+            "label": "ملف robots.txt",
+            "synonyms": "روبوتس زواحف منع محركات"
+          },
+          "check": {
+            "label": "فحص وصول البوتات",
+            "synonyms": "كلاودفلير فحص بوت"
+          }
+        },
+        "integrations": {
+          "measurementId": {
+            "label": "معرّف القياس",
+            "synonyms": "جوجل أناليتكس تحليلات تتبع ga4 analytics measurement"
+          },
+          "propertyId": {
+            "label": "معرّف الموقع في GA4",
+            "synonyms": "جوجل أناليتكس property"
+          },
+          "searchConsoleSite": {
+            "label": "موقع Search Console",
+            "synonyms": "سيرش كونسول جوجل بحث"
+          },
+          "key": {
+            "label": "مفتاح حساب الخدمة",
+            "synonyms": "جوجل مفتاح json ربط service account"
+          },
+          "test": {
+            "label": "اختبار الربط",
+            "synonyms": "جوجل اختبار ربط"
+          }
+        }
+      }
+    },
+    "navigation": {
+      "cards": {
+        "menu": "القائمة",
+        "home": "أقسام الرئيسية",
+        "lead": "الخبر الرئيسي الحين"
+      },
+      "menuHint": "رتّب الروابط بالأسهم، وأخفِ اللي ما تبيه. الرابط المخفي ما يطلع في الموقع.",
+      "leadStaysFirst": "الخبر الرئيسي يظل دائمًا فوق.",
+      "leadLanguage": {
+        "ar": "العربي",
+        "en": "الإنجليزي"
+      },
+      "leadUntitled": "خبر بدون عنوان",
+      "show": "إظهار {{name}}",
+      "showBlock": "إظهار {{name}} في الرئيسية",
+      "rename": "غيّر اسم {{name}}",
+      "remove": "احذف {{name}} من القائمة",
+      "ownLabel": "اسم من عندك",
+      "ownLabelHint": "لو فاضي نستخدم الاسم الأصلي.",
+      "linkLabel": "اسم الرابط",
+      "linkLabelHint": "يطلع الرابط بس في اللغة اللي له فيها اسم.",
+      "linkUrl": "الرابط",
+      "linkProblems": {
+        "url": "اكتب رابط يبدأ بـ https://",
+        "label": "اكتب اسم للرابط بلغة وحدة على الأقل."
+      },
+      "addSection": "أضف قسم",
+      "addLink": "أضف رابط",
+      "section": "القسم",
+      "chooseSection": "اختر قسم",
+      "add": "أضف",
+      "cancel": "إلغاء",
+      "full": "القائمة فيها {{count}} رابط، وهذا الحد.",
+      "flagged": "القسم انحذف",
+      "missingSection": "قسم محذوف",
+      "kinds": {
+        "page": "صفحة",
+        "section": "قسم",
+        "link": "رابط خارجي"
+      },
+      "summary": {
+        "links_one": "رابط واحد ظاهر",
+        "links_other": "{{count}} روابط ظاهرة",
+        "blocks_one": "قسم واحد ظاهر في الرئيسية",
+        "blocks_other": "{{count}} أقسام ظاهرة في الرئيسية",
+        "links_zero": "ولا رابط ظاهر",
+        "links_two": "رابطين ظاهرين",
+        "links_few": "{{count}} روابط ظاهرة",
+        "links_many": "{{count}} رابط ظاهر",
+        "blocks_zero": "ولا قسم ظاهر في الرئيسية",
+        "blocks_two": "قسمين ظاهرين في الرئيسية",
+        "blocks_few": "{{count}} أقسام ظاهرة في الرئيسية",
+        "blocks_many": "{{count}} قسم ظاهر في الرئيسية"
+      },
+      "names": {
+        "home": "الرئيسية",
+        "brief": "الموجز",
+        "files": "الملفات",
+        "opinion": "رأي وتحليل",
+        "long_reads": "قراءات مطوّلة",
+        "sections": "الأقسام",
+        "works": "أعمالي",
+        "about": "عن خالد",
+        "breaking": "عاجل",
+        "since_last_visit": "من آخر زيارة",
+        "latest": "آخر الأخبار",
+        "active_files": "ملفات مفتوحة",
+        "most_read": "الأكثر قراءة",
+        "whatsapp_signup": "اشتراك الواتساب",
+        "x": "X (تويتر)",
+        "instagram": "إنستغرام",
+        "snapchat": "سناب شات",
+        "youtube": "يوتيوب",
+        "tiktok": "تيك توك",
+        "linkedin": "لينكدإن",
+        "facebook": "فيسبوك"
+      }
+    },
+    "social": {
+      "cards": {
+        "accounts": "الحسابات",
+        "whatsapp": "الواتساب",
+        "preview": "شكل الرسالة"
+      },
+      "accountsHint": "اكتب اسم الحساب (مثل @khaled) أو الرابط كامل. الحسابات الظاهرة تطلع في أسفل الموقع.",
+      "handlePlaceholder": "@اسم_الحساب أو https://",
+      "show": "إظهار {{name}} في الموقع",
+      "accountInvalid": "اكتب اسم حساب أو رابط يبدأ بـ https://",
+      "channel": {
+        "ar": "رابط قناة العربي",
+        "en": "رابط قناة الإنجليزي"
+      },
+      "channelFallback": "لو فاضي نستخدم قناة العربي.",
+      "template": "قالب رسالة الواتساب",
+      "templateHint": "لازم يكون فيه {link}. المسموح: {title} و{points} و{link}.",
+      "placeholders": "أضف متغير",
+      "sample": {
+        "title": "عنوان الخبر يطلع هني",
+        "points": "• أهم نقطة\n• النقطة الثانية"
+      },
+      "summary": {
+        "accounts_one": "حساب واحد",
+        "accounts_other": "{{count}} حسابات",
+        "whatsapp": "قناة واتساب",
+        "accounts_zero": "ما فيه حسابات",
+        "accounts_two": "حسابين",
+        "accounts_few": "{{count}} حسابات",
+        "accounts_many": "{{count}} حساب"
+      }
+    },
+    "seo": {
+      "cards": {
+        "template": "قالب العنوان",
+        "home": "الصفحة الرئيسية",
+        "share": "صورة المشاركة الافتراضية",
+        "publisher": "الناشر",
+        "verification": "التحقق",
+        "sitemaps": "الخرائط والتحويلات",
+        "hide": "إخفاء الموقع كله عن محركات البحث"
+      },
+      "fields": {
+        "titleTemplate": "قالب عناوين المقالات",
+        "homeTitle": "عنوان الرئيسية",
+        "homeDescription": "وصف الرئيسية",
+        "defaultDescription": "الوصف الافتراضي",
+        "defaultShareImageMediaId": "الصورة",
+        "publisherName": "اسم الناشر",
+        "publisherLogoMediaId": "شعار الناشر",
+        "extraSameAs": "روابط ملفات الصحفي (sameAs)",
+        "verification": {
+          "google": "Google Search Console",
+          "bing": "Bing Webmaster Tools"
+        }
+      },
+      "titleTemplateHint": "استخدم {title} مكان عنوان المقال.",
+      "descriptionHint": "الأفضل بين {{min}} و{{max}} حرف.",
+      "defaultDescriptionHint": "للصفحات اللي ما لها وصف خاص. الأفضل بين 70 و160 حرف.",
+      "shareImageHint": "1200 × 630 بكسل. تطلع لما أحد يشارك رابط ما له صورة.",
+      "publisherLogoHint": "لو فاضي نستخدم شعار الموقع.",
+      "sameAsHint": "رابط في كل سطر. تُستخدم في بيانات جوجل والذكاء الاصطناعي.",
+      "verificationHint": "الصق الرمز أو وسم <meta> كله، ونحفظ الرمز بس.",
+      "searchPreview": "شكل النتيجة في جوجل",
+      "sharePreview": "شكل الرابط لما ينشارك",
+      "sampleHeadline": "مجلس الأمة يقر قانون الإعلام الجديد",
+      "noShareImage": "ما فيه صورة",
+      "openRedirects": "التحويلات (301)",
+      "sitemaps": {
+        "submit": "أرسل الخرائط مرة ثانية (Google + IndexNow)",
+        "queued": "انرسلت الخرائط، النتيجة تطلع بعد ثواني",
+        "never": "ما انرسلت للحين.",
+        "lastSubmitted": "آخر إرسال: {{when}}",
+        "codes": {
+          "ok": "انرسل",
+          "not_connected": "جوجل مو مربوط للحين",
+          "no_permission": "ما عندنا صلاحية",
+          "failed": "ما انرسل"
+        }
+      },
+      "hide": {
+        "note": "للنسخة التجريبية بس. يضيف noindex لكل الصفحات ويمنع كل محركات البحث في robots.txt.",
+        "visible": "ظاهر في البحث",
+        "hiddenNow": "مخفي الحين",
+        "confirm": "اكتب اسم الموقع للتأكيد (عربي أو إنجليزي)",
+        "confirmHint": "الموقع بيختفي من جوجل والذكاء الاصطناعي بعد الحفظ."
+      },
+      "summary": {
+        "visible": "ظاهر في البحث",
+        "hidden": "⚠ مخفي عن البحث",
+        "verified": "متحقق: {{engines}}"
+      }
+    },
+    "redirects": {
+      "title": "التحويلات (301)",
+      "description": "الروابط القديمة تحوّل للجديدة. التحويلات التلقائية تنضاف لما يتغير رابط.",
+      "search": "دوّر في الروابط",
+      "filter": "نوع التحويل",
+      "filters": {
+        "all": "الكل",
+        "manual": "يدوي",
+        "automatic": "تلقائي"
+      },
+      "empty": "ما فيه تحويلات",
+      "add": "أضف تحويل",
+      "addButton": "أضف",
+      "from": "الرابط القديم",
+      "to": "الرابط الجديد",
+      "pathHint": "مثلًا /ar/old-page ← /ar/new-page، أو رابط https كامل.",
+      "automatic": "أُضيف تلقائيًا بعد تغيير رابط",
+      "edit": "غيّر الرابط الجديد",
+      "delete": "احذف",
+      "deleteConfirm": "تحذف التحويل؟ الرابط القديم بيوقف.",
+      "deleteAutomatic": "هالتحويل انضاف تلقائيًا. لو حذفته، الرابط القديم بيوقف والناس اللي عندهم الرابط ما بيوصلون.",
+      "deleteYes": "احذفه",
+      "added": "انضاف التحويل",
+      "updated": "انحفظ التحويل",
+      "deleted": "انحذف التحويل"
+    },
+    "about": {
+      "cards": {
+        "photo": "الصورة",
+        "who": "الاسم والنبذة",
+        "bio": "السيرة",
+        "specialities": "التخصصات",
+        "experience": "الخبرات",
+        "awards": "الجوائز",
+        "socials": "الحسابات في الصفحة",
+        "video": "فيديو تعريفي",
+        "articles": "مقالات مختارة",
+        "sections": "أقسام الصفحة",
+        "preview": "المعاينة"
+      },
+      "fields": {
+        "photoMediaId": "الصورة الشخصية",
+        "photoFocus": "مركز الصورة",
+        "photoAlt": "وصف الصورة",
+        "name": "الاسم",
+        "title": "المسمى",
+        "shortBio": "نبذة قصيرة",
+        "longBio": "السيرة",
+        "specialities": "التخصصات",
+        "introVideoUrl": "رابط الفيديو",
+        "role": "المسمى",
+        "organisation": "الجهة",
+        "fromYear": "من سنة",
+        "toYear": "إلى سنة",
+        "awardName": "الجائزة",
+        "awardYear": "السنة"
+      },
+      "photoHint": "صورة واضحة للوجه، 400 بكسل على الأقل.",
+      "focusHint": "اضغط على الوجه في الصورة: الدائرة والصورة الطولية يحافظون عليه في النص.",
+      "focusLabel": "اختر مركز الصورة",
+      "focusPreviews": "شكل الصورة",
+      "photoAltHint": "لو فاضي نستخدم الاسم.",
+      "shortBioHint": "تطلع تحت الاسم وفي نتائج البحث.",
+      "bioMissing": "السيرة فاضية بـ{{language}}: قسم السيرة ما راح يطلع في صفحة {{language}}.",
+      "bioToolbar": "تنسيق السيرة",
+      "bold": "عريض",
+      "italic": "مائل",
+      "link": "رابط",
+      "removeLink": "شيل الرابط",
+      "linkPrompt": "الرابط (https:// أو mailto: أو مسار يبدأ بـ /)",
+      "specialityPlaceholder": "أضف واضغط Enter",
+      "specialitiesCount": "{{count}} من {{max}}",
+      "removeSpeciality": "شيل {{name}}",
+      "addExperience": "أضف خبرة",
+      "addAward": "أضف جائزة",
+      "removeRow": "شيل",
+      "current": "للحين",
+      "emptyExperience": "ما فيه خبرات بعد.",
+      "emptyAwards": "ما فيه جوائز بعد.",
+      "experienceHint": "تنحفظ من الأحدث للأقدم.",
+      "socialsHint": "الحسابات من إعدادات الحسابات. هني تختار اللي يطلع في صفحة «عنّي» بس.",
+      "editAccounts": "عدّل الحسابات",
+      "noAccounts": "ما فيه حسابات بعد.",
+      "showAccount": "إظهار {{name}} في صفحة «عنّي»",
+      "videoHint": "رابط يوتيوب أو Vimeo. الفيديو ما يشتغل إلا لما القارئ يضغط عليه.",
+      "articlesHint": "لين 6 مقالات لكل لغة، تطلع قبل باقي المقالات.",
+      "articlesFor": "مقالات {{language}}",
+      "removeArticle": "شيل {{name}}",
+      "articlesFull": "وصلت الحد: 6 مقالات.",
+      "notPublishedIn": "مو منشور بـ{{language}}",
+      "sectionsHint": "رتّب الأقسام وأخفي اللي ما تبيه.",
+      "showSection": "إظهار {{name}}",
+      "sectionNames": {
+        "bio": "السيرة والتخصصات",
+        "experience": "الخبرات والجوائز",
+        "works": "أعمالي",
+        "reviews": "آراء القراء",
+        "request": "اطلب تدقيق",
+        "articles": "المقالات",
+        "contact": "تواصل معي"
+      },
+      "laterSection": "يتعبّى لاحقًا",
+      "summary": {
+        "sections": "{{shown}} من {{total}} أقسام ظاهرة",
+        "bioMissing": "السيرة ناقصة بـ{{languages}}"
+      },
+      "languages": {
+        "ar": "العربي",
+        "en": "الإنجليزي"
+      }
+    },
+    "pages": {
+      "new": "صفحة جديدة",
+      "create": "أنشئ الصفحة",
+      "required": "مطلوبة",
+      "lastUpdated": "آخر تحديث",
+      "titleAr": "العنوان بالعربي",
+      "titleEn": "العنوان بالإنجليزي",
+      "slug": "العنوان في الرابط",
+      "slugHint": "حروف إنجليزية صغيرة وأرقام وشرطات، مثل how-we-work",
+      "slugChangeHint": "تغيير الرابط يطبق مع النشر الجاي، والرابط القديم يحول للجديد",
+      "slugFixed": "رابط هذي الصفحة ثابت",
+      "content": "محتوى الصفحة",
+      "bodyLanguage": "لغة النص",
+      "arabic": "عربي",
+      "english": "إنجليزي",
+      "bodyAr": "نص الصفحة بالعربي",
+      "bodyEn": "نص الصفحة بالإنجليزي",
+      "toolbar": "تنسيق النص",
+      "heading2": "عنوان رئيسي",
+      "heading3": "عنوان فرعي",
+      "bulletList": "قائمة نقطية",
+      "orderedList": "قائمة مرقمة",
+      "quote": "اقتباس",
+      "saveDraft": "احفظ المسودة",
+      "preview": "معاينة",
+      "publish": "انشر",
+      "unpublish": "أوقف النشر",
+      "delete": "احذف الصفحة",
+      "deleteConfirm": "تحذف الصفحة؟ رابطها بيرد \"غير موجود\".",
+      "deleteYes": "إي، احذفها",
+      "saved": "انحفظت المسودة · القراء يشوفون النسخة المنشورة",
+      "published": "انتشرت الصفحة",
+      "unpublished": "وقف نشر الصفحة",
+      "deleted": "انحذفت الصفحة",
+      "restored": "رجعت النسخة",
+      "publishedOn": "انتشرت {{when}}",
+      "unpublishedChanges": "تعديلات ما انتشرت",
+      "status": {
+        "draft": "مسودة",
+        "published": "منشورة",
+        "unpublished": "موقوفة"
+      },
+      "revisions": "النسخ المنشورة",
+      "noRevisions": "ما انتشرت للحين",
+      "restore": "رجّع هذي النسخة",
+      "open": "افتح الصفحة",
+      "actions": {
+        "published": "نشر",
+        "unpublished": "إيقاف",
+        "restored": "استرجاع"
+      },
+      "creditsNote": "قائمة حقوق الصور تنضاف تحت النص تلقائياً.",
+      "privacyNote": "أزرار الموافقة على الإحصاءات تنضاف تحت النص تلقائياً.",
+      "previewNote": "معاينة آخر نسخة محفوظة؛ احفظ المسودة عشان تشوف آخر تعديلاتك.",
+      "cancel": "إلغاء"
+    },
+    "aiCrawlers": {
+      "groups": {
+        "answer": {
+          "title": "بوتات الإجابات والبحث",
+          "note": "مسموحة افتراضيًا عشان تظهر في الإجابات."
+        },
+        "training": {
+          "title": "بوتات تدريب النماذج",
+          "note": "قرارك: السماح قد يساعد اسمك يظهر، والمنع يبعد محتواك عن تدريب النماذج."
+        }
+      },
+      "cards": {
+        "extraRules": "قواعد إضافية",
+        "referrers": "مواقع المساعدات الذكية",
+        "robots": "ملف robots.txt",
+        "check": "افحص الوصول"
+      },
+      "allowBot": "السماح لـ {{name}}",
+      "extraRulesHint": "لبوت مو موجود فوق: اكتب اسمه كما يظهر في robots.txt.",
+      "userAgent": "اسم البوت",
+      "access": "الوصول",
+      "allow": "مسموح",
+      "block": "ممنوع",
+      "addRule": "أضف قاعدة",
+      "removeRule": "احذف قاعدة {{name}}",
+      "referrersHint": "زيارات جاية من هالمواقع تنحسب في الإحصائيات كزيارات من مساعد ذكي.",
+      "addSite": "أضف موقع",
+      "add": "أضف",
+      "removeSite": "احذف {{name}}",
+      "siteInvalid": "اكتب اسم موقع بس، مثل chatgpt.com",
+      "robotsHint": "هذا الملف اللي يقراه أي بوت بعد ما تحفظ. لوحة التحكم ممنوعة دايمًا على الكل.",
+      "question": {
+        "title": "تسمح لبوتات التدريب تقرا موقعك؟",
+        "body": "بوتات الإجابات مسموحة عشان يطلع اسمك في إجابات الذكاء الاصطناعي. بوتات التدريب ممنوعة لين تقرر: المحتوى اللي يدخل في التدريب ما يرجع.",
+        "block": "خلها ممنوعة",
+        "allow": "اسمح لها"
+      },
+      "check": {
+        "hint": "نفتح الصفحة الرئيسية من سيرفرنا باسم كل بوت مسموح. لو طلع ممنوع فالنتيجة أكيدة، ولو طلع مسموح فهذي علامة زينة بس، لأن Cloudflare يقدر يعامل البوت الحقيقي غير.",
+        "run": "افحص",
+        "running": "قاعد نفحص…",
+        "unsaved": "الفحص يستخدم الإعدادات المحفوظة. احفظ تغييراتك أول.",
+        "checkedAt": "آخر فحص: {{when}}",
+        "never": "ما انفحص للحين.",
+        "none": "ما فيه بوتات إجابات مسموحة عشان نفحصها.",
+        "results": {
+          "allowed": "يوصل",
+          "blocked_by_cdn": "ممنوع من Cloudflare",
+          "blocked_by_robots": "ممنوع في robots.txt",
+          "error": "ما قدرنا نفحص"
+        },
+        "fix": {
+          "blocked_by_cdn": "في Cloudflare: Security ← Bots، طفّ «Block AI bots» أو استثنِ هالبوت عشان يطابق اختيارك هني.",
+          "blocked_by_robots": "الموقع مخفي عن محركات البحث أو النسخة مو الموقع الرسمي. شوف إعدادات محركات البحث.",
+          "error": "الصفحة ما ردت خلال ٥ ثواني. جرّب مرة ثانية بعد شوي."
+        }
+      },
+      "summary": {
+        "answer": "بوتات الإجابات: {{allowed}} من {{total}}",
+        "trainingBlocked": "التدريب ممنوع",
+        "trainingAllowed_zero": "التدريب ممنوع",
+        "trainingAllowed_one": "بوت تدريب واحد مسموح",
+        "trainingAllowed_two": "بوتين تدريب مسموحين",
+        "trainingAllowed_few": "{{count}} بوتات تدريب مسموحة",
+        "trainingAllowed_many": "{{count}} بوت تدريب مسموح",
+        "trainingAllowed_other": "{{count}} بوت تدريب مسموح"
+      }
+    },
+    "google": {
+      "cards": {
+        "ids": "المعرّفات",
+        "key": "مفتاح حساب الخدمة",
+        "test": "اختبار الربط"
+      },
+      "step": "الخطوة {{step}}",
+      "ids": {
+        "measurementId": {
+          "label": "معرّف القياس (Measurement ID)",
+          "hint": "من GA4: الإدارة ← مصادر البيانات ← الويب. يبدأ بـ G-. هذا اللي يشغّل التتبع في الموقع.",
+          "invalid": "معرّف القياس شكله G-ABC123XYZ"
+        },
+        "propertyId": {
+          "label": "معرّف الموقع في GA4 (Property ID)",
+          "hint": "من GA4: الإدارة ← إعدادات الموقع. أرقام بس.",
+          "invalid": "معرّف الموقع أرقام بس، مثل 412345678"
+        },
+        "searchConsoleSite": {
+          "label": "موقع Search Console",
+          "hint": "مثل sc-domain:example.com أو https://example.com/ كما يظهر في Search Console.",
+          "invalid": "اكتبه مثل sc-domain:example.com أو https://example.com/"
+        }
+      },
+      "key": {
+        "title": "ارفع ملف المفتاح",
+        "instructions": {
+          "create": "في Google Cloud: IAM ← Service accounts ← أنشئ حساب خدمة.",
+          "download": "Keys ← Add key ← JSON. ينزل ملف على جهازك.",
+          "upload": "ارفع الملف هني. نحفظه مشفّر على السيرفر وما نرجعه أبد.",
+          "grant": "أضف إيميل الحساب كـ Viewer في GA4، وكمستخدم Full في Search Console."
+        },
+        "email": "أضف هالإيميل في GA4 و Search Console:",
+        "copy": "انسخ",
+        "copied": "انسخ الإيميل",
+        "copyFailed": "ما قدرنا ننسخ. حدد الإيميل وانسخه بإيدك.",
+        "facts": "المشروع {{project}} · البصمة {{fingerprint}} · انضاف {{when}}",
+        "upload": "ارفع ملف JSON",
+        "replace": "بدّل المفتاح",
+        "replaceHint": "المفتاح الجديد ما ينحفظ إلا إذا نجح الاختبار فيه، وإلا يظل القديم.",
+        "saved": "انحفظ المفتاح",
+        "removed": "انحذف المفتاح"
+      },
+      "status": {
+        "not_connected": "جوجل مو مربوط",
+        "untested": "المفتاح محفوظ، باقي الاختبار",
+        "connected": "مربوط",
+        "failing": "الربط فيه مشكلة"
+      },
+      "lastTest": "آخر اختبار: {{when}}",
+      "lastSync": "آخر مزامنة: {{when}}",
+      "test": {
+        "run": "اختبر الربط",
+        "running": "قاعد نختبر…",
+        "saveFirst": "احفظ المعرّفات أول.",
+        "never": "ما انختبر للحين.",
+        "ga4": "بيانات GA4",
+        "searchConsole": "Search Console",
+        "dimensions": "الأبعاد المخصصة",
+        "needsFull": "صلاحيتك في Search Console محدودة. «أرسل الخرائط مرة ثانية» يحتاج صلاحية Full.",
+        "missingDimensions": "هالأبعاد ناقصة في GA4 (الإدارة ← التعريفات المخصصة):"
+      },
+      "codes": {
+        "ok": "شغّال",
+        "no_access": "ما عنده صلاحية",
+        "not_found": "المعرّف غلط",
+        "api_disabled": "الواجهة مقفلة",
+        "key_invalid": "المفتاح مرفوض",
+        "unavailable": "جوجل ما رد"
+      },
+      "fix": {
+        "ga4": {
+          "no_access": "حساب الخدمة ما عنده صلاحية على هالموقع. أضفه كـ Viewer في GA4.",
+          "not_found": "تأكد من معرّف الموقع (أرقام بس، مثل 412345678).",
+          "api_disabled": "فعّل Google Analytics Data API و Admin API في مشروع Google Cloud.",
+          "key_invalid": "المفتاح انحذف أو انلغى في Google Cloud. ارفع مفتاح جديد.",
+          "unavailable": "جوجل ما رد. جرّب بعد شوي."
+        },
+        "searchConsole": {
+          "no_access": "أضف إيميل حساب الخدمة كمستخدم في Search Console.",
+          "not_found": "تأكد من موقع Search Console (sc-domain:example.com أو https://example.com/).",
+          "api_disabled": "فعّل Search Console API في مشروع Google Cloud.",
+          "key_invalid": "المفتاح انحذف أو انلغى في Google Cloud. ارفع مفتاح جديد.",
+          "unavailable": "جوجل ما رد. جرّب بعد شوي."
+        }
+      },
+      "remove": {
+        "title": "حذف المفتاح",
+        "hint": "الموقع يوقف يقرا من جوجل لين ترفع مفتاح جديد. التتبع في الموقع يكمل.",
+        "button": "احذف المفتاح",
+        "confirm": "متأكد تحذف المفتاح؟",
+        "yes": "احذفه",
+        "no": "لا"
+      },
+      "summary": {
+        "ids_zero": "ما فيه معرّفات",
+        "ids_one": "معرّف واحد",
+        "ids_two": "معرّفين",
+        "ids_few": "{{count}} معرّفات",
+        "ids_many": "{{count}} معرّف",
+        "ids_other": "{{count}} معرّف"
+      }
+    }
+  },
+  "about": {
+    "title": "عن {{name}}",
+    "description": "تعرّف على {{name}}: سيرته وخبرته ومقالاته.",
+    "socials": "حساباتي",
+    "specialities": "التخصصات",
+    "sections": {
+      "bio": "السيرة",
+      "experience": "الخبرة والجوائز",
+      "articles": "المقالات"
+    },
+    "experience": "الخبرة",
+    "awards": "الجوائز",
+    "present": "للحين",
+    "statementNote": "كل ما يُنشر هنا يعبّر عن رأيي الشخصي. أفصل دائمًا بين الخبر ورأيي، وأصحّح أخطائي علنًا في سجل التصحيحات.",
+    "video": {
+      "play": "شغّل الفيديو التعريفي",
+      "title": "فيديو تعريفي عن {{name}}",
+      "opensFrom": {
+        "youtube": "يشتغل من يوتيوب",
+        "vimeo": "يشتغل من Vimeo"
+      }
+    },
+    "selected": "مختارات",
+    "allArticles": "كل المقالات",
+    "empty": "ما في شي منشور للحين",
+    "previewArticles": "هني تطلع المقالات المختارة وبعدها كل المقالات."
+  },
+  "staticPages": {
+    "lastUpdated": "آخر تحديث",
+    "consent": {
+      "title": "الإحصاءات في جهازك",
+      "granted": "وافقت على إحصاءات Google Analytics.",
+      "denied": "رفضت إحصاءات Google Analytics.",
+      "undecided": "ما اخترت للحين.",
+      "accept": "أوافق",
+      "decline": "أرفض"
+    },
+    "credits": {
+      "title": "الصور المستخدمة",
+      "empty": "ما فيه صور منشورة للحين.",
+      "source": "المصدر",
+      "license": "الترخيص",
+      "noCredit": "بدون اسم مصور"
+    },
+    "corrections": {
+      "title": "سجل التصحيحات",
+      "intro": "كل تصحيح على مقال منشور، الأحدث أول.",
+      "empty": "ما فيه تصحيحات للحين"
     }
   }
 }

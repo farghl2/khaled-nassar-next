@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { MessageSquareQuote } from "lucide-react";
-import { CollectionHeader, CollectionSkeleton, JsonLd } from "@/features/taxonomy-pages";
+import { CollectionHeader, JsonLd } from "@/features/taxonomy-pages";
 import { loadPublicSections } from "@/server/composition/public-collections";
 import { TYPE_GROUPS, collectionParams } from "@/shared/collection/collection-params";
 import { collectionJsonLd, collectionMetadata } from "@/shared/collection/collection-seo";
@@ -33,7 +33,7 @@ async function OpinionContent({ params, searchParams }: Props) {
     <>
       <JsonLd data={collectionJsonLd({ siteUrl: publicEnv.NEXT_PUBLIC_SITE_URL, language, path, name: t("collection.opinionTitle"), description: t("collection.descriptionOpinion"), breadcrumbs: [{ name: t("collection.home"), path: `/${language}` }, { name: t("collection.opinionTitle"), path }] })} />
       <CollectionHeader label={t("collection.opinionLabel")} icon={MessageSquareQuote} title={t("collection.opinionTitle")} />
-      <QueryView searchParams={searchParams} parse={collectionParams} fallback={<CollectionSkeleton />}>
+      <QueryView searchParams={searchParams} parse={collectionParams}>
         {({ page }) => <OpinionList language={language} path={path} page={page} />}
       </QueryView>
     </>

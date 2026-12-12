@@ -25,7 +25,7 @@ import { FakeTotp } from "../../application/__tests__/fakes/fake-totp";
 import { InMemoryBackupCodes } from "../../application/__tests__/fakes/in-memory-backup-codes";
 import { InMemorySessionRepository } from "../../application/__tests__/fakes/in-memory-session-repository";
 import { InMemoryStaffRepository } from "../../application/__tests__/fakes/in-memory-staff-repository";
-import { ReversibleSecretBox } from "../../application/__tests__/fakes/reversible-secret-box";
+import { ReversibleSecretBox } from "@/server/platform/testing/reversible-secret-box";
 import { SequentialTokens } from "../../application/__tests__/fakes/sequential-tokens";
 import { NOW, WRITER_ROLE, staffMember } from "../../application/__tests__/fixtures";
 import { CookieActorResolver } from "../cookie-actor-resolver";

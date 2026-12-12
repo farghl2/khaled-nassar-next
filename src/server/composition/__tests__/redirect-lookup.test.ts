@@ -1,16 +1,17 @@
 import { createRedirectLookup, isRedirectCandidate } from "../redirect-lookup-cache";
 
 describe("redirect lookup for proxy.ts (T-SEO-01: old URLs answer 301)", () => {
-  it("checks only public slug pages", () => {
+  it("checks every path under a language, slug pages and hand-added old links (spec 08 §3.5)", () => {
     expect(isRedirectCandidate("/ar/sections/economy")).toBe(true);
     expect(isRedirectCandidate("/en/tags/kuwait/")).toBe(true);
     expect(isRedirectCandidate("/en/articles/a-b-c")).toBe(true);
     expect(isRedirectCandidate("/ar/files/media-law")).toBe(true);
+    expect(isRedirectCandidate("/ar/old-campaign")).toBe(true);
     expect(isRedirectCandidate("/ar")).toBe(false);
-    expect(isRedirectCandidate("/ar/sections")).toBe(false);
+    expect(isRedirectCandidate("/ar/")).toBe(false);
     expect(isRedirectCandidate("/fr/sections/economy")).toBe(false);
-    expect(isRedirectCandidate("/ar/sections/Economy")).toBe(false);
     expect(isRedirectCandidate("/dashboard/sections/x")).toBe(false);
+    expect(isRedirectCandidate(`/ar/${"a".repeat(600)}`)).toBe(false);
   });
 
   it("asks the database once per path within the time limit, misses included", async () => {

@@ -25,7 +25,7 @@ const STORIES = {
 } as const;
 
 const READER = {
-  ar: { missing: "ما في موجز لهذا اليوم", archive: "أرشيف الموجز", whatHappened: "شنو صار" },
+  ar: { missing: "ما في موجز لهذا اليوم", archive: "أرشيف الموجز", whatHappened: "شنو صار؟" },
   en: { missing: "No brief for this day", archive: "Brief archive", whatHappened: "What happened" },
 } as const;
 
@@ -79,8 +79,8 @@ test.describe("daily brief", () => {
     const saved = page.waitForResponse((response) => response.request().method() === "PATCH" && /\/api\/briefs\/[0-9a-f-]{36}$/.test(response.url()) && response.ok() && (response.request().postData() ?? "").includes(STORIES[language][2].why));
     for (const [index, story] of STORIES[language].entries()) {
       await page.getByRole("button", { name: "أضف خبر" }).click();
-      await page.getByLabel("شنو صار", { exact: true }).nth(index).fill(story.what);
-      await page.getByLabel("ليش يهمك", { exact: true }).nth(index).fill(story.why);
+      await page.getByLabel("شنو صار؟", { exact: true }).nth(index).fill(story.what);
+      await page.getByLabel("ليش يهمك؟", { exact: true }).nth(index).fill(story.why);
     }
     await saved;
     await expect(page.getByRole("status").filter({ hasText: /^محفوظ$/ })).toBeVisible();
@@ -88,7 +88,7 @@ test.describe("daily brief", () => {
 
     // Reorder: the third story moves up to second.
     await page.getByRole("button", { name: "طلّع الخبر 3 فوق" }).click();
-    await expect(page.getByLabel("شنو صار", { exact: true }).nth(1)).toHaveValue(STORIES[language][2].what);
+    await expect(page.getByLabel("شنو صار؟", { exact: true }).nth(1)).toHaveValue(STORIES[language][2].what);
 
     await page.getByRole("button", { name: "انشر الحين" }).click();
     const checklist = page.getByRole("dialog");

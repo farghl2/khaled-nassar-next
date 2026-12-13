@@ -36,7 +36,7 @@ export function BreakingLanguageCard({ language }: { language: BreakingLanguage 
       <div className="flex flex-col gap-3 rounded-lg border border-destructive p-4 sm:col-span-2">
         <span className="text-xs font-semibold text-destructive">{t("breaking.screen.onNow")}</span>
         {on.href ? (
-          <a href={on.href} target="_blank" rel="noreferrer" lang={language} dir={language === "ar" ? "rtl" : "ltr"} className="font-semibold underline-offset-4 hover:underline">
+          <a href={on.href} target="_blank" rel="noreferrer" lang={language} dir={language === "ar" ? "rtl" : "ltr"} className="inline-flex min-h-11 items-center font-semibold underline-offset-4 hover:underline">
             {on.headline ?? t("breaking.screen.noHeadline")}
           </a>
         ) : (

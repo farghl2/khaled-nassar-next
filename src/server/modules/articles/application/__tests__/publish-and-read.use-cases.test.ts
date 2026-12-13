@@ -114,7 +114,7 @@ describe("publishing and public reads (spec 03 §4, slice 3)", () => {
       await publish.execute(owner, { id: "b1", language: "ar", checklist: breakingAnswers });
       expect((await articles.findById("b1"))?.translation("ar").props.reviewedBy).toBe("u-owner");
       expect(audit.actions()).toEqual(["article_approved_and_published"]);
-      expect(breaking.calls).toEqual([{ articleId: "b1", language: "ar" }]);
+      expect(breaking.calls).toEqual([{ articleId: "b1", language: "ar", actorId: "u-owner" }]);
       await readyArticle("b2", { type: "breaking" });
       await expect(publish.execute(actorFor("editor"), { id: "b2", language: "ar", checklist: breakingAnswers })).rejects.toMatchObject({ code: "PERMISSION_DENIED" });
     });

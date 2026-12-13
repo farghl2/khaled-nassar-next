@@ -107,6 +107,14 @@ export const API_ENDPOINTS = {
     unpublish: (id: string) => `/briefs/${id}/unpublish`,
     articleOptions: "/briefs/article-options",
   },
+  /** The breaking banner (spec 06 §5 "Breaking"). */
+  breaking: {
+    list: "/breaking",
+    current: "/breaking/current",
+    detail: (id: string) => `/breaking/${id}`,
+    hide: (id: string) => `/breaking/${id}/hide`,
+    articleOptions: "/breaking/article-options",
+  },
   settings: {
     list: "/settings",
     /** Group keys are snake_case as stored and kebab-case in URLs (`ai_crawlers` → `/settings/ai-crawlers`). */

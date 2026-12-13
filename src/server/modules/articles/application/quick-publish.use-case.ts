@@ -92,7 +92,7 @@ export class QuickPublish {
       await this.audit.record({ actorId: actor.id, action: "article_quick_published", entityType: "article_translation", entityId: translation.props.id, revisionId: revision.id, details: { checklist: answers, riskyConfirmed: risky } });
     });
     await this.after.run(article.id, [input.language], refreshTagsFor(article, [input.language]));
-    await this.breaking.published({ articleId: article.id, language: input.language });
+    await this.breaking.published({ articleId: article.id, language: input.language, actorId: actor.id });
     return { view: await this.editor.view(article, actor), created: true };
   }
 }

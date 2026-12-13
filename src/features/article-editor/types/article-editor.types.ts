@@ -36,6 +36,8 @@ export interface EditorSlots {
   renderTagPicker?: (props: { value: EditorTag[]; onChange: (tags: EditorTag[]) => void; disabled: boolean }) => React.ReactNode;
   /** Spec 05's StoryFilePicker, passed in by the page. */
   renderStoryFilePicker?: (props: { value: EditorStoryFile[]; onChange: (files: EditorStoryFile[]) => void; disabled: boolean }) => React.ReactNode;
+  /** Spec 06's BreakingReplaceNotice, shown in the publish dialog of a breaking article. */
+  renderBreakingNotice?: (props: { language: ArticleLanguage }) => React.ReactNode;
 }
 
 export type EditorStoryFile = ArticleEditorView["storyFiles"][number];

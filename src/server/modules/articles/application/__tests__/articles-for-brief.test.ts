@@ -81,6 +81,16 @@ describe("ArticlesForBrief (spec 06 §2, articles item 3)", () => {
     expect((await articles.search({ language: "ar", q: "", limit: 20 })).length).toBe(2);
   });
 
+  it("searches only the types asked for, as the breaking banner's search does (spec 06 §8.2)", async () => {
+    const breaking = await published("b1", ["ar"], { title: "Ring road closed" });
+    breaking.updateSettings({ type: "breaking" }, now);
+    await repo.save(breaking);
+    await published("n1", ["ar"], { title: "Ring road reopens" });
+
+    expect((await articles.search({ language: "ar", q: "ring", limit: 20, types: ["breaking"] })).map((option) => option.articleId)).toEqual(["b1"]);
+    expect((await articles.search({ language: "ar", q: "ring", limit: 20 })).length).toBe(2);
+  });
+
   it("prefills from the published text, or answers null when not published in the language", async () => {
     await published("a1", ["ar"], { whyItMatters: "It matters" });
     expect(await articles.briefPrefill({ articleId: "a1", language: "ar" })).toEqual({ whatHappened: ["First point a1", "Second point"], whyItMatters: "It matters" });

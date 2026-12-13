@@ -9,7 +9,7 @@ import type { ArticleRepository } from "../domain/article-repository";
 import { assertCanChangeLive, assertCanEdit } from "./article-access";
 import type { ArticleEditorAssembler } from "./article-editor-view";
 import type { AfterPublicChange } from "./after-public-change";
-import { NoStoryFiles, type ArticleStoryFiles, type ArticleTaxonomy, type MediaGateway } from "./ports/article-ports";
+import { NoBreakingAnnouncements, NoStoryFiles, type ArticleStoryFiles, type ArticleTaxonomy, type BreakingAnnouncements, type MediaGateway } from "./ports/article-ports";
 import { refreshTagsFor } from "./refresh-tags";
 
 /**
@@ -28,6 +28,7 @@ export class UpdateArticleSettings {
     private readonly clock: ClockPort,
     private readonly storyFiles: ArticleStoryFiles = new NoStoryFiles(),
     private readonly after?: AfterPublicChange,
+    private readonly breaking: BreakingAnnouncements = new NoBreakingAnnouncements(),
   ) {}
 
   async execute(actor: Actor, id: string, settings: SharedSettings): Promise<ArticleEditorView> {
@@ -56,6 +57,7 @@ export class UpdateArticleSettings {
     }
 
     const before = article.sharedSnapshot();
+    const wasBreaking = article.props.type === "breaking";
     article.updateSettings(next, this.clock.now());
     await this.tx.run(async () => {
       await this.articles.save(article);
@@ -74,6 +76,10 @@ export class UpdateArticleSettings {
     const languages = article.translations.filter((translation) => translation.isPublished).map((translation) => translation.props.language);
     if (this.after && languages.length > 0) {
       await this.after.run(article.id, languages, refreshTagsFor(article, languages, before));
+    }
+    // No longer breaking: its banner ends (spec 06 §2, articles item 1).
+    if (wasBreaking && article.props.type !== "breaking") {
+      for (const language of languages) await this.breaking.withdrawn({ articleId: article.id, language, actorId: actor.id });
     }
     return this.editor.view(article, actor, warnings);
   }

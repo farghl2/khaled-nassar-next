@@ -78,13 +78,20 @@ export interface PublicRefresh {
   refresh(tags: readonly string[]): Promise<{ ok: boolean }>;
 }
 
-/** The breaking banner (spec 06). Does nothing until then. */
+/**
+ * The breaking banner (spec 06 §2.0, the live module). Both calls come after the article change has
+ * committed and never throw. `actorId` is null when the system acted (a scheduled publish).
+ */
 export interface BreakingAnnouncements {
-  published(input: { articleId: string; language: "ar" | "en" }): Promise<void>;
+  /** A breaking article went public in that language: the banner shows it (replacing any other). */
+  published(input: { articleId: string; language: "ar" | "en"; actorId: string | null }): Promise<void>;
+  /** It left the site in that language (unpublished, archived, or no longer breaking): its banner ends. */
+  withdrawn(input: { articleId: string; language: "ar" | "en"; actorId: string | null }): Promise<void>;
 }
 
 export class NoBreakingAnnouncements implements BreakingAnnouncements {
   async published(): Promise<void> {}
+  async withdrawn(): Promise<void> {}
 }
 
 /** Secret tokens for preview links: random, and hashed (SHA-256) for storage. */

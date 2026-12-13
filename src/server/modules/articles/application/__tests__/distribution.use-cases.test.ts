@@ -57,7 +57,7 @@ describe("distribution and quick publish (spec 03 slice 7)", () => {
       expect(created).toBe(true);
       expect(view).toMatchObject({ type: "breaking", slug: "ring-road", isLive: true });
       expect(view.translations[0]?.copy.whatHappened).toEqual(["حتى الخميس"]);
-      expect(breaking.calls).toEqual([{ articleId: view.id, language: "ar" }]);
+      expect(breaking.calls).toEqual([{ articleId: view.id, language: "ar", actorId: "u-owner" }]);
       expect(submitted).toEqual([["https://example.com/ar/articles/ring-road"]]);
       expect(audit.actions()).toEqual(["article_quick_published"]);
     });

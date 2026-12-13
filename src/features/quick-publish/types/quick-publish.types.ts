@@ -30,4 +30,8 @@ export interface QuickPublishSlots {
   uploadImage: (file: Blob, name: string) => Promise<string>;
   /** The breaking checklist dialog (3 questions). */
   renderChecklist: (props: { open: boolean; onOpenChange: (open: boolean) => void; onConfirm: (answers: { questionId: string; answer: boolean }[], risky: boolean) => void }) => ReactNode;
+  /** Spec 06's BreakingReplaceNotice: "a banner is on, publishing replaces it", before Publish. */
+  renderReplaceNotice?: (props: { language: QuickLanguage }) => ReactNode;
+  /** Spec 06's banner controls (time left, duration, Hide now) on the done screen. */
+  renderBannerControls?: (props: { articleId: string; language: QuickLanguage }) => ReactNode;
 }

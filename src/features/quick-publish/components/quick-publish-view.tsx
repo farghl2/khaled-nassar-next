@@ -13,7 +13,7 @@ import { QuickDone } from "./quick-done";
 const slugify = (value: string) => value.toLowerCase().replace(/[\s_]+/g, "-").replace(/[^a-z0-9-]/g, "").replace(/-+/g, "-").replace(/^-+/, "").slice(0, 80);
 
 /** One phone screen to publish breaking news in under a minute (A-QUICK-01, F-J04, prototype wording). */
-export function QuickPublishView({ uploadImage, renderChecklist }: QuickPublishSlots) {
+export function QuickPublishView({ uploadImage, renderChecklist, renderReplaceNotice, renderBannerControls }: QuickPublishSlots) {
   const { t, i18n } = useTranslation();
   const { data: sections = [] } = useSectionOptions();
   const { state, submit, reset } = useQuickPublish(uploadImage);
@@ -24,7 +24,7 @@ export function QuickPublishView({ uploadImage, renderChecklist }: QuickPublishS
   const ready = form.headline.trim().length > 5 && form.slug.replace(/-+$/, "").length >= 2 && Boolean(sectionId);
   const set = (patch: Partial<typeof form>) => setForm((current) => ({ ...current, ...patch }));
 
-  if (state.step === "done") return <QuickDone articleId={state.articleId} language={state.language} share={state.share} onAnother={() => (reset(), setForm({ ...form, headline: "", twoLines: "", slug: "" }), setImage(null))} />;
+  if (state.step === "done") return <QuickDone articleId={state.articleId} language={state.language} share={state.share} bannerControls={renderBannerControls?.({ articleId: state.articleId, language: state.language })} onAnother={() => (reset(), setForm({ ...form, headline: "", twoLines: "", slug: "" }), setImage(null))} />;
   const chip = (active: boolean) => ({ type: "button" as const, className: "min-h-11", variant: active ? ("default" as const) : ("outline" as const), "aria-pressed": active });
 
   return (
@@ -56,6 +56,7 @@ export function QuickPublishView({ uploadImage, renderChecklist }: QuickPublishS
         <Input dir="ltr" required className="ltr min-h-11" value={form.slug} placeholder="ring-road-closure" onChange={(e) => set({ slug: slugify(e.target.value) })} />
         <span className="text-xs font-normal text-muted-foreground">{t("quickPublish.slugHint")}</span>
       </label>
+      {renderReplaceNotice?.({ language: form.language })}
       <div data-action-bar className="fixed inset-x-0 bottom-(--dashboard-bottom-bar) flex items-center gap-3 border-t border-border bg-card p-3">
         <span className="flex-1 text-sm text-muted-foreground">{ready ? t("quickPublish.ready") : t("quickPublish.required")}</span>
         <Button type="submit" variant="destructive" className="min-h-11" disabled={!ready || state.step === "sending"}><Zap className="size-4" aria-hidden />{t("quickPublish.publish")}</Button>

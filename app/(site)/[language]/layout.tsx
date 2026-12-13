@@ -5,7 +5,7 @@ import "@/app/styles/index.css";
 import { fontVariables } from "@/app/fonts";
 import { directionOf, isLanguage } from "@/shared/config/languages";
 import { FrameHead, SiteFrame } from "@/app/layouts/site-frame";
-import { loadSiteFrame } from "@/server/composition/public-site-frame";
+import { loadHomeLayout, loadSiteFrame } from "@/server/composition/public-site-frame";
 import { serverTheme } from "@/shared/lib/reading-preferences";
 import { loadSeoDefaults } from "@/server/composition/public-seo";
 import { siteMetadata } from "@/app/layouts/site-frame/site-metadata";
@@ -34,7 +34,7 @@ export default async function SiteLayout({ children }: LayoutProps<"/[language]"
     );
   }
   if (!isLanguage(raw)) notFound();
-  const frame = await loadSiteFrame(raw);
+  const [frame, homeBlocks] = await Promise.all([loadSiteFrame(raw), loadHomeLayout()]);
   return (
     // The before-paint script may change data-theme from the reader's saved choice.
     <html lang={raw} dir={directionOf(raw)} className={fontVariables} data-theme={serverTheme(frame.defaultTheme)} suppressHydrationWarning>
@@ -42,7 +42,9 @@ export default async function SiteLayout({ children }: LayoutProps<"/[language]"
         <FrameHead frame={frame} />
       </head>
       <body className="min-h-dvh font-sans antialiased">
-        <SiteFrame frame={frame}>{children}</SiteFrame>
+        <SiteFrame frame={frame} breakingOnHome={homeBlocks.includes("breaking")}>
+          {children}
+        </SiteFrame>
       </body>
     </html>
   );

@@ -124,8 +124,9 @@ async function SectionsBlock({ language }: BlockProps) {
 
 /**
  * The home block registry (spec 08 §2.1): the Navigation screen orders and hides these keys; each content
- * spec plugs its block in here. `null`: not built yet (breaking: spec 06 slice 4, long reads: spec 07,
- * most read: spec 11, WhatsApp signup and since your last visit: later), so the key renders nothing.
+ * spec plugs its block in here. `null`: renders nothing here. Breaking is the site-wide bar under the
+ * header (spec 06 §8.3, features/breaking-banner); this key only says whether it shows on the home page.
+ * Not built yet: long reads (spec 07), most read (spec 11), WhatsApp signup and since your last visit (later).
  */
 export const HOME_BLOCK_VIEWS: Readonly<Record<HomeBlockKey, HomeBlock | null>> = {
   breaking: null,

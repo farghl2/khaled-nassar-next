@@ -111,7 +111,11 @@ export function NavigationForm({ menu, home, sections, leadStories }: Navigation
                     aria-label={t("settings.navigation.showBlock", { name: t(`settings.navigation.names.${block.key}`) })}
                   />
                 </label>
-                <span className={block.visible ? "font-medium" : "font-medium text-muted-foreground"}>{t(`settings.navigation.names.${block.key}`)}</span>
+                <span className="flex flex-col">
+                  <span className={block.visible ? "font-medium" : "font-medium text-muted-foreground"}>{t(`settings.navigation.names.${block.key}`)}</span>
+                  {/* Spec 06 §8.3: breaking is a bar over the page, so its place in the order changes nothing. */}
+                  {block.key === "breaking" ? <span className="text-xs text-muted-foreground">{t("settings.navigation.breakingAlwaysOnTop")}</span> : null}
+                </span>
               </div>
             )}
           />

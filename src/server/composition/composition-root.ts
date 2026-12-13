@@ -228,7 +228,7 @@ import {
 import { GetMediaSummaries } from "@/server/modules/media";
 import {
   NoArticleViews,
-  NoBreakingAnnouncements,
+  type BreakingAnnouncements,
   type IndexNowClient,
   type ArticleRedirects,
   type ArticleStoryFiles,
@@ -255,12 +255,26 @@ import {
   type SiteDeployment,
 } from "@/server/modules/site-settings";
 import {
+  BreakingViews,
+  ChangeBreaking,
+  EndBreakingForArticle,
+  GetCurrentBreaking,
   GetLeadStoryPins,
+  GetPublicBreaking,
   GetPublicLeadStory,
+  HideBreaking,
+  ListBreakingHistory,
+  NoBreakingNotifications,
   PinLeadStory,
+  PrismaBreakingAlertRepository,
   PrismaHomePinRepository,
+  PrismaLiveCoverageLookup,
   RemoveLeadStoryPin,
+  SearchBreakingArticles,
   SearchLeadStoryArticles,
+  ShowBreaking,
+  StartBreakingFromArticle,
+  type LiveFailureReporter,
   type LivePublishedArticles,
 } from "@/server/modules/live";
 import { GetSettingsHistoryEntry, ListSettingsHistory, RestoreSettingsChange } from "@/server/modules/site-settings/application/history.use-cases";
@@ -573,6 +587,29 @@ const liveArticles = (): LivePublishedArticles => new ArticlesForBrief(articleRe
 /** A pin shows on the home page at once (`expire: 0`), like settings (spec 08 §2.4). */
 const leadStoryRevalidator = new NextPageRevalidator("immediate");
 
+// ─── Breaking banner (spec 06 slice 4, live module) ───
+const breakingAlertRepo = () => new PrismaBreakingAlertRepository(database());
+const liveCoverageLookup = () => new PrismaLiveCoverageLookup(database());
+const breakingViews = () => new BreakingViews(liveArticles(), liveCoverageLookup(), staffNames());
+/** The banner after a publish never fails the publish (spec 06 §2.0): its failures go to the server log. */
+const breakingFailures: LiveFailureReporter = {
+  report(error, context) {
+    console.error("[breaking] banner change failed after the article change", context, error);
+  },
+};
+/**
+ * Spec 03's BreakingAnnouncements, answered by the live module (spec 06 §2, articles item 2): publishing a
+ * breaking article starts its banner, taking it off the site ends it. Reader notifications are spec 09.
+ */
+const breakingAnnouncements = (): BreakingAnnouncements => ({
+  async published(input) {
+    await new StartBreakingFromArticle(breakingAlertRepo(), new NoBreakingNotifications(), breakingFailures, audit(), txRunner(), ids, clock).execute(input);
+  },
+  async withdrawn(input) {
+    await new EndBreakingForArticle(breakingAlertRepo(), breakingFailures, audit(), txRunner(), clock).execute(input);
+  },
+});
+
 // ─── Site settings (spec 08) ───
 const settingsRepo = () => new PrismaSettingsRepository(database());
 const settingChangeRepo = () => new PrismaSettingChangeRepository(database());
@@ -823,6 +860,14 @@ export const useCases = {
   removeLeadStoryPin: (): RemoveLeadStoryPin => new RemoveLeadStoryPin(homePinRepo(), leadStoryRevalidator, audit(), txRunner()),
   searchLeadStoryArticles: (): SearchLeadStoryArticles => new SearchLeadStoryArticles(liveArticles()),
   getPublicLeadStory: (): GetPublicLeadStory => new GetPublicLeadStory(homePinRepo(), liveArticles(), clock),
+  // Breaking changes refresh no page: the public banner is only CDN-cached for 15 seconds (spec 06 §7).
+  getCurrentBreaking: (): GetCurrentBreaking => new GetCurrentBreaking(breakingAlertRepo(), breakingViews(), clock),
+  listBreakingHistory: (): ListBreakingHistory => new ListBreakingHistory(breakingAlertRepo(), breakingViews(), clock),
+  showBreaking: (): ShowBreaking => new ShowBreaking(breakingAlertRepo(), liveArticles(), liveCoverageLookup(), breakingViews(), audit(), txRunner(), ids, clock),
+  changeBreaking: (): ChangeBreaking => new ChangeBreaking(breakingAlertRepo(), liveCoverageLookup(), breakingViews(), audit(), txRunner(), clock),
+  hideBreaking: (): HideBreaking => new HideBreaking(breakingAlertRepo(), breakingViews(), audit(), txRunner(), clock),
+  searchBreakingArticles: (): SearchBreakingArticles => new SearchBreakingArticles(liveArticles()),
+  getPublicBreaking: (): GetPublicBreaking => new GetPublicBreaking(breakingAlertRepo(), breakingViews(), clock),
   addTimelineEvent: (): AddTimelineEvent => new AddTimelineEvent(ids, ...timelineDeps()),
   updateTimelineEvent: (): UpdateTimelineEvent => new UpdateTimelineEvent(...timelineDeps()),
   moveTimelineEvent: (): MoveTimelineEvent => new MoveTimelineEvent(...timelineDeps()),
@@ -853,7 +898,7 @@ export const useCases = {
   createArticle: (): CreateArticle => new CreateArticle(articleRepo(), articleTaxonomy(), articleEditor(), audit(), txRunner(), ids, clock),
   getArticleForEditing: (): GetArticleForEditing => new GetArticleForEditing(articleRepo(), articleEditor()),
   updateArticleSettings: (): UpdateArticleSettings =>
-    new UpdateArticleSettings(articleRepo(), articleTaxonomy(), articleMedia(), articleEditor(), audit(), txRunner(), clock, articleStoryFiles(), afterPublicChange()),
+    new UpdateArticleSettings(articleRepo(), articleTaxonomy(), articleMedia(), articleEditor(), audit(), txRunner(), clock, articleStoryFiles(), afterPublicChange(), breakingAnnouncements()),
   saveWorkingCopy: (): SaveWorkingCopy => new SaveWorkingCopy(articleRepo(), articleMedia(), articleEditor(), txRunner(), clock),
   holdEditLock: (): HoldEditLock => new HoldEditLock(articleRepo(), clock),
   releaseEditLock: (): ReleaseEditLock => new ReleaseEditLock(articleRepo()),
@@ -863,10 +908,10 @@ export const useCases = {
   checkArticleSlug: (): CheckArticleSlug => new CheckArticleSlug(articleRepo(), articleSlugs()),
   listChecklistQuestions: (): ListChecklistQuestions => new ListChecklistQuestions(checklistRepo()),
   publishTranslation: (): PublishTranslation =>
-    new PublishTranslation(articleRepo(), revisionRepo(), publishGate(), articleEditor(), afterPublicChange(), new NoBreakingAnnouncements(), audit(), txRunner(), ids, clock),
+    new PublishTranslation(articleRepo(), revisionRepo(), publishGate(), articleEditor(), afterPublicChange(), breakingAnnouncements(), audit(), txRunner(), ids, clock),
   publishChanges: (): PublishChanges =>
     new PublishChanges(articleRepo(), revisionRepo(), correctionRepo(), publishGate(), articleEditor(), afterPublicChange(), audit(), txRunner(), ids, clock),
-  unpublishTranslation: (): UnpublishTranslation => new UnpublishTranslation(articleRepo(), articleEditor(), afterPublicChange(), audit(), txRunner(), clock),
+  unpublishTranslation: (): UnpublishTranslation => new UnpublishTranslation(articleRepo(), articleEditor(), afterPublicChange(), audit(), txRunner(), clock, breakingAnnouncements()),
   markTranslationUpToDate: (): MarkTranslationUpToDate => new MarkTranslationUpToDate(articleRepo(), articleEditor(), clock),
   listRevisions: (): ListRevisions => new ListRevisions(articleRepo(), revisionRepo()),
   getRevision: (): GetRevision => new GetRevision(articleRepo(), revisionRepo()),
@@ -875,7 +920,7 @@ export const useCases = {
   duplicateArticle: (): DuplicateArticle => new DuplicateArticle(articleRepo(), articleEditor(), articleMedia(), audit(), txRunner(), ids, clock, articleStoryFiles()),
   addTranslation: (): AddTranslation => new AddTranslation(articleRepo(), articleEditor(), audit(), txRunner(), ids, clock),
   listRelatedArticles: (): ListRelatedArticles => new ListRelatedArticles(articleRepo(), new ListPublishedArticles(articleRepo(), articleMediaSummaries())),
-  archiveArticle: (): ArchiveArticle => new ArchiveArticle(articleRepo(), articleEditor(), afterPublicChange(), audit(), txRunner(), clock),
+  archiveArticle: (): ArchiveArticle => new ArchiveArticle(articleRepo(), articleEditor(), afterPublicChange(), audit(), txRunner(), clock, breakingAnnouncements()),
   listPublishedArticles: (): ListPublishedArticles => new ListPublishedArticles(articleRepo(), articleMediaSummaries()),
   getPublishedArticle: (): GetPublishedArticle => new GetPublishedArticle(articleRepo(), revisionRepo(), readableArticle()),
   submitForReview: (): SubmitForReview => new SubmitForReview(articleRepo(), revisionRepo(), articleEditor(), audit(), txRunner(), ids, clock),
@@ -883,14 +928,14 @@ export const useCases = {
   rejectTranslation: (): RejectTranslation => new RejectTranslation(transitionDeps()),
   cancelSchedule: (): CancelSchedule => new CancelSchedule(transitionDeps()),
   scheduleTranslation: (): ScheduleTranslation => new ScheduleTranslation(articleRepo(), revisionRepo(), publishGate(), articleEditor(), audit(), txRunner(), ids, clock),
-  publishDueArticles: (): PublishDueArticles => new PublishDueArticles(articleRepo(), afterPublicChange(), new NoBreakingAnnouncements(), audit(), txRunner(), clock),
+  publishDueArticles: (): PublishDueArticles => new PublishDueArticles(articleRepo(), afterPublicChange(), breakingAnnouncements(), audit(), txRunner(), clock),
   createPreviewLink: (): CreatePreviewLink =>
     new CreatePreviewLink(articleRepo(), previewLinkRepo(), previewTokens, audit(), ids, clock, serverEnv().NEXT_PUBLIC_SITE_URL),
   listPreviewLinks: (): ListPreviewLinks => new ListPreviewLinks(articleRepo(), previewLinkRepo(), clock),
   revokePreviewLink: (): RevokePreviewLink => new RevokePreviewLink(articleRepo(), previewLinkRepo()),
   getPreview: (): GetPreview => new GetPreview(articleRepo(), previewLinkRepo(), previewTokens, readableArticle(), clock),
   quickPublish: (): QuickPublish =>
-    new QuickPublish(articleRepo(), revisionRepo(), articleTaxonomy(), articleMedia(), articleSlugs(), articleRedirects(), publishGate(), articleEditor(), afterPublicChange(), new NoBreakingAnnouncements(), audit(), txRunner(), ids, clock),
+    new QuickPublish(articleRepo(), revisionRepo(), articleTaxonomy(), articleMedia(), articleSlugs(), articleRedirects(), publishGate(), articleEditor(), afterPublicChange(), breakingAnnouncements(), audit(), txRunner(), ids, clock),
   listSectionOptions: (): ListSectionOptions => new ListSectionOptions(articleTaxonomy()),
   getShareText: (): GetShareText => new GetShareText(articleRepo(), revisionRepo(), serverEnv().NEXT_PUBLIC_SITE_URL),
   setCardLine: (): SetCardLine => new SetCardLine(articleRepo(), afterPublicChange(), clock),

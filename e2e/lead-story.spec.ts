@@ -52,6 +52,9 @@ async function publishArticle(page: Page, baseURL: string, language: Language, s
   });
   expect(response.ok(), await response.text()).toBe(true);
   const { data } = (await response.json()) as { data: { id: string } };
+  // Quick publish is breaking news, so it also turned the breaking bar on (spec 06): take it off at once so it
+  // covers no other suite's page.
+  await pool.query("DELETE FROM breaking_alert WHERE article_id = $1", [data.id]);
   return { id: data.id, title };
 }
 

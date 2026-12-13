@@ -117,7 +117,8 @@
       "checklist": "أسئلة النشر",
       "sections": "الأقسام",
       "tags": "الوسوم",
-      "files": "الملفات"
+      "files": "الملفات",
+      "breaking": "بانر العاجل"
     },
     "noAccess": {
       "title": "ما عندك صلاحية لهذا القسم",
@@ -2023,7 +2024,8 @@
         "tiktok": "تيك توك",
         "linkedin": "لينكدإن",
         "facebook": "فيسبوك"
-      }
+      },
+      "breakingAlwaysOnTop": "يظهر دائمًا فوق"
     },
     "social": {
       "cards": {
@@ -2756,6 +2758,101 @@
       "ARTICLE_CHECKLIST_INCOMPLETE": "جاوب على كل أسئلة القائمة.",
       "ARTICLE_CHECKLIST_RISKY_NOT_CONFIRMED": "أكّد الإجابة الحساسة قبل النشر.",
       "VALIDATION_FAILED": "في حقل فيه خطأ."
+    }
+  },
+  "breaking": {
+    "banner": {
+      "label": "عاجل",
+      "minutesAgo": "قبل {{n}} د",
+      "hoursAgo": "قبل {{n}} س",
+      "dismiss": "إخفاء"
+    },
+    "languages": {
+      "ar": "العربي",
+      "en": "الإنجليزي"
+    },
+    "durations": {
+      "h1": "ساعة",
+      "h3": "3 ساعات",
+      "h6": "6 ساعات",
+      "h12": "12 ساعة",
+      "h24": "24 ساعة"
+    },
+    "screen": {
+      "title": "بانر العاجل",
+      "intro": "البانر الأحمر فوق كل صفحات الموقع، لكل لغة بانر واحد بس. نشر خبر عاجل يشغّله 6 ساعات ويستبدل اللي قبله.",
+      "onNow": "شغال الحين",
+      "none": "ما فيه عاجل شغال",
+      "noHeadline": "خبر ما عاد منشور",
+      "started": "بدأ {{time}}",
+      "publishBreaking": "انشر عاجل",
+      "showBanner": "اعرض البانر لخبر منشور",
+      "loadError": "ما قدرنا نجيب البانر. جرّب مرة ثانية.",
+      "retry": "جرّب مرة ثانية"
+    },
+    "history": {
+      "title": "السجل",
+      "empty": "ما انعرض أي عاجل للحين.",
+      "active": "شغال",
+      "ended": "خلص",
+      "times": "من {{from}} إلى {{to}}",
+      "system": "النظام",
+      "more": "اعرض أكثر"
+    },
+    "controls": {
+      "onFor": "البانر شغال على هالخبر",
+      "notOn": "البانر مو على هالخبر",
+      "endsIn": "ينتهي بعد {{time}}",
+      "left": {
+        "hours_zero": "{{count}} ساعة",
+        "hours_one": "ساعة",
+        "hours_two": "ساعتين",
+        "hours_few": "{{count}} ساعات",
+        "hours_many": "{{count}} ساعة",
+        "hours_other": "{{count}} ساعة",
+        "minutes_zero": "{{count}} دقيقة",
+        "minutes_one": "دقيقة",
+        "minutes_two": "دقيقتين",
+        "minutes_few": "{{count}} دقايق",
+        "minutes_many": "{{count}} دقيقة",
+        "minutes_other": "{{count}} دقيقة"
+      },
+      "keepFor": "خلّه شغال لمدة",
+      "hide": "أخفِ الحين",
+      "hideConfirm": "أكيد تبي تخفي البانر؟ يختفي من الموقع خلال ثواني.",
+      "hideYes": "إيه، أخفِه",
+      "hideNo": "لا، خلّه",
+      "hidden": "انخفى البانر",
+      "changed": "تغيّرت مدة البانر"
+    },
+    "notice": {
+      "replaces": "فيه عاجل شغال الحين. النشر بيستبدله.",
+      "current": "الشغال الحين: {{headline}}",
+      "offline": "إذا فيه عاجل شغال، النشر بيستبدله."
+    },
+    "form": {
+      "title": "اعرض بانر العاجل",
+      "language": "اللغة",
+      "article": "الخبر العاجل",
+      "duration": "كم يظل شغال",
+      "noArticles": "ما فيه أخبار عاجلة منشورة بهاللغة للحين.",
+      "noResults": "ما لقينا خبر عاجل منشور بهالكلمة.",
+      "searchError": "ما قدرنا نجيب الأخبار. جرّب مرة ثانية.",
+      "replaceWarning": "فيه عاجل شغال الحين: {{headline}}. العرض بيستبدله.",
+      "replace": "استبدل واعرض",
+      "show": "اعرض البانر",
+      "showing": "قاعد يعرض…",
+      "chooseFirst": "اختار خبر من القائمة أول.",
+      "chosen": "اخترت: {{title}}",
+      "shown": "البانر شغال"
+    },
+    "errors": {
+      "BREAKING_ACTIVE": "فيه عاجل شغال بهاللغة. استبدله أو أخفِه أول.",
+      "BREAKING_NOT_ACTIVE": "البانر خلص وقته أو انخفى.",
+      "BREAKING_NOT_FOUND": "ما لقينا هالبانر.",
+      "BREAKING_DURATION_INVALID": "المدة لازم تنتهي بعد الحين وما تزيد عن 72 ساعة من بدايته.",
+      "BREAKING_TARGET_INVALID": "الخبر لازم يكون عاجل ومنشور بنفس اللغة.",
+      "generic": "ما قدرنا نغيّر البانر. جرّب مرة ثانية."
     }
   }
 }

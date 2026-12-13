@@ -3,6 +3,7 @@
 import { use } from "react";
 import { notFound } from "next/navigation";
 import { ArticleEditorView, type EditorSlots } from "@/features/article-editor";
+import { BreakingReplaceNotice } from "@/features/breaking-controls";
 import { MediaPicker } from "@/features/media-library";
 import { StoryFilePicker } from "@/features/story-file-picker";
 import { TagPicker } from "@/features/tags";
@@ -18,12 +19,15 @@ const renderStoryFilePicker: EditorSlots["renderStoryFilePicker"] = ({ value, on
   <StoryFilePicker id="storyFileIds" value={value} onChange={onChange} disabled={disabled} />
 );
 
+/** Spec 06 §2.5: the publish dialog of a breaking article says when publishing replaces the banner. */
+const renderBreakingNotice: EditorSlots["renderBreakingNotice"] = ({ language }) => <BreakingReplaceNotice language={language} />;
+
 export function DashboardArticleEditorPage({ params }: { params: Promise<{ id: string; language: string }> }) {
   const { id, language } = use(params);
   if (language !== "ar" && language !== "en") notFound();
   return (
     <div className="flex w-full flex-col gap-5">
-      <ArticleEditorView id={id} language={language} renderMediaPicker={renderMediaPicker} renderTagPicker={renderTagPicker} renderStoryFilePicker={renderStoryFilePicker} />
+      <ArticleEditorView id={id} language={language} renderMediaPicker={renderMediaPicker} renderTagPicker={renderTagPicker} renderStoryFilePicker={renderStoryFilePicker} renderBreakingNotice={renderBreakingNotice} />
     </div>
   );
 }

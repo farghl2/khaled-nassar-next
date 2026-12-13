@@ -65,6 +65,12 @@ export const queryKeys = {
     /** The usual time alone; under "settings" so saving the "Daily brief" settings refreshes it. */
     usualTime: () => ["settings", "brief-usual-time"] as const,
   },
+  breaking: {
+    all: ["breaking"] as const,
+    current: (language: string) => [...queryKeys.breaking.all, "current", language] as const,
+    history: (filters: Record<string, unknown>) => [...queryKeys.breaking.all, "history", filters] as const,
+    articleOptions: (language: string, q: string) => [...queryKeys.breaking.all, "article-options", language, q] as const,
+  },
   settings: {
     all: ["settings"] as const,
     list: () => [...queryKeys.settings.all, "list"] as const,

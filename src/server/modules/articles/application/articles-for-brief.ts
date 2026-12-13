@@ -1,6 +1,7 @@
 import type { ArticleRepository, PublishedRow, RevisionRepository } from "../domain/article-repository";
 import { richTextToPlain } from "../domain/body-blocks";
 import type { RevisionSnapshot } from "../domain/article-revision";
+import type { ArticleType } from "@/shared/vocabulary/article-types";
 import type { Language } from "../domain/working-copy";
 
 /** A published article in one language, as a brief item links it. */
@@ -49,11 +50,14 @@ export class ArticlesForBrief {
     });
   }
 
-  /** Published articles whose headline contains `q`, newest first, at most 20, each with its prefill. */
-  async search(input: { language: Language; q: string; limit: number }): Promise<(ArticleCardForBrief & { prefill: ArticlePrefillForBrief })[]> {
+  /**
+   * Published articles whose headline contains `q`, newest first, at most 20, each with its prefill. With
+   * `types`, only articles of those types (the breaking banner's search, spec 06 §8.2).
+   */
+  async search(input: { language: Language; q: string; limit: number; types?: readonly ArticleType[] }): Promise<(ArticleCardForBrief & { prefill: ArticlePrefillForBrief })[]> {
     const pageSize = Math.min(Math.max(input.limit, 1), MAX_SEARCH_RESULTS);
     const q = input.q.trim();
-    const { items } = await this.articles.listPublished({ language: input.language, ...(q ? { q } : {}), page: 1, pageSize });
+    const { items } = await this.articles.listPublished({ language: input.language, ...(q ? { q } : {}), ...(input.types ? { types: input.types } : {}), page: 1, pageSize });
     return items.map((row) => ({ ...cardOf(row), prefill: prefillOf(row.snapshot) }));
   }
 

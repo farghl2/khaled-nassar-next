@@ -117,7 +117,8 @@
       "checklist": "Publishing checklist",
       "sections": "Sections",
       "tags": "Tags",
-      "files": "Story files"
+      "files": "Story files",
+      "breaking": "Breaking banner"
     },
     "noAccess": {
       "title": "You don't have access to this",
@@ -2015,7 +2016,8 @@
         "tiktok": "TikTok",
         "linkedin": "LinkedIn",
         "facebook": "Facebook"
-      }
+      },
+      "breakingAlwaysOnTop": "Always shows on top"
     },
     "social": {
       "cards": {
@@ -2712,6 +2714,93 @@
       "ARTICLE_CHECKLIST_INCOMPLETE": "Answer every checklist question.",
       "ARTICLE_CHECKLIST_RISKY_NOT_CONFIRMED": "Confirm the sensitive answer before publishing.",
       "VALIDATION_FAILED": "A field has a problem."
+    }
+  },
+  "breaking": {
+    "banner": {
+      "label": "Breaking",
+      "minutesAgo": "{{n}} min ago",
+      "hoursAgo": "{{n}} h ago",
+      "dismiss": "Dismiss"
+    },
+    "languages": {
+      "ar": "Arabic",
+      "en": "English"
+    },
+    "durations": {
+      "h1": "1 hour",
+      "h3": "3 hours",
+      "h6": "6 hours",
+      "h12": "12 hours",
+      "h24": "24 hours"
+    },
+    "screen": {
+      "title": "Breaking banner",
+      "intro": "The red bar over every page of the site, one per language. Publishing breaking news turns it on for 6 hours and replaces the one before.",
+      "onNow": "On now",
+      "none": "No breaking banner on",
+      "noHeadline": "An article no longer published",
+      "started": "Started {{time}}",
+      "publishBreaking": "Publish breaking",
+      "showBanner": "Show the banner for a published article",
+      "loadError": "We couldn't load the banner. Try again.",
+      "retry": "Try again"
+    },
+    "history": {
+      "title": "History",
+      "empty": "No breaking banner has been shown yet.",
+      "active": "On",
+      "ended": "Ended",
+      "times": "{{from}} to {{to}}",
+      "system": "System",
+      "more": "Show more"
+    },
+    "controls": {
+      "onFor": "The banner is on for this article",
+      "notOn": "The banner isn't on this article",
+      "endsIn": "Ends in {{time}}",
+      "left": {
+        "hours_one": "{{count}} hour",
+        "hours_other": "{{count}} hours",
+        "minutes_one": "{{count}} minute",
+        "minutes_other": "{{count}} minutes"
+      },
+      "keepFor": "Keep it on for",
+      "hide": "Hide now",
+      "hideConfirm": "Hide the banner? It leaves the site within seconds.",
+      "hideYes": "Yes, hide it",
+      "hideNo": "No, keep it",
+      "hidden": "Banner hidden",
+      "changed": "Banner time changed"
+    },
+    "notice": {
+      "replaces": "A breaking item is active. Publishing replaces it.",
+      "current": "On now: {{headline}}",
+      "offline": "If a breaking item is active, this will replace it."
+    },
+    "form": {
+      "title": "Show the breaking banner",
+      "language": "Language",
+      "article": "Breaking article",
+      "duration": "How long it stays on",
+      "noArticles": "No breaking articles are published in this language yet.",
+      "noResults": "No published breaking article matches.",
+      "searchError": "We couldn't load the articles. Try again.",
+      "replaceWarning": "A breaking banner is on now: {{headline}}. Showing this replaces it.",
+      "replace": "Replace and show",
+      "show": "Show the banner",
+      "showing": "Showing…",
+      "chooseFirst": "Choose an article from the list first.",
+      "chosen": "Chosen: {{title}}",
+      "shown": "The banner is on"
+    },
+    "errors": {
+      "BREAKING_ACTIVE": "A breaking banner is on in this language. Replace or hide it first.",
+      "BREAKING_NOT_ACTIVE": "The banner has ended or was hidden.",
+      "BREAKING_NOT_FOUND": "We couldn't find this banner.",
+      "BREAKING_DURATION_INVALID": "The time must end after now and at most 72 hours from its start.",
+      "BREAKING_TARGET_INVALID": "The article must be breaking news published in the same language.",
+      "generic": "We couldn't change the banner. Try again."
     }
   }
 }

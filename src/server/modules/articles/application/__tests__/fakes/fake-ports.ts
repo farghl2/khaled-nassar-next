@@ -108,9 +108,14 @@ export class RecordingRefresh {
   }
 }
 
+/** Spec 06's banner, as spec 03 calls it: `calls` are the publishes, `withdrawals` the unpublishes. */
 export class RecordingBreaking {
-  calls: { articleId: string; language: string }[] = [];
-  async published(input: { articleId: string; language: "ar" | "en" }) {
+  calls: { articleId: string; language: string; actorId: string | null }[] = [];
+  withdrawals: { articleId: string; language: string; actorId: string | null }[] = [];
+  async published(input: { articleId: string; language: "ar" | "en"; actorId: string | null }) {
     this.calls.push(input);
+  }
+  async withdrawn(input: { articleId: string; language: "ar" | "en"; actorId: string | null }) {
+    this.withdrawals.push(input);
   }
 }

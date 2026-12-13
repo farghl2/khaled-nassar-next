@@ -213,8 +213,16 @@ test.describe("F-J11 · Media library, upload, details, and usage protection", (
     await page.getByRole("button", { name: "English" }).click();
     await expect(page.getByRole("heading", { name: "My account" })).toBeVisible();
 
-    // The dashboard frame's navigation: the sidebar on desktop, the bottom bar on phones.
-    await page.getByRole("navigation", { name: "Dashboard navigation" }).getByRole("link", { name: "Media library" }).click();
+    // The dashboard frame's navigation: the sidebar on desktop; on phones the bottom bar shows four pages
+    // and the rest, Media library included since the daily brief joined the bar, sit under "More".
+    const navigation = page.getByRole("navigation", { name: "Dashboard navigation" });
+    const mediaLink = navigation.getByRole("link", { name: "Media library" });
+    if (await mediaLink.isVisible()) {
+      await mediaLink.click();
+    } else {
+      await navigation.getByRole("button", { name: "More" }).click();
+      await page.getByRole("dialog").getByRole("link", { name: "Media library" }).click();
+    }
     await expect(page.getByRole("heading", { name: "Media library" })).toBeVisible();
     await expectAccessibleAndNoOverflow(page);
 

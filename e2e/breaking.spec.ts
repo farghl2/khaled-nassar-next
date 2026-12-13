@@ -101,7 +101,10 @@ async function expectUsable(page: Page, where: string, isMobile: boolean, scope 
       [...root.querySelectorAll<HTMLElement>("a, button, input, textarea, [role=button]")]
         .filter((element) => element.offsetParent !== null)
         .map((element) => ({ box: element.getBoundingClientRect(), name: (element.textContent ?? element.getAttribute("aria-label") ?? "").trim().slice(0, 30) }))
-        .filter(({ box }) => box.width > 0 && (box.height < 44 || box.width < 44))
+        // Skips visually hidden inputs (1x1, e.g. the camera input inside its 44 px label) and allows half a
+        // pixel for sub-pixel layout, so a 44 px control measured at 43.8 isn't reported.
+        .filter(({ box }) => box.width > 1 && box.height > 1)
+        .filter(({ box }) => box.height < 43.5 || box.width < 43.5)
         .map(({ box, name }) => `${name} ${Math.round(box.width)}x${Math.round(box.height)}`),
     );
     expect(small, `targets under 44 px on ${where}`).toEqual([]);
@@ -184,7 +187,9 @@ test.describe("breaking banner", () => {
     await expect(card.getByText(second.title)).toHaveCount(0, { timeout: 15_000 });
     await expectNoBar(page, readingPath, language, second.title);
 
-    // The history keeps both, newest first.
+    // The history keeps both, newest first. (expectNoBar left the dashboard, so go back to it.)
+    await page.goto("/dashboard/breaking");
+    await waitForHydration(page);
     const history = page.getByRole("region", { name: "السجل", exact: true });
     await expect(history.getByText(second.title)).toBeVisible();
   });

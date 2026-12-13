@@ -1,10 +1,11 @@
 "use client";
 
-import { LayoutList, Menu, Pin } from "lucide-react";
+import { LayoutList, Menu } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { FormCard } from "@/shared/components/common/form-fields";
 import { Switch } from "@/shared/components/ui/switch";
-import type { LeadStoryDto, SettingsGroupDto } from "@/shared/contracts/site-settings.contract";
+import type { LeadStoryPinDto } from "@/shared/contracts/lead-story.contract";
+import type { SettingsGroupDto } from "@/shared/contracts/site-settings.contract";
 import type { MenuBuiltin } from "@/shared/vocabulary/site-navigation";
 import { useSettingsForm, type SettingsForm } from "../../hooks/use-settings-form";
 import { useSettingsFieldErrors } from "../../hooks/use-settings-field-errors";
@@ -12,13 +13,14 @@ import { flaggedItemIds, itemName, type MenuSectionOption } from "../../lib/navi
 import { ReorderList } from "../kit/reorder-list";
 import { SettingsFormPage } from "../kit/settings-form-page";
 import { AddMenuItem } from "./add-menu-item";
+import { LeadStorySummary } from "./lead-story-summary";
 import { MenuRow } from "./menu-row";
 
 interface NavigationFormProps {
   menu: SettingsGroupDto<"menu">;
   home: SettingsGroupDto<"home">;
   sections: readonly MenuSectionOption[];
-  leadStories: readonly LeadStoryDto[];
+  leadStories: readonly LeadStoryPinDto[];
 }
 
 /**
@@ -89,20 +91,7 @@ export function NavigationForm({ menu, home, sections, leadStories }: Navigation
         </div>
       </FormCard>
 
-      {leadStories.length > 0 ? (
-        <FormCard title={t("settings.navigation.cards.lead")} icon={<Pin className="size-4 text-primary" aria-hidden />}>
-          <ul className="flex flex-col gap-2 sm:col-span-2">
-            {leadStories.map((story) => (
-              <li key={story.language} className="flex flex-col rounded-lg border border-border p-3">
-                <span className="text-xs font-semibold text-muted-foreground">{t(`settings.navigation.leadLanguage.${story.language}`)}</span>
-                <span lang={story.language} dir={story.language === "ar" ? "rtl" : "ltr"} className="font-medium">
-                  {story.title ?? t("settings.navigation.leadUntitled")}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </FormCard>
-      ) : null}
+      <LeadStorySummary pins={leadStories} />
 
       <FormCard title={t("settings.navigation.cards.home")} icon={<LayoutList className="size-4 text-primary" aria-hidden />}>
         <div id="field-blocks" tabIndex={-1} className="flex scroll-mt-28 flex-col gap-3 rounded-lg outline-none sm:col-span-2">

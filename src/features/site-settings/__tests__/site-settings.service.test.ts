@@ -56,10 +56,35 @@ describe("Service Unit Test: siteSettingsService", () => {
     expect(httpClient.get).toHaveBeenCalledWith("/site-status");
   });
 
-  it("gets the pinned lead stories for the Navigation screen", async () => {
-    vi.mocked(httpClient.get).mockResolvedValueOnce({ data: { data: [{ language: "ar", articleId: "a1", title: "خبر", pinnedUntil: null }] } });
-    expect(await siteSettingsService.leadStories()).toEqual([{ language: "ar", articleId: "a1", title: "خبر", pinnedUntil: null }]);
-    expect(httpClient.get).toHaveBeenCalledWith("/settings/lead-stories");
+  it("gets the pinned lead stories for the Navigation and lead-story screens", async () => {
+    const pin = { language: "ar", articleId: "a1", pinnedUntil: null, inEffect: true, article: { articleId: "a1", slug: "news", title: "خبر", publishedAt: "2026-12-12T09:00:00.000Z" } };
+    vi.mocked(httpClient.get).mockResolvedValueOnce({ data: { data: [pin] } });
+    expect(await siteSettingsService.leadStories()).toEqual([pin]);
+    expect(httpClient.get).toHaveBeenCalledWith(API_ENDPOINTS.settings.leadStories);
+  });
+
+  it("pins and removes a language's lead story at its own path", async () => {
+    const pin = { language: "en", articleId: "a1", pinnedUntil: "2026-12-13T15:00:00.000Z", inEffect: true, article: null };
+    vi.mocked(httpClient.put).mockResolvedValueOnce({ data: { data: pin } });
+    expect(await siteSettingsService.pinLeadStory("en", { articleId: "a1", pinnedUntil: "2026-12-13T15:00:00.000Z" })).toEqual(pin);
+    expect(httpClient.put).toHaveBeenCalledWith("/settings/lead-stories/en", { articleId: "a1", pinnedUntil: "2026-12-13T15:00:00.000Z" });
+
+    vi.mocked(httpClient.delete).mockResolvedValueOnce({});
+    await siteSettingsService.removeLeadStoryPin("ar");
+    expect(httpClient.delete).toHaveBeenCalledWith(API_ENDPOINTS.settings.leadStory("ar"));
+  });
+
+  it("searches articles to pin with the language, text and optional article id", async () => {
+    const options = [{ articleId: "a1", slug: "news", title: "خبر", publishedAt: "2026-12-12T09:00:00.000Z" }];
+    vi.mocked(httpClient.get).mockResolvedValueOnce({ data: { data: options } });
+    expect(await siteSettingsService.leadStoryArticleOptions({ language: "ar", q: "خبر", articleId: "a1" })).toEqual(options);
+    expect(httpClient.get).toHaveBeenCalledWith("/settings/lead-stories/article-options", { params: { language: "ar", q: "خبر", articleId: "a1" } });
+  });
+
+  it("propagates a refused pin (422 LEAD_STORY_DURATION_INVALID)", async () => {
+    const error = { response: { status: 422, data: { error: { code: "LEAD_STORY_DURATION_INVALID", message: "Pin for 1 hour to 7 days" } } } };
+    vi.mocked(httpClient.put).mockRejectedValueOnce(error);
+    await expect(siteSettingsService.pinLeadStory("ar", { articleId: "a1", pinnedUntil: null })).rejects.toBe(error);
   });
 
   it("saves the menu, home and social groups at their own paths", async () => {

@@ -72,6 +72,8 @@ export const queryKeys = {
     history: (filters: Record<string, unknown>) => [...queryKeys.settings.all, "history", filters] as const,
     historyEntry: (id: string) => [...queryKeys.settings.all, "history-entry", id] as const,
     leadStories: () => [...queryKeys.settings.all, "lead-stories"] as const,
+    leadStoryArticleOptions: (language: string, q: string, articleId: string | null) =>
+      [...queryKeys.settings.all, "lead-story-article-options", language, q, articleId] as const,
     sitemapStatus: () => [...queryKeys.settings.all, "sitemap-status"] as const,
     aiCrawlerCheck: () => [...queryKeys.settings.all, "ai-crawler-check"] as const,
     google: () => [...queryKeys.settings.all, "google"] as const,

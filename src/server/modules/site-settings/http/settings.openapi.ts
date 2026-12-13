@@ -8,7 +8,6 @@ import {
   briefSettingsValueContract,
   homeValueContract,
   identityValueContract,
-  leadStoryContract,
   listSettingsHistoryQueryContract,
   menuValueContract,
   socialValueContract,
@@ -109,14 +108,6 @@ openApiRegistry.registerPath({
   summary: "Whether the site is hidden from search, for the dashboard banner (signed in)",
   tags,
   responses: { 200: json(siteStatusContract, "Status"), 401: error("UNAUTHENTICATED") },
-});
-
-openApiRegistry.registerPath({
-  method: "get",
-  path: "/api/settings/lead-stories",
-  summary: "The lead story pinned per language, read-only for the Navigation screen (siteNav)",
-  tags,
-  responses: { 200: json(z.array(leadStoryContract), "One entry per pinned language; empty when nothing is pinned"), ...AUTH },
 });
 
 openApiRegistry.registerPath({

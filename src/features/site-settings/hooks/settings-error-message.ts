@@ -29,6 +29,8 @@ const KNOWN = new Set([
   "GOOGLE_KEY_INVALID",
   "GOOGLE_KEY_REJECTED",
   "GOOGLE_NOT_CONFIGURED",
+  "LEAD_STORY_TARGET_INVALID",
+  "LEAD_STORY_DURATION_INVALID",
 ]);
 
 /** The toast for a failed settings call, in the dashboard language. */

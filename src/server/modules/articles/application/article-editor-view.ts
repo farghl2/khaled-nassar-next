@@ -92,6 +92,7 @@ export class ArticleEditorAssembler {
         translate: editable && can(actor, "translate"),
         archive: can(actor, "delete"),
         breaking: can(actor, "breaking"),
+        pinLeadStory: can(actor, "siteNav"),
       },
       warnings,
     };

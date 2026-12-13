@@ -881,7 +881,8 @@
       "unpublish": "Unpublish",
       "archive": "Archive",
       "restore": "Restore",
-      "markUpToDate": "Mark as up to date"
+      "markUpToDate": "Mark as up to date",
+      "pinLeadStory": "Pin as lead story"
     },
     "blocks": {
       "paragraph": {
@@ -1652,7 +1653,9 @@
       "PAGE_REVISION_NOT_FOUND": "We couldn't find this version.",
       "GOOGLE_KEY_INVALID": "This isn't a Google service account key file. Download the JSON from Google Cloud → IAM → Service accounts → Keys.",
       "GOOGLE_KEY_REJECTED": "The new key failed the test, so the old key is still in use. Add the new key's email in Google and try again.",
-      "GOOGLE_NOT_CONFIGURED": "Fill in the Property ID and the Search Console site, and upload the key, before testing."
+      "GOOGLE_NOT_CONFIGURED": "Fill in the Property ID and the Search Console site, and upload the key, before testing.",
+      "LEAD_STORY_TARGET_INVALID": "This article isn't published in this language. Choose a published one.",
+      "LEAD_STORY_DURATION_INVALID": "Pin for 1 hour to 7 days, or until you remove it."
     },
     "retry": "Try again",
     "identity": {
@@ -1956,7 +1959,7 @@
         "ar": "Arabic",
         "en": "English"
       },
-      "leadUntitled": "Untitled story",
+      "leadChange": "Change the lead story",
       "show": "Show {{name}}",
       "showBlock": "Show {{name}} on the home page",
       "rename": "Rename {{name}}",
@@ -2441,6 +2444,48 @@
       "kuwaitTime": "Kuwait time",
       "note": "You can change the time on each brief",
       "summary": "Usually at {{time}}, Kuwait time"
+    },
+    "leadStory": {
+      "title": "Lead story",
+      "intro": "Choose the story at the top of the home page for each language, and for how long. With nothing pinned, the home page shows the newest article.",
+      "none": "The home page shows the newest article",
+      "ended": "The pin has ended; the home page shows the newest article",
+      "unpublished": "The pinned article is no longer published; the home page shows the newest article",
+      "pinnedNow": "Pinned now",
+      "endsIn": "Ends in {{time}}",
+      "untilRemoved": "Until I remove it",
+      "left": {
+        "days_one": "{{count}} day",
+        "days_other": "{{count}} days",
+        "hours_one": "{{count}} hour",
+        "hours_other": "{{count}} hours",
+        "minutes_one": "{{count}} minute",
+        "minutes_other": "{{count}} minutes"
+      },
+      "article": "Article",
+      "published": "Published {{date}}",
+      "noArticles": "Nothing is published in this language yet.",
+      "noResults": "No published article matches.",
+      "searchError": "We couldn't load the articles. Try again.",
+      "preselectMissing": "The article you chose in the editor isn't published in this language. Choose another one.",
+      "duration": "How long",
+      "durations": {
+        "6h": "6 hours",
+        "12h": "12 hours",
+        "24h": "24 hours",
+        "3d": "3 days",
+        "untilRemoved": "Until I remove it"
+      },
+      "chooseFirst": "Choose an article from the list first.",
+      "chosen": "Chosen: {{title}}",
+      "save": "Pin the story",
+      "saving": "Pinning…",
+      "saved": "Pinned · the home page is updated",
+      "remove": "Remove pin",
+      "removeConfirm": "Remove the pin? The home page will show the newest article.",
+      "removeYes": "Yes, remove it",
+      "removeNo": "No, keep it",
+      "removed": "Pin removed · the home page shows the newest article"
     }
   },
   "about": {

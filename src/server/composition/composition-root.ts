@@ -246,17 +246,23 @@ import {
   GetSharingDefaults,
   GetSiteFrame,
   GetSiteIdentity,
-  ListLeadStories,
   GetAboutPage,
   GetJournalistFacts,
-  type LeadStoryPins,
   type SettingsMedia,
   type SettingsPublicSections,
   type SettingsStaffNames,
   type SettingsTargets,
   type SiteDeployment,
 } from "@/server/modules/site-settings";
-import { PrismaHomePins } from "@/server/modules/site-settings/infrastructure/prisma-home-pins";
+import {
+  GetLeadStoryPins,
+  GetPublicLeadStory,
+  PinLeadStory,
+  PrismaHomePinRepository,
+  RemoveLeadStoryPin,
+  SearchLeadStoryArticles,
+  type LivePublishedArticles,
+} from "@/server/modules/live";
 import { GetSettingsHistoryEntry, ListSettingsHistory, RestoreSettingsChange } from "@/server/modules/site-settings/application/history.use-cases";
 import { SettingsReader } from "@/server/modules/site-settings/application/settings-reader";
 import { GetSettingsGroup, ListSettingsGroups, SaveSettingsGroup } from "@/server/modules/site-settings/application/settings.use-cases";
@@ -560,6 +566,13 @@ const afterBriefChange = () => new AfterBriefChange(articleRefresh, indexNow(), 
 const briefViews = () => new BriefViews(briefArticles(), briefMedia(), serverEnv().NEXT_PUBLIC_SITE_URL);
 const publishDueBriefs = () => new PublishDueBriefs(briefRepo(), afterBriefChange(), audit(), txRunner(), clock);
 
+// ─── Lead story pin (spec 06 §2.12, live module) ───
+const homePinRepo = () => new PrismaHomePinRepository(database());
+/** The live module asks the articles module about articles through the same adapter as the brief (spec 06 §4.3). */
+const liveArticles = (): LivePublishedArticles => new ArticlesForBrief(articleRepo(), revisionRepo());
+/** A pin shows on the home page at once (`expire: 0`), like settings (spec 08 §2.4). */
+const leadStoryRevalidator = new NextPageRevalidator("immediate");
+
 // ─── Site settings (spec 08) ───
 const settingsRepo = () => new PrismaSettingsRepository(database());
 const settingChangeRepo = () => new PrismaSettingChangeRepository(database());
@@ -597,18 +610,6 @@ const settingsTargets = (): SettingsTargets => ({
         return [id, { title: { ar: title("ar"), en: title("en") }, publishedIn }];
       }),
     );
-  },
-});
-/** The pinned lead story per language with its title in that language (spec 08 §2.0). */
-const leadStoryPins = (): LeadStoryPins => ({
-  async current() {
-    const pins = await new PrismaHomePins(database()).current();
-    if (pins.length === 0) return [];
-    const facts = await linkedArticles().facts(pins.map((pin) => pin.articleId));
-    return pins.map((pin) => ({
-      ...pin,
-      title: facts.get(pin.articleId)?.translations.find((translation) => translation.language === pin.language)?.title ?? null,
-    }));
   },
 });
 const pageRepo = () => new PrismaPageRepository(database());
@@ -817,6 +818,11 @@ export const useCases = {
   getHomeBrief: (): GetHomeBrief => new GetHomeBrief(briefRepo(), briefMedia(), clock),
   listPublicBriefs: (): ListPublicBriefs => new ListPublicBriefs(briefRepo(), clock),
   listBriefSitemapEntries: (): ListBriefSitemapEntries => new ListBriefSitemapEntries(briefRepo(), clock),
+  getLeadStoryPins: (): GetLeadStoryPins => new GetLeadStoryPins(homePinRepo(), liveArticles(), clock),
+  pinLeadStory: (): PinLeadStory => new PinLeadStory(homePinRepo(), liveArticles(), leadStoryRevalidator, audit(), txRunner(), clock),
+  removeLeadStoryPin: (): RemoveLeadStoryPin => new RemoveLeadStoryPin(homePinRepo(), leadStoryRevalidator, audit(), txRunner()),
+  searchLeadStoryArticles: (): SearchLeadStoryArticles => new SearchLeadStoryArticles(liveArticles()),
+  getPublicLeadStory: (): GetPublicLeadStory => new GetPublicLeadStory(homePinRepo(), liveArticles(), clock),
   addTimelineEvent: (): AddTimelineEvent => new AddTimelineEvent(ids, ...timelineDeps()),
   updateTimelineEvent: (): UpdateTimelineEvent => new UpdateTimelineEvent(...timelineDeps()),
   moveTimelineEvent: (): MoveTimelineEvent => new MoveTimelineEvent(...timelineDeps()),
@@ -951,7 +957,6 @@ export const useCases = {
   listImageCredits: (): ListImageCredits => new ListImageCredits(imageCredits),
   getHomeLayout: (): GetHomeLayout => new GetHomeLayout(settingsRepo()),
   getSharingDefaults: (): GetSharingDefaults => new GetSharingDefaults(settingsRepo()),
-  listLeadStories: (): ListLeadStories => new ListLeadStories(leadStoryPins()),
   getDefaultLanguage: (): GetDefaultLanguage => new GetDefaultLanguage(new GetSiteIdentity(settingsRepo())),
 };
 

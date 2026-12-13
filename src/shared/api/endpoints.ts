@@ -115,6 +115,9 @@ export const API_ENDPOINTS = {
     historyEntry: (id: string) => `/settings/history/${id}`,
     restore: (id: string) => `/settings/history/${id}/restore`,
     leadStories: "/settings/lead-stories",
+    /** One language's lead-story pin: PUT pins, DELETE removes (spec 06 §5). */
+    leadStory: (language: string) => `/settings/lead-stories/${language}`,
+    leadStoryArticleOptions: "/settings/lead-stories/article-options",
     submitSitemaps: "/settings/seo/submit-sitemaps",
     sitemapStatus: "/settings/seo/sitemap-status",
     aiCrawlerCheck: "/settings/ai-crawlers/check",

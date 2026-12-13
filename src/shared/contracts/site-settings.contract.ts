@@ -323,11 +323,6 @@ export type SettingsHistoryEntryDetailDto = z.infer<typeof settingsHistoryEntryD
 export type SiteStatusDto = z.infer<typeof siteStatusContract>;
 export type SaveSettingsRequestDto<Key extends SettingsGroupKey = SettingsGroupKey> = { value: SettingsValues[Key]; version: number; confirmation?: string };
 
-export const leadStoryContract = z
-  .object({ language: z.enum(["ar", "en"]), articleId: z.uuid(), title: z.string().nullable(), pinnedUntil: z.iso.datetime().nullable() })
-  .meta({ id: "LeadStory" });
-export type LeadStoryDto = z.infer<typeof leadStoryContract>;
-
 export const sitemapSubmissionContract = z
   .object({
     submittedAt: z.iso.datetime().nullable(),

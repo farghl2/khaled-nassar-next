@@ -6651,7 +6651,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** The lead story pinned per language, read-only for the Navigation screen (siteNav) */
+        /** The lead story pinned per language, with its article and whether it is in effect now (siteNav) */
         get: {
             parameters: {
                 query?: never;
@@ -6661,13 +6661,15 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description One entry per pinned language; empty when nothing is pinned */
+                /** @description One entry per pinned language, ended pins included; empty when nothing is pinned */
                 200: {
                     headers: {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": components["schemas"]["LeadStory"][];
+                        "application/json": {
+                            data: components["schemas"]["LeadStoryPin"][];
+                        };
                     };
                 };
                 /** @description UNAUTHENTICATED */
@@ -6689,6 +6691,175 @@ export interface paths {
         put?: never;
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/settings/lead-stories/article-options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Published articles in the language to pin, newest first; with articleId, only that article (siteNav) */
+        get: {
+            parameters: {
+                query: {
+                    language: "ar" | "en";
+                    q?: string;
+                    articleId?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Articles */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["LeadStoryArticle"][];
+                        };
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description VALIDATION_FAILED */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/settings/lead-stories/{language}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Pin an article on top of the home page in that language, for 1 hour to 7 days or until removed (siteNav) */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    language: "ar" | "en";
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["PinLeadStoryRequest"];
+                };
+            };
+            responses: {
+                /** @description The pin */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["LeadStoryPin"];
+                        };
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description LEAD_STORY_TARGET_INVALID, LEAD_STORY_DURATION_INVALID or VALIDATION_FAILED */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        post?: never;
+        /** Remove the pin: the home page shows the newest article again (siteNav) */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    language: "ar" | "en";
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Removed, or nothing was pinned */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description VALIDATION_FAILED */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
         options?: never;
         head?: never;
         patch?: never;
@@ -9772,6 +9943,7 @@ export interface components {
                 translate: boolean;
                 archive: boolean;
                 breaking: boolean;
+                pinLeadStory: boolean;
             };
             warnings: string[];
         };
@@ -10198,14 +10370,23 @@ export interface components {
             answerUpdatedAt: string;
             warnings: ("NO_LINK_IN_AR" | "NO_LINK_IN_EN")[];
         };
-        LeadStory: {
+        LeadStoryArticle: {
+            /** Format: uuid */
+            articleId: string;
+            slug: string;
+            title: string;
+            /** Format: date-time */
+            publishedAt: string;
+        } | null;
+        LeadStoryPin: {
             /** @enum {string} */
             language: "ar" | "en";
             /** Format: uuid */
             articleId: string;
-            title: string | null;
             /** Format: date-time */
             pinnedUntil: string | null;
+            inEffect: boolean;
+            article: components["schemas"]["LeadStoryArticle"];
         };
         Media: {
             /** Format: uuid */
@@ -10433,6 +10614,12 @@ export interface components {
             /** @enum {string} */
             group: "content" | "audience" | "works" | "analytics" | "site" | "ads" | "people";
             permissions: components["schemas"]["PermissionCatalogItem"][];
+        };
+        PinLeadStoryRequest: {
+            /** Format: uuid */
+            articleId: string;
+            /** Format: date-time */
+            pinnedUntil: string | null;
         };
         PublishBriefRequest: {
             checklist: {

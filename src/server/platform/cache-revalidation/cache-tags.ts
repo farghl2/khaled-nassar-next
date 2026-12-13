@@ -29,4 +29,6 @@ export const CACHE_TAGS = {
   brief: (language: string, date: string) => `brief:${language}:${date}`,
   /** Every brief list of a language: today's brief, the archive and the home block (spec 06 §7). */
   briefs: (language: string) => `briefs:${language}`,
+  /** The home page's lead story in a language: pinning and removing refresh it (spec 06 §2.12). */
+  homePin: (language: string) => `home-pin:${language}`,
 } as const;

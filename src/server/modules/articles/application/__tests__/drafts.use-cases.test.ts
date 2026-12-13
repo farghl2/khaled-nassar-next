@@ -54,7 +54,7 @@ describe("drafting articles (spec 03 §4, slice 2)", () => {
       const view = await create.execute(writer, { language: "ar", type: "news", sectionId: "s-1" });
       expect(view).toMatchObject({ originalLanguage: "ar", type: "news", sectionId: "s-1", slug: null, isLive: false });
       expect(view.translations[0]).toMatchObject({ language: "ar", status: "draft", workingVersion: 0 });
-      expect(view.can).toMatchObject({ edit: true, publish: false, submit: true, archive: false });
+      expect(view.can).toMatchObject({ edit: true, publish: false, submit: true, archive: false, pinLeadStory: false });
       expect(view.translations[0]?.requirements.map((r) => r.code)).toEqual(["HEADLINE", "WHAT_HAPPENED", "FEATURED_IMAGE", "SLUG"]);
       expect(audit.actions()).toEqual(["article_created"]);
     });

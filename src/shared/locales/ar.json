@@ -881,7 +881,8 @@
       "unpublish": "وقف النشر",
       "archive": "أرشفة",
       "restore": "رجّعه",
-      "markUpToDate": "علّمها محدّثة"
+      "markUpToDate": "علّمها محدّثة",
+      "pinLeadStory": "ثبّته خبر رئيسي"
     },
     "blocks": {
       "paragraph": {
@@ -1652,7 +1653,9 @@
       "PAGE_REVISION_NOT_FOUND": "ما لقينا هذي النسخة.",
       "GOOGLE_KEY_INVALID": "هذا مو ملف مفتاح حساب خدمة من جوجل. نزّل ملف JSON من Google Cloud ← IAM ← Service accounts ← Keys.",
       "GOOGLE_KEY_REJECTED": "المفتاح الجديد ما نجح في الاختبار، فخلينا القديم شغّال. أضف إيميل المفتاح الجديد في جوجل وجرّب مرة ثانية.",
-      "GOOGLE_NOT_CONFIGURED": "أكمل معرّف الموقع وموقع Search Console وارفع المفتاح قبل الاختبار."
+      "GOOGLE_NOT_CONFIGURED": "أكمل معرّف الموقع وموقع Search Console وارفع المفتاح قبل الاختبار.",
+      "LEAD_STORY_TARGET_INVALID": "الخبر هذا مو منشور بهاللغة. اختار خبر منشور.",
+      "LEAD_STORY_DURATION_INVALID": "التثبيت من ساعة لين 7 أيام، أو لين تشيله."
     },
     "retry": "جرّب مرة ثانية",
     "identity": {
@@ -1956,7 +1959,7 @@
         "ar": "العربي",
         "en": "الإنجليزي"
       },
-      "leadUntitled": "خبر بدون عنوان",
+      "leadChange": "غيّر الخبر الرئيسي",
       "show": "إظهار {{name}}",
       "showBlock": "إظهار {{name}} في الرئيسية",
       "rename": "غيّر اسم {{name}}",
@@ -2461,6 +2464,60 @@
       "kuwaitTime": "بتوقيت الكويت",
       "note": "تقدر تغيّر الوقت لكل موجز",
       "summary": "عادة الساعة {{time}} بتوقيت الكويت"
+    },
+    "leadStory": {
+      "title": "الخبر الرئيسي",
+      "intro": "اختار الخبر اللي يطلع فوق في الرئيسية لكل لغة، وكم يظل. إذا ما فيه تثبيت، الرئيسية تعرض أحدث خبر.",
+      "none": "الرئيسية تعرض أحدث خبر",
+      "ended": "خلص وقت التثبيت، الرئيسية تعرض أحدث خبر",
+      "unpublished": "الخبر المثبّت ما عاد منشور، الرئيسية تعرض أحدث خبر",
+      "pinnedNow": "المثبّت الحين",
+      "endsIn": "ينتهي بعد {{time}}",
+      "untilRemoved": "لين أشيله",
+      "left": {
+        "days_zero": "{{count}} يوم",
+        "days_one": "يوم",
+        "days_two": "يومين",
+        "days_few": "{{count}} أيام",
+        "days_many": "{{count}} يوم",
+        "days_other": "{{count}} يوم",
+        "hours_zero": "{{count}} ساعة",
+        "hours_one": "ساعة",
+        "hours_two": "ساعتين",
+        "hours_few": "{{count}} ساعات",
+        "hours_many": "{{count}} ساعة",
+        "hours_other": "{{count}} ساعة",
+        "minutes_zero": "{{count}} دقيقة",
+        "minutes_one": "دقيقة",
+        "minutes_two": "دقيقتين",
+        "minutes_few": "{{count}} دقايق",
+        "minutes_many": "{{count}} دقيقة",
+        "minutes_other": "{{count}} دقيقة"
+      },
+      "article": "الخبر",
+      "published": "منشور {{date}}",
+      "noArticles": "ما فيه أخبار منشورة بهاللغة للحين.",
+      "noResults": "ما لقينا خبر منشور بهالكلمة.",
+      "searchError": "ما قدرنا نجيب الأخبار. جرّب مرة ثانية.",
+      "preselectMissing": "الخبر اللي اخترته من المحرر مو منشور بهاللغة. اختار خبر ثاني.",
+      "duration": "كم يظل مثبّت",
+      "durations": {
+        "6h": "6 ساعات",
+        "12h": "12 ساعة",
+        "24h": "24 ساعة",
+        "3d": "3 أيام",
+        "untilRemoved": "لين أشيله"
+      },
+      "chooseFirst": "اختار خبر من القائمة أول.",
+      "chosen": "اخترت: {{title}}",
+      "save": "ثبّت الخبر",
+      "saving": "قاعد يثبّت…",
+      "saved": "انثبّت الخبر · الرئيسية تحدّثت",
+      "remove": "شيل التثبيت",
+      "removeConfirm": "أكيد تبي تشيل التثبيت؟ الرئيسية بتعرض أحدث خبر.",
+      "removeYes": "إيه، شيله",
+      "removeNo": "لا، خلّه",
+      "removed": "انشال التثبيت · الرئيسية تعرض أحدث خبر"
     }
   },
   "about": {

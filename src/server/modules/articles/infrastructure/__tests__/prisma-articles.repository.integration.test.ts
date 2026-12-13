@@ -269,6 +269,9 @@ describe("articles repositories (PostgreSQL)", () => {
     expect(ours[0]?.translation.props.copy.title).toBe("not published yet");
     expect((await articles.listPublished({ language: "en", sectionId: sectionA, page: 1, pageSize: 50 })).items.some((row) => row.article.id === newer.id)).toBe(false);
     expect((await articles.listPublished({ language: "ar", types: ["opinion"], tagId: tagA, page: 1, pageSize: 50 })).items.some((row) => row.article.id === newer.id)).toBe(false);
+    // Spec 06's ArticlesForBrief: only given ids, and a headline search in any case.
+    expect((await articles.listPublished({ language: "ar", ids: [older.id], page: 1, pageSize: 50 })).items.map((row) => row.article.id)).toEqual([older.id]);
+    expect((await articles.listPublished({ language: "ar", q: `LISTED OLDER ${run}`, page: 1, pageSize: 50 })).items.map((row) => row.article.id)).toEqual([older.id]);
   });
 
   it("stores preview links by token hash, lists active ones, revokes and cleans expired ones", async () => {

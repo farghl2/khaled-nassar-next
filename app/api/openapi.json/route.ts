@@ -4,6 +4,7 @@ import "@/server/modules/media";
 import "@/server/modules/articles";
 import "@/server/modules/taxonomy";
 import "@/server/modules/story-files";
+import "@/server/modules/brief";
 import "@/server/modules/redirects";
 import "@/server/modules/site-settings";
 import { buildOpenApiDocument } from "@/server/platform/openapi/openapi-registry";

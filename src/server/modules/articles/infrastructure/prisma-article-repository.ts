@@ -172,7 +172,9 @@ export class PrismaArticleRepository implements ArticleRepository {
     const where: Prisma.ArticleTranslationWhereInput = {
       language: filter.language,
       status: "published",
+      ...(filter.q ? { title: { contains: filter.q, mode: "insensitive" } } : {}),
       article: {
+        ...(filter.ids ? { id: { in: [...filter.ids] } } : {}),
         archivedAt: null,
         ...(filter.sectionId ? { sectionId: filter.sectionId } : {}),
         ...(filter.tagId ? { tags: { some: { tagId: filter.tagId } } } : {}),

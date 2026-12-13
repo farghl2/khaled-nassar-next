@@ -106,9 +106,11 @@ export class InMemoryArticleRepository implements ArticleRepository {
       .filter((a) => !filter.tagId || a.props.tagIds.includes(filter.tagId))
       .filter((a) => !filter.storyFileId || a.props.storyFileIds.includes(filter.storyFileId))
       .filter((a) => !filter.types || (a.props.type !== null && filter.types.includes(a.props.type)))
+      .filter((a) => !filter.ids || filter.ids.includes(a.id))
       .flatMap((a) => {
         const t = a.findTranslation(filter.language);
         const revision = this.revisions?.rows.find((r) => r.id === t?.props.publishedRevisionId);
+        if (filter.q && !t?.props.copy.title.toLowerCase().includes(filter.q.toLowerCase())) return [];
         return t?.isPublished && revision ? [{ article: clone(a), translation: t, snapshot: structuredClone(revision.snapshot) }] : [];
       })
       .sort((x, y) => y.translation.props.firstPublishedAt!.getTime() - x.translation.props.firstPublishedAt!.getTime() || (y.article.id > x.article.id ? 1 : -1));

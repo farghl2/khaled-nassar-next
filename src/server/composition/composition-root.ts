@@ -112,6 +112,30 @@ import { PrismaSectionRepository } from "@/server/modules/taxonomy/infrastructur
 import { PrismaTagRepository } from "@/server/modules/taxonomy/infrastructure/prisma-tag-repository";
 import { ArticlesTaxonomyUsage } from "@/server/modules/articles";
 import { ArticlesForStoryFiles } from "@/server/modules/articles";
+import { ArticlesForBrief, BreakingChecklist } from "@/server/modules/articles";
+import {
+  type BriefChecklist,
+  type BriefMedia,
+  type BriefPublishedArticles,
+  GetHomeBrief,
+  GetPublicBrief,
+  ListBriefSitemapEntries,
+  ListPublicBriefs,
+  NoReaderNotifications,
+  PublishDueBriefs,
+} from "@/server/modules/brief";
+import { AfterBriefChange } from "@/server/modules/brief/application/brief-support";
+import { CancelBriefSchedule, PublishBrief, ScheduleBrief, UnpublishBrief } from "@/server/modules/brief/application/brief-publishing.use-cases";
+import { BriefViews } from "@/server/modules/brief/application/brief-views";
+import { CreateBrief } from "@/server/modules/brief/application/create-brief.use-case";
+import { DeleteBrief } from "@/server/modules/brief/application/delete-brief.use-case";
+import { GetBrief } from "@/server/modules/brief/application/get-brief.use-case";
+import { ListBriefs } from "@/server/modules/brief/application/list-briefs.use-case";
+import { SaveBrief } from "@/server/modules/brief/application/save-brief.use-case";
+import { SearchBriefArticles } from "@/server/modules/brief/application/search-brief-articles.use-case";
+import { FixedBriefSettings } from "@/server/modules/brief/infrastructure/fixed-brief-settings";
+import { PrismaBriefRepository } from "@/server/modules/brief/infrastructure/prisma-brief-repository";
+import { buildMediaUrls } from "@/server/modules/media/application/media-mapper";
 import type { LinkedArticles, PublicRefresh as StoryFileRefresh, StoryFileMedia, StoryFileRedirects } from "@/server/modules/story-files";
 import { AfterFileChange } from "@/server/modules/story-files/application/after-file-change";
 import {
@@ -499,6 +523,30 @@ const fileStatusDeps = () => [storyFileRepo(), storyFileReader(), storyFileEdito
 const timelineDeps = () => [storyFileRepo(), timelineEventRepo(), storyFileReader(), afterFileChange(), audit(), txRunner(), clock] as const;
 const questionDeps = () => [storyFileRepo(), keyQuestionRepo(), linkedArticles(), storyFileReader(), afterFileChange(), audit(), txRunner(), clock] as const;
 
+// ─── Daily brief (spec 06) ───
+const briefRepo = () => new PrismaBriefRepository(database());
+/** Spec 06 §2: the articles module answers the brief's questions about articles and owns the checklist. */
+const briefArticles = (): BriefPublishedArticles => new ArticlesForBrief(articleRepo(), revisionRepo());
+const briefChecklist = (): BriefChecklist => new BreakingChecklist(checklistRepo());
+/** Brief audio goes through the media module like article media (spec 06 §4.3). */
+const briefMedia = (): BriefMedia => ({
+  checkAudio: (mediaId) => articleMedia().check(mediaId, "audio"),
+  async audio(mediaId) {
+    const item = await mediaRepo().findById(mediaId);
+    if (!item) return null;
+    const p = item.props;
+    const url = buildMediaUrls(item, serverEnv().NEXT_PUBLIC_MEDIA_URL).audio ?? null;
+    return { mediaId, status: p.status, bytes: p.bytes, durationSeconds: p.durationSeconds, url };
+  },
+  recordAudio: (briefId, mediaIds) => articleMedia().recordUsage("daily_brief", briefId, "audio", mediaIds),
+});
+/** Spec 06 §2.11: slice 2 replaces this with the "Daily brief" settings group (usual time 07:00 until then). */
+const briefSettings = new FixedBriefSettings();
+// Reader notifications are spec 09; until then nobody is told.
+const afterBriefChange = () => new AfterBriefChange(articleRefresh, indexNow(), new NoReaderNotifications(), serverEnv().NEXT_PUBLIC_SITE_URL);
+const briefViews = () => new BriefViews(briefArticles(), briefMedia(), serverEnv().NEXT_PUBLIC_SITE_URL);
+const publishDueBriefs = () => new PublishDueBriefs(briefRepo(), afterBriefChange(), audit(), txRunner(), clock);
+
 // ─── Site settings (spec 08) ───
 const settingsRepo = () => new PrismaSettingsRepository(database());
 const settingChangeRepo = () => new PrismaSettingChangeRepository(database());
@@ -741,6 +789,21 @@ export const useCases = {
   reopenStoryFile: (): ReopenStoryFile => new ReopenStoryFile(...fileStatusDeps()),
   retryStoryFileRefresh: (): RetryStoryFileRefresh => new RetryStoryFileRefresh(storyFileRepo(), storyFileEditor(), afterFileChange()),
   deleteStoryFile: (): DeleteStoryFile => new DeleteStoryFile(storyFileRepo(), linkedArticles(), storyFileMedia(), audit(), txRunner()),
+  listBriefs: (): ListBriefs => new ListBriefs(briefRepo(), publishDueBriefs(), clock),
+  createBrief: (): CreateBrief => new CreateBrief(briefRepo(), briefViews(), audit(), txRunner(), clock, ids),
+  getBrief: (): GetBrief => new GetBrief(briefRepo(), publishDueBriefs(), briefViews(), clock),
+  saveBrief: (): SaveBrief => new SaveBrief(briefRepo(), briefArticles(), briefMedia(), briefViews(), afterBriefChange(), audit(), txRunner(), clock),
+  deleteBrief: (): DeleteBrief => new DeleteBrief(briefRepo(), briefMedia(), afterBriefChange(), audit(), txRunner(), clock),
+  scheduleBrief: (): ScheduleBrief => new ScheduleBrief(briefRepo(), briefChecklist(), briefSettings, briefViews(), afterBriefChange(), audit(), txRunner(), clock),
+  cancelBriefSchedule: (): CancelBriefSchedule => new CancelBriefSchedule(briefRepo(), briefViews(), afterBriefChange(), audit(), txRunner(), clock),
+  publishBrief: (): PublishBrief => new PublishBrief(briefRepo(), briefChecklist(), briefViews(), afterBriefChange(), audit(), txRunner(), clock),
+  unpublishBrief: (): UnpublishBrief => new UnpublishBrief(briefRepo(), briefViews(), afterBriefChange(), audit(), txRunner(), clock),
+  searchBriefArticles: (): SearchBriefArticles => new SearchBriefArticles(briefArticles()),
+  publishDueBriefs: (): PublishDueBriefs => publishDueBriefs(),
+  getPublicBrief: (): GetPublicBrief => new GetPublicBrief(briefRepo(), briefArticles(), briefMedia(), briefSettings, clock),
+  getHomeBrief: (): GetHomeBrief => new GetHomeBrief(briefRepo(), briefMedia(), clock),
+  listPublicBriefs: (): ListPublicBriefs => new ListPublicBriefs(briefRepo(), clock),
+  listBriefSitemapEntries: (): ListBriefSitemapEntries => new ListBriefSitemapEntries(briefRepo(), clock),
   addTimelineEvent: (): AddTimelineEvent => new AddTimelineEvent(ids, ...timelineDeps()),
   updateTimelineEvent: (): UpdateTimelineEvent => new UpdateTimelineEvent(...timelineDeps()),
   moveTimelineEvent: (): MoveTimelineEvent => new MoveTimelineEvent(...timelineDeps()),
@@ -890,12 +953,16 @@ export const nightlyJobs = {
   failStuckMedia: () => new FailStuckMedia(mediaRepo(), clock, INLINE_PROCESSING_TIMEOUT_MS).execute(),
   // Spec 03 §2.3: the safety sweep; the external cron calls /api/cron/publish-due every minute.
   publishDueArticles: () => useCases.publishDueArticles().execute(),
+  // Spec 06 §2.7 B: the same safety sweep for scheduled briefs.
+  publishDueBriefs: () => useCases.publishDueBriefs().execute(),
   cleanPreviewLinks: () => previewLinkRepo().deleteExpiredBefore(new Date(clock.now().getTime() - 7 * 24 * 60 * 60 * 1000)),
 };
 
 /** GET /api/cron/publish-due, called every minute by an external cron (spec 03 §2.3). */
 export const publishDueJobs = {
   publishDueArticles: () => useCases.publishDueArticles().execute(),
+  // Spec 06 §2.7 B: readers already see a due brief (§2.7 A); this records it and tells search engines.
+  publishDueBriefs: () => useCases.publishDueBriefs().execute(),
 };
 
 export const cronSecret = (): string | undefined => serverEnv().CRON_SECRET;

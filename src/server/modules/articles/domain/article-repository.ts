@@ -31,6 +31,10 @@ export type PublishedListFilter = {
   tagId?: string;
   storyFileId?: string;
   types?: readonly ArticleType[];
+  /** Only these articles (spec 06's ArticlesForBrief cards). */
+  ids?: readonly string[];
+  /** Headline contains this text, any case (spec 06's brief article search). */
+  q?: string;
   page: number;
   pageSize: number;
 };

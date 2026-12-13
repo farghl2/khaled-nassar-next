@@ -154,6 +154,10 @@ model AppUser {
   updatedPages           Page[]            @relation("page_updated_by")
   pageRevisions          PageRevision[]
   homePins               HomePin[]
+  dailyBriefs            DailyBrief[]
+  breakingAlerts         BreakingAlert[]
+  liveCoverages          LiveCoverage[]
+  liveUpdates            LiveUpdate[]
 
   @@index([roleId])
   @@map("app_user")
@@ -286,6 +290,8 @@ model Media {
   uploader         AppUser      @relation(fields: [uploadedBy], references: [id], onDelete: Restrict)
   usages           MediaUsage[]
   storyFiles       StoryFile[]
+  dailyBriefs      DailyBrief[] @relation("daily_brief_audio")
+  liveUpdates      LiveUpdate[] @relation("live_update_image")
 
   @@index([createdAt(sort: Desc)])
   @@index([kind, status])
@@ -455,6 +461,9 @@ model Article {
   supportedAnswers KeyQuestion[]
   storyFiles       ArticleStoryFile[]
   homePins         HomePin[]
+  briefItems       BriefItem[]
+  breakingAlerts   BreakingAlert[]
+  liveCoverages    LiveCoverage[]
 
   @@index([sectionId])
   @@map("article")
@@ -669,28 +678,28 @@ enum StoryFileStatus {
 
 /// A story file (A-FILE-01). Starts as a draft; once public it is closed, never deleted.
 model StoryFile {
-  id              String          @id @db.Uuid
+  id              String             @id @db.Uuid
   /// English, shared by both languages; null only while a draft.
-  slug            String?         @unique
-  nameAr          String?         @map("name_ar")
-  nameEn          String?         @map("name_en")
-  descriptionAr   String?         @map("description_ar")
-  descriptionEn   String?         @map("description_en")
-  whereAr         String?         @map("where_things_stand_ar")
-  whereEn         String?         @map("where_things_stand_en")
-  whereUpdatedAt  DateTime?       @map("where_updated_at") @db.Timestamptz
-  imageId         String?         @map("image_id") @db.Uuid
-  status          StoryFileStatus @default(draft)
+  slug            String?            @unique
+  nameAr          String?            @map("name_ar")
+  nameEn          String?            @map("name_en")
+  descriptionAr   String?            @map("description_ar")
+  descriptionEn   String?            @map("description_en")
+  whereAr         String?            @map("where_things_stand_ar")
+  whereEn         String?            @map("where_things_stand_en")
+  whereUpdatedAt  DateTime?          @map("where_updated_at") @db.Timestamptz
+  imageId         String?            @map("image_id") @db.Uuid
+  status          StoryFileStatus    @default(draft)
   /// First made public; never reset, so a file that was public can't be deleted.
-  activatedAt     DateTime?       @map("activated_at") @db.Timestamptz
-  closedAt        DateTime?       @map("closed_at") @db.Timestamptz
+  activatedAt     DateTime?          @map("activated_at") @db.Timestamptz
+  closedAt        DateTime?          @map("closed_at") @db.Timestamptz
   /// Set when refreshing the public pages failed; the dashboard offers "Try again".
-  refreshFailedAt DateTime?       @map("refresh_failed_at") @db.Timestamptz
-  createdById     String          @map("created_by") @db.Uuid
-  createdAt       DateTime        @default(now()) @map("created_at") @db.Timestamptz
-  updatedAt       DateTime        @updatedAt @map("updated_at") @db.Timestamptz
-  image           Media?          @relation(fields: [imageId], references: [id], onDelete: Restrict)
-  createdBy       AppUser         @relation(fields: [createdById], references: [id], onDelete: Restrict)
+  refreshFailedAt DateTime?          @map("refresh_failed_at") @db.Timestamptz
+  createdById     String             @map("created_by") @db.Uuid
+  createdAt       DateTime           @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt       DateTime           @updatedAt @map("updated_at") @db.Timestamptz
+  image           Media?             @relation(fields: [imageId], references: [id], onDelete: Restrict)
+  createdBy       AppUser            @relation(fields: [createdById], references: [id], onDelete: Restrict)
   timelineEvents  TimelineEvent[]
   keyQuestions    KeyQuestion[]
   articleLinks    ArticleStoryFile[]
@@ -920,4 +929,129 @@ model HomePin {
   pinnedBy    AppUser?  @relation(fields: [pinnedById], references: [id], onDelete: Restrict)
 
   @@map("home_pin")
+}
+
+// ─── Area 4 · Daily brief, breaking and live (spec 06) ───────────────────────────────
+
+enum BriefStatus {
+  draft
+  scheduled
+  published
+
+  @@map("brief_status")
+}
+
+enum LiveStatus {
+  live
+  ended
+
+  @@map("live_status")
+}
+
+/// One daily brief per language and Kuwait day (A-BRIEF-01). `updated_at` is the edit version, set by the app.
+/// Readers see it when published, or scheduled with `scheduled_at` reached (spec 06 §2.7). The ads migration adds `sponsor_campaign_id`.
+model DailyBrief {
+  id           String      @id @db.Uuid
+  language     Language
+  /// Kuwait day.
+  briefDate    DateTime    @map("brief_date") @db.Date
+  status       BriefStatus @default(draft)
+  scheduledAt  DateTime?   @map("scheduled_at") @db.Timestamptz
+  publishedAt  DateTime?   @map("published_at") @db.Timestamptz
+  audioMediaId String?     @map("audio_media_id") @db.Uuid
+  createdById  String      @map("created_by") @db.Uuid
+  createdAt    DateTime    @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt    DateTime    @default(now()) @map("updated_at") @db.Timestamptz
+  audio        Media?      @relation("daily_brief_audio", fields: [audioMediaId], references: [id], onDelete: Restrict)
+  createdBy    AppUser     @relation(fields: [createdById], references: [id], onDelete: Restrict)
+  items        BriefItem[]
+
+  @@unique([language, briefDate])
+  @@index([language, status, scheduledAt])
+  @@map("daily_brief")
+}
+
+/// One of a brief's 3 to 5 items, in order (A-BRIEF-01). The article link is optional and never blocks deleting an article.
+model BriefItem {
+  id           String     @id @db.Uuid
+  briefId      String     @map("brief_id") @db.Uuid
+  /// 1 to 5, no gaps.
+  position     Int
+  articleId    String?    @map("article_id") @db.Uuid
+  whatHappened String     @map("what_happened")
+  whyItMatters String     @map("why_it_matters")
+  myTake       String?    @map("my_take")
+  brief        DailyBrief @relation(fields: [briefId], references: [id], onDelete: Cascade)
+  article      Article?   @relation(fields: [articleId], references: [id], onDelete: SetNull)
+
+  @@unique([briefId, position])
+  @@index([articleId])
+  @@map("brief_item")
+}
+
+/// The red banner (A-LIVE-01). Active while `starts_at <= now < ends_at`; two alerts in one language never overlap (EXCLUDE in the migration).
+/// Points to an article, a live coverage, or both (spec 06 §2.6).
+model BreakingAlert {
+  id             String        @id @db.Uuid
+  language       Language
+  articleId      String?       @map("article_id") @db.Uuid
+  liveCoverageId String?       @map("live_coverage_id") @db.Uuid
+  startsAt       DateTime      @map("starts_at") @db.Timestamptz
+  endsAt         DateTime      @map("ends_at") @db.Timestamptz
+  /// Null when the system started it (a scheduled breaking article).
+  createdById    String?       @map("created_by") @db.Uuid
+  createdAt      DateTime      @default(now()) @map("created_at") @db.Timestamptz
+  article        Article?      @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  liveCoverage   LiveCoverage? @relation(fields: [liveCoverageId], references: [id], onDelete: Restrict)
+  createdBy      AppUser?      @relation(fields: [createdById], references: [id], onDelete: Restrict)
+
+  @@index([language, endsAt])
+  @@index([articleId])
+  @@index([liveCoverageId])
+  @@map("breaking_alert")
+}
+
+/// A page of short updates during an event (A-LIVE-02). Public from the first second; never deleted.
+model LiveCoverage {
+  id               String          @id @db.Uuid
+  /// English, unique among live coverages.
+  slug             String          @unique
+  language         Language
+  title            String
+  pinnedSummary    String          @map("pinned_summary")
+  summaryUpdatedAt DateTime        @map("summary_updated_at") @db.Timestamptz
+  status           LiveStatus      @default(live)
+  articleId        String?         @map("article_id") @db.Uuid
+  startedAt        DateTime        @map("started_at") @db.Timestamptz
+  endedAt          DateTime?       @map("ended_at") @db.Timestamptz
+  createdById      String          @map("created_by") @db.Uuid
+  createdAt        DateTime        @default(now()) @map("created_at") @db.Timestamptz
+  /// The version readers poll on; moves with every update.
+  updatedAt        DateTime        @default(now()) @map("updated_at") @db.Timestamptz
+  article          Article?        @relation(fields: [articleId], references: [id], onDelete: SetNull)
+  createdBy        AppUser         @relation(fields: [createdById], references: [id], onDelete: Restrict)
+  updates          LiveUpdate[]
+  breakingAlerts   BreakingAlert[]
+
+  @@index([status, startedAt(sort: Desc)])
+  @@map("live_coverage")
+}
+
+/// One update of a live coverage. `client_id` is made on the phone, so a retry never posts twice.
+model LiveUpdate {
+  id             String       @id @db.Uuid
+  liveCoverageId String       @map("live_coverage_id") @db.Uuid
+  clientId       String       @unique @map("client_id") @db.Uuid
+  text           String
+  imageId        String?      @map("image_id") @db.Uuid
+  isKey          Boolean      @default(false) @map("is_key")
+  postedAt       DateTime     @map("posted_at") @db.Timestamptz
+  postedById     String       @map("posted_by") @db.Uuid
+  editedAt       DateTime?    @map("edited_at") @db.Timestamptz
+  liveCoverage   LiveCoverage @relation(fields: [liveCoverageId], references: [id], onDelete: Restrict)
+  image          Media?       @relation("live_update_image", fields: [imageId], references: [id], onDelete: Restrict)
+  postedBy       AppUser      @relation(fields: [postedById], references: [id], onDelete: Restrict)
+
+  @@index([liveCoverageId, postedAt(sort: Desc), id(sort: Desc)])
+  @@map("live_update")
 }

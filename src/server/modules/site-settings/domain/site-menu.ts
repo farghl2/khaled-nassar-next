@@ -34,13 +34,12 @@ export const DEFAULT_MENU: readonly MenuItem[] = [
 export const hiddenBuiltin = (key: MenuBuiltin): MenuItem => builtin(key, false);
 
 /**
- * Where each built-in item goes. `null`: its page isn't built yet (brief: spec 06, long reads: spec 07,
- * works: spec 10), so the item is left out instead of linking to a missing page. "Sections" has no page
+ * Where each built-in item goes. `null`: its page isn't built yet (long reads: spec 07, works: spec 10), so the item is left out instead of linking to a missing page. "Sections" has no page
  * of its own: it expands into the sections that have articles.
  */
 const BUILTIN_PATHS: Record<MenuBuiltin, string | null> = {
   home: "",
-  brief: null,
+  brief: "/brief",
   files: "/files",
   opinion: "/opinion",
   long_reads: null,

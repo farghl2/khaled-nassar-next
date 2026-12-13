@@ -70,7 +70,7 @@ import { CreatePrivateLink } from "@/server/modules/media/application/create-pri
 import { DeleteMedia } from "@/server/modules/media/application/delete-media.use-case";
 import { GetMedia } from "@/server/modules/media/application/get-media.use-case";
 import { ListMedia } from "@/server/modules/media/application/list-media.use-case";
-import { NullOwnerLabels } from "@/server/modules/media/application/ports/owner-labels.port";
+import { ownerLabelKey, type OwnerLabels } from "@/server/modules/media/application/ports/owner-labels.port";
 import { RecordMediaUsage } from "@/server/modules/media/application/record-media-usage.use-case";
 import { StartUpload } from "@/server/modules/media/application/start-upload.use-case";
 import { UpdateMediaDetails } from "@/server/modules/media/application/update-media-details.use-case";
@@ -112,6 +112,31 @@ import { PrismaSectionRepository } from "@/server/modules/taxonomy/infrastructur
 import { PrismaTagRepository } from "@/server/modules/taxonomy/infrastructure/prisma-tag-repository";
 import { ArticlesTaxonomyUsage } from "@/server/modules/articles";
 import { ArticlesForStoryFiles } from "@/server/modules/articles";
+import { ArticlesForBrief, BreakingChecklist } from "@/server/modules/articles";
+import {
+  type BriefChecklist,
+  type BriefMedia,
+  type BriefPublishedArticles,
+  type BriefSettings,
+  BriefMediaLabels,
+  GetHomeBrief,
+  GetPublicBrief,
+  ListBriefSitemapEntries,
+  ListPublicBriefs,
+  NoReaderNotifications,
+  PublishDueBriefs,
+} from "@/server/modules/brief";
+import { AfterBriefChange } from "@/server/modules/brief/application/brief-support";
+import { CancelBriefSchedule, PublishBrief, ScheduleBrief, UnpublishBrief } from "@/server/modules/brief/application/brief-publishing.use-cases";
+import { BriefViews } from "@/server/modules/brief/application/brief-views";
+import { CreateBrief } from "@/server/modules/brief/application/create-brief.use-case";
+import { DeleteBrief } from "@/server/modules/brief/application/delete-brief.use-case";
+import { GetBrief } from "@/server/modules/brief/application/get-brief.use-case";
+import { ListBriefs } from "@/server/modules/brief/application/list-briefs.use-case";
+import { SaveBrief } from "@/server/modules/brief/application/save-brief.use-case";
+import { SearchBriefArticles } from "@/server/modules/brief/application/search-brief-articles.use-case";
+import { PrismaBriefRepository } from "@/server/modules/brief/infrastructure/prisma-brief-repository";
+import { buildMediaUrls } from "@/server/modules/media/application/media-mapper";
 import type { LinkedArticles, PublicRefresh as StoryFileRefresh, StoryFileMedia, StoryFileRedirects } from "@/server/modules/story-files";
 import { AfterFileChange } from "@/server/modules/story-files/application/after-file-change";
 import {
@@ -203,7 +228,7 @@ import {
 import { GetMediaSummaries } from "@/server/modules/media";
 import {
   NoArticleViews,
-  NoBreakingAnnouncements,
+  type BreakingAnnouncements,
   type IndexNowClient,
   type ArticleRedirects,
   type ArticleStoryFiles,
@@ -215,22 +240,43 @@ import {
 } from "@/server/modules/articles/application/ports/article-ports";
 import { ApplicationError } from "@/server/platform/errors/application-errors";
 import {
+  GetBriefUsualTime,
   GetDefaultLanguage,
   GetHomeLayout,
   GetSharingDefaults,
   GetSiteFrame,
   GetSiteIdentity,
-  ListLeadStories,
   GetAboutPage,
   GetJournalistFacts,
-  type LeadStoryPins,
   type SettingsMedia,
   type SettingsPublicSections,
   type SettingsStaffNames,
   type SettingsTargets,
   type SiteDeployment,
 } from "@/server/modules/site-settings";
-import { PrismaHomePins } from "@/server/modules/site-settings/infrastructure/prisma-home-pins";
+import {
+  BreakingViews,
+  ChangeBreaking,
+  EndBreakingForArticle,
+  GetCurrentBreaking,
+  GetLeadStoryPins,
+  GetPublicBreaking,
+  GetPublicLeadStory,
+  HideBreaking,
+  ListBreakingHistory,
+  NoBreakingNotifications,
+  PinLeadStory,
+  PrismaBreakingAlertRepository,
+  PrismaHomePinRepository,
+  PrismaLiveCoverageLookup,
+  RemoveLeadStoryPin,
+  SearchBreakingArticles,
+  SearchLeadStoryArticles,
+  ShowBreaking,
+  StartBreakingFromArticle,
+  type LiveFailureReporter,
+  type LivePublishedArticles,
+} from "@/server/modules/live";
 import { GetSettingsHistoryEntry, ListSettingsHistory, RestoreSettingsChange } from "@/server/modules/site-settings/application/history.use-cases";
 import { SettingsReader } from "@/server/modules/site-settings/application/settings-reader";
 import { GetSettingsGroup, ListSettingsGroups, SaveSettingsGroup } from "@/server/modules/site-settings/application/settings.use-cases";
@@ -321,7 +367,18 @@ const codeHasher = () => new HmacKeyedHasher(deriveAuthKey(serverEnv().AUTH_ENCR
 const backupCodes = () => new PrismaBackupCodeRepository(database(), ids);
 const mediaRepo = () => new PrismaMediaRepository(database());
 const mediaUploadRepo = () => new PrismaMediaUploadRepository(database());
-const ownerLabels = new NullOwnerLabels();
+/**
+ * "Used in" names for the media library. Each owning module names its own rows; owner types without a
+ * namer keep the stored title (spec 06 adds `daily_brief`).
+ */
+const ownerLabels: OwnerLabels = {
+  async resolve(items) {
+    const briefIds = items.filter((item) => item.ownerType === "daily_brief").map((item) => item.ownerId);
+    if (briefIds.length === 0) return new Map();
+    const briefs = await new BriefMediaLabels(briefRepo()).labels(briefIds);
+    return new Map([...briefs].map(([ownerId, label]) => [ownerLabelKey({ ownerType: "daily_brief", ownerId }), label]));
+  },
+};
 const fileStorage = new R2FileStorage(() => requireR2Config());
 const txRunner = () => new PrismaTransactionRunner(database());
 const sectionRepo = () => new PrismaSectionRepository(database());
@@ -499,6 +556,60 @@ const fileStatusDeps = () => [storyFileRepo(), storyFileReader(), storyFileEdito
 const timelineDeps = () => [storyFileRepo(), timelineEventRepo(), storyFileReader(), afterFileChange(), audit(), txRunner(), clock] as const;
 const questionDeps = () => [storyFileRepo(), keyQuestionRepo(), linkedArticles(), storyFileReader(), afterFileChange(), audit(), txRunner(), clock] as const;
 
+// ─── Daily brief (spec 06) ───
+const briefRepo = () => new PrismaBriefRepository(database());
+/** Spec 06 §2: the articles module answers the brief's questions about articles and owns the checklist. */
+const briefArticles = (): BriefPublishedArticles => new ArticlesForBrief(articleRepo(), revisionRepo());
+const briefChecklist = (): BriefChecklist => new BreakingChecklist(checklistRepo());
+/** Brief audio goes through the media module like article media (spec 06 §4.3). */
+const briefMedia = (): BriefMedia => ({
+  checkAudio: (mediaId) => articleMedia().check(mediaId, "audio"),
+  async audio(mediaId) {
+    const item = await mediaRepo().findById(mediaId);
+    if (!item) return null;
+    const p = item.props;
+    const url = buildMediaUrls(item, serverEnv().NEXT_PUBLIC_MEDIA_URL).audio ?? null;
+    return { mediaId, status: p.status, bytes: p.bytes, durationSeconds: p.durationSeconds, url };
+  },
+  recordAudio: (briefId, mediaIds) => articleMedia().recordUsage("daily_brief", briefId, "audio", mediaIds),
+});
+/** Spec 06 §2.11: the usual time comes from the "Daily brief" settings group (07:00 until it is saved). */
+const briefSettings = (): BriefSettings => ({ usualTime: () => new GetBriefUsualTime(settingsRepo()).execute() });
+// Reader notifications are spec 09; until then nobody is told.
+const afterBriefChange = () => new AfterBriefChange(articleRefresh, indexNow(), new NoReaderNotifications(), serverEnv().NEXT_PUBLIC_SITE_URL);
+const briefViews = () => new BriefViews(briefArticles(), briefMedia(), serverEnv().NEXT_PUBLIC_SITE_URL);
+const publishDueBriefs = () => new PublishDueBriefs(briefRepo(), afterBriefChange(), audit(), txRunner(), clock);
+
+// ─── Lead story pin (spec 06 §2.12, live module) ───
+const homePinRepo = () => new PrismaHomePinRepository(database());
+/** The live module asks the articles module about articles through the same adapter as the brief (spec 06 §4.3). */
+const liveArticles = (): LivePublishedArticles => new ArticlesForBrief(articleRepo(), revisionRepo());
+/** A pin shows on the home page at once (`expire: 0`), like settings (spec 08 §2.4). */
+const leadStoryRevalidator = new NextPageRevalidator("immediate");
+
+// ─── Breaking banner (spec 06 slice 4, live module) ───
+const breakingAlertRepo = () => new PrismaBreakingAlertRepository(database());
+const liveCoverageLookup = () => new PrismaLiveCoverageLookup(database());
+const breakingViews = () => new BreakingViews(liveArticles(), liveCoverageLookup(), staffNames());
+/** The banner after a publish never fails the publish (spec 06 §2.0): its failures go to the server log. */
+const breakingFailures: LiveFailureReporter = {
+  report(error, context) {
+    console.error("[breaking] banner change failed after the article change", context, error);
+  },
+};
+/**
+ * Spec 03's BreakingAnnouncements, answered by the live module (spec 06 §2, articles item 2): publishing a
+ * breaking article starts its banner, taking it off the site ends it. Reader notifications are spec 09.
+ */
+const breakingAnnouncements = (): BreakingAnnouncements => ({
+  async published(input) {
+    await new StartBreakingFromArticle(breakingAlertRepo(), new NoBreakingNotifications(), breakingFailures, audit(), txRunner(), ids, clock).execute(input);
+  },
+  async withdrawn(input) {
+    await new EndBreakingForArticle(breakingAlertRepo(), breakingFailures, audit(), txRunner(), clock).execute(input);
+  },
+});
+
 // ─── Site settings (spec 08) ───
 const settingsRepo = () => new PrismaSettingsRepository(database());
 const settingChangeRepo = () => new PrismaSettingChangeRepository(database());
@@ -536,18 +647,6 @@ const settingsTargets = (): SettingsTargets => ({
         return [id, { title: { ar: title("ar"), en: title("en") }, publishedIn }];
       }),
     );
-  },
-});
-/** The pinned lead story per language with its title in that language (spec 08 §2.0). */
-const leadStoryPins = (): LeadStoryPins => ({
-  async current() {
-    const pins = await new PrismaHomePins(database()).current();
-    if (pins.length === 0) return [];
-    const facts = await linkedArticles().facts(pins.map((pin) => pin.articleId));
-    return pins.map((pin) => ({
-      ...pin,
-      title: facts.get(pin.articleId)?.translations.find((translation) => translation.language === pin.language)?.title ?? null,
-    }));
   },
 });
 const pageRepo = () => new PrismaPageRepository(database());
@@ -741,6 +840,34 @@ export const useCases = {
   reopenStoryFile: (): ReopenStoryFile => new ReopenStoryFile(...fileStatusDeps()),
   retryStoryFileRefresh: (): RetryStoryFileRefresh => new RetryStoryFileRefresh(storyFileRepo(), storyFileEditor(), afterFileChange()),
   deleteStoryFile: (): DeleteStoryFile => new DeleteStoryFile(storyFileRepo(), linkedArticles(), storyFileMedia(), audit(), txRunner()),
+  listBriefs: (): ListBriefs => new ListBriefs(briefRepo(), publishDueBriefs(), clock),
+  createBrief: (): CreateBrief => new CreateBrief(briefRepo(), briefViews(), audit(), txRunner(), clock, ids),
+  getBrief: (): GetBrief => new GetBrief(briefRepo(), publishDueBriefs(), briefViews(), clock),
+  saveBrief: (): SaveBrief => new SaveBrief(briefRepo(), briefArticles(), briefMedia(), briefViews(), afterBriefChange(), audit(), txRunner(), clock),
+  deleteBrief: (): DeleteBrief => new DeleteBrief(briefRepo(), briefMedia(), afterBriefChange(), audit(), txRunner(), clock),
+  scheduleBrief: (): ScheduleBrief => new ScheduleBrief(briefRepo(), briefChecklist(), briefSettings(), briefViews(), afterBriefChange(), audit(), txRunner(), clock),
+  cancelBriefSchedule: (): CancelBriefSchedule => new CancelBriefSchedule(briefRepo(), briefViews(), afterBriefChange(), audit(), txRunner(), clock),
+  publishBrief: (): PublishBrief => new PublishBrief(briefRepo(), briefChecklist(), briefViews(), afterBriefChange(), audit(), txRunner(), clock),
+  unpublishBrief: (): UnpublishBrief => new UnpublishBrief(briefRepo(), briefViews(), afterBriefChange(), audit(), txRunner(), clock),
+  searchBriefArticles: (): SearchBriefArticles => new SearchBriefArticles(briefArticles()),
+  publishDueBriefs: (): PublishDueBriefs => publishDueBriefs(),
+  getPublicBrief: (): GetPublicBrief => new GetPublicBrief(briefRepo(), briefArticles(), briefMedia(), briefSettings(), clock),
+  getHomeBrief: (): GetHomeBrief => new GetHomeBrief(briefRepo(), briefMedia(), clock),
+  listPublicBriefs: (): ListPublicBriefs => new ListPublicBriefs(briefRepo(), clock),
+  listBriefSitemapEntries: (): ListBriefSitemapEntries => new ListBriefSitemapEntries(briefRepo(), clock),
+  getLeadStoryPins: (): GetLeadStoryPins => new GetLeadStoryPins(homePinRepo(), liveArticles(), clock),
+  pinLeadStory: (): PinLeadStory => new PinLeadStory(homePinRepo(), liveArticles(), leadStoryRevalidator, audit(), txRunner(), clock),
+  removeLeadStoryPin: (): RemoveLeadStoryPin => new RemoveLeadStoryPin(homePinRepo(), leadStoryRevalidator, audit(), txRunner()),
+  searchLeadStoryArticles: (): SearchLeadStoryArticles => new SearchLeadStoryArticles(liveArticles()),
+  getPublicLeadStory: (): GetPublicLeadStory => new GetPublicLeadStory(homePinRepo(), liveArticles(), clock),
+  // Breaking changes refresh no page: the public banner is only CDN-cached for 15 seconds (spec 06 §7).
+  getCurrentBreaking: (): GetCurrentBreaking => new GetCurrentBreaking(breakingAlertRepo(), breakingViews(), clock),
+  listBreakingHistory: (): ListBreakingHistory => new ListBreakingHistory(breakingAlertRepo(), breakingViews(), clock),
+  showBreaking: (): ShowBreaking => new ShowBreaking(breakingAlertRepo(), liveArticles(), liveCoverageLookup(), breakingViews(), audit(), txRunner(), ids, clock),
+  changeBreaking: (): ChangeBreaking => new ChangeBreaking(breakingAlertRepo(), liveCoverageLookup(), breakingViews(), audit(), txRunner(), clock),
+  hideBreaking: (): HideBreaking => new HideBreaking(breakingAlertRepo(), breakingViews(), audit(), txRunner(), clock),
+  searchBreakingArticles: (): SearchBreakingArticles => new SearchBreakingArticles(liveArticles()),
+  getPublicBreaking: (): GetPublicBreaking => new GetPublicBreaking(breakingAlertRepo(), breakingViews(), clock),
   addTimelineEvent: (): AddTimelineEvent => new AddTimelineEvent(ids, ...timelineDeps()),
   updateTimelineEvent: (): UpdateTimelineEvent => new UpdateTimelineEvent(...timelineDeps()),
   moveTimelineEvent: (): MoveTimelineEvent => new MoveTimelineEvent(...timelineDeps()),
@@ -771,7 +898,7 @@ export const useCases = {
   createArticle: (): CreateArticle => new CreateArticle(articleRepo(), articleTaxonomy(), articleEditor(), audit(), txRunner(), ids, clock),
   getArticleForEditing: (): GetArticleForEditing => new GetArticleForEditing(articleRepo(), articleEditor()),
   updateArticleSettings: (): UpdateArticleSettings =>
-    new UpdateArticleSettings(articleRepo(), articleTaxonomy(), articleMedia(), articleEditor(), audit(), txRunner(), clock, articleStoryFiles(), afterPublicChange()),
+    new UpdateArticleSettings(articleRepo(), articleTaxonomy(), articleMedia(), articleEditor(), audit(), txRunner(), clock, articleStoryFiles(), afterPublicChange(), breakingAnnouncements()),
   saveWorkingCopy: (): SaveWorkingCopy => new SaveWorkingCopy(articleRepo(), articleMedia(), articleEditor(), txRunner(), clock),
   holdEditLock: (): HoldEditLock => new HoldEditLock(articleRepo(), clock),
   releaseEditLock: (): ReleaseEditLock => new ReleaseEditLock(articleRepo()),
@@ -781,10 +908,10 @@ export const useCases = {
   checkArticleSlug: (): CheckArticleSlug => new CheckArticleSlug(articleRepo(), articleSlugs()),
   listChecklistQuestions: (): ListChecklistQuestions => new ListChecklistQuestions(checklistRepo()),
   publishTranslation: (): PublishTranslation =>
-    new PublishTranslation(articleRepo(), revisionRepo(), publishGate(), articleEditor(), afterPublicChange(), new NoBreakingAnnouncements(), audit(), txRunner(), ids, clock),
+    new PublishTranslation(articleRepo(), revisionRepo(), publishGate(), articleEditor(), afterPublicChange(), breakingAnnouncements(), audit(), txRunner(), ids, clock),
   publishChanges: (): PublishChanges =>
     new PublishChanges(articleRepo(), revisionRepo(), correctionRepo(), publishGate(), articleEditor(), afterPublicChange(), audit(), txRunner(), ids, clock),
-  unpublishTranslation: (): UnpublishTranslation => new UnpublishTranslation(articleRepo(), articleEditor(), afterPublicChange(), audit(), txRunner(), clock),
+  unpublishTranslation: (): UnpublishTranslation => new UnpublishTranslation(articleRepo(), articleEditor(), afterPublicChange(), audit(), txRunner(), clock, breakingAnnouncements()),
   markTranslationUpToDate: (): MarkTranslationUpToDate => new MarkTranslationUpToDate(articleRepo(), articleEditor(), clock),
   listRevisions: (): ListRevisions => new ListRevisions(articleRepo(), revisionRepo()),
   getRevision: (): GetRevision => new GetRevision(articleRepo(), revisionRepo()),
@@ -793,7 +920,7 @@ export const useCases = {
   duplicateArticle: (): DuplicateArticle => new DuplicateArticle(articleRepo(), articleEditor(), articleMedia(), audit(), txRunner(), ids, clock, articleStoryFiles()),
   addTranslation: (): AddTranslation => new AddTranslation(articleRepo(), articleEditor(), audit(), txRunner(), ids, clock),
   listRelatedArticles: (): ListRelatedArticles => new ListRelatedArticles(articleRepo(), new ListPublishedArticles(articleRepo(), articleMediaSummaries())),
-  archiveArticle: (): ArchiveArticle => new ArchiveArticle(articleRepo(), articleEditor(), afterPublicChange(), audit(), txRunner(), clock),
+  archiveArticle: (): ArchiveArticle => new ArchiveArticle(articleRepo(), articleEditor(), afterPublicChange(), audit(), txRunner(), clock, breakingAnnouncements()),
   listPublishedArticles: (): ListPublishedArticles => new ListPublishedArticles(articleRepo(), articleMediaSummaries()),
   getPublishedArticle: (): GetPublishedArticle => new GetPublishedArticle(articleRepo(), revisionRepo(), readableArticle()),
   submitForReview: (): SubmitForReview => new SubmitForReview(articleRepo(), revisionRepo(), articleEditor(), audit(), txRunner(), ids, clock),
@@ -801,14 +928,14 @@ export const useCases = {
   rejectTranslation: (): RejectTranslation => new RejectTranslation(transitionDeps()),
   cancelSchedule: (): CancelSchedule => new CancelSchedule(transitionDeps()),
   scheduleTranslation: (): ScheduleTranslation => new ScheduleTranslation(articleRepo(), revisionRepo(), publishGate(), articleEditor(), audit(), txRunner(), ids, clock),
-  publishDueArticles: (): PublishDueArticles => new PublishDueArticles(articleRepo(), afterPublicChange(), new NoBreakingAnnouncements(), audit(), txRunner(), clock),
+  publishDueArticles: (): PublishDueArticles => new PublishDueArticles(articleRepo(), afterPublicChange(), breakingAnnouncements(), audit(), txRunner(), clock),
   createPreviewLink: (): CreatePreviewLink =>
     new CreatePreviewLink(articleRepo(), previewLinkRepo(), previewTokens, audit(), ids, clock, serverEnv().NEXT_PUBLIC_SITE_URL),
   listPreviewLinks: (): ListPreviewLinks => new ListPreviewLinks(articleRepo(), previewLinkRepo(), clock),
   revokePreviewLink: (): RevokePreviewLink => new RevokePreviewLink(articleRepo(), previewLinkRepo()),
   getPreview: (): GetPreview => new GetPreview(articleRepo(), previewLinkRepo(), previewTokens, readableArticle(), clock),
   quickPublish: (): QuickPublish =>
-    new QuickPublish(articleRepo(), revisionRepo(), articleTaxonomy(), articleMedia(), articleSlugs(), articleRedirects(), publishGate(), articleEditor(), afterPublicChange(), new NoBreakingAnnouncements(), audit(), txRunner(), ids, clock),
+    new QuickPublish(articleRepo(), revisionRepo(), articleTaxonomy(), articleMedia(), articleSlugs(), articleRedirects(), publishGate(), articleEditor(), afterPublicChange(), breakingAnnouncements(), audit(), txRunner(), ids, clock),
   listSectionOptions: (): ListSectionOptions => new ListSectionOptions(articleTaxonomy()),
   getShareText: (): GetShareText => new GetShareText(articleRepo(), revisionRepo(), serverEnv().NEXT_PUBLIC_SITE_URL),
   setCardLine: (): SetCardLine => new SetCardLine(articleRepo(), afterPublicChange(), clock),
@@ -875,7 +1002,6 @@ export const useCases = {
   listImageCredits: (): ListImageCredits => new ListImageCredits(imageCredits),
   getHomeLayout: (): GetHomeLayout => new GetHomeLayout(settingsRepo()),
   getSharingDefaults: (): GetSharingDefaults => new GetSharingDefaults(settingsRepo()),
-  listLeadStories: (): ListLeadStories => new ListLeadStories(leadStoryPins()),
   getDefaultLanguage: (): GetDefaultLanguage => new GetDefaultLanguage(new GetSiteIdentity(settingsRepo())),
 };
 
@@ -890,12 +1016,16 @@ export const nightlyJobs = {
   failStuckMedia: () => new FailStuckMedia(mediaRepo(), clock, INLINE_PROCESSING_TIMEOUT_MS).execute(),
   // Spec 03 §2.3: the safety sweep; the external cron calls /api/cron/publish-due every minute.
   publishDueArticles: () => useCases.publishDueArticles().execute(),
+  // Spec 06 §2.7 B: the same safety sweep for scheduled briefs.
+  publishDueBriefs: () => useCases.publishDueBriefs().execute(),
   cleanPreviewLinks: () => previewLinkRepo().deleteExpiredBefore(new Date(clock.now().getTime() - 7 * 24 * 60 * 60 * 1000)),
 };
 
 /** GET /api/cron/publish-due, called every minute by an external cron (spec 03 §2.3). */
 export const publishDueJobs = {
   publishDueArticles: () => useCases.publishDueArticles().execute(),
+  // Spec 06 §2.7 B: readers already see a due brief (§2.7 A); this records it and tells search engines.
+  publishDueBriefs: () => useCases.publishDueBriefs().execute(),
 };
 
 export const cronSecret = (): string | undefined => serverEnv().CRON_SECRET;

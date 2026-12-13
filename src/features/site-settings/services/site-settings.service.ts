@@ -3,7 +3,6 @@ import { httpClient } from "@/shared/api/http-client";
 import type { ApiResponse } from "@/shared/contracts/api-envelope";
 import type {
   AiCrawlerCheckDto,
-  LeadStoryDto,
   RestoredSettingsGroupDto,
   SaveSettingsRequestDto,
   SettingsGroupDto,
@@ -15,6 +14,7 @@ import type {
   SiteStatusDto,
   SitemapSubmissionDto,
 } from "@/shared/contracts/site-settings.contract";
+import type { LeadStoryArticleDto, LeadStoryLanguage, LeadStoryPinDto, PinLeadStoryRequestDto } from "@/shared/contracts/lead-story.contract";
 import type { GoogleConnectionDto, GoogleTestResultDto } from "@/shared/contracts/google-connection.contract";
 import type { AddRedirectRequestDto, RedirectDto, RedirectsQueryDto } from "@/shared/contracts/redirects.contract";
 import type { CreatePageRequest, PageDto, PageRevisionDto, PageRowDto, UpdatePageRequest } from "@/shared/contracts/pages.contract";
@@ -55,9 +55,25 @@ export const siteSettingsService = {
     return response.data.data;
   },
 
-  /** The lead story pinned per language, shown read-only on the Navigation screen. */
-  async leadStories(): Promise<LeadStoryDto[]> {
-    const response = await httpClient.get<ApiResponse<LeadStoryDto[]>>(API_ENDPOINTS.settings.leadStories);
+  /** The lead story pinned per language (ended pins included), for the Navigation and lead-story screens. */
+  async leadStories(): Promise<LeadStoryPinDto[]> {
+    const response = await httpClient.get<ApiResponse<LeadStoryPinDto[]>>(API_ENDPOINTS.settings.leadStories);
+    return response.data.data;
+  },
+
+  /** Pins an article in one language; `pinnedUntil: null` until removed (spec 06 §5). */
+  async pinLeadStory(language: LeadStoryLanguage, body: PinLeadStoryRequestDto): Promise<LeadStoryPinDto> {
+    const response = await httpClient.put<ApiResponse<LeadStoryPinDto>>(API_ENDPOINTS.settings.leadStory(language), body);
+    return response.data.data;
+  },
+
+  async removeLeadStoryPin(language: LeadStoryLanguage): Promise<void> {
+    await httpClient.delete(API_ENDPOINTS.settings.leadStory(language));
+  },
+
+  /** Published articles in the language to pin, newest first; with `articleId`, only that one. */
+  async leadStoryArticleOptions(params: { language: LeadStoryLanguage; q: string; articleId?: string }): Promise<LeadStoryArticleDto[]> {
+    const response = await httpClient.get<ApiResponse<LeadStoryArticleDto[]>>(API_ENDPOINTS.settings.leadStoryArticleOptions, { params });
     return response.data.data;
   },
 

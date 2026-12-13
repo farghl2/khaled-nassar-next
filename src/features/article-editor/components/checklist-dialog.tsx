@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/shared/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/shared/components/ui/dialog";
@@ -16,10 +16,12 @@ interface ChecklistDialogProps {
   canSchedule?: boolean;
   onOpenChange: (open: boolean) => void;
   onConfirm: (answers: { questionId: string; answer: boolean }[], risky: boolean, publishAt?: string) => void;
+  /** Shown above the questions, e.g. spec 06's "publishing replaces the breaking banner". */
+  notice?: ReactNode;
 }
 
 /** The pre-publish checklist (A-ART-06), the one dialog the dashboard allows: every question answered, risky "yes" confirmed. */
-export function ChecklistDialog({ open, breaking, pending, canSchedule = false, onOpenChange, onConfirm }: ChecklistDialogProps) {
+export function ChecklistDialog({ open, breaking, pending, canSchedule = false, onOpenChange, onConfirm, notice = null }: ChecklistDialogProps) {
   const { t } = useTranslation();
   // Loaded when the page opens, not when the dialog does: a phone that loses its signal can still answer (F-J04).
   const { data } = useChecklistQuestions(true);
@@ -37,6 +39,7 @@ export function ChecklistDialog({ open, breaking, pending, canSchedule = false, 
           <DialogTitle>{t("publishing.checklist.title")}</DialogTitle>
           <DialogDescription>{t("publishing.checklist.hint")}</DialogDescription>
         </DialogHeader>
+        {open ? notice : null}
         {canSchedule ? <ScheduleField when={when} at={at} onWhen={setWhen} onAt={setAt} /> : null}
         {open ? <ChecklistFields breaking={breaking} answers={answers} onChange={setAnswers} /> : null}
         <div className="flex flex-wrap justify-end gap-2">

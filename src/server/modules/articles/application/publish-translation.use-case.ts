@@ -64,7 +64,7 @@ export class PublishTranslation {
     });
 
     await this.after.run(article.id, [input.language], refreshTagsFor(article, [input.language]));
-    if (article.props.type === "breaking") await this.breaking.published({ articleId: article.id, language: input.language });
+    if (article.props.type === "breaking") await this.breaking.published({ articleId: article.id, language: input.language, actorId: actor.id });
     return this.editor.view((await this.articles.findById(article.id)) ?? article, actor);
   }
 }

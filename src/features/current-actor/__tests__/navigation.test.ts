@@ -7,10 +7,30 @@ describe("dashboard navigation: Settings", () => {
     expect(keys(["siteSocial"])).toContain("settings");
     expect(keys(["siteIntegrations"])).toContain("settings");
     expect(keys(["publish"])).not.toContain("settings");
+    expect(keys(["brief"])).toContain("settings");
     expect(filterNavByPermissions({ isOwner: true, permissions: [] }).map((item) => item.key)).toContain("settings");
   });
 
+  it("shows the daily brief to staff with the brief permission, in the phone's bottom bar", () => {
+    const items = filterNavByPermissions({ isOwner: false, permissions: ["brief"] });
+    const brief = items.find((item) => item.key === "brief");
+    expect(brief).toMatchObject({ href: "/dashboard/brief", labelKey: "dashboard.nav.brief", inBottomBar: true });
+    expect(filterNavByPermissions({ isOwner: false, permissions: ["publish"] }).map((item) => item.key)).not.toContain("brief");
+    expect(activeNavItem("/dashboard/brief/11111111-1111-4111-8111-111111111111")?.key).toBe("brief");
+  });
+
+  it("shows the breaking banner screen to staff with breaking, in the sidebar only (spec 06 §8)", () => {
+    const items = filterNavByPermissions({ isOwner: false, permissions: ["breaking"] });
+    const breaking = items.find((item) => item.key === "breaking");
+    expect(breaking).toMatchObject({ href: "/dashboard/breaking", labelKey: "dashboard.nav.breaking", group: "content" });
+    expect(breaking?.inBottomBar).toBeFalsy();
+    expect(items.find((item) => item.key === "quickPublish")?.inBottomBar).toBe(true);
+    expect(filterNavByPermissions({ isOwner: false, permissions: ["publish"] }).map((item) => item.key)).not.toContain("breaking");
+    expect(activeNavItem("/dashboard/breaking/new")?.key).toBe("breaking");
+  });
+
   it("marks Settings as the current page on every settings screen", () => {
+    expect(activeNavItem("/dashboard/settings/brief")?.key).toBe("settings");
     expect(activeNavItem("/dashboard/settings/identity")?.key).toBe("settings");
     expect(activeNavItem("/dashboard/settings")?.key).toBe("settings");
   });

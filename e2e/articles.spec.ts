@@ -194,4 +194,6 @@ test("F-J04: quick publish waits without a signal and is sent once when it retur
   await expect(page.getByText("العاجل منشور")).toBeVisible({ timeout: 30_000 });
   const count = await pool.query("SELECT count(*)::int AS n FROM article WHERE slug = $1", [slug]);
   expect(count.rows[0].n).toBe(1);
+  // Publishing breaking news turned the site's breaking bar on (spec 06); take it off so it covers no other suite's page.
+  await pool.query("DELETE FROM breaking_alert WHERE article_id IN (SELECT id FROM article WHERE slug = $1)", [slug]);
 });

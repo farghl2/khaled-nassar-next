@@ -10,6 +10,11 @@ export function placeholderSlugParams(): { slug: string }[] {
   return [{ slug: BUILD_PLACEHOLDER_SLUG }];
 }
 
+/** The same placeholder for `[date]` routes (the dated brief page, spec 06 §8.3). */
+export function placeholderDateParams(): { date: string }[] {
+  return [{ date: BUILD_PLACEHOLDER_SLUG }];
+}
+
 /**
  * The public layout returns this instead of `ar` and `en` (spec 08 §2.22): with no real language known
  * at build time, no public page is prerendered with data, so builds read no database and every page

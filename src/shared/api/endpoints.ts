@@ -98,6 +98,23 @@ export const API_ENDPOINTS = {
     question: (id: string, questionId: string) => `/story-files/${id}/questions/${questionId}`,
     questionOrder: (id: string) => `/story-files/${id}/questions/order`,
   },
+  briefs: {
+    list: "/briefs",
+    detail: (id: string) => `/briefs/${id}`,
+    schedule: (id: string) => `/briefs/${id}/schedule`,
+    cancelSchedule: (id: string) => `/briefs/${id}/cancel-schedule`,
+    publish: (id: string) => `/briefs/${id}/publish`,
+    unpublish: (id: string) => `/briefs/${id}/unpublish`,
+    articleOptions: "/briefs/article-options",
+  },
+  /** The breaking banner (spec 06 §5 "Breaking"). */
+  breaking: {
+    list: "/breaking",
+    current: "/breaking/current",
+    detail: (id: string) => `/breaking/${id}`,
+    hide: (id: string) => `/breaking/${id}/hide`,
+    articleOptions: "/breaking/article-options",
+  },
   settings: {
     list: "/settings",
     /** Group keys are snake_case as stored and kebab-case in URLs (`ai_crawlers` → `/settings/ai-crawlers`). */
@@ -106,6 +123,9 @@ export const API_ENDPOINTS = {
     historyEntry: (id: string) => `/settings/history/${id}`,
     restore: (id: string) => `/settings/history/${id}/restore`,
     leadStories: "/settings/lead-stories",
+    /** One language's lead-story pin: PUT pins, DELETE removes (spec 06 §5). */
+    leadStory: (language: string) => `/settings/lead-stories/${language}`,
+    leadStoryArticleOptions: "/settings/lead-stories/article-options",
     submitSitemaps: "/settings/seo/submit-sitemaps",
     sitemapStatus: "/settings/seo/sitemap-status",
     aiCrawlerCheck: "/settings/ai-crawlers/check",

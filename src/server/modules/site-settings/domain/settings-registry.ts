@@ -1,5 +1,6 @@
 import { aboutGroup } from "./groups/about";
 import { aiCrawlersGroup } from "./groups/ai-crawlers";
+import { briefGroup } from "./groups/brief";
 import { homeGroup } from "./groups/home";
 import { identityGroup } from "./groups/identity";
 import { integrationsGroup } from "./groups/integrations";
@@ -21,6 +22,8 @@ const REGISTRY: Readonly<Record<SettingsKey, SettingsGroup>> = {
   about: aboutGroup as unknown as SettingsGroup,
   ai_crawlers: aiCrawlersGroup as unknown as SettingsGroup,
   integrations: integrationsGroup as unknown as SettingsGroup,
+  // Spec 06 §2.11: the daily brief's usual time, edited with the `brief` permission.
+  brief: briefGroup as unknown as SettingsGroup,
 };
 
 export const SETTINGS_KEYS = Object.keys(REGISTRY) as SettingsKey[];

@@ -1,4 +1,4 @@
-import { BarChart3, Bot, FileText, History, Menu, Palette, Search, Share2, UserRound, type LucideIcon } from "lucide-react";
+import { BarChart3, Bot, FileText, History, Menu, Palette, Search, Share2, Sunrise, UserRound, type LucideIcon } from "lucide-react";
 import type { CurrentActorDto } from "@/shared/contracts/auth.contract";
 import { PERMISSIONS, type Permission } from "@/shared/vocabulary/permissions";
 
@@ -8,7 +8,7 @@ import { PERMISSIONS, type Permission } from "@/shared/vocabulary/permissions";
  */
 export type SettingsScreen = {
   /** Also the URL segment, with `_` written as `-` (`ai_crawlers` → /dashboard/settings/ai-crawlers). */
-  key: "identity" | "about" | "navigation" | "social" | "seo" | "pages" | "ai_crawlers" | "integrations" | "history";
+  key: "identity" | "about" | "navigation" | "social" | "seo" | "pages" | "ai_crawlers" | "integrations" | "brief" | "history";
   href: string;
   /** The settings groups the screen edits (Navigation edits the menu and the home blocks); none for Pages and History, which are always listed. */
   groups: readonly string[];
@@ -26,6 +26,8 @@ export const SETTINGS_SCREENS: readonly SettingsScreen[] = [
   { key: "pages", href: "/dashboard/settings/pages", groups: [], icon: FileText, permission: "sitePages" },
   { key: "ai_crawlers", href: "/dashboard/settings/ai-crawlers", groups: ["ai_crawlers"], icon: Bot, permission: "siteAi" },
   { key: "integrations", href: "/dashboard/settings/integrations", groups: ["integrations"], icon: BarChart3, permission: "siteIntegrations" },
+  // The daily brief's usual time (spec 06 §2.11): the brief permission, not a Site one.
+  { key: "brief", href: "/dashboard/settings/brief", groups: ["brief"], icon: Sunrise, permission: "brief" },
   { key: "history", href: "/dashboard/settings/history", groups: [], icon: History, permission: null },
 ];
 
@@ -37,9 +39,13 @@ export const SETTINGS_ELSEWHERE = [
 
 type ActorAccess = Pick<CurrentActorDto, "isOwner" | "permissions">;
 
+/** Permissions that open at least one settings screen: the Site ones, and "brief" for the daily brief's screen. */
+const SETTINGS_PERMISSIONS: readonly Permission[] = [...PERMISSIONS.site, "brief"];
+
+/** May open Settings (the hub and the history): any permission of a settings screen. */
 export function hasAnySitePermission(actor: ActorAccess | undefined): boolean {
   if (!actor) return false;
-  return actor.isOwner || PERMISSIONS.site.some((permission) => actor.permissions.includes(permission));
+  return actor.isOwner || SETTINGS_PERMISSIONS.some((permission) => actor.permissions.includes(permission));
 }
 
 export function canOpenScreen(actor: ActorAccess | undefined, screen: Pick<SettingsScreen, "permission">): boolean {

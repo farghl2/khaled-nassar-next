@@ -8,6 +8,7 @@ import { LANGUAGES } from "../domain/working-copy";
 import type { AfterPublicChange } from "./after-public-change";
 import { assertCanSee } from "./article-access";
 import type { ArticleEditorAssembler } from "./article-editor-view";
+import { NoBreakingAnnouncements, type BreakingAnnouncements } from "./ports/article-ports";
 import { refreshTagsFor } from "./refresh-tags";
 
 /**
@@ -22,12 +23,14 @@ export class ArchiveArticle {
     private readonly audit: AuditLog,
     private readonly tx: TransactionRunner,
     private readonly clock: ClockPort,
+    private readonly breaking: BreakingAnnouncements = new NoBreakingAnnouncements(),
   ) {}
 
   async execute(actor: Actor, input: { id: string; restore?: boolean }): Promise<ArticleEditorView> {
     requirePermission(actor, "delete");
     const article = assertCanSee(actor, await this.articles.findById(input.id));
     const wasLive = article.isLive;
+    const liveLanguages = article.translations.filter((translation) => translation.isPublished).map((translation) => translation.props.language);
     if (input.restore) article.restore(this.clock.now());
     else article.archive(this.clock.now());
     await this.tx.run(async () => {
@@ -35,6 +38,9 @@ export class ArchiveArticle {
       await this.audit.record({ actorId: actor.id, action: input.restore ? "article_restored" : "article_archived", entityType: "article", entityId: article.id, details: { wasLive } });
     });
     if (wasLive) await this.after.run(article.id, LANGUAGES, refreshTagsFor(article, LANGUAGES));
+    if (!input.restore && article.props.type === "breaking") {
+      for (const language of liveLanguages) await this.breaking.withdrawn({ articleId: article.id, language, actorId: actor.id });
+    }
     return this.editor.view(article, actor);
   }
 }

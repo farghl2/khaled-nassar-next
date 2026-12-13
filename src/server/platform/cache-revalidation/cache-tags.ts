@@ -25,4 +25,10 @@ export const CACHE_TAGS = {
   page: (id: string) => `page:${id}`,
   /** The corrections log (spec 08 §3.6); spec 03 also refreshes the language's article lists. */
   corrections: "corrections",
+  /** One day's brief page in a language (spec 06 §7). */
+  brief: (language: string, date: string) => `brief:${language}:${date}`,
+  /** Every brief list of a language: today's brief, the archive and the home block (spec 06 §7). */
+  briefs: (language: string) => `briefs:${language}`,
+  /** The home page's lead story in a language: pinning and removing refresh it (spec 06 §2.12). */
+  homePin: (language: string) => `home-pin:${language}`,
 } as const;

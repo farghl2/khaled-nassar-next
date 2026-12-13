@@ -51,6 +51,8 @@ const ALLOWLISTED_PATHS = new Set([
   "/api/cron/nightly",
   // Every-minute publishing of scheduled articles (spec 03 §2.3), same CRON_SECRET check.
   "/api/cron/publish-due",
+  // Spec 06 §5: the breaking banner readers see, no session, CDN-cached (live/http/__tests__/breaking.routes.test.ts).
+  "/api/public/breaking",
 ]);
 
 function createWorld() {

@@ -3,6 +3,11 @@ import "./http/articles.openapi";
 
 export { ArticlesTaxonomyUsage } from "./application/articles-taxonomy-usage";
 export { ArticlesForStoryFiles } from "./application/articles-for-story-files";
+// Spec 06: article lookups for the brief (and later live), and the short breaking checklist with spec 03's errors.
+export { ArticlesForBrief, type ArticleCardForBrief, type ArticlePrefillForBrief } from "./application/articles-for-brief";
+export { BreakingChecklist } from "./application/breaking-checklist";
+export { ChecklistIncompleteError, ChecklistRiskyNotConfirmedError } from "./domain/article-errors";
+export type { ChecklistAnswerInput, ChecklistQuestion, RecordedAnswer } from "./domain/publish-rules";
 export {
   createChangeSlugHandler,
   createCheckSlugHandler,

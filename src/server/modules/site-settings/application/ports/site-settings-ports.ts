@@ -47,13 +47,6 @@ export interface PublicSections {
   list(language: "ar" | "en"): Promise<PublicMenuSection[]>;
 }
 
-/** A pinned lead story (`home_pin`, spec 08 §2.0) with its title in the pin's language. */
-export type LeadStoryPin = { language: "ar" | "en"; articleId: string; title: string | null; pinnedUntil: Date | null };
-
-export interface LeadStoryPins {
-  current(): Promise<LeadStoryPin[]>;
-}
-
 /** robots.txt groups from the AI crawler policy (spec 08 §3.7): `AiCrawlerPolicy`. */
 export interface CrawlerPolicy {
   rules(): Promise<{ userAgent: string; allow: boolean }[]>;

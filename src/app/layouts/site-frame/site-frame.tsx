@@ -1,4 +1,5 @@
 import { Suspense, type ReactNode } from "react";
+import { BreakingBanner } from "@/features/breaking-banner";
 import type { SiteFrameView } from "@/shared/contracts/site-frame.contract";
 import { createI18n } from "@/shared/i18n/create-i18n";
 import { AnalyticsTag } from "./analytics-tag";
@@ -12,8 +13,10 @@ import { UnavailableNote } from "./unavailable-note";
 /**
  * The public frame around every page (spec 08 §8.3): skip link, header, notes, the page, footer and the
  * consent bar. The words come from the locale files; names, colours and the menu from the settings.
+ * The breaking bar (spec 06 §8.3) is fetched by the reader's browser; `breakingOnHome` is false when the
+ * owner hid the home page's breaking block, so the bar stays off the home page too.
  */
-export function SiteFrame({ frame, children }: { frame: SiteFrameView; children: ReactNode }) {
+export function SiteFrame({ frame, breakingOnHome = true, children }: { frame: SiteFrameView; breakingOnHome?: boolean; children: ReactNode }) {
   const { t } = createI18n(frame.language);
   const other = frame.language === "ar" ? "en" : "ar";
   const words = {
@@ -48,6 +51,11 @@ export function SiteFrame({ frame, children }: { frame: SiteFrameView; children:
             larger: t("readingPreferences.larger"),
           },
         }}
+      />
+      <BreakingBanner
+        language={frame.language}
+        showOnHome={breakingOnHome}
+        labels={{ breaking: t("breaking.banner.label"), minutesAgo: t("breaking.banner.minutesAgo", { n: "{n}" }), hoursAgo: t("breaking.banner.hoursAgo", { n: "{n}" }), dismiss: t("breaking.banner.dismiss") }}
       />
       <Suspense fallback={null}>
         <UnavailableNote labels={{ ar: t("site.frame.unavailable.ar"), en: t("site.frame.unavailable.en"), close: t("site.frame.unavailable.close") }} />

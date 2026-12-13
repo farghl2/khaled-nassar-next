@@ -3,7 +3,7 @@ import { IDENTITY_DEFAULTS } from "../../domain/groups/identity";
 import type { PublicMenuSection, PublicSections } from "../ports/site-settings-ports";
 import { SOCIAL_DEFAULTS } from "../../domain/groups/social";
 import { HOME_BLOCKS } from "@/shared/vocabulary/site-navigation";
-import { GetDefaultLanguage, GetHomeLayout, GetSharingDefaults, GetSiteFrame, GetSiteIdentity } from "../public.use-cases";
+import { GetBriefUsualTime, GetDefaultLanguage, GetHomeLayout, GetSharingDefaults, GetSiteFrame, GetSiteIdentity } from "../public.use-cases";
 import type { PublishedPageLink } from "../public-pages.use-cases";
 import { FakeSettingsMedia, InMemorySettingsRepository } from "./fakes/in-memory-site-settings";
 
@@ -34,6 +34,7 @@ function frameKit(sections: PublicMenuSection[] = [], published: PublishedPageLi
     defaultLanguage: new GetDefaultLanguage(identity),
     homeLayout: new GetHomeLayout(settings),
     sharing: new GetSharingDefaults(settings),
+    briefTime: new GetBriefUsualTime(settings),
   };
 }
 
@@ -158,5 +159,14 @@ describe("GetDefaultLanguage", () => {
     expect(await defaultLanguage.execute()).toBe("ar");
     await saveIdentity({ defaultLanguage: "en" });
     expect(await defaultLanguage.execute()).toBe("en");
+  });
+});
+
+describe("GetBriefUsualTime (spec 06 §2.11)", () => {
+  it("is 07:00 until the journalist saves another time", async () => {
+    const { briefTime, saveGroup } = frameKit();
+    expect(await briefTime.execute()).toBe("07:00");
+    await saveGroup("brief", { usualTime: "06:30" });
+    expect(await briefTime.execute()).toBe("06:30");
   });
 });

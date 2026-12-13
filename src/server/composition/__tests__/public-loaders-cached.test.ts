@@ -15,9 +15,9 @@ const COMPOSITION = join(ROOT, "src", "server", "composition");
 
 /**
  * Loaders that need no cache of their own: the sitemap index only combines cached loaders, and the story
- * files' sitemap entries (spec 05) are read by a sitemap request, never by a page view.
+ * files' and briefs' sitemap entries (specs 05, 06) are read by a sitemap request, never by a page view.
  */
-const COMBINES_CACHED_LOADERS = new Set(["loadSitemapIndex", "loadStoryFileSitemapEntries"]);
+const COMBINES_CACHED_LOADERS = new Set(["loadSitemapIndex", "loadStoryFileSitemapEntries", "loadBriefSitemapEntries"]);
 
 type Loader = { file: string; name: string; body: string };
 
@@ -58,6 +58,14 @@ describe("public loaders read through the cache", () => {
     expect(frame).toEqual(expect.arrayContaining(["identity", "menu", "social", "integrations"]));
     expect(frame).not.toContain("home");
     expect(tagsOf(loader("loadHomeLayout").body)).toEqual(["home"]);
+  });
+
+  it("the brief pages follow the brief lists of their language and the brief time setting (spec 06 §7)", () => {
+    const page = loader("loadPublicBrief").body;
+    expect(page).toContain("CACHE_TAGS.briefs(language)");
+    expect(tagsOf(page)).toEqual(["brief"]);
+    expect(loader("loadHomeBrief").body).toContain("CACHE_TAGS.briefs(language)");
+    expect(loader("loadBriefArchive").body).toContain("CACHE_TAGS.briefs(language)");
   });
 
   it("robots.txt follows the seo and AI crawler settings", () => {

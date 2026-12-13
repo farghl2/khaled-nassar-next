@@ -57,6 +57,20 @@ export const queryKeys = {
     detail: (id: string) => [...queryKeys.storyFiles.all, "detail", id] as const,
     options: (q: string) => [...queryKeys.storyFiles.all, "options", q] as const,
   },
+  briefs: {
+    all: ["briefs"] as const,
+    list: (filters: Record<string, unknown>) => [...queryKeys.briefs.all, "list", filters] as const,
+    detail: (id: string) => [...queryKeys.briefs.all, "detail", id] as const,
+    articleOptions: (language: string, q: string) => [...queryKeys.briefs.all, "article-options", language, q] as const,
+    /** The usual time alone; under "settings" so saving the "Daily brief" settings refreshes it. */
+    usualTime: () => ["settings", "brief-usual-time"] as const,
+  },
+  breaking: {
+    all: ["breaking"] as const,
+    current: (language: string) => [...queryKeys.breaking.all, "current", language] as const,
+    history: (filters: Record<string, unknown>) => [...queryKeys.breaking.all, "history", filters] as const,
+    articleOptions: (language: string, q: string) => [...queryKeys.breaking.all, "article-options", language, q] as const,
+  },
   settings: {
     all: ["settings"] as const,
     list: () => [...queryKeys.settings.all, "list"] as const,
@@ -64,6 +78,8 @@ export const queryKeys = {
     history: (filters: Record<string, unknown>) => [...queryKeys.settings.all, "history", filters] as const,
     historyEntry: (id: string) => [...queryKeys.settings.all, "history-entry", id] as const,
     leadStories: () => [...queryKeys.settings.all, "lead-stories"] as const,
+    leadStoryArticleOptions: (language: string, q: string, articleId: string | null) =>
+      [...queryKeys.settings.all, "lead-story-article-options", language, q, articleId] as const,
     sitemapStatus: () => [...queryKeys.settings.all, "sitemap-status"] as const,
     aiCrawlerCheck: () => [...queryKeys.settings.all, "ai-crawler-check"] as const,
     google: () => [...queryKeys.settings.all, "google"] as const,

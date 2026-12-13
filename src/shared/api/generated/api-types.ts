@@ -3382,6 +3382,1050 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/breaking": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Every breaking banner, newest first, ended ones included (breaking) */
+        get: {
+            parameters: {
+                query?: {
+                    language?: "ar" | "en";
+                    page?: number;
+                    pageSize?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Banners */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["BreakingAlert"][];
+                            meta: {
+                                page: number;
+                                pageSize: number;
+                                total: number;
+                            };
+                        };
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description VALIDATION_FAILED */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        /** Show the banner for a breaking article and/or a live coverage, for 1–24 hours or until a time (breaking) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["ShowBreakingRequest"];
+                };
+            };
+            responses: {
+                /** @description The banner is on */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["BreakingAlert"];
+                        };
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description BREAKING_ACTIVE (meta.current): send replaceCurrent to replace it */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description BREAKING_TARGET_INVALID, BREAKING_DURATION_INVALID or VALIDATION_FAILED */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/breaking/article-options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Breaking articles published in the language, newest first, for Show banner (breaking) */
+        get: {
+            parameters: {
+                query: {
+                    language: "ar" | "en";
+                    q?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Articles */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["BreakingArticleOption"][];
+                        };
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description VALIDATION_FAILED */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/breaking/current": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The breaking banner on now in a language, with headline, link and end; null when none (breaking or publish) */
+        get: {
+            parameters: {
+                query: {
+                    language: "ar" | "en";
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The banner, or null */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["BreakingAlert"];
+                        };
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description VALIDATION_FAILED */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/breaking/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Change an active banner's end, or point it to a live coverage (breaking) */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["ChangeBreakingRequest"];
+                };
+            };
+            responses: {
+                /** @description The banner */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["BreakingAlert"];
+                        };
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description BREAKING_NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description BREAKING_NOT_ACTIVE */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description BREAKING_TARGET_INVALID, BREAKING_DURATION_INVALID or VALIDATION_FAILED */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/api/breaking/{id}/hide": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Hide the banner now (breaking) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The banner, ended */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["BreakingAlert"];
+                        };
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description BREAKING_NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description BREAKING_NOT_ACTIVE */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/briefs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Daily briefs for the dashboard, newest day first; due scheduled briefs are settled first (brief) */
+        get: {
+            parameters: {
+                query?: {
+                    language?: "ar" | "en";
+                    status?: "draft" | "scheduled" | "published";
+                    date?: string;
+                    page?: number;
+                    pageSize?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Briefs */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["BriefListItem"][];
+                            meta: {
+                                page: number;
+                                pageSize: number;
+                                total: number;
+                            };
+                        };
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description VALIDATION_FAILED */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        /** Start the brief of a language and day (today by default) as an empty draft (brief) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["CreateBriefRequest"];
+                };
+            };
+            responses: {
+                /** @description Draft created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["Brief"];
+                        };
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description BRIEF_EXISTS (meta.id) */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description VALIDATION_FAILED */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/briefs/article-options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Published articles in the language to link from a brief item, with the prefill (brief) */
+        get: {
+            parameters: {
+                query: {
+                    language: "ar" | "en";
+                    q?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Options */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["BriefArticleOption"][];
+                        };
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description VALIDATION_FAILED */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/briefs/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A brief with its items, audio and, once scheduled or published, the distribution card (brief) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Brief */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["Brief"];
+                        };
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description BRIEF_NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        /** Delete a draft or a scheduled brief that isn't out yet (brief) */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Deleted */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description BRIEF_NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description BRIEF_PUBLISHED */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        /** Save the item list (in display order) and the audio, from the loaded version (brief) */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["SaveBriefRequest"];
+                };
+            };
+            responses: {
+                /** @description Saved */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["Brief"];
+                        };
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description BRIEF_NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description BRIEF_CHANGED */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description BRIEF_ITEM_COUNT, BRIEF_ARTICLE_NOT_PUBLISHED, BRIEF_AUDIO_TOO_LARGE, MEDIA_NOT_FOUND, MEDIA_NOT_READY, MEDIA_TYPE_NOT_ALLOWED or VALIDATION_FAILED */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/api/briefs/{id}/cancel-schedule": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Take a scheduled brief that isn't out yet back to a draft (brief) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Done */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["Brief"];
+                        };
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description BRIEF_NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description BRIEF_WRONG_STATE */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/briefs/{id}/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Publish the brief now after the short breaking checklist (brief) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["PublishBriefRequest"];
+                };
+            };
+            responses: {
+                /** @description Published, with the distribution card */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["Brief"];
+                        };
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description BRIEF_NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description BRIEF_WRONG_STATE */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description BRIEF_ITEM_COUNT, ARTICLE_CHECKLIST_INCOMPLETE, ARTICLE_CHECKLIST_RISKY_NOT_CONFIRMED or VALIDATION_FAILED */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/briefs/{id}/schedule": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Schedule the brief (default: its day at the usual time) after the short breaking checklist (brief) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["ScheduleBriefRequest"];
+                };
+            };
+            responses: {
+                /** @description Scheduled */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["Brief"];
+                        };
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description BRIEF_NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description BRIEF_WRONG_STATE */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description BRIEF_ITEM_COUNT, BRIEF_SCHEDULE_INVALID, ARTICLE_CHECKLIST_INCOMPLETE, ARTICLE_CHECKLIST_RISKY_NOT_CONFIRMED or VALIDATION_FAILED */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/briefs/{id}/unpublish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Take a published brief off the site, back to a draft (brief) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Done */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["Brief"];
+                        };
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description BRIEF_NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description BRIEF_WRONG_STATE */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/health": {
         parameters: {
             query?: never;
@@ -4525,6 +5569,53 @@ export interface paths {
                 };
                 /** @description PERMISSION_DENIED or SIGN_IN_NOT_FINISHED */
                 403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/public/breaking": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The banner readers see in a language, or null. No session. Cache-Control: public, s-maxage=15, stale-while-revalidate=45 */
+        get: {
+            parameters: {
+                query: {
+                    language: "ar" | "en";
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The banner, or null */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["PublicBreaking"];
+                        };
+                    };
+                };
+                /** @description VALIDATION_FAILED */
+                422: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -5999,7 +7090,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** The lead story pinned per language, read-only for the Navigation screen (siteNav) */
+        /** The lead story pinned per language, with its article and whether it is in effect now (siteNav) */
         get: {
             parameters: {
                 query?: never;
@@ -6009,13 +7100,15 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description One entry per pinned language; empty when nothing is pinned */
+                /** @description One entry per pinned language, ended pins included; empty when nothing is pinned */
                 200: {
                     headers: {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": components["schemas"]["LeadStory"][];
+                        "application/json": {
+                            data: components["schemas"]["LeadStoryPin"][];
+                        };
                     };
                 };
                 /** @description UNAUTHENTICATED */
@@ -6037,6 +7130,175 @@ export interface paths {
         put?: never;
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/settings/lead-stories/article-options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Published articles in the language to pin, newest first; with articleId, only that article (siteNav) */
+        get: {
+            parameters: {
+                query: {
+                    language: "ar" | "en";
+                    q?: string;
+                    articleId?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Articles */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["LeadStoryArticle"][];
+                        };
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description VALIDATION_FAILED */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/settings/lead-stories/{language}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Pin an article on top of the home page in that language, for 1 hour to 7 days or until removed (siteNav) */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    language: "ar" | "en";
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["PinLeadStoryRequest"];
+                };
+            };
+            responses: {
+                /** @description The pin */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["LeadStoryPin"];
+                        };
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description LEAD_STORY_TARGET_INVALID, LEAD_STORY_DURATION_INVALID or VALIDATION_FAILED */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        post?: never;
+        /** Remove the pin: the home page shows the newest article again (siteNav) */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    language: "ar" | "en";
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Removed, or nothing was pinned */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description VALIDATION_FAILED */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
         options?: never;
         head?: never;
         patch?: never;
@@ -6208,7 +7470,7 @@ export interface paths {
             requestBody?: {
                 content: {
                     "application/json": {
-                        value: components["schemas"]["IdentitySettings"] | components["schemas"]["MenuSettings"] | components["schemas"]["HomeSettings"] | components["schemas"]["SocialSettings"] | components["schemas"]["SeoSettings"] | components["schemas"]["AboutSettings"] | components["schemas"]["AiCrawlerSettings"] | components["schemas"]["IntegrationSettings"];
+                        value: components["schemas"]["IdentitySettings"] | components["schemas"]["MenuSettings"] | components["schemas"]["HomeSettings"] | components["schemas"]["SocialSettings"] | components["schemas"]["SeoSettings"] | components["schemas"]["AboutSettings"] | components["schemas"]["AiCrawlerSettings"] | components["schemas"]["IntegrationSettings"] | components["schemas"]["BriefSettings"];
                         version: number;
                         confirmation?: string;
                     };
@@ -9120,6 +10382,7 @@ export interface components {
                 translate: boolean;
                 archive: boolean;
                 breaking: boolean;
+                pinLeadStory: boolean;
             };
             warnings: string[];
         };
@@ -9248,6 +10511,130 @@ export interface components {
             head: string[];
             rows: string[][];
         };
+        BreakingAlert: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            language: "ar" | "en";
+            /** Format: uuid */
+            articleId: string | null;
+            /** Format: uuid */
+            liveCoverageId: string | null;
+            headline: string | null;
+            href: string | null;
+            /** Format: date-time */
+            startsAt: string;
+            /** Format: date-time */
+            endsAt: string;
+            isActive: boolean;
+            createdBy: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+            } | null;
+        } | null;
+        BreakingArticleOption: {
+            /** Format: uuid */
+            articleId: string;
+            slug: string;
+            title: string;
+            /** Format: date-time */
+            publishedAt: string;
+        };
+        Brief: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            language: "ar" | "en";
+            briefDate: string;
+            /** @enum {string} */
+            status: "draft" | "scheduled" | "published";
+            /** @enum {string} */
+            effectiveStatus: "draft" | "scheduled" | "published";
+            itemCount: number;
+            /** Format: date-time */
+            scheduledAt: string | null;
+            /** Format: date-time */
+            publishedAt: string | null;
+            isLate: boolean;
+            /** Format: date-time */
+            updatedAt: string;
+            items: {
+                position: number;
+                /** Format: uuid */
+                articleId: string | null;
+                articleTitle: string | null;
+                articleSlug: string | null;
+                whatHappened: string;
+                whyItMatters: string;
+                myTake: string | null;
+            }[];
+            audio: {
+                /** Format: uuid */
+                mediaId: string;
+                status: string;
+                bytes: number;
+                durationSeconds: number | null;
+                url: string | null;
+            } | null;
+            /** Format: date-time */
+            version: string;
+            distribution: {
+                publicUrl: string;
+                whatsappText: string;
+                audioUrl: string | null;
+            } | null;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        BriefArticleOption: {
+            /** Format: uuid */
+            articleId: string;
+            slug: string;
+            title: string;
+            /** Format: date-time */
+            publishedAt: string;
+            prefill: {
+                whatHappened: string;
+                whyItMatters: string | null;
+            };
+        };
+        BriefItemInput: {
+            /** Format: uuid */
+            articleId?: string | null;
+            whatHappened: string;
+            whyItMatters: string;
+            myTake?: string | null;
+        };
+        BriefListItem: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            language: "ar" | "en";
+            briefDate: string;
+            /** @enum {string} */
+            status: "draft" | "scheduled" | "published";
+            /** @enum {string} */
+            effectiveStatus: "draft" | "scheduled" | "published";
+            itemCount: number;
+            /** Format: date-time */
+            scheduledAt: string | null;
+            /** Format: date-time */
+            publishedAt: string | null;
+            isLate: boolean;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        BriefSettings: {
+            usualTime: string;
+        };
+        ChangeBreakingRequest: {
+            durationHours?: 1 | 3 | 6 | 12 | 24;
+            /** Format: date-time */
+            endsAt?: string;
+            /** Format: uuid */
+            liveCoverageId?: string | null;
+        };
         ChangePasswordRequest: {
             currentPassword?: string;
             newPassword: string;
@@ -9275,6 +10662,11 @@ export interface components {
             credit?: string | null;
             sourceUrl?: string | null;
             license?: string | null;
+        };
+        CreateBriefRequest: {
+            /** @enum {string} */
+            language: "ar" | "en";
+            briefDate?: string;
         };
         CreateRoleRequest: {
             /** Format: uuid */
@@ -9454,14 +10846,23 @@ export interface components {
             answerUpdatedAt: string;
             warnings: ("NO_LINK_IN_AR" | "NO_LINK_IN_EN")[];
         };
-        LeadStory: {
+        LeadStoryArticle: {
+            /** Format: uuid */
+            articleId: string;
+            slug: string;
+            title: string;
+            /** Format: date-time */
+            publishedAt: string;
+        } | null;
+        LeadStoryPin: {
             /** @enum {string} */
             language: "ar" | "en";
             /** Format: uuid */
             articleId: string;
-            title: string | null;
             /** Format: date-time */
             pinnedUntil: string | null;
+            inEffect: boolean;
+            article: components["schemas"]["LeadStoryArticle"];
         };
         Media: {
             /** Format: uuid */
@@ -9690,6 +11091,30 @@ export interface components {
             group: "content" | "audience" | "works" | "analytics" | "site" | "ads" | "people";
             permissions: components["schemas"]["PermissionCatalogItem"][];
         };
+        PinLeadStoryRequest: {
+            /** Format: uuid */
+            articleId: string;
+            /** Format: date-time */
+            pinnedUntil: string | null;
+        };
+        PublicBreaking: {
+            /** Format: uuid */
+            id: string;
+            headline: string;
+            href: string;
+            /** Format: date-time */
+            publishedAt: string;
+            /** Format: date-time */
+            endsAt: string;
+        } | null;
+        PublishBriefRequest: {
+            checklist: {
+                /** Format: uuid */
+                questionId: string;
+                answer: boolean;
+            }[];
+            confirmRisky?: boolean;
+        };
         Redirect: {
             /** Format: uuid */
             id: string;
@@ -9713,7 +11138,7 @@ export interface components {
         };
         RestoredSettingsGroup: {
             key: string;
-            value: components["schemas"]["IdentitySettings"] | components["schemas"]["MenuSettings"] | components["schemas"]["HomeSettings"] | components["schemas"]["SocialSettings"] | components["schemas"]["SeoSettings"] | components["schemas"]["AboutSettings"] | components["schemas"]["AiCrawlerSettings"] | components["schemas"]["IntegrationSettings"];
+            value: components["schemas"]["IdentitySettings"] | components["schemas"]["MenuSettings"] | components["schemas"]["HomeSettings"] | components["schemas"]["SocialSettings"] | components["schemas"]["SeoSettings"] | components["schemas"]["AboutSettings"] | components["schemas"]["AiCrawlerSettings"] | components["schemas"]["IntegrationSettings"] | components["schemas"]["BriefSettings"];
             version: number;
             /** Format: date-time */
             updatedAt: string | null;
@@ -9763,6 +11188,13 @@ export interface components {
             memberCount: number;
             permissions: ("draft" | "editOwn" | "editOthers" | "publish" | "breaking" | "delete" | "corrections" | "translate" | "longreads" | "files" | "taxonomy" | "brief" | "live" | "media" | "viewContent" | "shareCards" | "messages" | "questions" | "requests" | "worksEdit" | "reviewsEdit" | "reviewsShow" | "analytics" | "export" | "followers" | "siteIdentity" | "siteAbout" | "siteNav" | "sitePages" | "siteSeo" | "siteSocial" | "siteAi" | "siteIntegrations" | "adsManage" | "adsApprove" | "adsReports" | "adsMoney" | "people")[];
         };
+        SaveBriefRequest: {
+            /** Format: date-time */
+            version: string;
+            items?: components["schemas"]["BriefItemInput"][];
+            /** Format: uuid */
+            audioMediaId?: string | null;
+        };
         SaveGoogleKeyRequest: {
             key: string;
         };
@@ -9775,6 +11207,16 @@ export interface components {
             readingMinutes: number;
             requirements: components["schemas"]["ArticleRequirement"][];
             answerReadiness: components["schemas"]["AnswerReadiness"];
+        };
+        ScheduleBriefRequest: {
+            /** Format: date-time */
+            scheduledAt?: string;
+            checklist: {
+                /** Format: uuid */
+                questionId: string;
+                answer: boolean;
+            }[];
+            confirmRisky?: boolean;
         };
         SectionAdmin: {
             /** Format: uuid */
@@ -9825,7 +11267,7 @@ export interface components {
         };
         SettingsGroup: {
             key: string;
-            value: components["schemas"]["IdentitySettings"] | components["schemas"]["MenuSettings"] | components["schemas"]["HomeSettings"] | components["schemas"]["SocialSettings"] | components["schemas"]["SeoSettings"] | components["schemas"]["AboutSettings"] | components["schemas"]["AiCrawlerSettings"] | components["schemas"]["IntegrationSettings"];
+            value: components["schemas"]["IdentitySettings"] | components["schemas"]["MenuSettings"] | components["schemas"]["HomeSettings"] | components["schemas"]["SocialSettings"] | components["schemas"]["SeoSettings"] | components["schemas"]["AboutSettings"] | components["schemas"]["AiCrawlerSettings"] | components["schemas"]["IntegrationSettings"] | components["schemas"]["BriefSettings"];
             version: number;
             /** Format: date-time */
             updatedAt: string | null;
@@ -9922,6 +11364,18 @@ export interface components {
             after: {
                 [key: string]: unknown;
             };
+        };
+        ShowBreakingRequest: {
+            /** @enum {string} */
+            language: "ar" | "en";
+            /** Format: uuid */
+            articleId?: string;
+            /** Format: uuid */
+            liveCoverageId?: string;
+            durationHours?: 1 | 3 | 6 | 12 | 24;
+            /** Format: date-time */
+            endsAt?: string;
+            replaceCurrent?: boolean;
         };
         SignInRequest: {
             email: string;

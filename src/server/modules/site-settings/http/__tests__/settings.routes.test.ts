@@ -3,7 +3,6 @@ import { ABOUT_DEFAULTS, type AboutValue } from "../../domain/groups/about";
 import type { HomeValue } from "../../domain/groups/home";
 import type { MenuValue } from "../../domain/groups/menu";
 import { SOCIAL_DEFAULTS, type SocialValue } from "../../domain/groups/social";
-import { ListLeadStories } from "../../application/lead-stories.use-case";
 import type { ActorResolver } from "@/server/platform/permissions/actor-resolver.port";
 import { UnauthenticatedError } from "@/server/platform/errors/application-errors";
 import { IDENTITY_DEFAULTS, type IdentityValue } from "../../domain/groups/identity";
@@ -14,7 +13,6 @@ import {
   createGetSettingsGroupHandler,
   createGetSettingsHistoryEntryHandler,
   createGetSiteStatusHandler,
-  createListLeadStoriesHandler,
   createListSettingsGroupsHandler,
   createListSettingsHistoryHandler,
   createRestoreSettingsChangeHandler,
@@ -44,10 +42,6 @@ function routes() {
     entry: createGetSettingsHistoryEntryHandler(() => k.getEntry, r),
     restore: createRestoreSettingsChangeHandler(() => k.restore, r),
     status: createGetSiteStatusHandler(() => new GetSiteStatus({ indexable: false }, new InMemorySettingsRepository()), r),
-    leadStories: createListLeadStoriesHandler(
-      () => new ListLeadStories({ current: async () => [{ language: "ar", articleId: MISSING, title: "خبر مثبت", pinnedUntil: null }] }),
-      r,
-    ),
   };
 }
 
@@ -120,17 +114,10 @@ describe("site settings routes (spec 08 §5)", () => {
     expect((await badChannel.json()).error.code).toBe("VALIDATION_FAILED");
   });
 
-  it("GET /api/settings/lead-stories for siteNav only", async () => {
-    const r = routes();
-    expect((await (await r.leadStories(get("/api/settings/lead-stories", "navOnly"), undefined)).json()).data).toEqual([{ language: "ar", articleId: MISSING, title: "خبر مثبت", pinnedUntil: null }]);
-    expect((await r.leadStories(get("/api/settings/lead-stories", "socialOnly"), undefined)).status).toBe(403);
-    expect((await r.leadStories(get("/api/settings/lead-stories", "nobody"), undefined)).status).toBe(401);
-  });
-
   it("GET /api/settings lists the actor's groups; 401 without a session", async () => {
     const r = routes();
     const keys = (response: Response) => response.json().then((body: { data: { key: string }[] }) => body.data.map((group) => group.key));
-    expect(await keys(await r.list(get("/api/settings"), undefined))).toEqual(["identity", "menu", "home", "social", "seo", "about", "ai_crawlers", "integrations"]);
+    expect(await keys(await r.list(get("/api/settings"), undefined))).toEqual(["identity", "menu", "home", "social", "seo", "about", "ai_crawlers", "integrations", "brief"]);
     expect(await keys(await r.list(get("/api/settings", "socialOnly"), undefined))).toEqual(["social"]);
     expect(await keys(await r.list(get("/api/settings", "writer"), undefined))).toEqual([]);
     expect((await r.list(get("/api/settings", "nobody"), undefined)).status).toBe(401);

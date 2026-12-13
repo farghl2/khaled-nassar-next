@@ -138,6 +138,8 @@ export const articleEditorViewSchema = z
       translate: z.boolean(),
       archive: z.boolean(),
       breaking: z.boolean(),
+      /** "Pin as lead story" in the actions menu (spec 06 §2.12). */
+      pinLeadStory: z.boolean(),
     }),
     warnings: z.array(z.string()),
   })

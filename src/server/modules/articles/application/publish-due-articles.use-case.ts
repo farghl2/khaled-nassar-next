@@ -41,7 +41,7 @@ export class PublishDueArticles {
       if (!done) break;
       published += 1;
       await this.after.run(done.article.id, [done.language], refreshTagsFor(done.article, [done.language]));
-      if (done.article.props.type === "breaking") await this.breaking.published({ articleId: done.article.id, language: done.language });
+      if (done.article.props.type === "breaking") await this.breaking.published({ articleId: done.article.id, language: done.language, actorId: null });
       if (published >= BATCH) break;
     }
     return { published };

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { Send } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -18,6 +18,8 @@ interface PublishButtonProps {
   missing: number;
   beforePublish: () => Promise<void>;
   onMissing: () => void;
+  /** Spec 06's replace notice for a breaking article, from the page (EditorSlots.renderBreakingNotice). */
+  breakingNotice?: ReactNode;
 }
 
 /**
@@ -25,7 +27,7 @@ interface PublishButtonProps {
  * to a live article. When something is missing, the first missing field is shown instead.
  * Hidden for people without `publish`: they get "Submit for review" (ReviewButtons).
  */
-export function PublishButton({ article, translation, missing, beforePublish, onMissing }: PublishButtonProps) {
+export function PublishButton({ article, translation, missing, beforePublish, onMissing, breakingNotice = null }: PublishButtonProps) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const router = useRouter();
@@ -62,6 +64,7 @@ export function PublishButton({ article, translation, missing, beforePublish, on
         <ChecklistDialog
           open={open}
           breaking={article.type === "breaking"}
+          notice={article.type === "breaking" ? breakingNotice : null}
           pending={mutation.isPending || schedule.isPending}
           canSchedule={status !== "unpublished"}
           onOpenChange={setOpen}

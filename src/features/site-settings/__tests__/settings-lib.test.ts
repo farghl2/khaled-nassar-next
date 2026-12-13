@@ -106,6 +106,11 @@ describe("hub and history display", () => {
     expect(groupSummaryText(words, "about", { sectionsShown: 5, sectionsTotal: 7, bioMissingIn: ["en"] }, "en")).toContain('settings.about.summary.bioMissing:{"languages":"settings.about.languages.en"}');
   });
 
+  it("summarises the daily brief as its usual time (spec 06 §2.11)", () => {
+    const words = ((key: string, options?: Record<string, unknown>) => (options ? `${key}:${JSON.stringify(options)}` : key)) as never;
+    expect(groupSummaryText(words, "brief", { usualTime: "07:00" }, "ar")).toBe('settings.brief.summary:{"time":"07:00"}');
+  });
+
   it("shows colours, bilingual text and empty values", () => {
     expect(shownValue("#0e6b5c")).toEqual({ kind: "colour", hex: "#0e6b5c" });
     expect(shownValue({ ar: "أ", en: "A" })).toEqual({ kind: "bilingual", ar: "أ", en: "A" });
@@ -132,6 +137,11 @@ describe("hub and history display", () => {
     expect(canOpenScreen(social, { permission: "siteIdentity" })).toBe(false);
     expect(canOpenScreen({ isOwner: true, permissions: [] }, { permission: "siteIdentity" })).toBe(true);
     expect(hasAnySitePermission({ isOwner: false, permissions: ["publish"] })).toBe(false);
+    // The daily brief's screen opens Settings for staff who only hold "brief" (spec 06 §2.11).
+    const briefer = { isOwner: false, permissions: ["brief" as const] };
+    expect(hasAnySitePermission(briefer)).toBe(true);
+    expect(canOpenScreen(briefer, { permission: "brief" })).toBe(true);
+    expect(canOpenScreen(briefer, { permission: "siteIdentity" })).toBe(false);
     expect(hasAnySitePermission(undefined)).toBe(false);
   });
 });

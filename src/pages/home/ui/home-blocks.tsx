@@ -1,7 +1,10 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
+import { loadHomeBrief } from "@/server/composition/public-brief";
 import { loadArticles, loadPublicSections } from "@/server/composition/public-collections";
+import { loadLeadStory } from "@/server/composition/public-lead-story";
 import { loadPublicStoryFiles } from "@/server/composition/public-story-files";
+import { BriefHomeBlock } from "@/features/brief-reader";
 import { StoryFileCard } from "@/features/story-files-public";
 import { CollectionArticleList } from "@/features/taxonomy-pages";
 import { TYPE_GROUPS } from "@/shared/collection/collection-params";
@@ -12,7 +15,7 @@ import type { HomeBlockKey } from "@/shared/vocabulary/site-navigation";
 type BlockProps = { language: Language };
 type HomeBlock = (props: BlockProps) => Promise<ReactNode>;
 
-/** How many articles a list block shows; the lead story is the newest, so "Latest" starts after it. */
+/** How many articles a list block shows; "Latest" leaves out the lead story. */
 const LIST_SIZE = 6;
 
 function BlockSection({ id, title, more, children }: { id: string; title: string; more?: { href: string; label: string }; children: ReactNode }) {
@@ -33,23 +36,35 @@ function BlockSection({ id, title, more, children }: { id: string; title: string
   );
 }
 
-/** The newest article in the language, above every block (§2.1). Spec 06 replaces it with the pinned lead story. */
+/**
+ * Above every block (spec 08 §2.1): the pinned lead story while the pin is in effect, else the newest article
+ * (spec 06 §2.12). "Lead story" says it either way, so readers see no "pinned" label.
+ */
 export async function LeadStory({ language }: BlockProps) {
-  const { items } = await loadArticles({ language, page: 1, pageSize: 1 });
-  const lead = items[0];
-  if (!lead) return null;
+  const { article } = await loadLeadStory(language);
+  if (!article) return null;
   const { t } = createI18n(language);
   return (
-    <Link href={`/${language}/articles/${lead.slug}`} className="flex flex-col gap-2 rounded-xl border border-border bg-card p-6 hover:border-primary">
-      <span className="text-xs font-semibold text-accent-strong">{t("home.lead")}</span>
-      <span className="font-display text-2xl font-bold leading-snug sm:text-3xl">{lead.title}</span>
-    </Link>
+    <section aria-labelledby="home-lead">
+      <Link href={`/${language}/articles/${article.slug}`} className="flex flex-col gap-2 rounded-xl border border-border bg-card p-6 hover:border-primary">
+        <span id="home-lead" className="text-xs font-semibold text-accent-strong">
+          {t("home.lead")}
+        </span>
+        <span className="font-display text-2xl font-bold leading-snug sm:text-3xl">{article.title}</span>
+      </Link>
+    </section>
   );
 }
 
+/** Today's brief, or the latest one labelled with its date (spec 06 §8.1, F-R04); nothing before the first brief. */
+async function BriefBlock({ language }: BlockProps) {
+  const { brief } = await loadHomeBrief(language);
+  return brief ? <BriefHomeBlock brief={brief} language={language} /> : null;
+}
+
 async function LatestBlock({ language }: BlockProps) {
-  const { items } = await loadArticles({ language, page: 1, pageSize: LIST_SIZE + 1 });
-  const rest = items.slice(1);
+  const [{ items }, lead] = await Promise.all([loadArticles({ language, page: 1, pageSize: LIST_SIZE + 1 }), loadLeadStory(language)]);
+  const rest = items.filter((item) => item.id !== lead.article?.articleId).slice(0, LIST_SIZE);
   if (rest.length === 0) return null;
   const { t } = createI18n(language);
   return (
@@ -109,13 +124,14 @@ async function SectionsBlock({ language }: BlockProps) {
 
 /**
  * The home block registry (spec 08 §2.1): the Navigation screen orders and hides these keys; each content
- * spec plugs its block in here. `null`: not built yet (breaking and brief: spec 06, long reads: spec 07,
- * most read: spec 11, WhatsApp signup and since your last visit: later), so the key renders nothing.
+ * spec plugs its block in here. `null`: renders nothing here. Breaking is the site-wide bar under the
+ * header (spec 06 §8.3, features/breaking-banner); this key only says whether it shows on the home page.
+ * Not built yet: long reads (spec 07), most read (spec 11), WhatsApp signup and since your last visit (later).
  */
 export const HOME_BLOCK_VIEWS: Readonly<Record<HomeBlockKey, HomeBlock | null>> = {
   breaking: null,
   since_last_visit: null,
-  brief: null,
+  brief: BriefBlock,
   latest: LatestBlock,
   active_files: ActiveFilesBlock,
   opinion: OpinionBlock,

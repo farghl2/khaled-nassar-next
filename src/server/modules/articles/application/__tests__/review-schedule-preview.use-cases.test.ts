@@ -115,7 +115,7 @@ describe("review, scheduling and preview (spec 03 §4, slice 6)", () => {
     expect(published.props.status).toBe("published");
     expect(revisions.rows.find((r) => r.id === published.props.publishedRevisionId)?.snapshot.title).toBe("عنوان");
     expect(audit.entries.at(-1)).toMatchObject({ actorId: null, action: "article_published_on_schedule" });
-    expect(breaking.calls).toEqual([{ articleId: "s2", language: "ar" }]);
+    expect(breaking.calls).toEqual([{ articleId: "s2", language: "ar", actorId: null }]);
     expect(refresh.calls.at(-1)).toContain("article:s2");
   });
 

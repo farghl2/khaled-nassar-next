@@ -5,8 +5,8 @@ export type SettingsValue = Record<string, unknown>;
 
 export type Bilingual = { ar: string; en: string };
 
-/** Settings keys known to the app (spec 08 §3.1). Spec 12 adds `ads`. */
-export type SettingsKey = "identity" | "menu" | "home" | "social" | "seo" | "about" | "ai_crawlers" | "integrations";
+/** Settings keys known to the app (spec 08 §3.1; `brief` is spec 06 §2.11). Spec 12 adds `ads`. */
+export type SettingsKey = "identity" | "menu" | "home" | "social" | "seo" | "about" | "ai_crawlers" | "integrations" | "brief";
 
 /** A media field of a group: checked on save and recorded as a usage of the image (spec 08 §4). */
 export type MediaField = { field: string; role: "logo" | "photo" | "share_image" | "publisher_logo" };

@@ -141,3 +141,16 @@ body {
   transform: none !important;
 }
 
+
+/* The public breaking bar slides in (spec 06 §8.3). Plain CSS so the public pages don't load a motion library. */
+@keyframes breaking-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .breaking-in {
+    animation: breaking-in 250ms cubic-bezier(0.2, 0, 0, 1);
+  }
+}

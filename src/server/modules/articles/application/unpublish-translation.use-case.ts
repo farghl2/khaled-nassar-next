@@ -8,6 +8,7 @@ import type { Language } from "../domain/working-copy";
 import type { AfterPublicChange } from "./after-public-change";
 import { assertCanSee } from "./article-access";
 import type { ArticleEditorAssembler } from "./article-editor-view";
+import { NoBreakingAnnouncements, type BreakingAnnouncements } from "./ports/article-ports";
 import { refreshTagsFor } from "./refresh-tags";
 
 /**
@@ -22,6 +23,7 @@ export class UnpublishTranslation {
     private readonly audit: AuditLog,
     private readonly tx: TransactionRunner,
     private readonly clock: ClockPort,
+    private readonly breaking: BreakingAnnouncements = new NoBreakingAnnouncements(),
   ) {}
 
   async execute(actor: Actor, input: { id: string; language: Language; alsoOtherLanguage?: boolean }): Promise<ArticleEditorView> {
@@ -42,6 +44,9 @@ export class UnpublishTranslation {
       }
     });
     await this.after.run(article.id, languages, refreshTagsFor(article, languages));
+    if (article.props.type === "breaking") {
+      for (const language of languages) await this.breaking.withdrawn({ articleId: article.id, language, actorId: actor.id });
+    }
     return this.editor.view((await this.articles.findById(article.id)) ?? article, actor);
   }
 }

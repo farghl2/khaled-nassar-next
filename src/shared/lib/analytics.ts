@@ -68,3 +68,16 @@ export function takePageAnalytics(): PageAnalytics {
 export function pageViewEvent(input: { location: string; title: string; language: "ar" | "en"; page: PageAnalytics }) {
   return { page_location: input.location, page_title: input.title, site_language: input.language, ...input.page };
 }
+
+/** The reader events of T-GA-02 the site sends so far (spec 06 §8.3). */
+export type ReaderEvent = { name: "brief_item_click"; params: { brief_date: string; item_position: number } };
+
+/**
+ * Sends one reader event to GA. Does nothing when the tag isn't on the page (no Measurement ID, a staff
+ * device, or before the tag loaded): `gtag` exists only after AnalyticsTag set it up.
+ */
+export function sendReaderEvent(event: ReaderEvent): void {
+  if (typeof window === "undefined") return;
+  const gtag = (window as Window & { gtag?: (...args: unknown[]) => void }).gtag;
+  gtag?.("event", event.name, event.params);
+}

@@ -1,4 +1,4 @@
-import { FolderOpen, Settings, FolderTree, Images, LayoutDashboard, ListChecks, Newspaper, Shield, Tags, Upload, UserCog, Users, Zap, type LucideIcon } from "lucide-react";
+import { FolderOpen, Settings, Siren, Sunrise, FolderTree, Images, LayoutDashboard, ListChecks, Newspaper, Shield, Tags, Upload, UserCog, Users, Zap, type LucideIcon } from "lucide-react";
 import type { CurrentActorDto } from "@/shared/contracts/auth.contract";
 import { PERMISSIONS, type Permission } from "@/shared/vocabulary/permissions";
 
@@ -11,10 +11,12 @@ export type DashboardNavItem = {
     | "dashboard.nav.home"
     | "dashboard.nav.articles"
     | "dashboard.nav.quickPublish"
+    | "dashboard.nav.breaking"
     | "dashboard.nav.checklist"
     | "dashboard.nav.sections"
     | "dashboard.nav.tags"
     | "dashboard.nav.files"
+    | "dashboard.nav.brief"
     | "dashboard.nav.media"
     | "dashboard.nav.upload"
     | "dashboard.nav.team"
@@ -58,6 +60,10 @@ export const DASHBOARD_NAV_ITEMS: readonly DashboardNavItem[] = [
     highlighted: true,
     anyPermission: ["breaking"],
   },
+  // The breaking banner screen (spec 06 §8.1): sidebar only; the bottom bar's Breaking entry stays quick publish.
+  { key: "breaking", href: "/dashboard/breaking", labelKey: "dashboard.nav.breaking", icon: Siren, group: "content", anyPermission: ["breaking"] },
+  // The daily brief (spec 06 §8.1): in the phone's bottom bar, before Media, for the journalist's morning (F-J08).
+  { key: "brief", href: "/dashboard/brief", labelKey: "dashboard.nav.brief", icon: Sunrise, group: "content", inBottomBar: true, anyPermission: ["brief"] },
   { key: "media", href: "/dashboard/media", labelKey: "dashboard.nav.media", icon: Images, group: "content", inBottomBar: true, anyPermission: ["media"] },
   { key: "upload", href: "/dashboard/media/new", labelKey: "dashboard.nav.upload", icon: Upload, group: "content", anyPermission: ["media"] },
   { key: "files", href: "/dashboard/files", labelKey: "dashboard.nav.files", icon: FolderOpen, group: "content", anyPermission: ["files"] },
@@ -66,7 +72,8 @@ export const DASHBOARD_NAV_ITEMS: readonly DashboardNavItem[] = [
   { key: "checklist", href: "/dashboard/articles/checklist", labelKey: "dashboard.nav.checklist", icon: ListChecks, group: "content", ownerOnly: true },
   { key: "team", href: "/dashboard/team", labelKey: "dashboard.nav.team", icon: Users, group: "people", anyPermission: ["people"] },
   { key: "roles", href: "/dashboard/roles", labelKey: "dashboard.nav.roles", icon: Shield, group: "people", anyPermission: ["people"] },
-  { key: "settings", href: "/dashboard/settings", labelKey: "dashboard.nav.settings", icon: Settings, group: "site", anyPermission: PERMISSIONS.site },
+  // "brief" opens Settings for its one screen, the daily brief's usual time (spec 06 §2.11).
+  { key: "settings", href: "/dashboard/settings", labelKey: "dashboard.nav.settings", icon: Settings, group: "site", anyPermission: [...PERMISSIONS.site, "brief"] },
   { key: "account", href: "/dashboard/account", labelKey: "dashboard.nav.account", icon: UserCog },
 ];
 

@@ -83,7 +83,10 @@ describe("public brief reads (spec 06 §4.1, §2.7 A)", () => {
     await store(k, { id: "b-2", day: "2026-11-30", publishAt: "2026-11-30T04:00:00Z" });
     await store(k, { id: "b-3", day: "2026-12-01" });
     const archive = await new ListPublicBriefs(k.briefs, k.clock).execute({ language: "ar", page: 1 });
-    expect(archive).toEqual({ items: [{ briefDate: "2026-11-30", itemCount: 3 }, { briefDate: "2026-11-29", itemCount: 3 }], meta: { page: 1, pageSize: 30, total: 2 } });
+    expect(archive).toEqual({ items: [{ briefDate: "2026-11-30", itemCount: 3 }, { briefDate: "2026-11-29", itemCount: 3 }], meta: { page: 1, pageSize: 30, total: 2 }, nextChangeAt: null });
+    // A scheduled brief joins the archive at its time: the archive's cache ends then (spec 06 §7).
+    await store(k, { id: "b-4", day: "2026-12-02", scheduleAt: "2026-12-02T04:00:00Z" });
+    expect((await new ListPublicBriefs(k.briefs, k.clock).execute({ language: "ar", page: 1 })).nextChangeAt).toBe("2026-12-02T04:00:00.000Z");
     expect(await new ListBriefSitemapEntries(k.briefs, k.clock).execute({ language: "ar" })).toEqual([
       { briefDate: "2026-11-30", lastModified: new Date("2026-11-30T04:00:00Z") },
       { briefDate: "2026-11-29", lastModified: new Date("2026-11-29T04:00:00Z") },

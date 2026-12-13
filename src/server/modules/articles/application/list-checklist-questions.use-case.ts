@@ -7,7 +7,8 @@ export class ListChecklistQuestions {
   constructor(private readonly questions: ChecklistQuestionRepository) {}
 
   async execute(actor: Actor): Promise<ChecklistQuestionDto[]> {
-    requireAnyPermission(actor, ["viewContent", "draft", "publish", "breaking"]);
+    // `brief`: the daily brief asks the breaking list before it goes out (spec 06 §2.10).
+    requireAnyPermission(actor, ["viewContent", "draft", "publish", "breaking", "brief"]);
     return this.questions.list();
   }
 }

@@ -8,9 +8,10 @@ describe("resolveMenu", () => {
 
   it("keeps visible built pages in order, in the language's paths", () => {
     const menu = resolveMenu(DEFAULT_MENU, "ar", sections);
-    expect(menu.map((entry) => entry.key)).toEqual(["home", "files", "opinion", "sections", "about"]);
+    expect(menu.map((entry) => entry.key)).toEqual(["home", "brief", "files", "opinion", "sections", "about"]);
     expect(menu[0]).toEqual({ kind: "link", key: "home", href: "/ar", label: null });
-    expect(menu[1]).toMatchObject({ href: "/ar/files" });
+    expect(menu[1]).toMatchObject({ href: "/ar/brief" });
+    expect(menu[2]).toMatchObject({ href: "/ar/files" });
   });
 
   it("drops hidden items", () => {
@@ -18,7 +19,7 @@ describe("resolveMenu", () => {
   });
 
   it("drops items whose page isn't built yet", () => {
-    expect(resolveMenu([item("brief"), item("works"), item("long_reads")], "ar", [])).toEqual([]);
+    expect(resolveMenu([item("works"), item("long_reads")], "ar", [])).toEqual([]);
   });
 
   it("expands Sections, and drops it when no section has articles in the language", () => {

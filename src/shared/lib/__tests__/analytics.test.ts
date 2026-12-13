@@ -1,4 +1,4 @@
-import { CONSENT_DEFAULT, clearStaffDevice, consentUpdate, gtagScriptUrl, isStaffDevice, markStaffDevice, pageViewEvent, setPageAnalytics, shouldLoadAnalytics, takePageAnalytics } from "../analytics";
+import { CONSENT_DEFAULT, clearStaffDevice, consentUpdate, gtagScriptUrl, isStaffDevice, markStaffDevice, pageViewEvent, sendReaderEvent, setPageAnalytics, shouldLoadAnalytics, takePageAnalytics } from "../analytics";
 
 /** Unit tests run in node: a window with a localStorage is enough here. */
 function fakeWindow() {
@@ -44,5 +44,21 @@ describe("analytics on the public site (T-GA-01, spec 08 §2.16, §8.3)", () => 
 
   it("escapes the id in the script URL", () => {
     expect(gtagScriptUrl("G-ABC123XYZ")).toBe("https://www.googletagmanager.com/gtag/js?id=G-ABC123XYZ");
+  });
+});
+
+describe("reader events (T-GA-02, spec 06 §8.3)", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("sends brief_item_click through gtag when the tag is on the page", () => {
+    const gtag = vi.fn();
+    vi.stubGlobal("window", { gtag });
+    sendReaderEvent({ name: "brief_item_click", params: { brief_date: "2026-12-02", item_position: 2 } });
+    expect(gtag).toHaveBeenCalledWith("event", "brief_item_click", { brief_date: "2026-12-02", item_position: 2 });
+  });
+
+  it("does nothing without the tag", () => {
+    vi.stubGlobal("window", {});
+    expect(() => sendReaderEvent({ name: "brief_item_click", params: { brief_date: "2026-12-02", item_position: 1 } })).not.toThrow();
   });
 });

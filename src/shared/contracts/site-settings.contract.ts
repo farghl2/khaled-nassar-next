@@ -206,6 +206,15 @@ export const integrationsValueContract = z
   .meta({ id: "IntegrationSettings" });
 export type IntegrationSettings = z.infer<typeof integrationsValueContract>;
 
+/** "HH:mm", 24-hour clock. */
+export const BRIEF_TIME_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+/** The daily brief's usual time, Kuwait time (spec 06 §2.11). Each brief can still pick another time. */
+export const briefSettingsValueContract = z
+  .object({ usualTime: z.string().trim().regex(BRIEF_TIME_PATTERN, "Use HH:mm, e.g. 07:00") })
+  .meta({ id: "BriefSettings" });
+export type BriefSettingsDto = z.infer<typeof briefSettingsValueContract>;
+
 /** Every group's value schema by key. Adding a group adds one entry here (spec 08 §3.1). */
 export const settingsValueContracts = {
   identity: identityValueContract,
@@ -216,6 +225,7 @@ export const settingsValueContracts = {
   about: aboutValueContract,
   ai_crawlers: aiCrawlersValueContract,
   integrations: integrationsValueContract,
+  brief: briefSettingsValueContract,
 } as const;
 
 export type SettingsGroupKey = keyof typeof settingsValueContracts;
@@ -240,7 +250,7 @@ const articleLabel = z.object({ title: z.object({ ar: z.string().nullable(), en:
 export const settingsGroupResponseContract = z
   .object({
     key: z.string(),
-    value: z.union([identityValueContract, menuValueContract, homeValueContract, socialValueContract, seoValueContract, aboutValueContract, aiCrawlersValueContract, integrationsValueContract]),
+    value: z.union([identityValueContract, menuValueContract, homeValueContract, socialValueContract, seoValueContract, aboutValueContract, aiCrawlersValueContract, integrationsValueContract, briefSettingsValueContract]),
     version: z.number().int(),
     updatedAt: z.iso.datetime().nullable(),
     updatedBy: person.nullable(),

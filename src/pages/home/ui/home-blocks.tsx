@@ -1,7 +1,9 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
+import { loadHomeBrief } from "@/server/composition/public-brief";
 import { loadArticles, loadPublicSections } from "@/server/composition/public-collections";
 import { loadPublicStoryFiles } from "@/server/composition/public-story-files";
+import { BriefHomeBlock } from "@/features/brief-reader";
 import { StoryFileCard } from "@/features/story-files-public";
 import { CollectionArticleList } from "@/features/taxonomy-pages";
 import { TYPE_GROUPS } from "@/shared/collection/collection-params";
@@ -45,6 +47,12 @@ export async function LeadStory({ language }: BlockProps) {
       <span className="font-display text-2xl font-bold leading-snug sm:text-3xl">{lead.title}</span>
     </Link>
   );
+}
+
+/** Today's brief, or the latest one labelled with its date (spec 06 §8.1, F-R04); nothing before the first brief. */
+async function BriefBlock({ language }: BlockProps) {
+  const { brief } = await loadHomeBrief(language);
+  return brief ? <BriefHomeBlock brief={brief} language={language} /> : null;
 }
 
 async function LatestBlock({ language }: BlockProps) {
@@ -109,13 +117,13 @@ async function SectionsBlock({ language }: BlockProps) {
 
 /**
  * The home block registry (spec 08 §2.1): the Navigation screen orders and hides these keys; each content
- * spec plugs its block in here. `null`: not built yet (breaking and brief: spec 06, long reads: spec 07,
+ * spec plugs its block in here. `null`: not built yet (breaking: spec 06 slice 4, long reads: spec 07,
  * most read: spec 11, WhatsApp signup and since your last visit: later), so the key renders nothing.
  */
 export const HOME_BLOCK_VIEWS: Readonly<Record<HomeBlockKey, HomeBlock | null>> = {
   breaking: null,
   since_last_visit: null,
-  brief: null,
+  brief: BriefBlock,
   latest: LatestBlock,
   active_files: ActiveFilesBlock,
   opinion: OpinionBlock,

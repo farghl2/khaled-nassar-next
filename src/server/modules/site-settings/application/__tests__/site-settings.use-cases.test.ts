@@ -85,7 +85,7 @@ describe("ListSettingsGroups", () => {
     const k = siteSettingsKit();
     await k.save.execute(owner, { key: "identity", value: blue, version: 0 });
     const groups = await k.listGroups.execute(owner);
-    expect(groups.map((group) => group.key)).toEqual(["identity", "menu", "home", "social", "seo", "about", "ai_crawlers", "integrations"]);
+    expect(groups.map((group) => group.key)).toEqual(["identity", "menu", "home", "social", "seo", "about", "ai_crawlers", "integrations", "brief"]);
     expect(groups[0]).toEqual({ key: "identity", summary: expect.objectContaining({ brandColour: "#1f4e8c" }), updatedAt: "2026-12-12T10:00:00.000Z", updatedBy: { id: "u-owner", name: "Name of u-owner" } });
     expect(groups[1]).toEqual({ key: "menu", summary: { linksShown: 6, linksTotal: 8 }, updatedAt: null, updatedBy: null });
     expect(await k.listGroups.execute(writer)).toEqual([]);

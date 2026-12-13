@@ -6,6 +6,7 @@ export { AboutForm, type AboutAccount } from "./components/about/about-form";
 export { SeoForm } from "./components/seo/seo-form";
 export { AiCrawlersForm } from "./components/ai-crawlers/ai-crawlers-form";
 export { GoogleForm } from "./components/google/google-form";
+export { BriefSettingsForm } from "./components/brief/brief-settings-form";
 export { RedirectsTable } from "./components/seo/redirects-table";
 export { SettingsHistory } from "./components/history/settings-history";
 export { SiteStatusBanner } from "./components/site-status-banner";

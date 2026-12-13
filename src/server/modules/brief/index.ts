@@ -28,6 +28,7 @@ export type {
 } from "./application/ports/brief-ports";
 export { NoReaderNotifications } from "./application/ports/brief-ports";
 export { PublishDueBriefs } from "./application/publish-due-briefs.use-case";
+export { BriefMediaLabels } from "./application/brief-media-labels";
 // Public reads for the brief pages, the home block and the sitemap (spec 06 §4.1); used from slice 2.
 export {
   GetHomeBrief,
@@ -36,6 +37,7 @@ export {
   ListPublicBriefs,
   type GetPublicBriefResult,
   type HomeBriefView,
+  type PublicBriefArchive,
   type PublicBriefItem,
   type PublicBriefView,
 } from "./application/public.use-cases";

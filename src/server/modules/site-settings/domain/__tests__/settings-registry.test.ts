@@ -11,13 +11,15 @@ describe("settings registry (spec 08 §3.1)", () => {
     for (const group of settingsGroups()) {
       expect(() => group.check(group.defaults, { before: group.defaults, now: NOW })).not.toThrow();
       expect(group.tags).toContain(`settings:${group.key}`);
-      expect(group.permission).toMatch(/^site/);
+      // Site groups use a Site permission; the daily brief's time belongs to whoever prepares it (spec 06 §2.11).
+      expect(group.permission).toMatch(group.key === "brief" ? /^brief$/ : /^site/);
       for (const field of Object.keys(group.defaults)) expect(group.fieldLabels[field], `${group.key}.${field} label`).toBeDefined();
     }
   });
 
   it("finds known keys only", () => {
     expect(findSettingsGroup("identity")?.key).toBe("identity");
+    expect(findSettingsGroup("brief")?.permission).toBe("brief");
     expect(findSettingsGroup("toString")).toBeNull();
     expect(findSettingsGroup("ads")).toBeNull();
   });

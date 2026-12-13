@@ -1574,6 +1574,10 @@
       "integrations": {
         "title": "Google Analytics and Search Console",
         "description": "Google Analytics and Search Console"
+      },
+      "brief": {
+        "title": "Daily brief",
+        "description": "When the brief usually comes out"
       }
     },
     "form": {
@@ -1930,6 +1934,12 @@
           "test": {
             "label": "Test connection",
             "synonyms": "google test connect"
+          }
+        },
+        "brief": {
+          "usualTime": {
+            "label": "Usual brief time",
+            "synonyms": "daily brief time hour schedule morning"
           }
         }
       }
@@ -2422,6 +2432,15 @@
         "ids_one": "1 ID",
         "ids_other": "{{count}} IDs"
       }
+    },
+    "brief": {
+      "cards": {
+        "time": "Brief time"
+      },
+      "usualTime": "Usual brief time",
+      "kuwaitTime": "Kuwait time",
+      "note": "You can change the time on each brief",
+      "summary": "Usually at {{time}}, Kuwait time"
     }
   },
   "about": {
@@ -2472,6 +2491,182 @@
       "title": "Corrections",
       "intro": "Every correction to a published article, newest first.",
       "empty": "No corrections yet"
+    }
+  },
+  "brief": {
+    "label": "Brief",
+    "title": "Today's brief",
+    "dayTitle": "Brief for {{date}}",
+    "intro": "What happened, why it matters, and my take. In two minutes.",
+    "itemOf": "{{position}} of {{total}}",
+    "whatHappened": "What happened",
+    "whyItMatters": "Why it matters",
+    "myTake": "My take",
+    "continueReading": "Continue reading",
+    "notOutYet": "Today's brief comes out at {{time}}. This is the latest one.",
+    "period": {
+      "morning": "in the morning",
+      "evening": "in the evening"
+    },
+    "previous": "Previous briefs",
+    "allBriefs": "All briefs",
+    "latestTitle": "Latest brief",
+    "readBrief": "Read the brief",
+    "itemCount_one": "{{count}} story",
+    "itemCount_other": "{{count}} stories",
+    "whatsapp": {
+      "title": "The brief on WhatsApp",
+      "text": "Get it every morning on the WhatsApp channel.",
+      "button": "Follow the channel"
+    },
+    "empty": {
+      "title": "No brief yet",
+      "text": "The first brief is coming soon. Follow the channel to get it."
+    },
+    "missingDay": {
+      "title": "No brief for this day",
+      "text": "Here are the latest briefs:"
+    },
+    "archive": {
+      "title": "Brief archive",
+      "intro": "Every brief, newest first.",
+      "loadMore": "Load more"
+    }
+  },
+  "briefEditor": {
+    "title": "Daily brief",
+    "backToList": "All briefs",
+    "optional": "(optional)",
+    "tooLong": "Longer than {{max}} characters",
+    "retry": "Try again",
+    "loadError": "We couldn't open the brief.",
+    "notFound": "This brief doesn't exist. It may have been deleted.",
+    "languages": {
+      "ar": "Arabic",
+      "en": "English"
+    },
+    "status": {
+      "draft": "Draft",
+      "scheduled": "Scheduled",
+      "published": "Published",
+      "late": "Late"
+    },
+    "list": {
+      "title": "Daily brief",
+      "today": "Today's brief",
+      "openToday": "Today's brief · {{language}}",
+      "settings": "Usual time",
+      "language": "Language",
+      "status": "Status",
+      "allLanguages": "All languages",
+      "allStatuses": "All",
+      "empty": "No briefs yet. Start today's brief above.",
+      "noResults": "No briefs match this choice.",
+      "clearFilters": "Clear the choice",
+      "loadError": "We couldn't load the briefs.",
+      "items_one": "{{count}} story",
+      "items_other": "{{count}} stories",
+      "scheduledAt": "Scheduled for {{time}}",
+      "publishedAt": "Out at {{time}}",
+      "page": "Page {{page}} of {{pages}}",
+      "previous": "Previous",
+      "next": "Next"
+    },
+    "items": {
+      "heading": "Stories",
+      "count": "{{count}} of {{max}}",
+      "title": "Story {{position}}",
+      "empty": "No stories yet. Add the first one.",
+      "add": "Add a story",
+      "full": "At the limit: {{max}} stories",
+      "needMore_one": "Needs {{count}} more complete story to publish.",
+      "needMore_other": "Needs {{count}} more complete stories to publish.",
+      "unfinished": "Unfinished, kept on this device",
+      "drag": "Drag to reorder",
+      "moveUp": "Move story {{position}} up",
+      "moveDown": "Move story {{position}} down",
+      "remove": "Remove story {{position}}",
+      "linkArticle": "Link an article",
+      "linkedArticle": "Linked article",
+      "unlink": "Remove the article",
+      "whatHappened": "What happened",
+      "whatHappenedHint": "One clear sentence.",
+      "whyItMatters": "Why it matters",
+      "whyItMattersHint": "What changes for the reader.",
+      "myTake": "My take",
+      "myTakeHint": "Your view in a sentence, if you have one."
+    },
+    "picker": {
+      "title": "Link an article",
+      "description": "Published articles in the brief's language. Picking one fills the empty fields.",
+      "search": "Search by headline",
+      "empty": "No published articles in this language.",
+      "noResults": "No article with this headline.",
+      "loadError": "We couldn't load the articles.",
+      "published": "Published {{date}}"
+    },
+    "publishing": {
+      "title": "Publishing",
+      "time": "Publish time (Kuwait)",
+      "timeNote": "Starts at the usual time.",
+      "usualTimeLink": "Change the usual time",
+      "needItems": "Needs 3 to 5 complete stories.",
+      "schedule": "Schedule for {{time}}",
+      "publishNow": "Publish now",
+      "cancelSchedule": "Cancel the schedule",
+      "unpublish": "Unpublish",
+      "delete": "Delete the brief",
+      "deleteConfirm": "Are you sure? The brief is deleted for good.",
+      "deleteYes": "Yes, delete it"
+    },
+    "checklist": {
+      "hint": "The breaking news questions. Answer each one before the brief goes out."
+    },
+    "banner": {
+      "changed": "Someone else saved this brief. Load the new version so their changes aren't lost.",
+      "reload": "Load the new version",
+      "restored": "We brought back changes kept on this device.",
+      "scheduled": "Scheduled for {{time}}, Kuwait time.",
+      "late": "It was scheduled for {{time}} and isn't out yet. Publish it now.",
+      "published": "Out since {{time}}. Any change goes live on the site."
+    },
+    "distribution": {
+      "title": "Share the brief",
+      "copyWhatsapp": "Copy the WhatsApp text",
+      "openPage": "Open the brief page",
+      "copied": "Text copied",
+      "copyFailed": "We couldn't copy. Select the text and copy it."
+    },
+    "save": {
+      "saved": "Saved",
+      "pending": "Unsaved changes",
+      "saving": "Saving…",
+      "offline": "Offline, kept on this device",
+      "failed": "Not saved",
+      "changed": "Saving stopped",
+      "now": "Save now"
+    },
+    "toasts": {
+      "published": "The brief is out",
+      "scheduled": "The brief is scheduled",
+      "scheduleCancelled": "The schedule is cancelled",
+      "unpublished": "The brief is unpublished",
+      "deleted": "The brief is deleted"
+    },
+    "errors": {
+      "generic": "Something went wrong. Try again.",
+      "saveFirst": "The brief must be saved first. Check the connection.",
+      "BRIEF_NOT_FOUND": "This brief doesn't exist.",
+      "BRIEF_EXISTS": "There is already a brief for this day in this language.",
+      "BRIEF_ITEM_COUNT": "A brief needs 3 to 5 complete stories.",
+      "BRIEF_SCHEDULE_INVALID": "That time has passed or isn't on the brief's day.",
+      "BRIEF_CHANGED": "Someone else saved this brief.",
+      "BRIEF_PUBLISHED": "The brief is published. Unpublish it first.",
+      "BRIEF_WRONG_STATE": "The brief's status changed. Refresh the page.",
+      "BRIEF_ARTICLE_NOT_PUBLISHED": "A linked article isn't published in the brief's language.",
+      "ARTICLE_CHECKLIST_INCOMPLETE": "Answer every checklist question.",
+      "ARTICLE_CHECKLIST_RISKY_NOT_CONFIRMED": "Confirm the sensitive answer before publishing.",
+      "VALIDATION_FAILED": "A field has a problem."
     }
   }
 }

@@ -134,18 +134,30 @@ export class GetHomeBrief {
 
 const ARCHIVE_PAGE_SIZE = 30;
 
-/** `/{lang}/brief/archive`: public briefs in the language, newest first, 30 a page (R-BRIEF-02). */
+export type PublicBriefArchive = {
+  items: { briefDate: string; itemCount: number }[];
+  meta: { page: number; pageSize: number; total: number };
+  /** The next scheduled brief in this language: it joins the archive then. */
+  nextChangeAt: string | null;
+};
+
+/**
+ * `/{lang}/brief/archive`: public briefs in the language, newest first, 30 a page (R-BRIEF-02). A scheduled
+ * brief joins the list at its time, so the archive's cache ends at `nextChangeAt` too (spec 06 §7).
+ */
 export class ListPublicBriefs {
   constructor(
     private readonly briefs: BriefRepository,
     private readonly clock: ClockPort,
   ) {}
 
-  async execute(input: { language: Language; page: number }): Promise<{ items: { briefDate: string; itemCount: number }[]; meta: { page: number; pageSize: number; total: number } }> {
-    const { items, total } = await this.briefs.listPublic(input.language, this.clock.now(), { page: input.page, pageSize: ARCHIVE_PAGE_SIZE });
+  async execute(input: { language: Language; page: number }): Promise<PublicBriefArchive> {
+    const now = this.clock.now();
+    const { items, total } = await this.briefs.listPublic(input.language, now, { page: input.page, pageSize: ARCHIVE_PAGE_SIZE });
     return {
       items: items.map((brief) => ({ briefDate: brief.props.briefDate.value, itemCount: brief.props.items.length })),
       meta: { page: input.page, pageSize: ARCHIVE_PAGE_SIZE, total },
+      nextChangeAt: await nextChangeAt(this.briefs, input.language, now),
     };
   }
 }

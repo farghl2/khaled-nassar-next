@@ -129,9 +129,11 @@ describe("publishing and public reads (spec 03 §4, slice 3)", () => {
     });
   });
 
-  it("ListChecklistQuestions answers anyone who writes or publishes", async () => {
+  it("ListChecklistQuestions answers anyone who writes, publishes or prepares the brief", async () => {
     const list = new ListChecklistQuestions(new InMemoryChecklistQuestionRepository());
     expect((await list.execute(actorFor("writer"))).map((q) => q.id)).toContain("q-amir");
+    // Spec 06 §2.10: the brief asks the breaking list.
+    expect((await list.execute(actorFor("briefer"))).map((q) => q.id)).toContain("q-amir");
     await expect(list.execute(actorFor("analyst"))).rejects.toMatchObject({ code: "PERMISSION_DENIED" });
   });
 

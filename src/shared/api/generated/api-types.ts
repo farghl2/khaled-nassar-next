@@ -6860,7 +6860,7 @@ export interface paths {
             requestBody?: {
                 content: {
                     "application/json": {
-                        value: components["schemas"]["IdentitySettings"] | components["schemas"]["MenuSettings"] | components["schemas"]["HomeSettings"] | components["schemas"]["SocialSettings"] | components["schemas"]["SeoSettings"] | components["schemas"]["AboutSettings"] | components["schemas"]["AiCrawlerSettings"] | components["schemas"]["IntegrationSettings"];
+                        value: components["schemas"]["IdentitySettings"] | components["schemas"]["MenuSettings"] | components["schemas"]["HomeSettings"] | components["schemas"]["SocialSettings"] | components["schemas"]["SeoSettings"] | components["schemas"]["AboutSettings"] | components["schemas"]["AiCrawlerSettings"] | components["schemas"]["IntegrationSettings"] | components["schemas"]["BriefSettings"];
                         version: number;
                         confirmation?: string;
                     };
@@ -9984,6 +9984,9 @@ export interface components {
             /** Format: date-time */
             updatedAt: string;
         };
+        BriefSettings: {
+            usualTime: string;
+        };
         ChangePasswordRequest: {
             currentPassword?: string;
             newPassword: string;
@@ -10462,7 +10465,7 @@ export interface components {
         };
         RestoredSettingsGroup: {
             key: string;
-            value: components["schemas"]["IdentitySettings"] | components["schemas"]["MenuSettings"] | components["schemas"]["HomeSettings"] | components["schemas"]["SocialSettings"] | components["schemas"]["SeoSettings"] | components["schemas"]["AboutSettings"] | components["schemas"]["AiCrawlerSettings"] | components["schemas"]["IntegrationSettings"];
+            value: components["schemas"]["IdentitySettings"] | components["schemas"]["MenuSettings"] | components["schemas"]["HomeSettings"] | components["schemas"]["SocialSettings"] | components["schemas"]["SeoSettings"] | components["schemas"]["AboutSettings"] | components["schemas"]["AiCrawlerSettings"] | components["schemas"]["IntegrationSettings"] | components["schemas"]["BriefSettings"];
             version: number;
             /** Format: date-time */
             updatedAt: string | null;
@@ -10591,7 +10594,7 @@ export interface components {
         };
         SettingsGroup: {
             key: string;
-            value: components["schemas"]["IdentitySettings"] | components["schemas"]["MenuSettings"] | components["schemas"]["HomeSettings"] | components["schemas"]["SocialSettings"] | components["schemas"]["SeoSettings"] | components["schemas"]["AboutSettings"] | components["schemas"]["AiCrawlerSettings"] | components["schemas"]["IntegrationSettings"];
+            value: components["schemas"]["IdentitySettings"] | components["schemas"]["MenuSettings"] | components["schemas"]["HomeSettings"] | components["schemas"]["SocialSettings"] | components["schemas"]["SeoSettings"] | components["schemas"]["AboutSettings"] | components["schemas"]["AiCrawlerSettings"] | components["schemas"]["IntegrationSettings"] | components["schemas"]["BriefSettings"];
             version: number;
             /** Format: date-time */
             updatedAt: string | null;

@@ -1,6 +1,7 @@
 import { createArticleSitemapHandler } from "@/server/modules/articles";
 import { siteUrl, useCases } from "@/server/composition/composition-root";
+import { loadBriefSitemapEntries } from "@/server/composition/public-brief";
 import { loadStaticSitemapEntries, sitemapEntriesFrom } from "@/server/composition/public-seo";
 import { loadStoryFileSitemapEntries } from "@/server/composition/public-story-files";
 
-export const GET = createArticleSitemapHandler(useCases.listPublishedArticles, siteUrl, sitemapEntriesFrom([loadStaticSitemapEntries, loadStoryFileSitemapEntries]));
+export const GET = createArticleSitemapHandler(useCases.listPublishedArticles, siteUrl, sitemapEntriesFrom([loadStaticSitemapEntries, loadStoryFileSitemapEntries, loadBriefSitemapEntries]));

@@ -1574,6 +1574,10 @@
       "integrations": {
         "title": "Google Analytics و Search Console",
         "description": "Google Analytics و Search Console"
+      },
+      "brief": {
+        "title": "الموجز اليومي",
+        "description": "الوقت المعتاد لنزول الموجز"
       }
     },
     "form": {
@@ -1930,6 +1934,12 @@
           "test": {
             "label": "اختبار الربط",
             "synonyms": "جوجل اختبار ربط"
+          }
+        },
+        "brief": {
+          "usualTime": {
+            "label": "وقت الموجز المعتاد",
+            "synonyms": "الموجز اليومي ساعة وقت جدولة الصبح brief time schedule"
           }
         }
       }
@@ -2442,6 +2452,15 @@
         "ids_many": "{{count}} معرّف",
         "ids_other": "{{count}} معرّف"
       }
+    },
+    "brief": {
+      "cards": {
+        "time": "وقت الموجز"
+      },
+      "usualTime": "وقت الموجز المعتاد",
+      "kuwaitTime": "بتوقيت الكويت",
+      "note": "تقدر تغيّر الوقت لكل موجز",
+      "summary": "عادة الساعة {{time}} بتوقيت الكويت"
     }
   },
   "about": {
@@ -2492,6 +2511,194 @@
       "title": "سجل التصحيحات",
       "intro": "كل تصحيح على مقال منشور، الأحدث أول.",
       "empty": "ما فيه تصحيحات للحين"
+    }
+  },
+  "brief": {
+    "label": "الموجز",
+    "title": "موجز اليوم",
+    "dayTitle": "موجز {{date}}",
+    "intro": "أهم اللي صار، ليش يهمك، ورأيي. في دقيقتين.",
+    "itemOf": "{{position}} من {{total}}",
+    "whatHappened": "شنو صار",
+    "whyItMatters": "ليش يهمك",
+    "myTake": "رأيي",
+    "continueReading": "كمّل القراءة",
+    "notOutYet": "موجز اليوم ينزل الساعة {{time}}. هذا آخر موجز.",
+    "period": {
+      "morning": "الصبح",
+      "evening": "المسا"
+    },
+    "previous": "الموجزات السابقة",
+    "allBriefs": "كل الموجزات",
+    "latestTitle": "آخر موجز",
+    "readBrief": "اقرأ الموجز",
+    "whatsapp": {
+      "title": "الموجز على واتساب",
+      "text": "يوصلك كل صباح على قناة الواتساب.",
+      "button": "تابع القناة"
+    },
+    "empty": {
+      "title": "ما في موجز للحين",
+      "text": "أول موجز ينزل قريب. تابع القناة عشان يوصلك."
+    },
+    "missingDay": {
+      "title": "ما في موجز لهذا اليوم",
+      "text": "هذي آخر الموجزات:"
+    },
+    "archive": {
+      "title": "أرشيف الموجز",
+      "intro": "كل موجز نزل، الأحدث أول.",
+      "loadMore": "شوف أكثر"
+    },
+    "itemCount_zero": "ولا خبر",
+    "itemCount_one": "خبر واحد",
+    "itemCount_two": "خبرين",
+    "itemCount_few": "{{count}} أخبار",
+    "itemCount_many": "{{count}} خبر",
+    "itemCount_other": "{{count}} خبر"
+  },
+  "briefEditor": {
+    "title": "الموجز اليومي",
+    "backToList": "كل الموجزات",
+    "optional": "(اختياري)",
+    "tooLong": "أطول من {{max}} حرف",
+    "retry": "حاول مرة ثانية",
+    "loadError": "ما قدرنا نفتح الموجز.",
+    "notFound": "هذا الموجز مو موجود. يمكن انحذف.",
+    "languages": {
+      "ar": "عربي",
+      "en": "إنجليزي"
+    },
+    "status": {
+      "draft": "مسودة",
+      "scheduled": "مجدول",
+      "published": "منشور",
+      "late": "تأخر"
+    },
+    "list": {
+      "title": "الموجز اليومي",
+      "today": "موجز اليوم",
+      "openToday": "موجز اليوم · {{language}}",
+      "settings": "الوقت المعتاد",
+      "language": "اللغة",
+      "status": "الحالة",
+      "allLanguages": "كل اللغات",
+      "allStatuses": "الكل",
+      "empty": "ما في موجزات للحين. ابدأ موجز اليوم من فوق.",
+      "noResults": "ما في موجزات بهذا الاختيار.",
+      "clearFilters": "امسح الاختيار",
+      "loadError": "ما قدرنا نجيب الموجزات.",
+      "scheduledAt": "مجدول الساعة {{time}}",
+      "publishedAt": "نزل الساعة {{time}}",
+      "page": "صفحة {{page}} من {{pages}}",
+      "previous": "السابق",
+      "next": "التالي",
+      "items_zero": "ولا خبر",
+      "items_one": "خبر واحد",
+      "items_two": "خبرين",
+      "items_few": "{{count}} أخبار",
+      "items_many": "{{count}} خبر",
+      "items_other": "{{count}} خبر"
+    },
+    "items": {
+      "heading": "الأخبار",
+      "count": "{{count}} من {{max}}",
+      "title": "الخبر {{position}}",
+      "empty": "ما في أخبار للحين. أضف أول خبر.",
+      "add": "أضف خبر",
+      "full": "وصلت الحد: {{max}} أخبار",
+      "unfinished": "ناقص، محفوظ على هذا الجهاز",
+      "drag": "اسحب لتغيير الترتيب",
+      "moveUp": "طلّع الخبر {{position}} فوق",
+      "moveDown": "نزّل الخبر {{position}} تحت",
+      "remove": "احذف الخبر {{position}}",
+      "linkArticle": "اربط مقال",
+      "linkedArticle": "مقال مربوط",
+      "unlink": "شيل المقال",
+      "whatHappened": "شنو صار",
+      "whatHappenedHint": "جملة وحدة واضحة.",
+      "whyItMatters": "ليش يهمك",
+      "whyItMattersHint": "شنو يتغير على القارئ.",
+      "myTake": "رأيي",
+      "myTakeHint": "رأيك بجملة، لو عندك.",
+      "needMore_zero": "الموجز جاهز للنشر.",
+      "needMore_one": "يحتاج خبر واحد كامل بعد عشان تنشر.",
+      "needMore_two": "يحتاج خبرين كاملين بعد عشان تنشر.",
+      "needMore_few": "يحتاج {{count}} أخبار كاملة بعد عشان تنشر.",
+      "needMore_many": "يحتاج {{count}} خبر كامل بعد عشان تنشر.",
+      "needMore_other": "يحتاج {{count}} خبر كامل بعد عشان تنشر."
+    },
+    "picker": {
+      "title": "اربط مقال",
+      "description": "مقالات منشورة بلغة الموجز. اختيار مقال يعبّي الحقول الفاضية.",
+      "search": "دوّر بالعنوان",
+      "empty": "ما في مقالات منشورة بهذي اللغة.",
+      "noResults": "ما لقينا مقال بهذا العنوان.",
+      "loadError": "ما قدرنا نجيب المقالات.",
+      "published": "نُشر {{date}}"
+    },
+    "publishing": {
+      "title": "النشر",
+      "time": "وقت النشر (توقيت الكويت)",
+      "timeNote": "يبدأ بالوقت المعتاد.",
+      "usualTimeLink": "غيّر الوقت المعتاد",
+      "needItems": "يحتاج 3 إلى 5 أخبار كاملة.",
+      "schedule": "جدوله الساعة {{time}}",
+      "publishNow": "انشر الحين",
+      "cancelSchedule": "ألغِ الجدولة",
+      "unpublish": "وقّف النشر",
+      "delete": "احذف الموجز",
+      "deleteConfirm": "متأكد؟ الموجز ينحذف وما يرجع.",
+      "deleteYes": "أيوه، احذفه"
+    },
+    "checklist": {
+      "hint": "أسئلة الخبر العاجل. جاوب على كل سؤال قبل ما ينزل الموجز."
+    },
+    "banner": {
+      "changed": "أحد ثاني حفظ هذا الموجز. حمّل النسخة الجديدة عشان ما تضيع تعديلاته.",
+      "reload": "حمّل النسخة الجديدة",
+      "restored": "رجّعنا تعديلات محفوظة على هذا الجهاز.",
+      "scheduled": "مجدول الساعة {{time}} بتوقيت الكويت.",
+      "late": "كان مجدول الساعة {{time}} وما نزل للحين. انشره الحين.",
+      "published": "منشور من الساعة {{time}}. أي تعديل ينزل على الموقع."
+    },
+    "distribution": {
+      "title": "وزّع الموجز",
+      "copyWhatsapp": "انسخ نص الواتساب",
+      "openPage": "افتح صفحة الموجز",
+      "copied": "انتسخ النص",
+      "copyFailed": "ما قدرنا ننسخ. ظلّل النص وانسخه."
+    },
+    "save": {
+      "saved": "محفوظ",
+      "pending": "تعديلات ما انحفظت",
+      "saving": "يحفظ…",
+      "offline": "بدون اتصال، محفوظ على هذا الجهاز",
+      "failed": "ما انحفظ",
+      "changed": "الحفظ واقف",
+      "now": "احفظ الحين"
+    },
+    "toasts": {
+      "published": "نزل الموجز",
+      "scheduled": "انجدول الموجز",
+      "scheduleCancelled": "انلغت الجدولة",
+      "unpublished": "وقف نشر الموجز",
+      "deleted": "انحذف الموجز"
+    },
+    "errors": {
+      "generic": "صار خطأ. حاول مرة ثانية.",
+      "saveFirst": "لازم ينحفظ الموجز قبل. شيك على الاتصال.",
+      "BRIEF_NOT_FOUND": "هذا الموجز مو موجود.",
+      "BRIEF_EXISTS": "في موجز لهذا اليوم بهذي اللغة.",
+      "BRIEF_ITEM_COUNT": "الموجز يحتاج 3 إلى 5 أخبار كاملة.",
+      "BRIEF_SCHEDULE_INVALID": "هذا الوقت فات أو مو بيوم الموجز.",
+      "BRIEF_CHANGED": "أحد ثاني حفظ هذا الموجز.",
+      "BRIEF_PUBLISHED": "الموجز منشور. وقّف نشره قبل.",
+      "BRIEF_WRONG_STATE": "حالة الموجز تغيّرت. حدّث الصفحة.",
+      "BRIEF_ARTICLE_NOT_PUBLISHED": "مقال مربوط مو منشور بلغة الموجز.",
+      "ARTICLE_CHECKLIST_INCOMPLETE": "جاوب على كل أسئلة القائمة.",
+      "ARTICLE_CHECKLIST_RISKY_NOT_CONFIRMED": "أكّد الإجابة الحساسة قبل النشر.",
+      "VALIDATION_FAILED": "في حقل فيه خطأ."
     }
   }
 }

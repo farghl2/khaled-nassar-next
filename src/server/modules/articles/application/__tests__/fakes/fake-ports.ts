@@ -52,6 +52,7 @@ const ROLE_PERMISSIONS: Record<string, Permission[]> = {
   writer: ["draft", "editOwn", "media"],
   social: ["viewContent", "shareCards"],
   analyst: ["analytics"],
+  briefer: ["brief"],
 };
 
 export function actorFor(role: keyof typeof ROLE_PERMISSIONS, id = `u-${role}`): Actor {

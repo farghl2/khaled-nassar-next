@@ -5,6 +5,7 @@ import type { SettingsGroup, SettingsValue } from "../domain/settings-group";
 import { identityGroup, type IdentityValue } from "../domain/groups/identity";
 import { normaliseValue } from "../domain/settings-value";
 import type { SiteFrameView } from "@/shared/contracts/site-frame.contract";
+import { briefGroup } from "../domain/groups/brief";
 import { homeGroup } from "../domain/groups/home";
 import { integrationsGroup } from "../domain/groups/integrations";
 import { menuGroup } from "../domain/groups/menu";
@@ -153,5 +154,17 @@ export class GetSharingDefaults {
     const ar = social.whatsappChannel.ar.trim() || null;
     const en = social.whatsappChannel.en.trim() || ar;
     return { whatsappTemplate: social.whatsappTemplate, whatsappChannel: { ar, en }, xHandle: xHandleFromUrl(social.accounts.x.url) };
+  }
+}
+
+/**
+ * When the daily brief usually goes out, "HH:mm" in Kuwait time (spec 06 §2.11). The brief module reads
+ * it through its BriefSettings port: the schedule default and the "today's brief comes out at…" line.
+ */
+export class GetBriefUsualTime {
+  constructor(private readonly settings: SettingsRepository) {}
+
+  async execute(): Promise<string> {
+    return (await readGroup(this.settings, briefGroup)).usualTime;
   }
 }

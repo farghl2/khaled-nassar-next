@@ -70,7 +70,7 @@ import { CreatePrivateLink } from "@/server/modules/media/application/create-pri
 import { DeleteMedia } from "@/server/modules/media/application/delete-media.use-case";
 import { GetMedia } from "@/server/modules/media/application/get-media.use-case";
 import { ListMedia } from "@/server/modules/media/application/list-media.use-case";
-import { NullOwnerLabels } from "@/server/modules/media/application/ports/owner-labels.port";
+import { ownerLabelKey, type OwnerLabels } from "@/server/modules/media/application/ports/owner-labels.port";
 import { RecordMediaUsage } from "@/server/modules/media/application/record-media-usage.use-case";
 import { StartUpload } from "@/server/modules/media/application/start-upload.use-case";
 import { UpdateMediaDetails } from "@/server/modules/media/application/update-media-details.use-case";
@@ -117,6 +117,8 @@ import {
   type BriefChecklist,
   type BriefMedia,
   type BriefPublishedArticles,
+  type BriefSettings,
+  BriefMediaLabels,
   GetHomeBrief,
   GetPublicBrief,
   ListBriefSitemapEntries,
@@ -133,7 +135,6 @@ import { GetBrief } from "@/server/modules/brief/application/get-brief.use-case"
 import { ListBriefs } from "@/server/modules/brief/application/list-briefs.use-case";
 import { SaveBrief } from "@/server/modules/brief/application/save-brief.use-case";
 import { SearchBriefArticles } from "@/server/modules/brief/application/search-brief-articles.use-case";
-import { FixedBriefSettings } from "@/server/modules/brief/infrastructure/fixed-brief-settings";
 import { PrismaBriefRepository } from "@/server/modules/brief/infrastructure/prisma-brief-repository";
 import { buildMediaUrls } from "@/server/modules/media/application/media-mapper";
 import type { LinkedArticles, PublicRefresh as StoryFileRefresh, StoryFileMedia, StoryFileRedirects } from "@/server/modules/story-files";
@@ -239,6 +240,7 @@ import {
 } from "@/server/modules/articles/application/ports/article-ports";
 import { ApplicationError } from "@/server/platform/errors/application-errors";
 import {
+  GetBriefUsualTime,
   GetDefaultLanguage,
   GetHomeLayout,
   GetSharingDefaults,
@@ -345,7 +347,18 @@ const codeHasher = () => new HmacKeyedHasher(deriveAuthKey(serverEnv().AUTH_ENCR
 const backupCodes = () => new PrismaBackupCodeRepository(database(), ids);
 const mediaRepo = () => new PrismaMediaRepository(database());
 const mediaUploadRepo = () => new PrismaMediaUploadRepository(database());
-const ownerLabels = new NullOwnerLabels();
+/**
+ * "Used in" names for the media library. Each owning module names its own rows; owner types without a
+ * namer keep the stored title (spec 06 adds `daily_brief`).
+ */
+const ownerLabels: OwnerLabels = {
+  async resolve(items) {
+    const briefIds = items.filter((item) => item.ownerType === "daily_brief").map((item) => item.ownerId);
+    if (briefIds.length === 0) return new Map();
+    const briefs = await new BriefMediaLabels(briefRepo()).labels(briefIds);
+    return new Map([...briefs].map(([ownerId, label]) => [ownerLabelKey({ ownerType: "daily_brief", ownerId }), label]));
+  },
+};
 const fileStorage = new R2FileStorage(() => requireR2Config());
 const txRunner = () => new PrismaTransactionRunner(database());
 const sectionRepo = () => new PrismaSectionRepository(database());
@@ -540,8 +553,8 @@ const briefMedia = (): BriefMedia => ({
   },
   recordAudio: (briefId, mediaIds) => articleMedia().recordUsage("daily_brief", briefId, "audio", mediaIds),
 });
-/** Spec 06 §2.11: slice 2 replaces this with the "Daily brief" settings group (usual time 07:00 until then). */
-const briefSettings = new FixedBriefSettings();
+/** Spec 06 §2.11: the usual time comes from the "Daily brief" settings group (07:00 until it is saved). */
+const briefSettings = (): BriefSettings => ({ usualTime: () => new GetBriefUsualTime(settingsRepo()).execute() });
 // Reader notifications are spec 09; until then nobody is told.
 const afterBriefChange = () => new AfterBriefChange(articleRefresh, indexNow(), new NoReaderNotifications(), serverEnv().NEXT_PUBLIC_SITE_URL);
 const briefViews = () => new BriefViews(briefArticles(), briefMedia(), serverEnv().NEXT_PUBLIC_SITE_URL);
@@ -794,13 +807,13 @@ export const useCases = {
   getBrief: (): GetBrief => new GetBrief(briefRepo(), publishDueBriefs(), briefViews(), clock),
   saveBrief: (): SaveBrief => new SaveBrief(briefRepo(), briefArticles(), briefMedia(), briefViews(), afterBriefChange(), audit(), txRunner(), clock),
   deleteBrief: (): DeleteBrief => new DeleteBrief(briefRepo(), briefMedia(), afterBriefChange(), audit(), txRunner(), clock),
-  scheduleBrief: (): ScheduleBrief => new ScheduleBrief(briefRepo(), briefChecklist(), briefSettings, briefViews(), afterBriefChange(), audit(), txRunner(), clock),
+  scheduleBrief: (): ScheduleBrief => new ScheduleBrief(briefRepo(), briefChecklist(), briefSettings(), briefViews(), afterBriefChange(), audit(), txRunner(), clock),
   cancelBriefSchedule: (): CancelBriefSchedule => new CancelBriefSchedule(briefRepo(), briefViews(), afterBriefChange(), audit(), txRunner(), clock),
   publishBrief: (): PublishBrief => new PublishBrief(briefRepo(), briefChecklist(), briefViews(), afterBriefChange(), audit(), txRunner(), clock),
   unpublishBrief: (): UnpublishBrief => new UnpublishBrief(briefRepo(), briefViews(), afterBriefChange(), audit(), txRunner(), clock),
   searchBriefArticles: (): SearchBriefArticles => new SearchBriefArticles(briefArticles()),
   publishDueBriefs: (): PublishDueBriefs => publishDueBriefs(),
-  getPublicBrief: (): GetPublicBrief => new GetPublicBrief(briefRepo(), briefArticles(), briefMedia(), briefSettings, clock),
+  getPublicBrief: (): GetPublicBrief => new GetPublicBrief(briefRepo(), briefArticles(), briefMedia(), briefSettings(), clock),
   getHomeBrief: (): GetHomeBrief => new GetHomeBrief(briefRepo(), briefMedia(), clock),
   listPublicBriefs: (): ListPublicBriefs => new ListPublicBriefs(briefRepo(), clock),
   listBriefSitemapEntries: (): ListBriefSitemapEntries => new ListBriefSitemapEntries(briefRepo(), clock),

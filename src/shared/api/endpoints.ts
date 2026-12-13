@@ -98,6 +98,15 @@ export const API_ENDPOINTS = {
     question: (id: string, questionId: string) => `/story-files/${id}/questions/${questionId}`,
     questionOrder: (id: string) => `/story-files/${id}/questions/order`,
   },
+  briefs: {
+    list: "/briefs",
+    detail: (id: string) => `/briefs/${id}`,
+    schedule: (id: string) => `/briefs/${id}/schedule`,
+    cancelSchedule: (id: string) => `/briefs/${id}/cancel-schedule`,
+    publish: (id: string) => `/briefs/${id}/publish`,
+    unpublish: (id: string) => `/briefs/${id}/unpublish`,
+    articleOptions: "/briefs/article-options",
+  },
   settings: {
     list: "/settings",
     /** Group keys are snake_case as stored and kebab-case in URLs (`ai_crawlers` → `/settings/ai-crawlers`). */

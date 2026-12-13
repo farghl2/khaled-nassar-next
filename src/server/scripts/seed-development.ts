@@ -12,6 +12,8 @@ import { PrismaStoryFileRepository } from "@/server/modules/story-files/infrastr
 import { PrismaTimelineEventRepository } from "@/server/modules/story-files/infrastructure/prisma-timeline-event-repository";
 import { seedDevelopmentPages } from "@/server/modules/site-settings/infrastructure/development-seed";
 import { PrismaPageRepository, PrismaPageRevisionRepository } from "@/server/modules/site-settings/infrastructure/prisma-page-repositories";
+import { seedDevelopmentBriefs } from "@/server/modules/brief/infrastructure/development-seed";
+import { PrismaBriefRepository } from "@/server/modules/brief/infrastructure/prisma-brief-repository";
 
 /** `pnpm db:seed`: sample data for development and e2e tests. Local databases only; safe to run again. */
 async function main(): Promise<void> {
@@ -31,6 +33,8 @@ async function main(): Promise<void> {
       console.info(`[seed] story files: ${files} added`);
       const pages = await seedDevelopmentPages(new PrismaPageRepository(prisma), new PrismaPageRevisionRepository(prisma), ids, now, owner.id);
       console.info(`[seed] static pages: ${pages} published`);
+      const briefs = await seedDevelopmentBriefs(new PrismaBriefRepository(prisma), ids, clock, owner.id);
+      console.info(`[seed] daily briefs: ${briefs} added`);
     } else {
       console.info("[seed] story files: skipped, create the owner account first");
     }

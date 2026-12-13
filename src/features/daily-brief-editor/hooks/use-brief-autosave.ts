@@ -48,6 +48,8 @@ export function useBriefAutosave(brief: BriefDto) {
   const inFlight = useRef(false);
   const conflict = useRef(false);
   const timer = useRef<number | undefined>(undefined);
+  /** The latest `flush`, so a save that finishes behind newer changes can schedule the next one. */
+  const flushLater = useRef<() => void>(() => {});
 
   // Kept while anything isn't on the server: unsent changes, or an item still being written.
   const keep = state !== "saved" || items.some(isUnfinished);
@@ -79,7 +81,7 @@ export function useBriefAutosave(brief: BriefDto) {
       const upToDate = matchesSaved(latest.current, result);
       setState(upToDate ? "saved" : "pending");
       if (upToDate && !latest.current.some(isUnfinished)) clearDraft(draftKey);
-      else timer.current = window.setTimeout(() => void flush(), DELAY_MS);
+      else timer.current = window.setTimeout(() => flushLater.current(), DELAY_MS);
       return upToDate;
     } catch (error) {
       const status = isAxiosError(error) ? error.response?.status : undefined;
@@ -97,6 +99,10 @@ export function useBriefAutosave(brief: BriefDto) {
       inFlight.current = false;
     }
   }, [brief.id, draftKey, queryClient, t]);
+
+  useEffect(() => {
+    flushLater.current = () => void flush();
+  }, [flush]);
 
   const setItems = useCallback(
     (next: EditableItem[]) => {

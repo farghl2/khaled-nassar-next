@@ -148,6 +148,7 @@ model AppUser {
   createdStoryFiles      StoryFile[]
   createdTimelineEvents  TimelineEvent[]
   updatedSiteSettings    SiteSetting[]
+  recordedFollowerCounts FollowerCount[]
   settingChanges         SettingChange[]
   updatedSiteSecrets     SiteSecret[]
   createdPages           Page[]            @relation("page_created_by")
@@ -473,6 +474,7 @@ model Article {
   briefItems       BriefItem[]
   breakingAlerts   BreakingAlert[]
   liveCoverages    LiveCoverage[]
+  viewCounts       ArticleViewDaily[]
 
   @@index([sectionId])
   @@map("article")
@@ -1186,6 +1188,64 @@ model SearchQuery {
   @@index([searchedAt])
   @@index([language, term])
   @@map("search_query")
+}
+
+// ── Analytics (spec 11, ERD Area 10) ─────────────────────────────────────────
+
+/// The platform's own view counter (T-DATA-01): one row per article, language and Kuwait day. No reader data.
+model ArticleViewDaily {
+  articleId String   @map("article_id") @db.Uuid
+  language  Language
+  day       DateTime @db.Date
+  views     Int      @default(0)
+  article   Article  @relation(fields: [articleId], references: [id], onDelete: Cascade)
+
+  @@id([articleId, language, day])
+  @@index([language, day])
+  @@map("article_view_daily")
+}
+
+/// Follower counts typed in by staff (A-STATS-12); a skipped week is a missing row, never a zero.
+model FollowerCount {
+  id         String   @id @db.Uuid
+  /// whatsapp_ar, whatsapp_en, x, instagram, snapchat, youtube (checked in the migration).
+  platform   String
+  recordedOn DateTime @map("recorded_on") @db.Date
+  followers  Int
+  recordedBy String?  @map("recorded_by") @db.Uuid
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt  DateTime @updatedAt @map("updated_at") @db.Timestamptz
+  recorder   AppUser? @relation(fields: [recordedBy], references: [id], onDelete: SetNull)
+
+  @@unique([platform, recordedOn])
+  @@map("follower_count")
+}
+
+/// AI crawler visits counted in proxy.ts (A-STATS-17, spec 11 §2.4): per bot, Kuwait day and path. Kept 13 months.
+model CrawlerVisitDaily {
+  bot      String
+  day      DateTime @db.Date
+  path     String
+  verified Boolean
+  refused  Boolean
+  /// answer, training or other (an extra rule), as the catalog said on the day of the visit.
+  botGroup String   @map("bot_group")
+  visits   Int      @default(0)
+
+  @@id([bot, day, path, verified, refused])
+  @@index([day])
+  @@map("crawler_visit_daily")
+}
+
+/// Google answers and other fetched lists, with the time they were fetched (T-GA-03, spec 11 §2.2).
+model ReportCache {
+  cacheKey  String   @id @map("cache_key")
+  report    String
+  payload   Json
+  fetchedAt DateTime @map("fetched_at") @db.Timestamptz
+
+  @@index([fetchedAt])
+  @@map("report_cache")
 }
 
 // ─── Area 7 · Proofread works and reviews (spec 05-specs/10-works.md) ─────────────────

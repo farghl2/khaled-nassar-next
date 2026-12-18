@@ -4,23 +4,28 @@ import { createI18n } from "@/shared/i18n/create-i18n";
 import type { Language } from "@/shared/config/languages";
 import { ARTICLE_TYPE_LABELS } from "@/shared/vocabulary/article-types";
 import type { PublishedArticleView } from "@/shared/contracts/public-articles.contract";
+import { articleContentId } from "@/shared/lib/reader-events";
 import { formatDate, formatDateTime } from "../lib/format";
 import { ArticleBody } from "./article-body";
 import { ArticleFigure } from "./article-figure";
+import { ArticleReadTracker } from "./article-read-tracker";
 import { ShareBar } from "./share-bar";
 
 /**
  * The article page (F-R01, T-AI-03), server-rendered: label, headline, byline and times, "What happened"
  * right after the headline, the image, the body, "How we know", tags, corrections. Answer first.
  */
-/** `partOf` sits under the headline and `afterBody` before related articles: spec 05's story file pieces, passed in by the page. */
-export function ArticleView({ view, url, related, partOf, afterBody }: { view: PublishedArticleView; url: string; related?: ReactNode; partOf?: ReactNode; afterBody?: ReactNode }) {
+/**
+ * `partOf` sits under the headline and `afterBody` before related articles: spec 05's story file pieces, passed in by the page.
+ * `preview`: a preview link's page, which counts no view and sends no reading events (spec 11).
+ */
+export function ArticleView({ view, url, related, partOf, afterBody, preview = false }: { view: PublishedArticleView; url: string; related?: ReactNode; partOf?: ReactNode; afterBody?: ReactNode; preview?: boolean }) {
   const language = view.language as Language;
   const other: Language = language === "ar" ? "en" : "ar";
   const { t } = createI18n(language);
   return (
     <div className="site-wrap grid gap-8 pt-6 pb-28 lg:grid-cols-[56px_minmax(0,720px)] lg:justify-center lg:pb-12">
-      <aside className="order-last lg:order-first"><ShareBar url={url} title={view.title} labels={{ share: t("article.share"), copy: t("article.copy"), copied: t("article.copied"), whatsapp: t("article.whatsapp") }} /></aside>
+      <aside className="order-last lg:order-first"><ShareBar url={url} title={view.title} labels={{ share: t("article.share"), copy: t("article.copy"), copied: t("article.copied"), whatsapp: t("article.whatsapp") }} contentId={articleContentId(view.articleId)} /></aside>
       <article className="flex min-w-0 flex-col gap-6">
         <header className="flex flex-col gap-3">
           {view.isSponsored && view.sponsorName ? <p className="text-sm font-semibold text-accent-strong">{t("article.sponsoredBy")} {view.sponsorName}</p> : null}
@@ -56,7 +61,10 @@ export function ArticleView({ view, url, related, partOf, afterBody }: { view: P
           </section>
         ) : null}
         {view.featuredImage ? <ArticleFigure image={view.featuredImage} priority /> : null}
-        <ArticleBody blocks={view.body} images={view.images} labels={{ why: t("article.why"), take: t("article.take"), video: t("article.videoLink") }} />
+        <div id="article-body">
+          <ArticleBody blocks={view.body} images={view.images} labels={{ why: t("article.why"), take: t("article.take"), video: t("article.videoLink") }} />
+        </div>
+        {preview ? null : <ArticleReadTracker articleId={view.articleId} language={language} bodyId="article-body" />}
         {view.sources.length ? (
           <section className="flex flex-col gap-2 rounded-lg border border-border p-4">
             <h2 className="font-display text-lg font-bold">{t("article.how")}</h2>

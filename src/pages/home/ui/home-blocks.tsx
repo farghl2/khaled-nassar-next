@@ -3,6 +3,7 @@ import Link from "next/link";
 import { loadHomeBrief } from "@/server/composition/public-brief";
 import { loadArticles, loadPublicSections } from "@/server/composition/public-collections";
 import { loadLeadStory } from "@/server/composition/public-lead-story";
+import { loadMostReadIds } from "@/server/composition/public-most-read";
 import { loadPublicStoryFiles } from "@/server/composition/public-story-files";
 import { BriefHomeBlock } from "@/features/brief-reader";
 import { StoryFileCard } from "@/features/story-files-public";
@@ -95,6 +96,21 @@ async function OpinionBlock({ language }: BlockProps) {
   );
 }
 
+/** "Most read" (T-DATA-01): the platform counter's last 7 days, most views first; hidden until there are views. */
+async function MostReadBlock({ language }: BlockProps) {
+  const ids = await loadMostReadIds(language);
+  if (ids.length === 0) return null;
+  const { items } = await loadArticles({ language, ids, page: 1, pageSize: ids.length });
+  const ordered = ids.flatMap((id) => items.filter((item) => item.id === id));
+  if (ordered.length === 0) return null;
+  const { t } = createI18n(language);
+  return (
+    <BlockSection id="most-read" title={t("home.blocks.mostRead")}>
+      <CollectionArticleList language={language} articles={ordered} />
+    </BlockSection>
+  );
+}
+
 async function SectionsBlock({ language }: BlockProps) {
   const sections = (await loadPublicSections(language)).filter((section) => section.hasArticles);
   if (sections.length === 0) return null;
@@ -118,7 +134,7 @@ async function SectionsBlock({ language }: BlockProps) {
  * The home block registry (spec 08 §2.1): the Navigation screen orders and hides these keys; each content
  * spec plugs its block in here. `null`: renders nothing here. Breaking is the site-wide bar under the
  * header (spec 06 §8.3, features/breaking-banner); this key only says whether it shows on the home page.
- * Not built yet: long reads (spec 07), most read (spec 11), WhatsApp signup and since your last visit (later).
+ * Not built yet: long reads (spec 07), WhatsApp signup and since your last visit (later).
  */
 export const HOME_BLOCK_VIEWS: Readonly<Record<HomeBlockKey, HomeBlock | null>> = {
   breaking: null,
@@ -128,7 +144,7 @@ export const HOME_BLOCK_VIEWS: Readonly<Record<HomeBlockKey, HomeBlock | null>> 
   active_files: ActiveFilesBlock,
   opinion: OpinionBlock,
   long_reads: null,
-  most_read: null,
+  most_read: MostReadBlock,
   sections: SectionsBlock,
   whatsapp_signup: null,
 };

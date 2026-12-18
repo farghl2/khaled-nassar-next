@@ -16,7 +16,7 @@ export {
   createCheckAiCrawlerAccessHandler,
   createGetAiCrawlerCheckHandler,
 } from "./http/settings.routes";
-export { AiCrawlerPolicy, CheckAiCrawlerAccess, GetAiCrawlerCheck } from "./application/ai-crawlers.use-cases";
+export { AiCrawlerPolicy, CheckAiCrawlerAccess, GetAiCrawlerCheck, GetAiCrawlerPolicy } from "./application/ai-crawlers.use-cases";
 export type { ArticleLabel as SettingsArticleLabel, MediaCheck as SettingsMediaCheck, MediaPreview as SettingsMediaPreview, PublicSections as SettingsPublicSections, SettingsMedia, SettingsTargets, SiteDeployment, StaffNames as SettingsStaffNames } from "./application/ports/site-settings-ports";
 export { GetBriefUsualTime, GetDefaultLanguage, GetHomeLayout, GetSharingDefaults, GetSiteFrame, GetSiteIdentity, type SharingDefaults, type SiteFrame, type SiteIdentity } from "./application/public.use-cases";
 export { GetAboutPage, GetJournalistFacts } from "./application/about.use-cases";

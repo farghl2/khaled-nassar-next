@@ -20,8 +20,27 @@ export type GoogleResultCode = (typeof GOOGLE_RESULT_CODES)[number];
 /** Search Console permission levels that may submit sitemaps ("Submit again" needs Full). */
 export const FULL_SEARCH_CONSOLE_LEVELS = ["siteOwner", "siteFullUser"] as const;
 
-/** The page-view parameters registered as custom dimensions in GA4 (T-GA-01). */
-export const GA_CUSTOM_DIMENSIONS = ["content_id", "content_type", "section", "story_file", "site_language", "publish_date", "has_translation"] as const;
+/**
+ * The parameters registered as custom dimensions in GA4 (scope: Event): the page-view parameters of T-GA-01,
+ * then the reader-event parameters the dashboard reads (T-GA-02, spec 11 §2.8). The journalist creates them
+ * once in GA4; "Test connection" lists the missing ones.
+ */
+export const GA_CUSTOM_DIMENSIONS = [
+  "content_id",
+  "content_type",
+  "section",
+  "story_file",
+  "site_language",
+  "publish_date",
+  "has_translation",
+  "percent",
+  "channel",
+  "placement",
+  "brief_date",
+  "item_position",
+  "from",
+  "to",
+] as const;
 export type GaCustomDimension = (typeof GA_CUSTOM_DIMENSIONS)[number];
 
 /** Overall state on the settings screen and in the site status (spec 11 reads it on every analytics screen). */

@@ -59,3 +59,5 @@ export { createCardLineHandler, createQuickPublishHandler, createSectionOptionsH
 export { createArticleFeedHandler, createArticleSitemapHandler, createIndexNowKeyHandler, createNewsSitemapHandler } from "./http/article-feeds.routes";
 // Spec 09: the read adapter site search uses (read-only).
 export { ArticlesForSearch, type ArticleForSearch } from "./infrastructure/prisma-articles-for-search";
+// Spec 11: article facts for analytics (read-only).
+export { ArticlesForAnalytics } from "./infrastructure/prisma-articles-for-analytics";

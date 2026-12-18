@@ -227,7 +227,6 @@ import {
 } from "@/server/modules/articles/infrastructure/prisma-revision-repositories";
 import { CompletePublicUpload, CreateReaderFileDownload, DeleteReaderFile, GetMediaSummaries, GetReaderFiles, StartPublicUpload } from "@/server/modules/media";
 import {
-  NoArticleViews,
   type BreakingAnnouncements,
   type IndexNowClient,
   type ArticleRedirects,
@@ -423,6 +422,24 @@ import {
 } from "@/server/modules/search";
 import { ArticlesForSearch } from "@/server/modules/articles";
 import { StoryFilesForSearch } from "@/server/modules/story-files";
+import {
+  ArticleViewsFromCounter,
+  DecideCrawlerAccess,
+  FetchCrawlerIpRanges,
+  ListMostRead,
+  PrismaArticleViewCounter,
+  PrismaCrawlerVisits,
+  PrismaReportCache,
+  PurgeAnalyticsData,
+  RecordArticleView,
+  RecordCrawlerVisit,
+  RefreshCrawlerIpRanges,
+  type AiCrawlerPolicySource,
+  type CrawlerPolicyView,
+} from "@/server/modules/analytics";
+import { ArticlesForAnalytics } from "@/server/modules/articles";
+import { GetAiCrawlerPolicy } from "@/server/modules/site-settings";
+import { createRememberedValue } from "./remembered-value";
 import { PrismaStoryFileChangeFeed } from "@/server/modules/story-files/infrastructure/prisma-story-file-change-feed";
 
 /**
@@ -928,6 +945,14 @@ const searchHitImages: SearchHitImages = {
 };
 const storyFileSuggestions: StoryFileSuggestions = { active: (language, limit) => storyFilesForSearch().activeForSuggestions(language, limit) };
 const searchQueryLog = () => new PrismaSearchQueryLog(database());
+// Spec 11 · Analytics (phase 1 tracking)
+const articleViewCounter = () => new PrismaArticleViewCounter(database());
+const crawlerVisits = () => new PrismaCrawlerVisits(database());
+const reportCache = () => new PrismaReportCache(database());
+/** The crawler policy for proxy.ts, read at most every 5 minutes per server instance (spec 11 §2.4). */
+// A failed read refuses nobody until the next try.
+const rememberedCrawlerPolicy = createRememberedValue<CrawlerPolicyView>(() => new GetAiCrawlerPolicy(settingsRepo()).execute(), { ttlMs: 5 * 60_000, fallback: { bots: {}, extraRules: [] } });
+const analyticsCrawlerPolicy: AiCrawlerPolicySource = { policy: rememberedCrawlerPolicy };
 
 export const useCases = {
   checkHealth: (): CheckHealth => new CheckHealth(new PrismaDatabaseHealth(database()), clock, serverEnv().APP_VERSION),
@@ -1080,7 +1105,7 @@ export const useCases = {
   moveArticlesAndDeleteSection: (): MoveArticlesAndDeleteSection =>
     new MoveArticlesAndDeleteSection(sectionRepo(), taxonomyRedirects(), articleTaxonomyUsage, audit(), txRunner(), pageRevalidator, clock),
   checkSlug: (): CheckSlug => new CheckSlug(sectionRepo(), tagRepo(), taxonomyRedirects()),
-  listArticles: (): ListArticles => new ListArticles(articleRepo(), new NoArticleViews()),
+  listArticles: (): ListArticles => new ListArticles(articleRepo(), new ArticleViewsFromCounter(articleViewCounter(), clock)),
   createArticle: (): CreateArticle => new CreateArticle(articleRepo(), articleTaxonomy(), articleEditor(), audit(), txRunner(), ids, clock),
   getArticleForEditing: (): GetArticleForEditing => new GetArticleForEditing(articleRepo(), articleEditor()),
   updateArticleSettings: (): UpdateArticleSettings =>
@@ -1234,6 +1259,11 @@ export const useCases = {
   storyFileSuggestions: (): StoryFileSuggestions => storyFileSuggestions,
   syncSearchIndex: (): SyncSearchIndex => new SyncSearchIndex(searchSources(), searchIndex(), searchIndexer(), clock),
   reindexSearch: (): ReindexSearch => new ReindexSearch(searchSources(), searchIndex(), searchIndexer()),
+  // Spec 11 · Analytics (phase 1 tracking): the view counter, "Most read" and AI crawler visits.
+  recordArticleView: (): RecordArticleView => new RecordArticleView(articleViewCounter(), new ArticlesForAnalytics(database()), clock),
+  listMostRead: (): ListMostRead => new ListMostRead(articleViewCounter(), clock),
+  decideCrawlerAccess: (): DecideCrawlerAccess => new DecideCrawlerAccess(analyticsCrawlerPolicy),
+  recordCrawlerVisit: (): RecordCrawlerVisit => new RecordCrawlerVisit(crawlerVisits(), reportCache(), clock),
 };
 
 /**
@@ -1260,6 +1290,9 @@ export const nightlyJobs = {
   // Spec 09 §2.12: the sync's safety run, then the check that repairs gaps (500 items a night).
   syncSearchIndex: () => useCases.syncSearchIndex().execute(),
   checkSearchIndex: () => useCases.reindexSearch().execute({ mode: "check", limit: 500 }),
+  // Spec 11 §7: crawler address lists, then old cached answers and crawler visits.
+  refreshCrawlerIpRanges: () => new RefreshCrawlerIpRanges(new FetchCrawlerIpRanges(), reportCache(), clock).execute(),
+  purgeAnalyticsData: () => new PurgeAnalyticsData(reportCache(), crawlerVisits(), clock).execute(),
 };
 
 /** GET /api/cron/publish-due, called every minute by an external cron (spec 03 §2.3). */

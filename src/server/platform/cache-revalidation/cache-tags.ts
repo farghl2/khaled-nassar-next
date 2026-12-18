@@ -37,6 +37,8 @@ export const CACHE_TAGS = {
   liveSlug: (slug: string) => `live-slug:${slug}`,
   /** The live coverages of a language, for the sitemap. */
   lives: (language: string) => `lives:${language}`,
+  /** The home page's "Most read" of a language (T-DATA-01, spec 11): it simply expires every hour. */
+  mostRead: (language: string) => `most-read:${language}`,
   /** Works and reviews: the works page, About's works and reviews, and the sitemap (spec 10 §7). */
   works: "works",
 } as const;

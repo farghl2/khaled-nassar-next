@@ -21,7 +21,7 @@ export interface MediaGateway {
   recordUsage(ownerType: string, ownerId: string, role: string, mediaIds: readonly string[]): Promise<void>;
 }
 
-/** Platform views in the last 7 days (T-DATA-01). Empty until the analytics spec (11). */
+/** Platform views in the last 7 days (T-DATA-01); analytics (spec 11) fills it. */
 export interface ArticleViews {
   lastSevenDays(articleIds: readonly string[]): Promise<Map<string, number>>;
 }

@@ -75,7 +75,10 @@ export function AnalyticsTag({ measurementId, language }: { measurementId: strin
     const timer = window.setTimeout(() => {
       const gtag = (window as GtagWindow).gtag;
       if (!ready.current || !gtag) return;
-      gtag("event", "page_view", pageViewEvent({ location: window.location.href, title: document.title, language, page: takePageAnalytics() }));
+      const page = takePageAnalytics();
+      gtag("event", "page_view", pageViewEvent({ location: window.location.href, title: document.title, language, page }));
+      // Spec 11 extras (language_switch, events marked on the page): their own chunk, fetched only when GA runs.
+      void import("@/shared/lib/reader-events-runtime").then((extras) => extras.afterPageView(gtag, language, page));
     }, 0);
     return () => window.clearTimeout(timer);
   }, [measurementId, pathname, language]);

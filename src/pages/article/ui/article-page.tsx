@@ -6,6 +6,8 @@ import { LatestInFile, PartOfStrip } from "@/features/story-files-public";
 import { publicEnv } from "@/shared/config/env";
 import { isLanguage } from "@/shared/config/languages";
 import { createI18n } from "@/shared/i18n/create-i18n";
+import { articleContentId, kuwaitDateOf } from "@/shared/lib/reader-events";
+import { PageAnalytics } from "@/shared/lib/page-analytics";
 import { loadArticleStoryFileContext, loadPublishedArticle } from "./article-data";
 import { RelatedArticles } from "./related-articles";
 
@@ -24,10 +26,21 @@ async function ArticleContent({ language, slug }: Params) {
   // Story files listed in this language (spec 05 R-ART-06); none when the article is in no listed file.
   const files = view.storyFileIds.length ? await loadArticleStoryFileContext(view.articleId, view.storyFileIds, view.language) : null;
   const isPartOf = (files?.isPartOf ?? []).map((file) => ({ name: file.name, url: new URL(`/${view.language}/files/${file.slug}`, publicEnv.NEXT_PUBLIC_SITE_URL).toString() }));
+  const firstFile = files?.isPartOf[0];
   const jsonLd = JSON.stringify(articleJsonLd(view, url, t("site.name"), isPartOf)).replace(/</g, "\\u003c");
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />
+      <PageAnalytics
+        params={{
+          content_id: articleContentId(view.articleId),
+          content_type: view.type,
+          section: view.section.slug,
+          ...(firstFile ? { story_file: firstFile.slug } : {}),
+          publish_date: kuwaitDateOf(view.publishedAt),
+          has_translation: String(view.otherLanguage !== null),
+        }}
+      />
       <ArticleView
         view={view}
         url={url}

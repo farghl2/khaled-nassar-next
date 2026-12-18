@@ -5,6 +5,8 @@ import { liveJsonLd, LiveUpdatesFeed, type LiveFeedLabels } from "@/features/liv
 import { JsonLd } from "@/features/taxonomy-pages";
 import { loadPublicLive } from "@/server/composition/public-live";
 import { loadPublisherProfile } from "@/server/composition/public-seo";
+import { kuwaitDateOf } from "@/shared/lib/reader-events";
+import { PageAnalytics } from "@/shared/lib/page-analytics";
 import { publicEnv } from "@/shared/config/env";
 import { isLanguage, type Language } from "@/shared/config/languages";
 import { createI18n } from "@/shared/i18n/create-i18n";
@@ -79,6 +81,7 @@ export async function LivePage({ params }: { params: LiveParams }) {
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-3xl flex-col gap-6 px-4 py-8">
       <JsonLd data={data} />
+      <PageAnalytics params={{ content_id: `l_${live.id}`, content_type: "live", publish_date: kuwaitDateOf(live.startedAt) }} />
       <LiveUpdatesFeed slug={slug} title={live.title} language={language} initial={live} labels={feedLabels(language)} />
       {live.article ? (
         <p className="text-sm">

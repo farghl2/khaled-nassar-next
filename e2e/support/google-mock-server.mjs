@@ -3,7 +3,7 @@
 import { createServer } from "node:http";
 
 const port = Number(process.env.GOOGLE_MOCK_PORT ?? 4599);
-const ALL_DIMENSIONS = ["content_id", "content_type", "section", "story_file", "site_language", "publish_date", "has_translation"];
+const ALL_DIMENSIONS = ["content_id", "content_type", "section", "story_file", "site_language", "publish_date", "has_translation", "percent", "channel", "placement", "brief_date", "item_position", "from", "to"];
 const initial = () => ({ ga4: "ok", searchConsole: "ok", permissionLevel: "siteOwner", dimensions: [...ALL_DIMENSIONS], sitemaps: [] });
 let state = initial();
 

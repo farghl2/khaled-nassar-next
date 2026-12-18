@@ -162,6 +162,16 @@ export const API_ENDPOINTS = {
     bulk: "/contact-messages/bulk",
   },
   readerData: { find: "/reader-data", delete: "/reader-data/delete" },
+  /** Spec 11: analytics reports, follower counts and CSV export. */
+  analytics: {
+    report: (report: string) => `/analytics/${report}`,
+    article: (articleId: string) => `/analytics/content/${articleId}`,
+    realtime: "/analytics/realtime",
+    homeCard: "/analytics/home-card",
+    export: (report: string) => `/analytics/export/${report}`,
+    followers: "/analytics/followers",
+    follower: (id: string) => `/analytics/followers/${id}`,
+  },
   /** Spec 10: works, reviews and the inbox's proofreading requests. */
   works: { list: "/works", detail: (id: string) => `/works/${id}`, order: "/works/order" },
   reviews: { list: "/reviews", detail: (id: string) => `/reviews/${id}`, display: (id: string) => `/reviews/${id}/display`, order: "/reviews/order" },

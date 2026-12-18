@@ -136,7 +136,8 @@
         "content": "المحتوى",
         "people": "الفريق والصلاحيات",
         "site": "الموقع",
-        "audience": "الجمهور"
+        "audience": "الجمهور",
+        "analytics": "التحليلات"
       },
       "viewSite": "عرض الموقع",
       "more": "المزيد",
@@ -3177,6 +3178,355 @@
     "confirm_other": "إيه، احذف {{count}}",
     "deleted_one": "انحذف عنصر واحد",
     "deleted_other": "انحذف {{count}}"
+  },
+  "analytics": {
+    "title": "التحليلات",
+    "tabsLabel": "تقارير التحليلات",
+    "later": "لاحقاً",
+    "tabs": {
+      "overview": "نظرة عامة",
+      "traffic": "الزيارات والمصادر",
+      "audience": "الجمهور",
+      "content": "المحتوى",
+      "compare": "مقارنة",
+      "actions": "تفاعل القرّاء",
+      "publishing": "النشر والموجز",
+      "search": "البحث",
+      "realtime": "الحين",
+      "ai": "الذكاء الاصطناعي",
+      "followers": "المتابعين"
+    },
+    "toolbar": {
+      "range": "الفترة",
+      "compare": "قارن مع",
+      "language": "اللغة",
+      "from": "من",
+      "to": "إلى",
+      "partial": "أرقام اليوم ناقصة لين ينتهي اليوم."
+    },
+    "ranges": {
+      "today": "اليوم",
+      "7d": "٧ أيام",
+      "28d": "٢٨ يوم",
+      "90d": "٩٠ يوم",
+      "12m": "١٢ شهر",
+      "custom": "فترة تختارها"
+    },
+    "compare": {
+      "previous": "الفترة اللي قبلها",
+      "lastYear": "نفس الفترة السنة اللي طافت",
+      "none": "بدون مقارنة"
+    },
+    "languages": {
+      "all": "اللغتين",
+      "ar": "العربي",
+      "en": "الإنجليزي"
+    },
+    "sources": {
+      "ga4": "Google Analytics",
+      "ga4_realtime": "Google Analytics · الحين",
+      "search_console": "Search Console",
+      "platform": "الموقع",
+      "manual": "إدخال يدوي"
+    },
+    "groups": {
+      "whatsapp": "واتساب",
+      "snapchat": "سناب شات",
+      "instagram": "إنستغرام",
+      "x": "إكس",
+      "google_search": "بحث جوجل",
+      "google_news": "أخبار جوجل",
+      "direct": "مباشر",
+      "ai_assistants": "مساعدات الذكاء الاصطناعي",
+      "other": "غيرها"
+    },
+    "assistants": {
+      "chatgpt": "ChatGPT",
+      "perplexity": "Perplexity",
+      "gemini": "Gemini",
+      "copilot": "Copilot",
+      "claude": "Claude",
+      "other_ai": "غيرها"
+    },
+    "days": {
+      "0": "الأحد",
+      "1": "الاثنين",
+      "2": "الثلاثاء",
+      "3": "الأربعاء",
+      "4": "الخميس",
+      "5": "الجمعة",
+      "6": "السبت"
+    },
+    "card": {
+      "asOf": "آخر تحديث {{time}}",
+      "csv": "نزّل الأرقام CSV",
+      "empty": "ما في أرقام لهالفترة.",
+      "showChart": "اعرض الرسم",
+      "showTable": "اعرض الجدول"
+    },
+    "kpi": {
+      "users": "القرّاء",
+      "views": "المشاهدات",
+      "engagement": "متوسط وقت القراءة",
+      "weeklyReturning": "القرّاء اللي يرجعون كل أسبوع",
+      "whatsappFollowers": "متابعين واتساب",
+      "articlesPublished": "المقالات المنشورة",
+      "platformViews": "مشاهدات عداد الموقع",
+      "platformViewsNote": "عدّاد الموقع نفسه، يشمل القرّاء اللي رفضوا التتبع",
+      "addCounts": "سجّل أعداد المتابعين من صفحة المتابعين",
+      "main": "المقياس الرئيسي",
+      "new": "جديد",
+      "up": "زيادة {{change}}",
+      "down": "نقص {{change}}",
+      "flat": "تقريباً نفسها"
+    },
+    "summary": {
+      "flat": "الأرقام تقريباً نفس الفترة اللي قبلها.",
+      "up": "{{metric}} زادت {{change}}.",
+      "down": "{{metric}} نقصت {{change}}.",
+      "upFrom": "{{metric}} زادت {{change}}، وأكثرها من {{source}}.",
+      "downFrom": "{{metric}} نقصت {{change}}، وأكثرها من {{source}}.",
+      "metric": {
+        "views": "المشاهدات",
+        "users": "القرّاء"
+      }
+    },
+    "notice": {
+      "notConnected": "Google Analytics مو مربوط، فتطلع أرقام الموقع بس.",
+      "failing": "Google ما رد هالمرة، جرّب بعد شوي.",
+      "stale": "Google ما رد، هذي آخر أرقام وصلت ({{time}}).",
+      "dimensions": "ناقص أبعاد مخصصة في Google Analytics:",
+      "openSettings": "افتح إعدادات Google"
+    },
+    "overview": {
+      "usersOverTime": "القرّاء والمشاهدات",
+      "topArticles": "أكثر المقالات قراءة",
+      "topSources": "أهم المصادر",
+      "languages": "حسب اللغة"
+    },
+    "traffic": {
+      "title": "الزيارات",
+      "previousUsers": "قرّاء الفترة اللي قبلها",
+      "published": "اللي انتشر بهالفترة",
+      "marker": {
+        "article": "مقال",
+        "breaking": "عاجل",
+        "brief": "موجز"
+      }
+    },
+    "sourcesReport": {
+      "groups": "المصادر",
+      "overTime": "المصادر مع الوقت",
+      "campaigns": "حملات واتساب",
+      "referrers": "المواقع اللي تحوّل علينا"
+    },
+    "audience": {
+      "countries": "الدول",
+      "kuwaitCities": "مناطق الكويت",
+      "devices": "الأجهزة",
+      "systems": "أنظمة التشغيل",
+      "browserLanguages": "لغة المتصفح",
+      "newVsReturning": "قرّاء جدد وراجعين",
+      "new": "جدد",
+      "returning": "راجعين",
+      "heatmap": "متى يقرون (بتوقيت الكويت)",
+      "heatCell": "{{day}} الساعة {{hour}}: {{users}} قارئ"
+    },
+    "content": {
+      "title": "المقالات ({{total}})",
+      "caption": "مقالات الفترة",
+      "all": "الكل",
+      "sortBy": "رتّب حسب {{column}}",
+      "pages": "صفحات الجدول",
+      "previous": "السابقة",
+      "next": "التالية",
+      "pageOf": "صفحة {{page}} من {{pages}}"
+    },
+    "article": {
+      "title": "تقرير المقال",
+      "notFound": "ما لقينا هالمقال منشور.",
+      "backToContent": "ارجع للمحتوى",
+      "siteAverage": "متوسط الموقع {{time}}",
+      "first72": "أول ٧٢ ساعة",
+      "thisArticle": "هالمقال",
+      "median": "وسيط آخر المقالات",
+      "hour": "الساعة",
+      "scroll": "وين وصلوا بالقراءة",
+      "depth": "النسبة",
+      "readers": "القرّاء",
+      "shares": "المشاركات",
+      "channel": "الطريقة",
+      "addVersion": "أضف النسخة",
+      "noVersion": {
+        "ar": "ما في نسخة عربية لهالمقال.",
+        "en": "ما في نسخة إنجليزية لهالمقال."
+      }
+    },
+    "compareReport": {
+      "measure": "طريقة المقارنة",
+      "total": "المجموع",
+      "perArticle": "لكل مقال",
+      "sections": "الأقسام",
+      "types": "أنواع المقالات",
+      "storyFiles": "الملفات",
+      "articles": "{{number}} مقال"
+    },
+    "actions": {
+      "whatsapp_join_click": "ضغطات الانضمام لواتساب",
+      "share_click": "المشاركات",
+      "overTime": "التفاعل مع الوقت",
+      "funnel": "من القراءة للتفاعل",
+      "viewed": "فتحوا مقال",
+      "reached75": "قروا ٧٥٪",
+      "acted": "شاركوا أو انضموا",
+      "laterTitle": "تفاعلات جاية",
+      "later": {
+        "newsletter": "النشرة البريدية",
+        "questions": "أسئلة القرّاء",
+        "corrections": "طلبات التصحيح",
+        "proofreading": "طلبات التدقيق"
+      }
+    },
+    "publishing": {
+      "briefDays": "أيام الموجز {{language}}",
+      "daysOf": "{{published}} من {{days}}",
+      "translationTime": "متوسط وقت الترجمة",
+      "hours": "{{hours}} ساعة",
+      "byType": "المنشور حسب النوع",
+      "corrections": "التصحيحات كل شهر"
+    },
+    "brief": {
+      "views": "مشاهدات الموجز",
+      "itemClicks": "الضغطات على بنود الموجز",
+      "item": "البند"
+    },
+    "searchReport": {
+      "site": "البحث في الموقع",
+      "google": "البحث في جوجل",
+      "topTerms": "أكثر الكلمات بحثاً",
+      "noResults": "بحثوا وما لقوا شي",
+      "action": "الإجراء",
+      "startDraft": "ابدأ مسودة",
+      "queries": "كلمات البحث في جوجل",
+      "lowCtr": "صفحات تطلع كثير وتنضغط قليل (المتوسط {{average}})"
+    },
+    "realtime": {
+      "active": "قرّاء الحين (آخر ٣٠ دقيقة)",
+      "updated": "آخر تحديث {{time}}",
+      "perMinute": "كل دقيقة",
+      "minute": "الدقيقة",
+      "minutesAgo": "قبل {{minutes}} د",
+      "pages": "الصفحات المفتوحة",
+      "todaySources": "مصادر اليوم"
+    },
+    "ai": {
+      "users": "قرّاء من الذكاء الاصطناعي",
+      "share": "نسبتهم من القرّاء",
+      "assistants": "المساعدات",
+      "assistant": "المساعد",
+      "overTime": "مع الوقت",
+      "landingPages": "الصفحات اللي وصلوا لها",
+      "listNote": "قائمة المساعدات تتعدل من إعدادات الذكاء الاصطناعي، وتنطبق على التقارير القديمة بعد."
+    },
+    "crawlers": {
+      "title": "زواحف الذكاء الاصطناعي",
+      "perDay": "الزيارات كل يوم",
+      "bots": "الزواحف",
+      "bot": "الزاحف",
+      "group": "النوع",
+      "visits": "الزيارات",
+      "refused": "انرفضت",
+      "verified": "تم التحقق منه",
+      "paths": "أكثر الصفحات زيارة",
+      "unvisited": "مقالات ما زارها أحد",
+      "groups": {
+        "answer": "إجابات",
+        "training": "تدريب",
+        "other": "غيرها"
+      }
+    },
+    "table": {
+      "date": "التاريخ",
+      "title": "العنوان",
+      "source": "المصدر",
+      "language": "اللغة",
+      "kind": "النوع",
+      "publishedAt": "تاريخ النشر",
+      "sessions": "الجلسات",
+      "campaign": "الحملة",
+      "clicks": "الضغطات",
+      "site": "الموقع",
+      "country": "الدولة",
+      "city": "المنطقة",
+      "device": "الجهاز",
+      "system": "النظام",
+      "name": "الاسم",
+      "section": "القسم",
+      "type": "النوع",
+      "storyFile": "الملف",
+      "reached75": "قروا ٧٥٪",
+      "shares": "المشاركات",
+      "articles": "المقالات",
+      "month": "الشهر",
+      "count": "العدد",
+      "term": "الكلمة",
+      "searches": "مرات البحث",
+      "impressions": "الظهور",
+      "ctr": "نسبة الضغط",
+      "position": "الترتيب",
+      "page": "الصفحة"
+    },
+    "home": {
+      "title": "آخر ٧ أيام",
+      "open": "كل التحليلات",
+      "unavailable": "أرقام Google مو متوفرة الحين."
+    }
+  },
+  "followers": {
+    "newTitle": "تسجيل أعداد المتابعين",
+    "editTitle": "تعديل عدد المتابعين",
+    "add": "سجّل أعداد اليوم",
+    "history": "أعداد المتابعين",
+    "asOf": "بتاريخ {{day}}",
+    "actions": "تعديل",
+    "edit": "عدّل العدد",
+    "reminder": "صار له أسبوع ما تسجلت أعداد المتابعين.",
+    "dayHint": "بتوقيت الكويت، بصيغة YYYY-MM-DD",
+    "save": "احفظ",
+    "saving": "جاري الحفظ…",
+    "saved": "انحفظت الأعداد",
+    "updated": "انعدل العدد",
+    "deleted": "انحذف العدد",
+    "correctTitle": "{{platform}} · {{day}}",
+    "delete": "احذف هالعدد",
+    "deleteConfirm": "أكيد تبي تحذف هالعدد؟",
+    "deleteYes": "إيه، احذف",
+    "cancel": "لا",
+    "cards": {
+      "day": "اليوم",
+      "counts": "الأعداد"
+    },
+    "fields": {
+      "recordedOn": "اليوم",
+      "platform": "المنصة",
+      "followers": "المتابعين"
+    },
+    "platforms": {
+      "whatsapp_ar": "قناة واتساب العربية",
+      "whatsapp_en": "قناة واتساب الإنجليزية",
+      "x": "إكس",
+      "instagram": "إنستغرام",
+      "snapchat": "سناب شات",
+      "youtube": "يوتيوب"
+    },
+    "errors": {
+      "number": "اكتب رقم صحيح بدون فواصل عشرية.",
+      "day": "اختار يوم صحيح، مو بالمستقبل.",
+      "empty": "اكتب عدد منصة وحدة على الأقل.",
+      "invalid": "في عدد مو صحيح، راجعه.",
+      "notFound": "هالعدد مو موجود.",
+      "generic": "ما قدرنا نحفظ، جرّب مرة ثانية."
+    }
   },
   "works": {
     "title": "أعمال دقّقتها",

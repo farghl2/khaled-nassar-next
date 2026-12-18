@@ -223,6 +223,15 @@ export class GetGoogleCredentials {
   }
 }
 
+/** Spec 11: a report read Google successfully; the integrations screen shows it as "Last synced". */
+export class RecordGoogleSync {
+  constructor(private readonly status: SiteStatusStore) {}
+
+  async execute(at: Date): Promise<void> {
+    await this.status.put(GOOGLE_LAST_SYNC_STATUS, { at: at.toISOString() });
+  }
+}
+
 /** The connection state alone, for the dashboard status and spec 11's "Not connected" notice. */
 export class GetGoogleConnectionStatus {
   constructor(

@@ -7,6 +7,10 @@ export interface ArticleViewCounter {
   add(articleId: string, language: AnalyticsLanguage, day: string): Promise<void>;
   totals(articleIds: readonly string[], fromDay: string, toDay: string): Promise<Map<string, number>>;
   top(language: AnalyticsLanguage, fromDay: string, toDay: string, limit: number): Promise<{ articleId: string; views: number }[]>;
+  /** Every counted view in the period, of one language or both. */
+  total(language: AnalyticsLanguage | null, fromDay: string, toDay: string): Promise<number>;
+  /** One article's views in the period, per language. */
+  perLanguage(articleId: string, fromDay: string, toDay: string): Promise<{ language: AnalyticsLanguage; views: number }[]>;
 }
 
 /** Is the article published in this language? Asked before counting (the articles module answers). */

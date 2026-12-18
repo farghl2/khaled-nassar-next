@@ -46,7 +46,8 @@ test.describe("readers: contact message to the inbox", () => {
     await row.click();
     await expect(page).toHaveURL(/\/dashboard\/inbox\/messages\/[0-9a-f-]+$/);
     await waitForHydration(page);
-    await expect(page.getByText(text)).toBeVisible();
+    // The message's own paragraph, not the list row's preview of it.
+    await expect(page.getByRole("paragraph").filter({ hasText: text })).toBeVisible();
     // The phone number became a WhatsApp and a call link.
     await expect(page.getByRole("link", { name: "واتساب" })).toHaveAttribute("href", "https://wa.me/96599887766");
     await expect(page.getByRole("link", { name: "اتصال" })).toHaveAttribute("href", "tel:+96599887766");

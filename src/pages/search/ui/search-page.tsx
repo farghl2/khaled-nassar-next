@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { headers } from "next/headers";
+import { connection } from "next/server";
 import { notFound } from "next/navigation";
 import { SearchForm, searchHref, SearchLoadMore, searchPageQuery, SearchResults, type SearchPageQuery, type SearchSectionOption } from "@/features/site-search";
 import { loadPublicSections } from "@/server/composition/public-collections";
@@ -42,6 +43,8 @@ export async function SearchPage({ params, searchParams }: Props) {
 }
 
 async function SearchOutcomeView({ language, query }: { language: Language; query: SearchPageQuery }) {
+  // Request time only, never a prerender (ADR 015): the search reads the clock (rate limit, period, log).
+  await connection();
   const { t } = createI18n(language);
   const outcome = await runSearch({
     q: query.q,

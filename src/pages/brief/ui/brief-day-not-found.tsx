@@ -13,7 +13,7 @@ export async function BriefDayNotFound() {
   if (!isLanguage(language)) return null;
   const archive = await loadBriefArchive(language, 1);
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-3xl flex-col gap-6 px-4 py-8">
+    <main className="site-read flex min-h-dvh flex-col gap-6 py-8">
       <BriefDayMissing language={language} entries={archive.items} />
     </main>
   );

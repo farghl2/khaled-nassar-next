@@ -19,7 +19,7 @@ export function ArticleView({ view, url, related, partOf, afterBody }: { view: P
   const other: Language = language === "ar" ? "en" : "ar";
   const { t } = createI18n(language);
   return (
-    <div className="mx-auto grid max-w-5xl gap-8 px-4 pt-6 pb-28 lg:grid-cols-[56px_minmax(0,720px)] lg:pb-12">
+    <div className="site-wrap grid gap-8 pt-6 pb-28 lg:grid-cols-[56px_minmax(0,720px)] lg:justify-center lg:pb-12">
       <aside className="order-last lg:order-first"><ShareBar url={url} title={view.title} labels={{ share: t("article.share"), copy: t("article.copy"), copied: t("article.copied"), whatsapp: t("article.whatsapp") }} /></aside>
       <article className="flex min-w-0 flex-col gap-6">
         <header className="flex flex-col gap-3">

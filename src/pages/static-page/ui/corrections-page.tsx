@@ -20,7 +20,7 @@ export async function CorrectionsPage({ params, searchParams }: Props) {
   if (!isLanguage(language)) notFound();
   const { t } = createI18n(language);
   return (
-    <main id="content" className="mx-auto flex w-full max-w-[680px] flex-col gap-6 px-4 py-8">
+    <main id="content" className="site-read flex flex-col gap-6 py-8">
       <header className="flex flex-col gap-2">
         <h1 className="font-display text-3xl font-bold">{t("staticPages.corrections.title")}</h1>
         <p className="text-muted-foreground">{t("staticPages.corrections.intro")}</p>

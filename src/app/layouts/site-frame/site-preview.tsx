@@ -52,7 +52,7 @@ export function SitePreview() {
           reading: { group: t("readingPreferences.label"), dark: t("readingPreferences.dark"), smaller: t("readingPreferences.smaller"), larger: t("readingPreferences.larger") },
         }}
       />
-      <main className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-6">
+      <main className="site-wrap flex flex-col gap-4 py-6">
         <article className="flex flex-col gap-2 rounded-xl border border-border bg-card p-4">
           <span className="text-xs font-bold text-primary">{t("site.frame.preview.label")}</span>
           <h1 className="font-display text-xl font-bold">{t("site.frame.preview.headline")}</h1>
@@ -71,7 +71,7 @@ function AboutPreview({ draft }: { draft: AboutPreviewDraft }) {
   const { t } = createI18n(draft.language);
   return (
     <div inert lang={draft.language} dir={draft.language === "ar" ? "rtl" : "ltr"} data-theme={draft.theme} className="min-h-dvh bg-background text-foreground">
-      <main className="mx-auto flex max-w-4xl flex-col gap-10 px-4 py-8">
+      <main className="site-read flex flex-col gap-10 py-8">
         <AboutHero page={page} labels={{ socials: t("about.socials"), networks: t("site.frame.networks", { returnObjects: true }) }} />
         {page.sections.map((key) => {
           if (key === "bio")

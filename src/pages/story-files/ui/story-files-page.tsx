@@ -15,7 +15,7 @@ type Props = { params: FilesParams; searchParams: FileSearch };
 /** /{language}/files (spec 05 §8, R-FILE-02): active files, then closed files with "Load more". */
 export function StoryFilesPage(props: Props) {
   return (
-    <main className="mx-auto flex min-h-dvh max-w-5xl flex-col gap-6 px-4 py-8">
+    <main className="site-wrap flex min-h-dvh flex-col gap-6 py-8">
       <StoryFilesContent {...props} />
     </main>
   );

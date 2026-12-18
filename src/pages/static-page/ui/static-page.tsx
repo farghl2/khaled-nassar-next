@@ -44,7 +44,7 @@ export async function StaticPage({ params }: Props) {
   const [frame, credits] = await Promise.all([loadSiteFrame(language), page.kind === "credits" ? loadImageCredits(language) : Promise.resolve([])]);
   const url = new URL(`/${language}/${page.slug}`, siteUrl()).toString();
   return (
-    <main id="content" className="mx-auto flex w-full max-w-[680px] flex-col gap-4 px-4 py-8">
+    <main id="content" className="site-read flex flex-col gap-4 py-8">
       <JsonLd
         data={{
           "@context": "https://schema.org",

@@ -17,7 +17,7 @@ export async function BriefArchivePage({ params, searchParams }: Props) {
   const language = languageOrNotFound((await params).language);
   const { t } = createI18n(language);
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-3xl flex-col gap-6 px-4 py-8">
+    <main className="site-read flex min-h-dvh flex-col gap-6 py-8">
       <CollectionHeader label={t("brief.label")} icon={Sunrise} title={t("brief.archive.title")} description={t("brief.archive.intro")} />
       <QueryView searchParams={searchParams} parse={archivePage}>
         {(page) => <ArchivePages language={language} pages={page} />}

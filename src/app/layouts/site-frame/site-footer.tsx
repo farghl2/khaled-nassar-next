@@ -32,7 +32,7 @@ export function SiteFooter({ frame, menu, labels }: { frame: SiteFrameView; menu
   );
   return (
     <footer className="mt-12 border-t bg-card pb-24 text-[0.88rem] md:pb-0">
-      <div className="mx-auto grid max-w-6xl gap-5 px-4 py-7 md:grid-cols-[2fr_1fr_1fr]">
+      <div className="site-wrap grid gap-5 py-7 md:grid-cols-[2fr_1fr_1fr]">
         <div className="flex flex-col gap-2">
           <p className="flex items-center gap-2.5 font-display text-base font-bold">
             <span className="grid size-9 shrink-0 place-items-center rounded-[10px] bg-primary text-primary-foreground" aria-hidden>

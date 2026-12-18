@@ -55,7 +55,7 @@ export function LanguageSuggestion({ language, defaultLanguage, other, labels }:
   if (!visible) return null;
   return (
     <div lang={other} dir={other === "ar" ? "rtl" : "ltr"} role="region" aria-label={labels.text} className="border-b bg-primary-soft">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-2 px-4 py-1">
+      <div className="site-wrap flex flex-wrap items-center gap-2 py-1">
         <p className="me-auto font-medium">{labels.text}</p>
         <Link href={`/${other}`} hrefLang={other} onClick={() => (document.cookie = languageCookie(other))} className="flex min-h-11 items-center rounded-lg px-4 font-semibold text-primary hover:bg-background">
           {labels.switch}

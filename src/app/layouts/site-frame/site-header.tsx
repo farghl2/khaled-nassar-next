@@ -24,7 +24,7 @@ export function SiteHeader({ frame, menu, labels }: { frame: SiteFrameView; menu
   const switchProps = { to: other, text: labels.languageSwitch } as const;
   return (
     <header className="sticky top-0 z-30 border-b bg-card">
-      <div className="mx-auto flex min-h-15 max-w-6xl items-center gap-1 px-2 sm:px-4">
+      <div className="site-wrap flex min-h-15 items-center gap-1">
         <MenuDrawer items={menu} labels={{ open: labels.menu, close: labels.closeMenu, title: labels.mainMenu }}>
           <ReadingPreferences labels={labels.reading} everywhere />
         </MenuDrawer>

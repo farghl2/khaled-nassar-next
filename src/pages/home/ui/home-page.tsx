@@ -18,7 +18,7 @@ export async function HomePage({ params }: { params: Promise<{ language: string 
   const [blocks, publisher] = await Promise.all([loadHomeLayout(), loadPublisherProfile(language)]);
 
   return (
-    <main className="mx-auto flex max-w-6xl flex-col gap-10 px-4 py-8">
+    <main className="site-wrap flex flex-col gap-10 py-8">
       <JsonLd data={publisher.home} />
       <h1 className="sr-only">{t("site.name")}</h1>
       <LeadStory language={language} />

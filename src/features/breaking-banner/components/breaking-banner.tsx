@@ -67,7 +67,7 @@ export function BreakingBanner({ language, showOnHome, labels }: { language: str
     <div className="sticky top-15 z-20 h-0">
       {visible && alert && ago ? (
         <div key={alert.id} role="region" aria-label={labels.breaking} className="breaking-in absolute inset-x-0 top-0 bg-destructive text-destructive-foreground shadow-md">
-          <div className="mx-auto flex max-w-6xl items-center gap-3 ps-4 pe-1">
+          <div className="site-wrap flex items-center gap-3">
             <span className="shrink-0 rounded bg-destructive-foreground px-2 py-0.5 text-sm font-bold text-destructive">{labels.breaking}</span>
             <a href={alert.href} className="flex min-h-11 min-w-0 flex-1 items-center font-semibold underline-offset-4 hover:underline">
               <span className="truncate">{alert.headline}</span>

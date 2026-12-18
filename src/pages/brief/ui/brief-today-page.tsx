@@ -12,7 +12,7 @@ export async function BriefTodayPage({ params }: { params: BriefParams }) {
   const language = languageOrNotFound((await params).language);
   const [{ brief, usualTime }, archive, sharing] = await Promise.all([loadPublicBrief(language, null), loadBriefArchive(language, 1), loadSharingDefaults()]);
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-3xl flex-col gap-6 px-4 py-8">
+    <main className="site-read flex min-h-dvh flex-col gap-6 py-8">
       {brief ? (
         <BriefArticle language={language} brief={brief} comesOutAt={brief.isToday ? null : usualTime} recent={archive.items} />
       ) : (

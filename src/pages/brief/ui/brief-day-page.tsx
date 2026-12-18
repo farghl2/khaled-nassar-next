@@ -24,7 +24,7 @@ export async function BriefDayPage({ params }: { params: BriefDayParams }) {
   const { language, brief } = await resolveBrief(params);
   const archive = await loadBriefArchive(language, 1);
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-3xl flex-col gap-6 px-4 py-8">
+    <main className="site-read flex min-h-dvh flex-col gap-6 py-8">
       <BriefArticle language={language} brief={brief} comesOutAt={null} recent={archive.items} />
     </main>
   );

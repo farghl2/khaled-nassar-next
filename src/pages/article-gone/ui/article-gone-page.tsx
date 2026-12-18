@@ -21,7 +21,7 @@ async function Page({ params, variant }: Props & { variant: "gone" | "missing" }
   const language: Language = isLanguage(raw) ? raw : "ar";
   const { t } = createI18n(language);
   return (
-    <main className="mx-auto flex max-w-2xl flex-col gap-6 px-4 py-12">
+    <main className="site-read flex flex-col gap-6 py-12">
       <h1 className="font-display text-3xl font-bold">{t(`article.${variant}.title`)}</h1>
       <p className="text-muted-foreground">{t(`article.${variant}.text`)}</p>
       <Link href={`/${language}`} className="inline-flex min-h-11 w-fit items-center rounded-md bg-primary px-4 font-semibold text-primary-foreground">{t(`article.${variant}.home`)}</Link>

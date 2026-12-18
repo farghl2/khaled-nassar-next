@@ -13,7 +13,7 @@ export function UnavailableNote({ labels }: { labels: { ar: string; en: string; 
   if (closed || !isLanguage(availableIn)) return null;
   return (
     <div role="status" className="border-b bg-warning-soft">
-      <div className="mx-auto flex max-w-6xl items-center gap-2 px-4">
+      <div className="site-wrap flex items-center gap-2">
         <p className="me-auto py-2 font-medium">{labels[availableIn]}</p>
         <button type="button" onClick={() => setClosed(true)} aria-label={labels.close} className="grid size-11 place-items-center rounded-lg hover:bg-background">
           <X className="size-5" aria-hidden />

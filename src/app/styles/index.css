@@ -154,3 +154,24 @@ body {
     animation: breaking-in 250ms cubic-bezier(0.2, 0, 0, 1);
   }
 }
+
+/*
+ * Page widths of the public site (prototype `.wrap` and `.read`). The header, footer, bars and list
+ * pages share one container, so their edges line up on every screen; reading pages keep a 680 px
+ * column for comfortable lines. Side padding is 16 px, more on phones with a notch.
+ */
+@utility site-wrap {
+  width: 100%;
+  max-width: 1200px;
+  margin-inline: auto;
+  padding-left: max(1rem, env(safe-area-inset-left, 0px));
+  padding-right: max(1rem, env(safe-area-inset-right, 0px));
+}
+
+@utility site-read {
+  width: 100%;
+  max-width: 680px;
+  margin-inline: auto;
+  padding-left: max(1rem, env(safe-area-inset-left, 0px));
+  padding-right: max(1rem, env(safe-area-inset-right, 0px));
+}

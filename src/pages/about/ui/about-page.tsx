@@ -30,7 +30,7 @@ export async function AboutPage({ params, searchParams }: Props) {
   const { t } = createI18n(language);
   const [page, publisher] = await Promise.all([loadAboutPage(language), loadPublisherProfile(language)]);
   return (
-    <main className="mx-auto flex max-w-[680px] flex-col gap-[26px] px-4 py-8">
+    <main className="site-read flex flex-col gap-[26px] py-8">
       <JsonLd data={publisher.aboutPage} />
       <AboutHero page={page} labels={{ socials: t("about.socials"), networks: t("site.frame.networks", { returnObjects: true }) }} />
       {page.sections.map((key) => {

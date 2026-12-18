@@ -33,7 +33,7 @@ async function resolveFile(params: FileParams) {
 /** /{language}/files/{slug} (spec 05 §8, F-R06): where things stand, key questions, timeline, all articles. */
 export function StoryFilePage(props: Props) {
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-3xl flex-col gap-6 px-4 py-8">
+    <main className="site-read flex min-h-dvh flex-col gap-6 py-8">
       <StoryFileContent {...props} />
     </main>
   );

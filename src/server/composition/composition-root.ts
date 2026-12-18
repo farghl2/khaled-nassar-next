@@ -884,7 +884,7 @@ const reportCache = () => new PrismaReportCache(database());
 /** The crawler policy for proxy.ts, read at most every 5 minutes per server instance (spec 11 §2.4). */
 // A failed read refuses nobody until the next try.
 const rememberedCrawlerPolicy = createRememberedValue<CrawlerPolicyView>(() => new GetAiCrawlerPolicy(settingsRepo()).execute(), { ttlMs: 5 * 60_000, fallback: { bots: {}, extraRules: [] } });
-const crawlerPolicy: AiCrawlerPolicySource = { policy: rememberedCrawlerPolicy };
+const analyticsCrawlerPolicy: AiCrawlerPolicySource = { policy: rememberedCrawlerPolicy };
 
 export const useCases = {
   checkHealth: (): CheckHealth => new CheckHealth(new PrismaDatabaseHealth(database()), clock, serverEnv().APP_VERSION),
@@ -1167,7 +1167,7 @@ export const useCases = {
   // Spec 11 · Analytics (phase 1 tracking): the view counter, "Most read" and AI crawler visits.
   recordArticleView: (): RecordArticleView => new RecordArticleView(articleViewCounter(), new ArticlesForAnalytics(database()), clock),
   listMostRead: (): ListMostRead => new ListMostRead(articleViewCounter(), clock),
-  decideCrawlerAccess: (): DecideCrawlerAccess => new DecideCrawlerAccess(crawlerPolicy),
+  decideCrawlerAccess: (): DecideCrawlerAccess => new DecideCrawlerAccess(analyticsCrawlerPolicy),
   recordCrawlerVisit: (): RecordCrawlerVisit => new RecordCrawlerVisit(crawlerVisits(), reportCache(), clock),
 };
 

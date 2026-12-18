@@ -59,6 +59,8 @@ const ALLOWLISTED_PATHS = new Set([
   // Spec 09 §3.6: the contact form, no session; protected by the form ticket, rate limits and the Origin check.
   "/api/public/forms/ticket",
   "/api/public/contact-messages",
+  // Spec 11 §2.3: the article view beacon, no session; Origin check, size limit and a per-IP rate limit; always 204.
+  "/api/public/views",
 ]);
 
 function createWorld() {

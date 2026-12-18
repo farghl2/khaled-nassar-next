@@ -57,9 +57,10 @@ test.describe("readers: contact message to the inbox", () => {
     await page.getByRole("button", { name: "أرشف" }).click();
     await expect(page.getByRole("button", { name: "رجّعها" })).toBeVisible();
 
-    const stored = await pool.query<{ status: string; replied_at: Date | null }>("SELECT status, replied_at FROM contact_message WHERE message = $1", [text]);
-    expect(stored.rows[0]).toMatchObject({ status: "archived" });
-    expect(stored.rows[0]?.replied_at).not.toBeNull();
+    // The buttons change at once (optimistic); the saved row follows when the request lands.
+    const stored = async () => (await pool.query<{ status: string; replied_at: Date | null }>("SELECT status, replied_at FROM contact_message WHERE message = $1", [text])).rows[0];
+    await expect.poll(async () => (await stored())?.status).toBe("archived");
+    expect((await stored())?.replied_at).not.toBeNull();
   });
 });
 
@@ -67,7 +68,8 @@ test.describe("readers: search page", () => {
   test("shows the hint, the too-short message and nothing found, and is never indexed", async ({ page }) => {
     await page.goto("/ar/search");
     await expect(page.getByRole("heading", { level: 1, name: "دوّر" })).toBeVisible();
-    await expect(page.getByText("جرّب «الاعلام» بدون همزة، البحث يفهمها.")).toBeVisible();
+    // Scoped to the page content: while the result streams in, React briefly holds a hidden copy of it.
+    await expect(page.locator("#content").getByText("جرّب «الاعلام» بدون همزة، البحث يفهمها.")).toBeVisible();
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
 
     await page.goto("/ar/search?q=%D8%A7");

@@ -1,12 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState, type FormEvent } from "react";
+import { useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import { createRequestClient, type RequestClient, type SampleRef } from "../lib/request-client";
 import { kuwaitToday, readRequestForm } from "../lib/read-form";
 import { BookFields, FieldError } from "./book-fields";
 import { fieldClass, type RequestFormLabels } from "./labels";
 import { SampleField } from "./sample-field";
+
+const noSubscription = () => () => {};
 
 type Status = "idle" | "sending" | "sent" | "failed" | "rate_limited";
 const SERVER_FIELDS = ["name", "contact", "bookTitle", "kinds", "wordCount", "deadline", "note"];
@@ -22,6 +24,8 @@ export function ProofreadingRequestForm({ language, labels }: { language: "ar" |
   const [sampleKey, setSampleKey] = useState(0);
   const [status, setStatus] = useState<Status>("idle");
   const [errors, setErrors] = useState<Partial<Record<string, string>>>({});
+  // The deadline's earliest day is read in the browser, after the cached page shell is shown.
+  const today = useSyncExternalStore(noSubscription, kuwaitToday, () => undefined);
   const getClient = () => (client.current ??= createRequestClient());
   const chooseSample = (value: SampleRef | null, busy: boolean) => {
     sample.current = value;
@@ -87,7 +91,7 @@ export function ProofreadingRequestForm({ language, labels }: { language: "ar" |
         <input id="request-contact" name="contact" dir="ltr" inputMode="email" autoComplete="email" placeholder={labels.contactHint} required minLength={3} maxLength={200} className={`${fieldClass} text-start`} {...(errors.contact ? { "aria-invalid": true, "aria-describedby": "request-contact-error" } : {})} />
         <FieldError errors={errors} field="contact" />
       </div>
-      <BookFields labels={labels} errors={errors} language={language} today={kuwaitToday()} />
+      <BookFields labels={labels} errors={errors} language={language} today={today} />
       <SampleField key={sampleKey} client={getClient} labels={labels} onChange={chooseSample} />
       <FieldError errors={errors} field="sample" />
       {/* The honeypot: hidden from people and screen readers; bots fill it in. */}

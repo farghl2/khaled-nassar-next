@@ -14,7 +14,7 @@ export function FieldError({ errors, field }: { errors: Errors; field: string })
 }
 
 /** The book: title, its language, the kinds of work, words, deadline and the extra note (spec 10 §8). */
-export function BookFields({ labels, errors, language, today }: { labels: RequestFormLabels; errors: Errors; language: "ar" | "en"; today: string }) {
+export function BookFields({ labels, errors, language, today }: { labels: RequestFormLabels; errors: Errors; language: "ar" | "en"; today?: string | undefined }) {
   const optional = <span className="font-normal text-muted-foreground">({labels.optional})</span>;
   return (
     <>

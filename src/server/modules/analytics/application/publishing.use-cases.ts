@@ -54,7 +54,7 @@ export class GetPublishingActivity {
         perBucket: [...counted].map(([key, count]) => {
           const [bucket, type, lang] = key.split("|") as [string, string, AnalyticsLanguage];
           return { bucket, type, language: lang, count };
-        }).sort((a, b) => a.bucket.localeCompare(b.bucket)),
+        }).sort((a, b) => a.bucket.localeCompare(b.bucket) || a.type.localeCompare(b.type) || a.language.localeCompare(b.language)),
         briefDays: languages.map((lang) => ({ language: lang, published: new Set(briefs.filter((brief) => brief.language === lang && brief.publishedAt).map((brief) => brief.briefDate)).size, days })),
         translationHours: gaps.length > 0 ? Math.round((gaps.reduce((sum, gap) => sum + gap, 0) / gaps.length) * 10) / 10 : null,
         corrections,

@@ -25,6 +25,7 @@ export {
   createArticleReportHandler,
   createContentReportHandler,
   createDeleteFollowerHandler,
+  createGetFollowerHandler,
   createExportCsvHandler,
   createHomeCardHandler,
   createListFollowersHandler,

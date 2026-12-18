@@ -19,7 +19,9 @@ export function checkFollowerCount(followers: number, field = "followers"): void
  */
 export function readFollowerEntry(entry: FollowerEntry, today: string): { recordedOn: string; counts: [FollowerPlatform, number][] } {
   const fieldErrors: Record<string, string[]> = {};
-  const validDay = DAY.test(entry.recordedOn) && new Date(`${entry.recordedOn}T00:00:00Z`).toISOString().slice(0, 10) === entry.recordedOn;
+  // "2026-13-01" matches the pattern but is no date: Date.parse gives NaN, so check before formatting.
+  const instant = DAY.test(entry.recordedOn) ? Date.parse(`${entry.recordedOn}T00:00:00Z`) : Number.NaN;
+  const validDay = !Number.isNaN(instant) && new Date(instant).toISOString().slice(0, 10) === entry.recordedOn;
   if (!validDay) fieldErrors.recordedOn = ["A day as YYYY-MM-DD"];
   else if (entry.recordedOn > today) fieldErrors.recordedOn = ["Not in the future"];
   else if (entry.recordedOn < EARLIEST_DAY) fieldErrors.recordedOn = ["Not before 2020"];

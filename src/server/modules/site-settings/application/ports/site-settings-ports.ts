@@ -1,3 +1,5 @@
+import type { GoogleApiCode, GoogleCredentials } from "@/server/platform/google/google-client";
+
 /**
  * What the site-settings use cases need from other modules and the deployment (spec 08 §4, Ports).
  * Modules never import each other's layers: the composition root builds these from their index.ts.
@@ -108,7 +110,7 @@ export interface CrawlerProbe {
 }
 
 /** The service account as the Google adapters sign with it (never leaves the server). */
-export type { GoogleApiCode, GoogleCredentials } from "@/server/platform/google/google-client";
+export type { GoogleApiCode, GoogleCredentials };
 
 /**
  * The Google REST calls the site makes (spec 08 §4): each signs in with the service account and maps

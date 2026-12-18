@@ -284,6 +284,7 @@ import {
   NoLiveNotifications,
   PostLiveUpdate,
   PrismaLiveCoverageRepository,
+  PrismaLiveMediaLabels,
   StartLiveCoverage,
   UpdateLiveCoverage,
   type LiveFailureReporter,
@@ -386,10 +387,12 @@ const mediaUploadRepo = () => new PrismaMediaUploadRepository(database());
  */
 const ownerLabels: OwnerLabels = {
   async resolve(items) {
-    const briefIds = items.filter((item) => item.ownerType === "daily_brief").map((item) => item.ownerId);
-    if (briefIds.length === 0) return new Map();
-    const briefs = await new BriefMediaLabels(briefRepo()).labels(briefIds);
-    return new Map([...briefs].map(([ownerId, label]) => [ownerLabelKey({ ownerType: "daily_brief", ownerId }), label]));
+    const idsOf = (ownerType: string) => items.filter((item) => item.ownerType === ownerType).map((item) => item.ownerId);
+    const [briefs, liveUpdates] = await Promise.all([new BriefMediaLabels(briefRepo()).labels(idsOf("daily_brief")), new PrismaLiveMediaLabels(database()).labels(idsOf("live_update"))]);
+    return new Map([
+      ...[...briefs].map(([ownerId, label]) => [ownerLabelKey({ ownerType: "daily_brief", ownerId }), label] as const),
+      ...[...liveUpdates].map(([ownerId, label]) => [ownerLabelKey({ ownerType: "live_update", ownerId }), label] as const),
+    ]);
   },
 };
 const fileStorage = new R2FileStorage(() => requireR2Config());

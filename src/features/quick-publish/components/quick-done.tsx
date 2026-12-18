@@ -9,7 +9,7 @@ import { Button } from "@/shared/components/ui/button";
 import type { ShareText } from "../types/quick-publish.types";
 
 /** After a breaking post (A-QUICK-01): the portrait card and WhatsApp text are ready, and the editor is one tap away. */
-export function QuickDone({ articleId, language, share, bannerControls, onAnother }: { articleId: string; language: "ar" | "en"; share: ShareText | null; bannerControls?: ReactNode; onAnother: () => void }) {
+export function QuickDone({ articleId, language, share, bannerControls, liveCoverageLink, onAnother }: { articleId: string; language: "ar" | "en"; share: ShareText | null; bannerControls?: ReactNode; liveCoverageLink?: ReactNode; onAnother: () => void }) {
   const { t } = useTranslation();
   const copy = async () => {
     if (!share) return;
@@ -24,6 +24,7 @@ export function QuickDone({ articleId, language, share, bannerControls, onAnothe
     <div className="flex flex-col gap-4 rounded-lg border border-border bg-card p-4">
       <p className="rounded-md bg-success-soft p-3 font-semibold text-success">{t("quickPublish.live")}</p>
       {bannerControls}
+      {liveCoverageLink}
       {share ? (
         <>
           {/* eslint-disable-next-line @next/next/no-img-element -- our own generated card */}

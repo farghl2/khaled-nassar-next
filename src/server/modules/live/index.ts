@@ -64,3 +64,4 @@ export { DeleteLiveUpdate, EditLiveUpdate, PostLiveUpdate } from "./application/
 export { GetLiveCoverage, GetPublicLiveCoverage, LIVE_PAGE_SIZE, ListLiveCoverages, ListLiveSitemapEntries, type PublicLiveView } from "./application/live-reads.use-cases";
 export type { LiveUpdateView } from "./application/live-views";
 export { PrismaLiveCoverageRepository } from "./infrastructure/prisma-live-coverage-repository";
+export { PrismaLiveMediaLabels } from "./infrastructure/prisma-live-media-labels";

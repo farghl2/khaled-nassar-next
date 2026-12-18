@@ -64,8 +64,10 @@ test.describe("analytics tracking", () => {
     readerPage.on("request", (request) => {
       if (request.url().endsWith("/api/public/views")) sentAgain = true;
     });
-    await readerPage.reload();
-    await readerPage.waitForLoadState("networkidle");
+    // The article page keeps a connection open (no "networkidle"): wait for the page, then a moment for its effects.
+    await readerPage.reload({ waitUntil: "load" });
+    await expect(readerPage.locator("h1")).toBeVisible();
+    await readerPage.waitForTimeout(1_500);
     expect(sentAgain).toBe(false);
     await reader.close();
   });

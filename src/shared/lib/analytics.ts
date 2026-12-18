@@ -103,6 +103,18 @@ export function searchEventTerm(term: string): string {
   return term.trim().toLowerCase().replace(/\s+/g, " ").slice(0, 60);
 }
 
+/**
+ * `language_switch` (T-GA-02): the GA tag remembers the language of the tab's last page and sends this when
+ * the next page is in the other one, whichever link was used (header switch or a translation link).
+ * `hasTranslation` comes from the page's `has_translation` parameter, when the page sets it.
+ */
+export function languageSwitchEvent(previous: string | null, language: "ar" | "en", hasTranslation?: string): ReaderEvent | null {
+  if ((previous !== "ar" && previous !== "en") || previous === language) return null;
+  const params: Extract<ReaderEvent, { name: "language_switch" }>["params"] = { from: previous, to: language };
+  if (hasTranslation === "true" || hasTranslation === "false") params.had_translation = hasTranslation === "true";
+  return { name: "language_switch", params };
+}
+
 /** Tabs count an article once per 30 minutes (T-DATA-01, spec 11 §2.3): reloads aren't new views. */
 const VIEW_AGAIN_AFTER_MS = 30 * 60 * 1000;
 const viewKey = (articleId: string, language: string) => `kn_view:${language}:${articleId}`;

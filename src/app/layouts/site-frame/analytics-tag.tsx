@@ -2,11 +2,24 @@
 
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
-import { CONSENT_DEFAULT, consentUpdate, gtagScriptUrl, isStaffDevice, pageViewEvent, shouldLoadAnalytics, takePageAnalytics } from "@/shared/lib/analytics";
+import { CONSENT_DEFAULT, consentUpdate, gtagScriptUrl, isStaffDevice, languageSwitchEvent, pageViewEvent, shouldLoadAnalytics, takePageAnalytics } from "@/shared/lib/analytics";
 import { CONSENT_EVENT, readConsent, type ConsentChoice } from "@/shared/lib/consent";
 
 type Gtag = (...args: unknown[]) => void;
 type GtagWindow = Window & { dataLayer?: unknown[]; gtag?: Gtag };
+
+/** The language of the tab's last page, for `language_switch`. */
+const LAST_LANGUAGE_KEY = "kn_last_language";
+
+function rememberLanguage(language: "ar" | "en"): string | null {
+  try {
+    const previous = window.sessionStorage.getItem(LAST_LANGUAGE_KEY);
+    window.sessionStorage.setItem(LAST_LANGUAGE_KEY, language);
+    return previous;
+  } catch {
+    return null;
+  }
+}
 
 /** Loads the tag once the page has loaded and the browser is idle, so it never delays the content (R-UX-02). */
 function afterContent(load: () => void): () => void {
@@ -75,7 +88,10 @@ export function AnalyticsTag({ measurementId, language }: { measurementId: strin
     const timer = window.setTimeout(() => {
       const gtag = (window as GtagWindow).gtag;
       if (!ready.current || !gtag) return;
-      gtag("event", "page_view", pageViewEvent({ location: window.location.href, title: document.title, language, page: takePageAnalytics() }));
+      const page = takePageAnalytics();
+      gtag("event", "page_view", pageViewEvent({ location: window.location.href, title: document.title, language, page }));
+      const switched = languageSwitchEvent(rememberLanguage(language), language, page.has_translation);
+      if (switched) gtag("event", switched.name, switched.params);
     }, 0);
     return () => window.clearTimeout(timer);
   }, [measurementId, pathname, language]);

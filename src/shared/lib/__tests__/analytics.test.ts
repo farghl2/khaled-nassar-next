@@ -1,4 +1,4 @@
-import { CONSENT_DEFAULT, articleContentId, clearStaffDevice, consentUpdate, countArticleView, gtagScriptUrl, isStaffDevice, kuwaitDateOf, markStaffDevice, pageViewEvent, reachedMarks, searchEventTerm, sendReaderEvent, setPageAnalytics, shouldLoadAnalytics, takePageAnalytics } from "../analytics";
+import { CONSENT_DEFAULT, articleContentId, clearStaffDevice, consentUpdate, countArticleView, gtagScriptUrl, isStaffDevice, kuwaitDateOf, languageSwitchEvent, markStaffDevice, pageViewEvent, reachedMarks, searchEventTerm, sendReaderEvent, setPageAnalytics, shouldLoadAnalytics, takePageAnalytics } from "../analytics";
 
 /** Unit tests run in node: a window with a localStorage is enough here. */
 function fakeWindow() {
@@ -101,5 +101,14 @@ describe("spec 11 tracking helpers (T-GA-02, T-DATA-01)", () => {
     expect(searchEventTerm("x".repeat(80))).toHaveLength(60);
     expect(articleContentId("123")).toBe("a_123");
     expect(kuwaitDateOf("2026-12-18T21:30:00.000Z")).toBe("2026-12-19");
+  });
+
+  it("sends language_switch only when the tab's last page was in the other language", () => {
+    expect(languageSwitchEvent(null, "en")).toBeNull();
+    expect(languageSwitchEvent("en", "en")).toBeNull();
+    expect(languageSwitchEvent("fr", "en")).toBeNull();
+    expect(languageSwitchEvent("ar", "en")).toEqual({ name: "language_switch", params: { from: "ar", to: "en" } });
+    expect(languageSwitchEvent("en", "ar", "false")).toEqual({ name: "language_switch", params: { from: "en", to: "ar", had_translation: false } });
+    expect(languageSwitchEvent("en", "ar", "true")).toEqual({ name: "language_switch", params: { from: "en", to: "ar", had_translation: true } });
   });
 });

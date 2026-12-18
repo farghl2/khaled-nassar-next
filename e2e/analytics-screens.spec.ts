@@ -126,7 +126,10 @@ test.describe("analytics screens", () => {
     await expect(page.getByText(/15[,٬]?000/).first()).toBeVisible();
     await expect(page.getByText("صار له أسبوع ما تسجلت أعداد المتابعين.")).toHaveCount(0);
 
+    // Back on the list after a save: the table switch only works once the page is interactive.
+    await waitForHydration(page);
     await page.getByRole("button", { name: "اعرض الجدول" }).click();
+    await expect(page).toHaveURL(/tables=/);
     await page.getByRole("link", { name: "عدّل العدد" }).first().click();
     await waitForHydration(page);
     await page.getByLabel("المتابعين").fill("15500");
@@ -134,7 +137,10 @@ test.describe("analytics screens", () => {
     await expect(page).toHaveURL(/\/dashboard\/analytics\/followers(\?.*)?$/);
     await expect(page.getByText(/15[,٬]?500/).first()).toBeVisible();
 
+    // Back on the list after a save: the table switch only works once the page is interactive.
+    await waitForHydration(page);
     await page.getByRole("button", { name: "اعرض الجدول" }).click();
+    await expect(page).toHaveURL(/tables=/);
     await page.getByRole("link", { name: "عدّل العدد" }).first().click();
     await waitForHydration(page);
     await page.getByRole("button", { name: "احذف هالعدد" }).click();

@@ -52,3 +52,31 @@ export class NoBreakingNotifications implements BreakingNotifications {
 export interface FailureReporter {
   report(error: unknown, context: Record<string, unknown>): void;
 }
+
+/** Is this image ready to use? Same answer shape as the other modules' media gateways. */
+export type LiveMediaCheck = { ok: true } | { ok: false; reason: "not_found" | "not_ready" | "wrong_kind" };
+
+/** A ready public image as the live page shows it (media's GetMediaSummaries). */
+export type LiveImageSummary = { id: string; url: string; width: number; height: number; altAr: string | null; altEn: string | null; credit: string | null; dominantColor: string | null };
+
+/** The media module, as live updates use it (spec 06 §4.3 MediaGateway). */
+export interface LiveMedia {
+  checkImage(mediaId: string): Promise<LiveMediaCheck>;
+  /** Replaces the update's `image` usage rows (empty list removes them), so the library refuses the delete. */
+  recordImage(updateId: string, mediaIds: readonly string[]): Promise<void>;
+  summaries(mediaIds: readonly string[]): Promise<Map<string, LiveImageSummary>>;
+}
+
+/** Push and email for readers when a key update is posted: spec 09. Does nothing until then. */
+export interface LiveNotifications {
+  keyLiveUpdatePosted(update: { id: string; coverageId: string; language: Language }): Promise<void>;
+}
+
+export class NoLiveNotifications implements LiveNotifications {
+  async keyLiveUpdatePosted(): Promise<void> {}
+}
+
+/** IndexNow, through spec 03's job: a new live page is submitted when coverage starts. */
+export interface LiveIndexNow {
+  submit(urls: readonly string[]): Promise<void>;
+}

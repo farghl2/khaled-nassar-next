@@ -4475,6 +4475,556 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/live": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Live coverages, newest start first, with update counts (live) */
+        get: {
+            parameters: {
+                query?: {
+                    status?: "live" | "ended";
+                    language?: "ar" | "en";
+                    page?: number;
+                    pageSize?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Coverages */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["LiveCoverageListItem"][];
+                            meta: {
+                                page: number;
+                                pageSize: number;
+                                total: number;
+                            };
+                        };
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description VALIDATION_FAILED */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        /** Start live coverage: public at once; optionally point the breaking banner here (live; banner needs breaking) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["StartLiveRequest"];
+                };
+            };
+            responses: {
+                /** @description The coverage is live */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["LiveCoverage"];
+                        };
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description LIVE_SLUG_TAKEN (meta.suggestion) */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description VALIDATION_FAILED */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/live/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The coverage console: the coverage and its updates, newest first, 50 at a time (live) */
+        get: {
+            parameters: {
+                query?: {
+                    before?: string;
+                };
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The coverage */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["LiveCoverageConsole"];
+                            meta: {
+                                hasOlder: boolean;
+                            };
+                        };
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description LIVE_NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description VALIDATION_FAILED */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Edit the title and/or pinned summary (live) */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["UpdateLiveRequest"];
+                };
+            };
+            responses: {
+                /** @description Saved */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["LiveCoverage"];
+                        };
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description LIVE_NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description LIVE_ENDED */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description VALIDATION_FAILED */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/api/live/{id}/end": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** End coverage; hides a banner pointing here unless hideBanner is false (live; hiding needs breaking) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["EndLiveRequest"];
+                };
+            };
+            responses: {
+                /** @description Ended */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["LiveCoverage"];
+                        };
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description LIVE_NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description LIVE_ENDED */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/live/{id}/updates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post an update; the same clientId again returns the first update with 200 (live) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["PostLiveUpdateRequest"];
+                };
+            };
+            responses: {
+                /** @description Already posted with this clientId */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["LiveUpdate"];
+                        };
+                    };
+                };
+                /** @description Posted */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["LiveUpdate"];
+                        };
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description LIVE_NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description LIVE_ENDED */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description MEDIA_NOT_FOUND, MEDIA_NOT_READY, MEDIA_TYPE_NOT_ALLOWED or VALIDATION_FAILED */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/live/{id}/updates/{updateId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete an update while the coverage is live (live) */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                    updateId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Deleted */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description LIVE_NOT_FOUND or LIVE_UPDATE_NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description LIVE_ENDED */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        /** Edit an update: text, photo (null removes it) and the key mark (live) */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                    updateId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["EditLiveUpdateRequest"];
+                };
+            };
+            responses: {
+                /** @description Saved */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["LiveUpdate"];
+                        };
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description LIVE_NOT_FOUND or LIVE_UPDATE_NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description LIVE_ENDED */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description VALIDATION_FAILED or MEDIA_* */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        trace?: never;
+    };
     "/api/media": {
         parameters: {
             query?: never;
@@ -5613,6 +6163,127 @@ export interface paths {
                             data: components["schemas"]["PublicBreaking"];
                         };
                     };
+                };
+                /** @description VALIDATION_FAILED */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/public/live/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Public live page data (latest 50 updates) with ETag; 304 for a matching If-None-Match; CDN-cached 10 s (no session) */
+        get: {
+            parameters: {
+                query: {
+                    language: "ar" | "en";
+                };
+                header?: never;
+                path: {
+                    slug: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The coverage */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["PublicLiveCoverage"];
+                        };
+                    };
+                };
+                /** @description Not modified */
+                304: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description LIVE_NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description VALIDATION_FAILED */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/public/live/{slug}/updates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Older updates for See more, before an update id (no session) */
+        get: {
+            parameters: {
+                query: {
+                    language: "ar" | "en";
+                    before: string;
+                    limit?: number;
+                };
+                header?: never;
+                path: {
+                    slug: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Older updates */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["PublicLiveUpdates"];
+                        };
+                    };
+                };
+                /** @description LIVE_NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
                 };
                 /** @description VALIDATION_FAILED */
                 422: {
@@ -10729,9 +11400,18 @@ export interface components {
             /** @enum {string} */
             dashboardLanguage: "ar" | "en";
         };
+        EditLiveUpdateRequest: {
+            text?: string;
+            /** Format: uuid */
+            imageId?: string | null;
+            isKey?: boolean;
+        };
         EditLock: {
             /** Format: date-time */
             lockedUntil: string;
+        };
+        EndLiveRequest: {
+            hideBanner?: boolean;
         };
         GoogleConnection: {
             /** @enum {string} */
@@ -10863,6 +11543,98 @@ export interface components {
             pinnedUntil: string | null;
             inEffect: boolean;
             article: components["schemas"]["LeadStoryArticle"];
+        };
+        LiveCoverage: {
+            /** Format: uuid */
+            id: string;
+            slug: string;
+            /** @enum {string} */
+            language: "ar" | "en";
+            title: string;
+            pinnedSummary: string;
+            /** Format: date-time */
+            summaryUpdatedAt: string;
+            /** @enum {string} */
+            status: "live" | "ended";
+            /** Format: uuid */
+            articleId: string | null;
+            /** Format: date-time */
+            startedAt: string;
+            /** Format: date-time */
+            endedAt: string | null;
+            /** Format: date-time */
+            updatedAt: string;
+            href: string;
+        };
+        LiveCoverageConsole: {
+            /** Format: uuid */
+            id: string;
+            slug: string;
+            /** @enum {string} */
+            language: "ar" | "en";
+            title: string;
+            pinnedSummary: string;
+            /** Format: date-time */
+            summaryUpdatedAt: string;
+            /** @enum {string} */
+            status: "live" | "ended";
+            /** Format: uuid */
+            articleId: string | null;
+            /** Format: date-time */
+            startedAt: string;
+            /** Format: date-time */
+            endedAt: string | null;
+            /** Format: date-time */
+            updatedAt: string;
+            href: string;
+            updates: components["schemas"]["LiveUpdate"][];
+            hasOlder: boolean;
+        };
+        LiveCoverageListItem: {
+            /** Format: uuid */
+            id: string;
+            slug: string;
+            /** @enum {string} */
+            language: "ar" | "en";
+            title: string;
+            pinnedSummary: string;
+            /** Format: date-time */
+            summaryUpdatedAt: string;
+            /** @enum {string} */
+            status: "live" | "ended";
+            /** Format: uuid */
+            articleId: string | null;
+            /** Format: date-time */
+            startedAt: string;
+            /** Format: date-time */
+            endedAt: string | null;
+            /** Format: date-time */
+            updatedAt: string;
+            href: string;
+            updatesCount: number;
+        };
+        LiveImage: {
+            /** Format: uuid */
+            id: string;
+            url: string;
+            width: number;
+            height: number;
+            alt: string | null;
+            credit: string | null;
+            dominantColor: string | null;
+        } | null;
+        LiveUpdate: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            clientId: string;
+            text: string;
+            image: components["schemas"]["LiveImage"];
+            isKey: boolean;
+            /** Format: date-time */
+            postedAt: string;
+            /** Format: date-time */
+            editedAt: string | null;
         };
         Media: {
             /** Format: uuid */
@@ -11097,6 +11869,14 @@ export interface components {
             /** Format: date-time */
             pinnedUntil: string | null;
         };
+        PostLiveUpdateRequest: {
+            /** Format: uuid */
+            clientId: string;
+            text: string;
+            /** Format: uuid */
+            imageId?: string | null;
+            isKey?: boolean;
+        };
         PublicBreaking: {
             /** Format: uuid */
             id: string;
@@ -11107,6 +11887,34 @@ export interface components {
             /** Format: date-time */
             endsAt: string;
         } | null;
+        PublicLiveCoverage: {
+            /** Format: uuid */
+            id: string;
+            slug: string;
+            /** @enum {string} */
+            language: "ar" | "en";
+            /** @enum {string} */
+            status: "live" | "ended";
+            title: string;
+            pinnedSummary: string;
+            /** Format: date-time */
+            summaryUpdatedAt: string;
+            /** Format: date-time */
+            startedAt: string;
+            /** Format: date-time */
+            endedAt: string | null;
+            version: string;
+            updates: components["schemas"]["LiveUpdate"][];
+            hasOlder: boolean;
+            article: {
+                slug: string;
+                title: string;
+            } | null;
+        };
+        PublicLiveUpdates: {
+            updates: components["schemas"]["LiveUpdate"][];
+            hasOlder: boolean;
+        };
         PublishBriefRequest: {
             checklist: {
                 /** Format: uuid */
@@ -11507,6 +12315,17 @@ export interface components {
         };
         /** @enum {string} */
         StaffStatus: "active" | "suspended" | "expired";
+        StartLiveRequest: {
+            /** @enum {string} */
+            language: "ar" | "en";
+            title: string;
+            slug: string;
+            pinnedSummary: string;
+            /** Format: uuid */
+            articleId?: string;
+            pointBanner?: boolean;
+            bannerDurationHours?: 1 | 3 | 6 | 12 | 24;
+        };
         StartUploadData: {
             /** Format: uuid */
             uploadId: string;
@@ -11695,6 +12514,10 @@ export interface components {
             answerEn?: string | null;
             /** Format: uuid */
             supportingArticleId?: string;
+        };
+        UpdateLiveRequest: {
+            title?: string;
+            pinnedSummary?: string;
         };
         UpdateMediaDetailsRequest: {
             altAr?: string | null;

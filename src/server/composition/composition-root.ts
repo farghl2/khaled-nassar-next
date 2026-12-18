@@ -274,7 +274,20 @@ import {
   SearchLeadStoryArticles,
   ShowBreaking,
   StartBreakingFromArticle,
+  DeleteLiveUpdate,
+  EditLiveUpdate,
+  EndLiveCoverage,
+  GetLiveCoverage,
+  GetPublicLiveCoverage,
+  ListLiveCoverages,
+  ListLiveSitemapEntries,
+  NoLiveNotifications,
+  PostLiveUpdate,
+  PrismaLiveCoverageRepository,
+  StartLiveCoverage,
+  UpdateLiveCoverage,
   type LiveFailureReporter,
+  type LiveMedia,
   type LivePublishedArticles,
 } from "@/server/modules/live";
 import { GetSettingsHistoryEntry, ListSettingsHistory, RestoreSettingsChange } from "@/server/modules/site-settings/application/history.use-cases";
@@ -591,6 +604,20 @@ const leadStoryRevalidator = new NextPageRevalidator("immediate");
 const breakingAlertRepo = () => new PrismaBreakingAlertRepository(database());
 const liveCoverageLookup = () => new PrismaLiveCoverageLookup(database());
 const breakingViews = () => new BreakingViews(liveArticles(), liveCoverageLookup(), staffNames());
+// ─── Live coverage (spec 06 slices 7–8, live module) ───
+const liveCoverageRepo = () => new PrismaLiveCoverageRepository(database());
+/** Updates show on the live page at once (`expire: 0`): readers poll for them (spec 06 §2.8). */
+const liveRevalidator = new NextPageRevalidator("immediate");
+const liveMedia = (): LiveMedia => ({
+  checkImage: async (mediaId) => {
+    const check = await articleMedia().check(mediaId, "image", "live_update");
+    return check.ok ? { ok: true } : check;
+  },
+  recordImage: (updateId, mediaIds) => articleMedia().recordUsage("live_update", updateId, "image", mediaIds),
+  summaries: (mediaIds) => articleMediaSummaries().summaries(mediaIds),
+});
+const liveUpdateDeps = () => ({ coverages: liveCoverageRepo(), media: liveMedia(), pages: liveRevalidator, audit: audit(), tx: txRunner(), clock });
+
 /** The banner after a publish never fails the publish (spec 06 §2.0): its failures go to the server log. */
 const breakingFailures: LiveFailureReporter = {
   report(error, context) {
@@ -868,6 +895,17 @@ export const useCases = {
   hideBreaking: (): HideBreaking => new HideBreaking(breakingAlertRepo(), breakingViews(), audit(), txRunner(), clock),
   searchBreakingArticles: (): SearchBreakingArticles => new SearchBreakingArticles(liveArticles()),
   getPublicBreaking: (): GetPublicBreaking => new GetPublicBreaking(breakingAlertRepo(), breakingViews(), clock),
+  listLiveCoverages: (): ListLiveCoverages => new ListLiveCoverages(liveCoverageRepo()),
+  startLiveCoverage: (): StartLiveCoverage =>
+    new StartLiveCoverage(liveCoverageRepo(), breakingAlertRepo(), liveArticles(), liveRevalidator, indexNow(), audit(), txRunner(), ids, clock, serverEnv().NEXT_PUBLIC_SITE_URL),
+  getLiveCoverage: (): GetLiveCoverage => new GetLiveCoverage(liveCoverageRepo(), liveMedia()),
+  updateLiveCoverage: (): UpdateLiveCoverage => new UpdateLiveCoverage(liveCoverageRepo(), liveRevalidator, audit(), txRunner(), clock),
+  endLiveCoverage: (): EndLiveCoverage => new EndLiveCoverage(liveCoverageRepo(), breakingAlertRepo(), liveRevalidator, audit(), txRunner(), clock),
+  postLiveUpdate: (): PostLiveUpdate => new PostLiveUpdate(liveUpdateDeps(), new NoLiveNotifications(), ids),
+  editLiveUpdate: (): EditLiveUpdate => new EditLiveUpdate(liveUpdateDeps()),
+  deleteLiveUpdate: (): DeleteLiveUpdate => new DeleteLiveUpdate(liveUpdateDeps()),
+  getPublicLiveCoverage: (): GetPublicLiveCoverage => new GetPublicLiveCoverage(liveCoverageRepo(), liveMedia(), liveArticles()),
+  listLiveSitemapEntries: (): ListLiveSitemapEntries => new ListLiveSitemapEntries(liveCoverageRepo()),
   addTimelineEvent: (): AddTimelineEvent => new AddTimelineEvent(ids, ...timelineDeps()),
   updateTimelineEvent: (): UpdateTimelineEvent => new UpdateTimelineEvent(...timelineDeps()),
   moveTimelineEvent: (): MoveTimelineEvent => new MoveTimelineEvent(...timelineDeps()),

@@ -24,7 +24,8 @@ export class CreatePrivateLink {
     requirePermission(actor, "media");
 
     const item = await this.media.findById(id);
-    if (!item) throw new MediaNotFoundError();
+    // A reader's file is opened only through its request, by staff with `requests` (spec 10 §2.1).
+    if (!item || item.props.uploadedBy === null) throw new MediaNotFoundError();
     if (item.props.bucket !== "private") {
       throw new ConflictError("MEDIA_NOT_PRIVATE", "Private links are only available for private files");
     }

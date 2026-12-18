@@ -4,7 +4,7 @@ import type { KeyedSigner } from "@/server/platform/crypto/keyed-signer";
 import { InvalidInputError, RateLimitedError } from "@/server/platform/errors/application-errors";
 import type { RateLimiter } from "@/server/platform/rate-limit/rate-limiter.port";
 import { readTicket, signTicket } from "./form-ticket";
-import { DUPLICATE_WINDOW_SECONDS, MIN_FILL_MS, SEARCH_RATE_LIMIT, SUBMIT_RATE_LIMITS, TICKET_LIFETIME_MS, TICKET_RATE_LIMIT, type PublicForm } from "./public-forms";
+import { DUPLICATE_WINDOW_SECONDS, MIN_FILL_MS, SEARCH_RATE_LIMIT, SUBMIT_RATE_LIMITS, TICKET_LIFETIME_MS, TICKET_RATE_LIMIT, UPLOAD_RATE_LIMITS, type PublicForm } from "./public-forms";
 import { duplicateKeyText } from "./spam-signals";
 
 /** The ticket ran out (2 hours): the form fetches a new one and sends again once by itself. */
@@ -61,6 +61,16 @@ export class PublicFormGuard {
   /** Check 3: the per-form limits by hashed IP. Runs before the body is validated, so bad bodies count too. */
   async limit(form: PublicForm, client: PublicClient): Promise<void> {
     await this.hit(`form:${form}:ip:${this.clientKey(client)}`, SUBMIT_RATE_LIMITS[form]);
+  }
+
+  /**
+   * A reader's file upload for a form (spec 10 §3.5): its own limits by hashed IP, and a ticket for the form
+   * that is valid and not expired. No fill-time check: a reader may choose the file first. A missing or
+   * forged ticket answers like an expired one, so the form fetches a new ticket and tries once more.
+   */
+  async allowUpload(form: PublicForm, client: PublicClient, ticket: string | null | undefined): Promise<void> {
+    await this.hit(`upload:${form}:ip:${this.clientKey(client)}`, UPLOAD_RATE_LIMITS);
+    if (readTicket(this.ticketSigner, ticket, form, this.clock.now()).kind !== "valid") throw new FormExpiredError();
   }
 
   /** The search page's limit (not a form, same hashed key): throws RateLimitedError when over it. */

@@ -37,4 +37,6 @@ export const CACHE_TAGS = {
   liveSlug: (slug: string) => `live-slug:${slug}`,
   /** The live coverages of a language, for the sitemap. */
   lives: (language: string) => `lives:${language}`,
+  /** Works and reviews: the works page, About's works and reviews, and the sitemap (spec 10 §7). */
+  works: "works",
 } as const;

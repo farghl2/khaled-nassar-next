@@ -5,11 +5,17 @@ import { useTranslation } from "react-i18next";
 import { cn } from "@/shared/utils/cn";
 import { useInboxCounts } from "../hooks/use-inbox";
 
-/** The inbox's tabs (spec 09 §3.5): only those the actor may see, each with its unread count. Phase 1 has Messages. */
-export function InboxTabs({ active }: { active: "messages" }) {
+/**
+ * The inbox's tabs (spec 09 §3.5): only those the actor may see, each with its unread count. The counts
+ * answer leaves out tabs the actor can't open; Messages and Requests so far (questions are phase 2).
+ */
+export function InboxTabs({ active, can }: { active: "messages" | "requests"; can: { messages: boolean; requests: boolean } }) {
   const { t } = useTranslation();
   const { data: counts } = useInboxCounts();
-  const tabs = [{ key: "messages" as const, href: "/dashboard/inbox/messages", label: t("inbox.tabs.messages"), count: counts?.messages }];
+  const tabs = [
+    { key: "messages" as const, href: "/dashboard/inbox/messages", label: t("inbox.tabs.messages"), count: counts?.messages },
+    { key: "requests" as const, href: "/dashboard/inbox/requests", label: t("inbox.tabs.requests"), count: counts?.requests },
+  ].filter((tab) => can[tab.key]);
   return (
     <nav aria-label={t("inbox.title")} className="flex gap-1 overflow-x-auto border-b border-border">
       {tabs.map((tab) => (

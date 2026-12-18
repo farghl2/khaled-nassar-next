@@ -23,6 +23,7 @@ export class InMemoryMediaRepository implements MediaRepository {
   async list(filter: MediaListFilter): Promise<{ items: Media[]; total: number; usageCounts: Map<string, number> }> {
     const q = filter.q?.trim().toLowerCase();
     const filtered = [...this.items.values()]
+      .filter((m) => m.props.uploadedBy !== null)
       .filter((m) => (!filter.kind || m.props.kind === filter.kind) && (!filter.status || m.props.status === filter.status))
       .filter((m) => {
         if (!q) return true;

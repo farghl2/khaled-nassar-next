@@ -158,6 +158,9 @@ model AppUser {
   breakingAlerts         BreakingAlert[]
   liveCoverages          LiveCoverage[]
   liveUpdates            LiveUpdate[]
+  createdWorks           Work[]            @relation("work_created_by")
+  createdReviews         Review[]          @relation("review_created_by")
+  recordedReviewPermissions Review[]       @relation("review_permission_by")
 
   @@index([roleId])
   @@map("app_user")
@@ -284,11 +287,14 @@ model Media {
   sourceUrl        String?      @map("source_url")
   license          String?
   processingError  String?      @map("processing_error")
-  uploadedBy       String       @map("uploaded_by") @db.Uuid
+  /// Null only for a file a reader sent with a public form (spec 10 §2.1): never shown in the library.
+  uploadedBy       String?      @map("uploaded_by") @db.Uuid
   createdAt        DateTime     @default(now()) @map("created_at") @db.Timestamptz
   updatedAt        DateTime     @updatedAt @map("updated_at") @db.Timestamptz
-  uploader         AppUser      @relation(fields: [uploadedBy], references: [id], onDelete: Restrict)
+  uploader         AppUser?     @relation(fields: [uploadedBy], references: [id], onDelete: Restrict)
   usages           MediaUsage[]
+  workCovers       Work[]       @relation("work_cover")
+  proofreadingSamples ProofreadingRequest[] @relation("proofreading_sample")
   storyFiles       StoryFile[]
   dailyBriefs      DailyBrief[] @relation("daily_brief_audio")
   liveUpdates      LiveUpdate[] @relation("live_update_image")
@@ -307,9 +313,12 @@ model MediaUpload {
   declaredMimeType String      @map("declared_mime_type")
   declaredBytes    BigInt      @map("declared_bytes")
   expiresAt        DateTime    @map("expires_at") @db.Timestamptz
-  startedBy        String      @map("started_by") @db.Uuid
+  /// Null for a reader's upload from a public form (spec 10 §2.1), which carries a token hash instead.
+  startedBy        String?     @map("started_by") @db.Uuid
+  /// SHA-256 of the one-time token that lets the reader's form complete this upload.
+  publicTokenHash  String?     @map("public_token_hash")
   createdAt        DateTime    @default(now()) @map("created_at") @db.Timestamptz
-  starter          AppUser     @relation(fields: [startedBy], references: [id], onDelete: Restrict)
+  starter          AppUser?    @relation(fields: [startedBy], references: [id], onDelete: Restrict)
 
   @@index([expiresAt])
   @@map("media_upload")
@@ -1177,4 +1186,123 @@ model SearchQuery {
   @@index([searchedAt])
   @@index([language, term])
   @@map("search_query")
+}
+
+// ─── Area 7 · Proofread works and reviews (spec 05-specs/10-works.md) ─────────────────
+
+enum WorkKind {
+  proofreading
+  copy_editing
+  fact_checking
+  editorial_review
+
+  @@map("work_kind")
+}
+
+enum ReviewSource {
+  manual
+  link
+
+  @@map("review_source")
+}
+
+/// A book the journalist proofread or edited (R-WORK-01, A-WORK-01). Texts are null when not given;
+/// title and author are required in the book's own language (spec 10 §2.3, checked in SQL).
+model Work {
+  id           String     @id @db.Uuid
+  titleAr      String?    @map("title_ar")
+  titleEn      String?    @map("title_en")
+  authorAr     String?    @map("author_ar")
+  authorEn     String?    @map("author_en")
+  publisherAr  String?    @map("publisher_ar")
+  publisherEn  String?    @map("publisher_en")
+  genreAr      String?    @map("genre_ar")
+  genreEn      String?    @map("genre_en")
+  year         Int
+  bookLanguage Language   @map("book_language")
+  pages        Int?
+  kinds        WorkKind[]
+  noteAr       String?    @map("note_ar")
+  noteEn       String?    @map("note_en")
+  coverMediaId String?    @map("cover_media_id") @db.Uuid
+  /// The generated cover's colour, one of six hues (spec 10 §3.1).
+  coverHue     Int        @map("cover_hue")
+  link         String?
+  isVisible    Boolean    @default(true) @map("is_visible")
+  isFeatured   Boolean    @default(false) @map("is_featured")
+  position     Int
+  createdBy    String?    @map("created_by") @db.Uuid
+  createdAt    DateTime   @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt    DateTime   @updatedAt @map("updated_at") @db.Timestamptz
+  coverMedia   Media?     @relation("work_cover", fields: [coverMediaId], references: [id], onDelete: SetNull)
+  creator      AppUser?   @relation("work_created_by", fields: [createdBy], references: [id], onDelete: SetNull)
+  reviews      Review[]
+
+  @@index([isVisible, isFeatured(sort: Desc), position])
+  @@map("work")
+}
+
+/// What an author or publisher said about the work (R-WORK-02, A-WORK-02). Visible only with recorded
+/// permission, and at most one pinned (both checked in SQL).
+model Review {
+  id                   String       @id @db.Uuid
+  workId               String?      @map("work_id") @db.Uuid
+  reviewerNameAr       String?      @map("reviewer_name_ar")
+  reviewerNameEn       String?      @map("reviewer_name_en")
+  reviewerRoleAr       String?      @map("reviewer_role_ar")
+  reviewerRoleEn       String?      @map("reviewer_role_en")
+  quoteAr              String?      @map("quote_ar")
+  quoteEn              String?      @map("quote_en")
+  reviewDate           DateTime     @map("review_date") @db.Date
+  hasPermission        Boolean      @default(false) @map("has_permission")
+  permissionRecordedAt DateTime?    @map("permission_recorded_at") @db.Timestamptz
+  permissionRecordedBy String?      @map("permission_recorded_by") @db.Uuid
+  isVisible            Boolean      @default(false) @map("is_visible")
+  isPinned             Boolean      @default(false) @map("is_pinned")
+  position             Int
+  source               ReviewSource @default(manual)
+  createdBy            String?      @map("created_by") @db.Uuid
+  createdAt            DateTime     @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt            DateTime     @updatedAt @map("updated_at") @db.Timestamptz
+  work                 Work?        @relation(fields: [workId], references: [id], onDelete: SetNull)
+  permissionRecorder   AppUser?     @relation("review_permission_by", fields: [permissionRecordedBy], references: [id], onDelete: SetNull)
+  creator              AppUser?     @relation("review_created_by", fields: [createdBy], references: [id], onDelete: SetNull)
+
+  @@index([isVisible, isPinned(sort: Desc), position])
+  @@index([workId])
+  @@map("review")
+}
+
+/// A request to proofread a book, from the public form (R-WORK-03); read in the inbox (spec 09 §3.5).
+model ProofreadingRequest {
+  id              String      @id @db.Uuid
+  name            String
+  /// An email lowercased, a phone as +digits, or the text as typed (spec 09 §3.1).
+  contact         String
+  contactKind     ContactKind @map("contact_kind")
+  bookTitle       String      @map("book_title")
+  bookLanguage    Language    @map("book_language")
+  wordCount       Int?        @map("word_count")
+  kinds           WorkKind[]
+  deadline        DateTime?   @db.Date
+  note            String?
+  sampleMediaId   String?     @map("sample_media_id") @db.Uuid
+  /// Set when retention removed the sample (90 days after archiving, spec 10 §2.5).
+  sampleDeletedAt DateTime?   @map("sample_deleted_at") @db.Timestamptz
+  /// The page language the reader wrote from.
+  language        Language
+  status          InboxStatus @default(unread)
+  isSuspectedSpam Boolean     @default(false) @map("is_suspected_spam")
+  repliedAt       DateTime?   @map("replied_at") @db.Timestamptz
+  statusChangedAt DateTime    @map("status_changed_at") @db.Timestamptz
+  /// Name, contact and book title lowercased, for the inbox search (trigram index).
+  searchText      String      @map("search_text")
+  createdAt       DateTime    @default(now()) @map("created_at") @db.Timestamptz
+  sampleMedia     Media?      @relation("proofreading_sample", fields: [sampleMediaId], references: [id], onDelete: SetNull)
+
+  @@index([isSuspectedSpam, status, createdAt(sort: Desc)])
+  @@index([statusChangedAt])
+  @@index([contact])
+  @@index([searchText(ops: raw("gin_trgm_ops"))], type: Gin, map: "proofreading_request_search_text_trgm_idx")
+  @@map("proofreading_request")
 }

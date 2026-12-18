@@ -19,7 +19,11 @@ describe("resolveMenu", () => {
   });
 
   it("drops items whose page isn't built yet", () => {
-    expect(resolveMenu([item("works"), item("long_reads")], "ar", [])).toEqual([]);
+    expect(resolveMenu([item("long_reads")], "ar", [])).toEqual([]);
+  });
+
+  it("links Works to its page (spec 10) once the journalist shows it", () => {
+    expect(resolveMenu([item("works")], "en", [])).toEqual([{ kind: "link", key: "works", href: "/en/works", label: null }]);
   });
 
   it("expands Sections, and drops it when no section has articles in the language", () => {

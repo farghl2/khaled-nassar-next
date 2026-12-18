@@ -1,10 +1,10 @@
 import type { RateLimitRule } from "@/server/platform/rate-limit/rate-limiter.port";
 
 /**
- * The public forms and their limits (spec 09 §3.6). Phase 2 adds "question" and "newsletter"; spec 10 adds
+ * The public forms and their limits (spec 09 §3.6). Phase 2 adds "question" and "newsletter"; spec 10 added
  * "proofreading". Each name also appears in the ticket, so a ticket for one form can't be used on another.
  */
-export const PUBLIC_FORMS = ["contact"] as const;
+export const PUBLIC_FORMS = ["contact", "proofreading"] as const;
 export type PublicForm = (typeof PUBLIC_FORMS)[number];
 
 export function isPublicForm(value: string): value is PublicForm {
@@ -23,7 +23,18 @@ export const SUBMIT_RATE_LIMITS: Record<PublicForm, readonly RateLimitRule[]> = 
     { limit: 5, windowSeconds: HOUR },
     { limit: 20, windowSeconds: DAY },
   ],
+  // Spec 10 §3.5: fewer than messages; a publisher sends one request, not a conversation.
+  proofreading: [
+    { limit: 3, windowSeconds: HOUR },
+    { limit: 10, windowSeconds: DAY },
+  ],
 };
+
+/** Reader uploads (spec 10 §3.5, the proofreading sample): per hashed IP. */
+export const UPLOAD_RATE_LIMITS: readonly RateLimitRule[] = [
+  { limit: 5, windowSeconds: HOUR },
+  { limit: 10, windowSeconds: DAY },
+];
 
 /** The search page: 60 searches a minute per hashed IP (spec 09 §3.6); over it, the page says wait. */
 export const SEARCH_RATE_LIMIT: RateLimitRule = { limit: 60, windowSeconds: 60 };

@@ -80,26 +80,26 @@ const UUID = "00000000-0000-7000-8000-00000000ffff";
 describe("works routes (spec 10 §5)", () => {
   it("creates, reads, updates, reorders and deletes works", async () => {
     const r = routes();
-    const created = await r.createWork(staff("POST", "/api/works", workFields()));
+    const created = await r.createWork(staff("POST", "/api/works", workFields()), undefined);
     expect(created.status).toBe(201);
     const work = (await created.json()).data;
-    expect((await (await r.listWorks(staff("GET", "/api/works"))).json()).data).toHaveLength(1);
+    expect((await (await r.listWorks(staff("GET", "/api/works"), undefined)).json()).data).toHaveLength(1);
     expect((await r.getWork(staff("GET", `/api/works/${work.id}`), id(work.id))).status).toBe(200);
     const flipped = await r.updateWork(staff("PATCH", `/api/works/${work.id}`, { flags: { isVisible: false } }), id(work.id));
     expect((await flipped.json()).data.isVisible).toBe(false);
     const edited = await r.updateWork(staff("PATCH", `/api/works/${work.id}`, { fields: workFields({ year: 2024 }) }), id(work.id));
     expect((await edited.json()).data.year).toBe(2024);
-    expect((await r.reorderWorks(staff("PUT", "/api/works/order", { ids: [work.id] }))).status).toBe(204);
+    expect((await r.reorderWorks(staff("PUT", "/api/works/order", { ids: [work.id] }), undefined)).status).toBe(204);
     expect(await (await r.deleteWork(staff("DELETE", `/api/works/${work.id}`), id(work.id))).json()).toEqual({ data: { unlinkedReviews: 0 } });
   });
 
   it("answers field errors, permission, sign-in and origin", async () => {
     const r = routes();
-    const invalid = await r.createWork(staff("POST", "/api/works", workFields({ kinds: [] })));
+    const invalid = await r.createWork(staff("POST", "/api/works", workFields({ kinds: [] })), undefined);
     expect(invalid.status).toBe(422);
-    expect((await r.createWork(staff("POST", "/api/works", workFields(), "writer"))).status).toBe(403);
-    expect((await r.listWorks(staff("GET", "/api/works", undefined, "nobody"))).status).toBe(401);
-    expect((await r.createWork(staff("POST", "/api/works", workFields(), "proof", "https://evil.example"))).status).toBe(403);
+    expect((await r.createWork(staff("POST", "/api/works", workFields(), "writer"), undefined)).status).toBe(403);
+    expect((await r.listWorks(staff("GET", "/api/works", undefined, "nobody"), undefined)).status).toBe(401);
+    expect((await r.createWork(staff("POST", "/api/works", workFields(), "proof", "https://evil.example"), undefined)).status).toBe(403);
     expect((await r.getWork(staff("GET", "/api/works/x"), id("not-a-uuid"))).status).toBe(422);
     expect((await r.getWork(staff("GET", `/api/works/${UUID}`), id(UUID))).status).toBe(404);
   });
@@ -108,7 +108,7 @@ describe("works routes (spec 10 §5)", () => {
 describe("reviews routes", () => {
   it("lets the assistant save hidden reviews; showing needs reviewsShow", async () => {
     const r = routes();
-    const created = await r.createReview(staff("POST", "/api/reviews", { fields: reviewFields() }));
+    const created = await r.createReview(staff("POST", "/api/reviews", { fields: reviewFields() }), undefined);
     expect(created.status).toBe(201);
     const review = (await created.json()).data;
     expect(review.isVisible).toBe(false);
@@ -119,14 +119,14 @@ describe("reviews routes", () => {
     const edited = await r.updateReview(staff("PATCH", `/api/reviews/${review.id}`, { fields: reviewFields({ quote: { ar: "نص جديد مختلف عن القديم" } }) }), id(review.id));
     expect((await edited.json()).data.isVisible).toBe(false);
     expect((await r.getReview(staff("GET", `/api/reviews/${review.id}`), id(review.id))).status).toBe(200);
-    expect((await (await r.listReviews(staff("GET", "/api/reviews"))).json()).data).toHaveLength(1);
-    expect((await r.reorderReviews(staff("PUT", "/api/reviews/order", { ids: [review.id] }, "owner"))).status).toBe(204);
+    expect((await (await r.listReviews(staff("GET", "/api/reviews"), undefined)).json()).data).toHaveLength(1);
+    expect((await r.reorderReviews(staff("PUT", "/api/reviews/order", { ids: [review.id] }, "owner"), undefined)).status).toBe(204);
     expect((await r.deleteReview(staff("DELETE", `/api/reviews/${review.id}`), id(review.id))).status).toBe(204);
   });
 
   it("refuses a visible review without permission", async () => {
     const r = routes();
-    const refused = await r.createReview(staff("POST", "/api/reviews", { fields: reviewFields({ hasPermission: false }), isVisible: true }, "owner"));
+    const refused = await r.createReview(staff("POST", "/api/reviews", { fields: reviewFields({ hasPermission: false }), isVisible: true }, "owner"), undefined);
     expect(refused.status).toBe(422);
     expect((await refused.json()).error.code).toBe("REVIEW_NEEDS_PERMISSION");
   });
@@ -166,13 +166,13 @@ describe("proofreading request routes", () => {
     const r = routes();
     r.kit.media.files.set("m1", { mediaId: "m1", fileName: "book.pdf", bytes: 10, mimeType: "application/pdf" });
     const request = await seedRequest(r.kit, {}, { sampleMediaId: "m1" });
-    const list = await (await r.listRequests(staff("GET", "/api/proofreading-requests?status=unread&q=salt&spam=false"))).json();
+    const list = await (await r.listRequests(staff("GET", "/api/proofreading-requests?status=unread&q=salt&spam=false"), undefined)).json();
     expect(list.meta).toMatchObject({ unread: 1, total: 0 });
     expect((await r.getRequest(staff("GET", `/api/proofreading-requests/${request.id}`), id(request.id))).status).toBe(200);
     expect((await (await r.updateRequest(staff("PATCH", `/api/proofreading-requests/${request.id}`, { replied: true, status: "archived" }), id(request.id))).json()).data.status).toBe("archived");
-    expect((await (await r.bulk(staff("POST", "/api/proofreading-requests/bulk", { ids: [request.id], action: "read" }))).json()).data).toEqual({ updated: 0, skipped: 1 });
+    expect((await (await r.bulk(staff("POST", "/api/proofreading-requests/bulk", { ids: [request.id], action: "read" }), undefined)).json()).data).toEqual({ updated: 0, skipped: 1 });
     expect((await (await r.sampleLink(staff("POST", `/api/proofreading-requests/${request.id}/sample-link`), id(request.id))).json()).data.url).toContain("m1");
-    expect((await r.listRequests(staff("GET", "/api/proofreading-requests", undefined, "writer"))).status).toBe(403);
+    expect((await r.listRequests(staff("GET", "/api/proofreading-requests", undefined, "writer"), undefined)).status).toBe(403);
     expect((await r.deleteRequest(staff("DELETE", `/api/proofreading-requests/${request.id}`), id(request.id))).status).toBe(204);
   });
 

@@ -59,6 +59,9 @@ const ALLOWLISTED_PATHS = new Set([
   // Spec 09 §3.6: the contact form, no session; protected by the form ticket, rate limits and the Origin check.
   "/api/public/forms/ticket",
   "/api/public/contact-messages",
+  // Spec 10 §5: the proofreading request form and its sample upload, guarded like the contact form.
+  "/api/public/proofreading-requests",
+  "/api/public/proofreading-requests/sample-uploads",
 ]);
 
 function createWorld() {

@@ -1,5 +1,6 @@
 import { shownIn, type BilingualText, type Language, type ShownText } from "../domain/bilingual-text";
 import type { Review } from "../domain/review";
+import type { WorkKind } from "@/shared/vocabulary/works";
 import { rolesFor, type Work } from "../domain/work";
 import type { CoverImage } from "./ports/works-ports";
 
@@ -13,7 +14,7 @@ export type WorkView = {
   year: number;
   bookLanguage: Language;
   pages: number | null;
-  kinds: string[];
+  kinds: WorkKind[];
   note: BilingualText;
   coverMediaId: string | null;
   cover: CoverImage | null;
@@ -105,7 +106,7 @@ export type PublicWork = {
   year: number;
   bookLanguage: Language;
   pages: number | null;
-  kinds: string[];
+  kinds: WorkKind[];
   roles: ("editor" | "contributor")[];
   cover: { url: string; width: number; height: number; alt: string } | null;
   coverHue: number;

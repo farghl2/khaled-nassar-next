@@ -6,13 +6,14 @@ import { useCases } from "./composition-root";
 
 /** "ar" | "en": server layers don't import shared/config (ADR 011). */
 type Language = "ar" | "en";
+type WorksFilter = { kind?: WorkKind; bookLanguage?: Language };
 
 /**
  * Cached reads for the works page and About's works and reviews (spec 10 §7). Every change to a work or a
  * visible review refreshes the `works` tag at once.
  */
 
-export async function loadPublicWorks(language: Language, filter: { kind?: WorkKind; bookLanguage?: Language } = {}) {
+export async function loadPublicWorks(language: Language, filter: WorksFilter = {}) {
   "use cache";
   cacheLife("max");
   cacheTag(CACHE_TAGS.works);

@@ -10,8 +10,13 @@ import { pool, signIn, staff } from "./support/staff";
  * real ready media row, so the editor saves an image the API accepts.
  */
 async function expectAccessible(page: Page) {
-  // The new image fades in (shared/lib/motion): axe must read the final colours, not a frame mid-fade.
-  await page.waitForFunction(() => document.getAnimations().every((animation) => animation.playState !== "running"));
+  // The new image fades in (motion writes opacity inline): axe must read the final colours, not a frame mid-fade.
+  await page.waitForFunction(() =>
+    [...document.querySelectorAll<HTMLElement>("[style*='opacity']")].every((element) => {
+      const opacity = Number(element.style.opacity);
+      return opacity === 0 || opacity === 1;
+    }),
+  );
   const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).exclude("[data-sonner-toast]").analyze();
   expect(results.violations).toEqual([]);
 }

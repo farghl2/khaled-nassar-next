@@ -1,16 +1,10 @@
-"use client";
-
-import { useLayoutEffect } from "react";
-import { setPageAnalytics, type PageAnalytics as Params } from "./analytics";
+import { PAGE_ANALYTICS_ATTRIBUTE, type PageAnalytics as Params } from "./analytics";
 
 /**
  * The frame's analytics slot (T-GA-01): a content page renders this with its parameters (content id, type,
- * section…) and they go with that page's view. Renders nothing.
+ * section…) and the GA tag sends them with that page's view. Server markup only (no client code), so it
+ * doesn't add to the public script budget.
  */
 export function PageAnalytics({ params }: { params: Params }) {
-  const key = JSON.stringify(params);
-  useLayoutEffect(() => {
-    setPageAnalytics(JSON.parse(key) as Params);
-  }, [key]);
-  return null;
+  return <span hidden {...{ [PAGE_ANALYTICS_ATTRIBUTE]: JSON.stringify(params) }} />;
 }

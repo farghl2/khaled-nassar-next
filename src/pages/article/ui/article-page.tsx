@@ -6,7 +6,7 @@ import { LatestInFile, PartOfStrip } from "@/features/story-files-public";
 import { publicEnv } from "@/shared/config/env";
 import { isLanguage } from "@/shared/config/languages";
 import { createI18n } from "@/shared/i18n/create-i18n";
-import { articleContentId, kuwaitDateOf } from "@/shared/lib/analytics";
+import { articleContentId, kuwaitDateOf } from "@/shared/lib/reader-events";
 import { PageAnalytics } from "@/shared/lib/page-analytics";
 import { loadArticleStoryFileContext, loadPublishedArticle } from "./article-data";
 import { RelatedArticles } from "./related-articles";

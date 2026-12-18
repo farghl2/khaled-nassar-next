@@ -124,9 +124,6 @@ jobs:
         with: { node-version: 22, cache: pnpm }
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
-      - name: TEMP chunk contents (remove before merge)
-        run: |
-          for f in $(grep -l "__NEXT_IMAGE_IMPORTED" .next/static/chunks/*.js); do echo "=== $f $(wc -c < $f)"; tail -c 1800 $f; echo; done
       - run: pnpm db:deploy
       - run: pnpm test:perf
       - uses: actions/upload-artifact@v4

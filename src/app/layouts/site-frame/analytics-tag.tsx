@@ -2,36 +2,11 @@
 
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
-import {
-  CONSENT_DEFAULT,
-  consentUpdate,
-  gtagScriptUrl,
-  isStaffDevice,
-  languageSwitchEvent,
-  pageViewEvent,
-  parseReaderEvent,
-  READER_EVENT_ATTRIBUTE,
-  READER_EVENT_ON_SHOW_ATTRIBUTE,
-  shouldLoadAnalytics,
-  takePageAnalytics,
-} from "@/shared/lib/analytics";
+import { CONSENT_DEFAULT, consentUpdate, gtagScriptUrl, isStaffDevice, pageViewEvent, shouldLoadAnalytics, takePageAnalytics } from "@/shared/lib/analytics";
 import { CONSENT_EVENT, readConsent, type ConsentChoice } from "@/shared/lib/consent";
 
 type Gtag = (...args: unknown[]) => void;
 type GtagWindow = Window & { dataLayer?: unknown[]; gtag?: Gtag };
-
-/** The language of the tab's last page, for `language_switch`. */
-const LAST_LANGUAGE_KEY = "kn_last_language";
-
-function rememberLanguage(language: "ar" | "en"): string | null {
-  try {
-    const previous = window.sessionStorage.getItem(LAST_LANGUAGE_KEY);
-    window.sessionStorage.setItem(LAST_LANGUAGE_KEY, language);
-    return previous;
-  } catch {
-    return null;
-  }
-}
 
 /** Loads the tag once the page has loaded and the browser is idle, so it never delays the content (R-UX-02). */
 function afterContent(load: () => void): () => void {
@@ -80,13 +55,6 @@ export function AnalyticsTag({ measurementId, language }: { measurementId: strin
 
     const onConsent = (event: Event) => gtag("consent", "update", consentUpdate((event as CustomEvent<ConsentChoice>).detail));
     window.addEventListener(CONSENT_EVENT, onConsent);
-    // Server-rendered links carry their reader event in an attribute (see READER_EVENT_ATTRIBUTE).
-    const onClick = (event: MouseEvent) => {
-      const marked = event.target instanceof Element ? event.target.closest(`[${READER_EVENT_ATTRIBUTE}]`) : null;
-      const readerEvent = parseReaderEvent(marked?.getAttribute(READER_EVENT_ATTRIBUTE));
-      if (readerEvent) gtag("event", readerEvent.name, readerEvent.params);
-    };
-    document.addEventListener("click", onClick, { capture: true });
     const cancel = afterContent(() => {
       if (document.querySelector("script[data-gtag]")) return;
       const script = document.createElement("script");
@@ -97,7 +65,6 @@ export function AnalyticsTag({ measurementId, language }: { measurementId: strin
     });
     return () => {
       window.removeEventListener(CONSENT_EVENT, onConsent);
-      document.removeEventListener("click", onClick, { capture: true });
       cancel();
     };
   }, [measurementId]);
@@ -110,12 +77,8 @@ export function AnalyticsTag({ measurementId, language }: { measurementId: strin
       if (!ready.current || !gtag) return;
       const page = takePageAnalytics();
       gtag("event", "page_view", pageViewEvent({ location: window.location.href, title: document.title, language, page }));
-      const switched = languageSwitchEvent(rememberLanguage(language), language, page.has_translation);
-      if (switched) gtag("event", switched.name, switched.params);
-      for (const element of document.querySelectorAll(`[${READER_EVENT_ON_SHOW_ATTRIBUTE}]`)) {
-        const shown = parseReaderEvent(element.getAttribute(READER_EVENT_ON_SHOW_ATTRIBUTE));
-        if (shown) gtag("event", shown.name, shown.params);
-      }
+      // Spec 11 extras (language_switch, events marked on the page): their own chunk, fetched only when GA runs.
+      void import("@/shared/lib/reader-events-runtime").then((extras) => extras.afterPageView(gtag, language, page));
     }, 0);
     return () => window.clearTimeout(timer);
   }, [measurementId, pathname, language]);

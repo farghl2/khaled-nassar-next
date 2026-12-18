@@ -1,6 +1,6 @@
 import { MessageCircle } from "lucide-react";
 import type { TFunction } from "i18next";
-import { READER_EVENT_ATTRIBUTE, readerEventAttribute } from "@/shared/lib/analytics";
+import { READER_EVENT_ATTRIBUTE, readerEventAttribute } from "@/shared/lib/reader-events";
 
 /** "Follow me on WhatsApp" with the channel from the Social settings (spec 06 §8.3). Nothing without a channel. Sends `whatsapp_join_click` (T-GA-02). */
 export function WhatsAppCta({ channel, t }: { channel: string | null; t: TFunction }) {

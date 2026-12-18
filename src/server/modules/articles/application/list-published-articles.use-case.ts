@@ -13,6 +13,8 @@ export type ListPublishedArticlesInput = {
   /** Articles linked to a story file (spec 05). */
   storyFileId?: string;
   types?: readonly ArticleType[];
+  /** Only these articles (at most 50), e.g. the home page's lead story with its image. */
+  ids?: readonly string[];
   page?: number;
   pageSize?: number;
 };
@@ -22,6 +24,7 @@ export type ListPublishedArticlesOutput = {
   meta: { page: number; pageSize: number; total: number };
 };
 
+const MAX_IDS = 50;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 function invalid(field: string): InvalidInputError {
@@ -48,6 +51,7 @@ export class ListPublishedArticles {
     if (input.tagId !== undefined && !UUID.test(input.tagId)) throw invalid("tagId");
     if (input.storyFileId !== undefined && !UUID.test(input.storyFileId)) throw invalid("storyFileId");
     if (input.types?.some((type) => !isArticleType(type))) throw invalid("types");
+    if (input.ids && input.ids.length > MAX_IDS) throw invalid("ids");
 
     const { items, total } = await this.articles.listPublished({
       language: input.language,
@@ -55,6 +59,7 @@ export class ListPublishedArticles {
       tagId: input.tagId,
       storyFileId: input.storyFileId,
       types: input.types?.length ? input.types : undefined,
+      ids: input.ids,
       page,
       pageSize,
     });

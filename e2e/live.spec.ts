@@ -75,7 +75,9 @@ test.describe("live coverage", () => {
     const polls = countPolls(reader, slug);
     await reader.goto(`/${language}/live/${slug}`);
     await expect(reader.getByText(words.live, { exact: true })).toBeVisible();
-    await expect(reader.locator('script[type="application/ld+json"]').filter({ hasText: "LiveBlogPosting" })).toHaveCount(1);
+    // Script text isn't matched by `hasText`: read it as the brief suite does.
+    const jsonLd = (await reader.locator('script[type="application/ld+json"]').allTextContents()).map((text) => JSON.parse(text) as { "@type"?: string });
+    expect(jsonLd.filter((data) => data["@type"] === "LiveBlogPosting")).toHaveLength(1);
     const axe = await new AxeBuilder({ page: reader }).analyze();
     expect(axe.violations, JSON.stringify(axe.violations.map((v) => v.id))).toEqual([]);
 
@@ -83,7 +85,8 @@ test.describe("live coverage", () => {
     await postUpdate(page, "first update");
     await postUpdate(page, "key update", true);
     const notice = reader.getByRole("button", { name: words.newUpdates });
-    await expect(notice).toBeVisible({ timeout: 35_000 });
+    // A poll may land between the two posts ("1 new update"); the next one, 20 s later, shows both.
+    await expect(notice).toBeVisible({ timeout: 50_000 });
     await notice.click();
     await expect(reader.getByText("key update")).toBeVisible();
     await expect(reader.getByText("first update")).toBeVisible();

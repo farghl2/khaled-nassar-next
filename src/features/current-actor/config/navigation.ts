@@ -1,4 +1,4 @@
-import { FolderOpen, Settings, Siren, Sunrise, FolderTree, Images, LayoutDashboard, ListChecks, Newspaper, Shield, Tags, Upload, UserCog, Users, Zap, type LucideIcon } from "lucide-react";
+import { FolderOpen, Radio, Settings, Siren, Sunrise, FolderTree, Images, LayoutDashboard, ListChecks, Newspaper, Shield, Tags, Upload, UserCog, Users, Zap, type LucideIcon } from "lucide-react";
 import type { CurrentActorDto } from "@/shared/contracts/auth.contract";
 import { PERMISSIONS, type Permission } from "@/shared/vocabulary/permissions";
 
@@ -12,6 +12,7 @@ export type DashboardNavItem = {
     | "dashboard.nav.articles"
     | "dashboard.nav.quickPublish"
     | "dashboard.nav.breaking"
+    | "dashboard.nav.live"
     | "dashboard.nav.checklist"
     | "dashboard.nav.sections"
     | "dashboard.nav.tags"
@@ -62,6 +63,8 @@ export const DASHBOARD_NAV_ITEMS: readonly DashboardNavItem[] = [
   },
   // The breaking banner screen (spec 06 §8.1): sidebar only; the bottom bar's Breaking entry stays quick publish.
   { key: "breaking", href: "/dashboard/breaking", labelKey: "dashboard.nav.breaking", icon: Siren, group: "content", anyPermission: ["breaking"] },
+  // Live coverage (spec 06 §8.1): sidebar; the console is phone-first.
+  { key: "live", href: "/dashboard/live", labelKey: "dashboard.nav.live", icon: Radio, group: "content", anyPermission: ["live"] },
   // The daily brief (spec 06 §8.1): in the phone's bottom bar, before Media, for the journalist's morning (F-J08).
   { key: "brief", href: "/dashboard/brief", labelKey: "dashboard.nav.brief", icon: Sunrise, group: "content", inBottomBar: true, anyPermission: ["brief"] },
   { key: "media", href: "/dashboard/media", labelKey: "dashboard.nav.media", icon: Images, group: "content", inBottomBar: true, anyPermission: ["media"] },

@@ -29,6 +29,13 @@ describe("dashboard navigation: Settings", () => {
     expect(activeNavItem("/dashboard/breaking/new")?.key).toBe("breaking");
   });
 
+  it("shows live coverage to staff with live, in the sidebar, current on the console and its forms (spec 06 §8)", () => {
+    const live = filterNavByPermissions({ isOwner: false, permissions: ["live"] }).find((item) => item.key === "live");
+    expect(live).toMatchObject({ href: "/dashboard/live", labelKey: "dashboard.nav.live", group: "content" });
+    expect(filterNavByPermissions({ isOwner: false, permissions: ["publish"] }).map((item) => item.key)).not.toContain("live");
+    expect(activeNavItem("/dashboard/live/11111111-1111-4111-8111-111111111111/edit")?.key).toBe("live");
+  });
+
   it("marks Settings as the current page on every settings screen", () => {
     expect(activeNavItem("/dashboard/settings/brief")?.key).toBe("settings");
     expect(activeNavItem("/dashboard/settings/identity")?.key).toBe("settings");

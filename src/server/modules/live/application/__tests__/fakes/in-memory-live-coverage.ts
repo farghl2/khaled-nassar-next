@@ -63,13 +63,17 @@ export class InMemoryLiveCoverageRepository implements LiveCoverageRepository {
   }
 }
 
-/** Ready images are the ids in `ready`; usage rows are kept per update. */
+/** Ready images are the ids in `ready`, processing ones in `processing`, audio in `audio`; usage rows are kept per update. */
 export class FakeLiveMedia implements LiveMedia {
   ready = new Set<string>(["m-photo"]);
+  processing = new Set<string>(["m-processing"]);
+  audio = new Set<string>(["m-audio"]);
   usage = new Map<string, readonly string[]>();
 
   async checkImage(mediaId: string): Promise<LiveMediaCheck> {
-    return this.ready.has(mediaId) ? { ok: true } : { ok: false, reason: "not_ready" };
+    if (this.ready.has(mediaId)) return { ok: true };
+    if (this.processing.has(mediaId)) return { ok: false, reason: "not_ready" };
+    return { ok: false, reason: this.audio.has(mediaId) ? "wrong_kind" : "not_found" };
   }
   async recordImage(updateId: string, mediaIds: readonly string[]) {
     if (mediaIds.length) this.usage.set(updateId, mediaIds);

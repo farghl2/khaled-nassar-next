@@ -109,10 +109,14 @@ describe("live coverage (spec 06 §4.2)", () => {
     expect((await k.coverages.findById(id))?.props.updatedAt).toEqual(k.clock.now());
   });
 
-  it("PostLiveUpdate: a photo that isn't ready, empty text or an unknown coverage is refused", async () => {
+  it("PostLiveUpdate: a photo still processing is accepted; a missing photo, audio, empty text or an unknown coverage is refused", async () => {
     const k = kit();
     const { id } = await k.start.execute(reporter, START);
-    await expect(k.post.execute(reporter, { coverageId: id, clientId: CLIENT_1, text: "نص", imageId: "m-processing" })).rejects.toMatchObject({ code: "MEDIA_NOT_READY", fieldErrors: { imageId: ["not_ready"] } });
+    const { update } = await k.post.execute(reporter, { coverageId: id, clientId: CLIENT_2, text: "صورة من الموقع", imageId: "m-processing" });
+    expect(update.image).toBeNull();
+    expect(k.media.usage.get(update.id)).toEqual(["m-processing"]);
+    await expect(k.post.execute(reporter, { coverageId: id, clientId: CLIENT_1, text: "نص", imageId: "m-missing" })).rejects.toMatchObject({ code: "MEDIA_NOT_FOUND", fieldErrors: { imageId: ["not_found"] } });
+    await expect(k.post.execute(reporter, { coverageId: id, clientId: CLIENT_1, text: "نص", imageId: "m-audio" })).rejects.toMatchObject({ code: "MEDIA_TYPE_NOT_ALLOWED" });
     await expect(k.post.execute(reporter, { coverageId: id, clientId: CLIENT_1, text: "   " })).rejects.toMatchObject({ fieldErrors: { text: ["invalid"] } });
     await expect(k.post.execute(reporter, { coverageId: "01950000-0000-7000-8000-000000000099", clientId: CLIENT_1, text: "نص" })).rejects.toMatchObject({ code: "LIVE_NOT_FOUND" });
   });

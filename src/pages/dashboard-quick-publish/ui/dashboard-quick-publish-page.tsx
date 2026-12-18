@@ -6,7 +6,7 @@ import { ArticleBannerControls, BreakingReplaceNotice } from "@/features/breakin
 import { Can, NoAccessScreen, useCurrentActor } from "@/features/current-actor";
 import { QuickPublishView, type QuickPublishSlots } from "@/features/quick-publish";
 import { PageHeader } from "@/shared/components/common/page-header";
-import { uploadQuickImage } from "./upload-quick-image";
+import { uploadPhoneImage } from "@/features/media-library";
 
 const renderChecklist: QuickPublishSlots["renderChecklist"] = (props) => <ChecklistDialog {...props} breaking pending={false} />;
 const renderReplaceNotice: QuickPublishSlots["renderReplaceNotice"] = ({ language }) => <BreakingReplaceNotice language={language} />;
@@ -20,7 +20,7 @@ export function DashboardQuickPublishPage() {
     <Can permission="breaking" fallback={<NoAccessScreen />}>
       <div className="mx-auto flex w-full max-w-md flex-col gap-4">
         <PageHeader title={t("quickPublish.title")} />
-        <QuickPublishView uploadImage={(file, name) => uploadQuickImage(file, name, actor?.name ?? "")} renderChecklist={renderChecklist} renderReplaceNotice={renderReplaceNotice} renderBannerControls={renderBannerControls} />
+        <QuickPublishView uploadImage={(file, name) => uploadPhoneImage(file, name, actor?.name ?? "")} renderChecklist={renderChecklist} renderReplaceNotice={renderReplaceNotice} renderBannerControls={renderBannerControls} />
       </div>
     </Can>
   );

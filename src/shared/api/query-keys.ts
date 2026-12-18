@@ -71,6 +71,12 @@ export const queryKeys = {
     history: (filters: Record<string, unknown>) => [...queryKeys.breaking.all, "history", filters] as const,
     articleOptions: (language: string, q: string) => [...queryKeys.breaking.all, "article-options", language, q] as const,
   },
+  live: {
+    all: ["live"] as const,
+    list: (filters: Record<string, unknown>) => [...queryKeys.live.all, "list", filters] as const,
+    detail: (id: string) => [...queryKeys.live.all, "detail", id] as const,
+    prefill: (articleId: string, language: string) => [...queryKeys.live.all, "prefill", articleId, language] as const,
+  },
   settings: {
     all: ["settings"] as const,
     list: () => [...queryKeys.settings.all, "list"] as const,

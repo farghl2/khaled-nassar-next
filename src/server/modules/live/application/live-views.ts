@@ -89,9 +89,13 @@ export async function assertSlugFree(coverages: LiveCoverageRepository, slug: st
 
 const MEDIA_CODES = { not_found: "MEDIA_NOT_FOUND", not_ready: "MEDIA_NOT_READY", wrong_kind: "MEDIA_TYPE_NOT_ALLOWED" } as const;
 
-/** An update's photo must be a ready image; media errors pass through on `imageId` (spec 06 §3.2). */
+/**
+ * An update's photo must be an image; media errors pass through on `imageId` (spec 06 §3.2). A photo
+ * still processing is accepted, as quick publish does: it was just uploaded from the phone and shows
+ * on the page once ready.
+ */
 export async function assertImage(media: LiveMedia, imageId: string | null | undefined): Promise<void> {
   if (!imageId) return;
   const check = await media.checkImage(imageId);
-  if (!check.ok) throw new InvalidInputError(MEDIA_CODES[check.reason], "Choose a ready image from the library", { imageId: [check.reason] });
+  if (!check.ok && check.reason !== "not_ready") throw new InvalidInputError(MEDIA_CODES[check.reason], "Choose a ready image from the library", { imageId: [check.reason] });
 }

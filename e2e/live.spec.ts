@@ -92,15 +92,17 @@ test.describe("live coverage", () => {
     await expect(reader.getByText("first update")).toBeVisible();
 
     // "Key only" keeps the key update, in the URL.
-    await reader.getByRole("button", { name: words.keyOnly }).click();
+    await reader.getByRole("button", { name: words.keyOnly, exact: true }).click();
     await expect(reader).toHaveURL(/[?&]key=1/);
     await expect(reader.getByText("first update")).toHaveCount(0);
-    await reader.getByRole("button", { name: words.all }).click();
+    await reader.getByRole("button", { name: words.all, exact: true }).click();
 
     // Editing an update shows "Updated" to the reader, in place.
     await page.getByRole("listitem").filter({ hasText: "first update" }).getByRole("button", { name: "خيارات التحديث" }).click();
     await page.getByRole("menuitem", { name: "عدّل" }).click();
-    await page.getByLabel("نص التحديث").fill("first update, corrected");
+    // The console's composer has the same label until the navigation ends: wait for the form page.
+    await page.waitForURL(new RegExp(`/dashboard/live/${id}/updates/[0-9a-f-]{36}/edit$`));
+    await page.locator("#live-edit-text").fill("first update, corrected");
     await page.getByRole("button", { name: "احفظ" }).click();
     await page.waitForURL(new RegExp(`/dashboard/live/${id}$`));
     await expect(reader.getByText("first update, corrected")).toBeVisible({ timeout: 35_000 });

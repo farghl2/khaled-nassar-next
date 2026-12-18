@@ -28,7 +28,8 @@ export class CompleteUpload {
     requirePermission(actor, "media");
 
     const upload = await this.uploads.findById(uploadId);
-    if (!upload) throw new UploadNotFoundError();
+    // A reader's upload is completed only by its form (CompletePublicUpload), never from the library.
+    if (!upload || upload.props.startedBy === null) throw new UploadNotFoundError();
     if (upload.props.startedBy !== actor.id && !actor.isOwner) {
       throw new ForbiddenError("UPLOAD_OWNER_ONLY", "You can only complete your own upload");
     }

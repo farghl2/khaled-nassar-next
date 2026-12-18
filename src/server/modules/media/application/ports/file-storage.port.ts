@@ -17,6 +17,8 @@ export interface PresignGetInput {
   bucket: MediaBucket;
   key: string;
   expiresInSeconds: number;
+  /** Download as an attachment with this name instead of opening in the browser (reader files, spec 10 §2.1). */
+  downloadFileName?: string;
 }
 
 export interface ObjectHead {

@@ -91,6 +91,8 @@ export class PrismaMediaRepository implements MediaRepository {
   async list(filter: MediaListFilter): Promise<{ items: Media[]; total: number; usageCounts: Map<string, number> }> {
     const q = filter.q?.trim();
     const where = {
+      // Files readers sent with a public form never show in the library (spec 10 §2.1).
+      uploadedBy: { not: null },
       ...(filter.kind ? { kind: filter.kind } : {}),
       ...(filter.status ? { status: filter.status } : {}),
       ...(q
@@ -127,7 +129,7 @@ export class PrismaMediaRepository implements MediaRepository {
   }
 
   async delete(id: string): Promise<void> {
-    await this.prisma.media.delete({ where: { id } });
+    await activePrismaClient(this.prisma).media.delete({ where: { id } });
   }
 
   async usageOf(mediaId: string): Promise<MediaUsageRef[]> {

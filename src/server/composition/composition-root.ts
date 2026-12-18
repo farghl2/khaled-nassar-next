@@ -225,7 +225,7 @@ import {
   PrismaChecklistQuestionRepository,
   PrismaCorrectionRepository,
 } from "@/server/modules/articles/infrastructure/prisma-revision-repositories";
-import { GetMediaSummaries } from "@/server/modules/media";
+import { CompletePublicUpload, CreateReaderFileDownload, DeleteReaderFile, GetMediaSummaries, GetReaderFiles, StartPublicUpload } from "@/server/modules/media";
 import {
   NoArticleViews,
   type BreakingAnnouncements,
@@ -239,6 +239,7 @@ import {
   type MediaGateway,
 } from "@/server/modules/articles/application/ports/article-ports";
 import { ApplicationError } from "@/server/platform/errors/application-errors";
+import { CACHE_TAGS } from "@/server/platform/cache-revalidation/cache-tags";
 import {
   GetBriefUsualTime,
   GetDefaultLanguage,
@@ -369,6 +370,41 @@ import {
   type StaffAlerts,
 } from "@/server/modules/readers";
 import { PrismaContactMessageRepository } from "@/server/modules/readers/infrastructure/prisma-contact-message-repository";
+import {
+  BulkUpdateProofreadingRequests,
+  CreateReview,
+  CreateWork,
+  DeleteProofreadingRequest,
+  DeleteReview,
+  DeleteWork,
+  GetProofreadingRequest,
+  GetReview,
+  GetSampleDownload,
+  GetWork,
+  ListAboutWorks,
+  ListProofreadingRequests,
+  ListPublicReviews,
+  ListPublicWorks,
+  ListReviews,
+  ListWorks,
+  ProofreadingRequestsCounter,
+  ProofreadingRequestsReaderData,
+  PurgeExpiredProofreadingRequests,
+  ReorderReviews,
+  ReorderWorks,
+  SampleUploadInvalidError,
+  SetReviewDisplay,
+  StartSampleUpload,
+  SubmitProofreadingRequest,
+  UpdateProofreadingRequest,
+  UpdateReview,
+  UpdateWork,
+  type PublicWorksRefresh,
+  type RequestAlerts,
+  type WorkMedia,
+} from "@/server/modules/works";
+import { PrismaProofreadingRequestRepository } from "@/server/modules/works/infrastructure/prisma-proofreading-request-repository";
+import { PrismaReviewRepository, PrismaWorkRepository } from "@/server/modules/works/infrastructure/prisma-works-repositories";
 import { HmacKeyedSigner } from "@/server/platform/crypto/keyed-signer";
 import { PublicFormGuard } from "@/server/platform/public-forms";
 import {
@@ -831,10 +867,42 @@ const publicFormGuard = (): PublicFormGuard =>
     new HmacKeyedSigner(deriveAuthKey(serverEnv().AUTH_ENCRYPTION_KEY, "reader-ip-hashing")),
     clock,
   );
-/** Every kind of reader data "Find and delete reader data" searches; spec 10 and phase 2 add theirs. */
-const readerDataProviders = () => [new ContactMessagesReaderData(contactMessageRepo())];
-/** Every inbox tab's unread count; phase 2 adds questions, spec 10 proofreading requests. */
-const inboxCounters = () => [new ContactMessagesCounter(contactMessageRepo())];
+// ─── Spec 10 · Proofread works ──────────────────────────────────────────────────────
+const workRepo = () => new PrismaWorkRepository(database());
+const reviewRepo = () => new PrismaReviewRepository(database());
+const proofreadingRequestRepo = () => new PrismaProofreadingRequestRepository(database());
+/** Covers go through the media module like article images; samples are readers' files (spec 10 §2.1). */
+const workMedia = (): WorkMedia => ({
+  async assertCoverUsable(mediaId) {
+    await new AssertMediaUsable(mediaRepo()).execute({ mediaId, kind: "image" });
+  },
+  covers: (mediaIds) => articleMediaSummaries().summaries(mediaIds),
+  recordCover: (workId, mediaIds) => articleMedia().recordUsage("work", workId, "cover", mediaIds),
+  startSampleUpload: (input) => new StartPublicUpload(mediaUploadRepo(), fileStorage, ids, clock).execute(input),
+  async completeSampleUpload(input) {
+    try {
+      return (await new CompletePublicUpload(mediaRepo(), mediaUploadRepo(), fileStorage, jobQueue(), clock).execute(input)).mediaId;
+    } catch (error) {
+      if (error instanceof ApplicationError && error.code.startsWith("MEDIA_")) throw new SampleUploadInvalidError();
+      throw error;
+    }
+  },
+  sampleFiles: (mediaIds) => new GetReaderFiles(mediaRepo()).execute(mediaIds),
+  sampleDownload: (mediaId, fileName) => new CreateReaderFileDownload(mediaRepo(), fileStorage, clock).execute({ mediaId, fileName }),
+  deleteSample: (mediaId) => new DeleteReaderFile(mediaRepo(), fileStorage).execute(mediaId),
+});
+/** The works page, About and the sitemap read the `works` tag; a change shows at once. */
+const worksRevalidator = new NextPageRevalidator("immediate");
+const worksRefresh: PublicWorksRefresh = { worksChanged: () => worksRevalidator.revalidate([CACHE_TAGS.works]) };
+/** No email provider yet (spec 09 §2.3): the inbox badge is the alert. */
+const requestAlerts: RequestAlerts = { newProofreadingRequest: async () => undefined };
+const worksDeps = () => ({ works: workRepo(), reviews: reviewRepo(), media: workMedia(), refresh: worksRefresh, audit: audit(), tx: txRunner(), clock, ids });
+const requestsDeps = () => ({ requests: proofreadingRequestRepo(), media: workMedia(), audit: audit(), tx: txRunner(), clock });
+
+/** Every kind of reader data "Find and delete reader data" searches; phase 2 adds questions and subscribers. */
+const readerDataProviders = () => [new ContactMessagesReaderData(contactMessageRepo()), new ProofreadingRequestsReaderData(proofreadingRequestRepo(), workMedia())];
+/** Every inbox tab's unread count; phase 2 adds questions. */
+const inboxCounters = () => [new ContactMessagesCounter(contactMessageRepo()), new ProofreadingRequestsCounter(proofreadingRequestRepo())];
 
 const searchIndex = () => new PostgresSearchIndex(database());
 const articleSearchSource = (): SearchableContentSource => {
@@ -1133,6 +1201,33 @@ export const useCases = {
   findReaderData: (): FindReaderData => new FindReaderData(readerDataProviders()),
   deleteReaderData: (): DeleteReaderData => new DeleteReaderData(readerDataProviders(), contactMessageRepo(), audit(), txRunner(), clock),
   purgeExpiredReaderData: (): PurgeExpiredReaderData => new PurgeExpiredReaderData(contactMessageRepo(), audit(), clock),
+  // Spec 10 · Proofread works (phase 1)
+  listWorks: (): ListWorks => new ListWorks(worksDeps()),
+  getWork: (): GetWork => new GetWork(worksDeps()),
+  createWork: (): CreateWork => new CreateWork(worksDeps()),
+  updateWork: (): UpdateWork => new UpdateWork(worksDeps()),
+  reorderWorks: (): ReorderWorks => new ReorderWorks(worksDeps()),
+  deleteWork: (): DeleteWork => new DeleteWork(worksDeps()),
+  listReviews: (): ListReviews => new ListReviews(worksDeps()),
+  getReview: (): GetReview => new GetReview(worksDeps()),
+  createReview: (): CreateReview => new CreateReview(worksDeps()),
+  updateReview: (): UpdateReview => new UpdateReview(worksDeps()),
+  setReviewDisplay: (): SetReviewDisplay => new SetReviewDisplay(worksDeps()),
+  reorderReviews: (): ReorderReviews => new ReorderReviews(worksDeps()),
+  deleteReview: (): DeleteReview => new DeleteReview(worksDeps()),
+  listPublicWorks: (): ListPublicWorks => new ListPublicWorks(workRepo(), workMedia()),
+  listAboutWorks: (): ListAboutWorks => new ListAboutWorks(workRepo(), workMedia()),
+  listPublicReviews: (): ListPublicReviews => new ListPublicReviews(reviewRepo(), workRepo()),
+  startSampleUpload: (): StartSampleUpload => new StartSampleUpload(publicFormGuard(), workMedia()),
+  submitProofreadingRequest: (): SubmitProofreadingRequest => new SubmitProofreadingRequest(publicFormGuard(), proofreadingRequestRepo(), workMedia(), requestAlerts, txRunner(), clock, ids),
+  listProofreadingRequests: (): ListProofreadingRequests => new ListProofreadingRequests(proofreadingRequestRepo()),
+  getProofreadingRequest: (): GetProofreadingRequest => new GetProofreadingRequest(requestsDeps()),
+  updateProofreadingRequest: (): UpdateProofreadingRequest => new UpdateProofreadingRequest(requestsDeps()),
+  bulkUpdateProofreadingRequests: (): BulkUpdateProofreadingRequests => new BulkUpdateProofreadingRequests(requestsDeps()),
+  deleteProofreadingRequest: (): DeleteProofreadingRequest => new DeleteProofreadingRequest(requestsDeps()),
+  getSampleDownload: (): GetSampleDownload => new GetSampleDownload(requestsDeps()),
+  purgeExpiredProofreadingRequests: (): PurgeExpiredProofreadingRequests =>
+    new PurgeExpiredProofreadingRequests(proofreadingRequestRepo(), workMedia(), audit(), txRunner(), clock),
   // Spec 09 · Search (ADR 010)
   searchContent: (): SearchContent => new SearchContent(searchIndex(), searchSectionNames, searchHitImages, clock),
   recordSearch: (): RecordSearch => new RecordSearch(searchQueryLog(), ids, clock),
@@ -1156,7 +1251,12 @@ export const nightlyJobs = {
   publishDueBriefs: () => useCases.publishDueBriefs().execute(),
   cleanPreviewLinks: () => previewLinkRepo().deleteExpiredBefore(new Date(clock.now().getTime() - 7 * 24 * 60 * 60 * 1000)),
   // Spec 09 §7: reader data retention and the 13-month search log.
-  purgeReaderData: async () => ({ ...(await useCases.purgeExpiredReaderData().execute()), ...(await new PurgeOldSearchQueries(searchQueryLog(), clock).execute()) }),
+  purgeReaderData: async () => ({
+    ...(await useCases.purgeExpiredReaderData().execute()),
+    // Spec 10 §2.5: proofreading requests and their samples.
+    ...(await useCases.purgeExpiredProofreadingRequests().execute()),
+    ...(await new PurgeOldSearchQueries(searchQueryLog(), clock).execute()),
+  }),
   // Spec 09 §2.12: the sync's safety run, then the check that repairs gaps (500 items a night).
   syncSearchIndex: () => useCases.syncSearchIndex().execute(),
   checkSearchIndex: () => useCases.reindexSearch().execute({ mode: "check", limit: 500 }),

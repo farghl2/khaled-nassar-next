@@ -121,7 +121,8 @@
       "breaking": "Breaking banner",
       "live": "Live coverage",
       "inbox": "Inbox",
-      "readerData": "Reader data"
+      "readerData": "Reader data",
+      "works": "Works and reviews"
     },
     "noAccess": {
       "title": "You don't have access to this",
@@ -3016,7 +3017,8 @@
   "inbox": {
     "title": "Inbox",
     "tabs": {
-      "messages": "Messages"
+      "messages": "Messages",
+      "requests": "Proofreading requests"
     },
     "unread_one": "{{count}} unread",
     "unread_other": "{{count}} unread"
@@ -3100,7 +3102,8 @@
     "fromRequest": "From a data deletion request. Deleting marks the request done.",
     "noMatches": "No data found for this",
     "kinds": {
-      "contact_message": "Contact messages"
+      "contact_message": "Contact messages",
+      "proofreading_request": "Proofreading requests"
     },
     "deleteSelected_one": "Delete selected ({{count}})",
     "deleteSelected_other": "Delete selected ({{count}})",
@@ -3109,5 +3112,210 @@
     "confirm_other": "Yes, delete {{count}} items",
     "deleted_one": "{{count}} deleted",
     "deleted_other": "{{count}} deleted"
+  },
+  "works": {
+    "title": "Works I proofread",
+    "intro": "Books I proofread, copy-edited or fact-checked.",
+    "request": "Request proofreading",
+    "listTitle": "Books",
+    "count": "Works: {{count}}",
+    "empty": "No works match these filters",
+    "clearFilters": "Show all",
+    "allWorks": "All works ({{count}})",
+    "pages": "{{count}} pages",
+    "viewBook": "The book's page",
+    "kinds": {
+      "proofreading": "Proofreading",
+      "copy_editing": "Copy editing",
+      "fact_checking": "Fact-checking",
+      "editorial_review": "Editorial review"
+    },
+    "filters": {
+      "label": "Filter works",
+      "kind": "Kind of work",
+      "language": "Book language",
+      "allKinds": "All",
+      "allLanguages": "All languages",
+      "ar": "عربي",
+      "en": "English"
+    },
+    "reviews": {
+      "title": "What they say",
+      "list": "Reviews from the books' authors"
+    },
+    "cta": {
+      "title": "Have a book that needs proofreading?",
+      "text": "Send its details and a sample. I'll reply within two working days."
+    }
+  },
+  "requestForm": {
+    "title": "Request proofreading",
+    "intro": "Fill in the details; you can attach a sample of the book. I'll reply within two working days.",
+    "name": "Name",
+    "contact": "How to reach you",
+    "contactHint": "Email or phone",
+    "bookTitle": "Book title",
+    "bookLanguage": "Book language",
+    "languages": {
+      "ar": "عربي",
+      "en": "English"
+    },
+    "kinds": "Kind of work",
+    "wordCount": "Approx. word count",
+    "deadline": "Deadline",
+    "note": "Anything else?",
+    "optional": "optional",
+    "sample": "Sample",
+    "sampleHint": "PDF or Word up to 10 MB",
+    "sampleUploading": "Uploading…",
+    "sampleReady": "Sample attached",
+    "sampleRemove": "Remove the file",
+    "sampleType": "The file must be a PDF or Word document.",
+    "sampleSize": "The file is over 10 MB.",
+    "sampleFailed": "The file couldn't be uploaded. Try again.",
+    "sampleAgain": "The sample couldn't be attached. Choose the file again.",
+    "required": "Please fill in this field.",
+    "chooseKind": "Pick at least one.",
+    "invalid": "Check this field.",
+    "send": "Send request",
+    "sending": "Sending…",
+    "sent": "Request received. I'll reply within two working days.",
+    "sentNote": "I'll reach you the way you wrote.",
+    "backToWorks": "Back to works",
+    "failed": "The request didn't go through. Try again in a moment.",
+    "rateLimited": "Too many requests. Try again in an hour.",
+    "noScript": "This form needs JavaScript. You can get in touch from the contact page."
+  },
+  "proofreadingRequests": {
+    "title": "Proofreading request",
+    "search": "Search name, contact or book title",
+    "empty": "No proofreading requests here.",
+    "hasSample": "Has a sample",
+    "errors": {
+      "notFound": "This request no longer exists.",
+      "sampleDeleted": "The sample was deleted 90 days after archiving."
+    },
+    "toasts": {
+      "deleted": "Request deleted"
+    },
+    "bookLanguage": "Book language",
+    "kinds": "Kind of work",
+    "wordCount": "Word count",
+    "deadline": "Deadline",
+    "noSample": "No sample attached.",
+    "sampleGone": "The sample was deleted 90 days after archiving.",
+    "megabytes": "{{size}} MB",
+    "download": "Download the sample",
+    "danger": {
+      "title": "Delete the request",
+      "text": "Deletes the request and its sample for good.",
+      "confirmText": "Are you sure? This can't be undone."
+    }
+  },
+  "worksAdmin": {
+    "title": "Proofreading works & reviews",
+    "tabs": {
+      "works": "Works",
+      "reviews": "Reviews"
+    },
+    "moveUp": "Move “{{name}}” up",
+    "moveDown": "Move “{{name}}” down",
+    "works": {
+      "add": "Add work",
+      "empty": "No works yet. Add the first book you proofread.",
+      "reviewsCount": "Reviews: {{count}}",
+      "shown": "Show “{{name}}” on the site",
+      "shownShort": "Visible",
+      "featured": "“{{name}}” featured",
+      "new": "New work",
+      "edit": "Edit work",
+      "deleteText": "Removes the work from the site. Linked reviews stay.",
+      "deleteConfirm": "Delete this work? This can't be undone.",
+      "deleteConfirmLinked": "Delete this work? {{count}} linked reviews stay but lose their book link."
+    },
+    "reviews": {
+      "add": "Add review",
+      "empty": "No reviews yet.",
+      "noPermission": "No permission",
+      "hidden": "Hidden",
+      "shown": "Show {{name}}'s review on the site",
+      "pin": "Pin {{name}}'s review first",
+      "new": "New review",
+      "edit": "Edit review",
+      "deleteText": "Deletes the review for good.",
+      "deleteConfirm": "Delete this review? This can't be undone.",
+      "editHides": "This review is visible. Changing its words hides it until the journalist approves."
+    },
+    "toasts": {
+      "saved": "Saved",
+      "deleted": "Deleted",
+      "deletedUnlinked": "Work deleted. {{count}} linked reviews stay without the book link.",
+      "reviewHidden": "Review saved as hidden until the journalist approves"
+    },
+    "errors": {
+      "needsPermission": "It can't be visible without permission. You can save it hidden.",
+      "order": "The list changed. Refresh and reorder again.",
+      "notFound": "It no longer exists.",
+      "permission": "You don't have permission for this."
+    },
+    "fieldErrors": {
+      "required": "This field is required.",
+      "too_long": "The text is too long.",
+      "too_short": "The text is too short.",
+      "invalid": "Not a valid value.",
+      "needs_visible": "Only a visible review can be pinned."
+    },
+    "languages": {
+      "ar": "Arabic",
+      "en": "English"
+    },
+    "cover": {
+      "chosen": "Cover image chosen",
+      "remove": "Remove the cover image",
+      "colour": "Generated cover colour",
+      "auto": "Automatic",
+      "hue": "Colour {{value}}",
+      "change": "Change the cover image",
+      "choose": "Choose a cover image"
+    },
+    "cards": {
+      "book": "1. The book",
+      "work": "2. My work on it",
+      "cover": "3. Cover",
+      "review": "The review",
+      "permission": "Permission and display"
+    },
+    "fields": {
+      "bookLanguage": "Book language",
+      "title": "Title",
+      "author": "Author",
+      "publisher": "Publisher",
+      "genre": "Genre",
+      "year": "Year",
+      "pages": "Pages",
+      "link": "Book link",
+      "linkHint": "The link must start with https://",
+      "kinds": "Kind of work",
+      "note": "What exactly did you do?",
+      "isVisible": "Visible on the site",
+      "isFeatured": "Featured (shown on the About page)",
+      "reviewerName": "Who said it",
+      "reviewerRole": "Role",
+      "quote": "Quote",
+      "work": "Related book",
+      "noWork": "None",
+      "reviewDate": "Date",
+      "reviewDateHint": "Like 2026-12-18. Today when left empty.",
+      "hasPermission": "I have this person's permission to publish their name and words.",
+      "showNow": "Show it on the site now"
+    },
+    "saving": "Saving…",
+    "save": "Save",
+    "danger": {
+      "title": "Danger zone",
+      "confirm": "Yes, delete",
+      "delete": "Delete"
+    },
+    "cancel": "Cancel"
   }
 }

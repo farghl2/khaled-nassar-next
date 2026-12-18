@@ -6463,6 +6463,350 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/proofreading-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Proofreading requests, newest first; filter by status and spam; search name, contact and book title */
+        get: {
+            parameters: {
+                query?: {
+                    status?: "unread" | "read" | "archived";
+                    spam?: "true" | "false";
+                    q?: string;
+                    page?: number;
+                    pageSize?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Requests; meta has page, pageSize, total and unread */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProofreadingRequestListItem"][];
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED (requests) or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description VALIDATION_FAILED */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/proofreading-requests/bulk": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Mark several requests read, or archive them */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["BulkProofreadingRequests"];
+                };
+            };
+            responses: {
+                /** @description How many moved and how many were skipped */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["BulkResult"];
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED (requests) or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description VALIDATION_FAILED */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/proofreading-requests/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One request with reply links and its sample's name and size */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The request */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProofreadingRequest"];
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED (requests) or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PROOFREADING_REQUEST_NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        /** Delete a request and its sample */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Deleted */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED (requests) or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PROOFREADING_REQUEST_NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        /** Mark read or unread, replied, archived or restored */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["UpdateProofreadingRequest"];
+                };
+            };
+            responses: {
+                /** @description Updated */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProofreadingRequest"];
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED (requests) or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PROOFREADING_REQUEST_NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description INBOX_TRANSITION_NOT_ALLOWED */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/api/proofreading-requests/{id}/sample-link": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** A 5-minute download of the sample (logged) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Link */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SampleLink"];
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED (requests) or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PROOFREADING_REQUEST_NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description SAMPLE_DELETED */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/public/breaking": {
         parameters: {
             query?: never;
@@ -6596,7 +6940,7 @@ export interface paths {
         get: {
             parameters: {
                 query: {
-                    form: "contact";
+                    form: "contact" | "proofreading";
                 };
                 header?: never;
                 path?: never;
@@ -6752,6 +7096,156 @@ export interface paths {
         };
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/public/proofreading-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Send a proofreading request (no session). Answers 202 the same way whether it was saved or dropped as spam */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["SubmitProofreadingRequest"];
+                };
+            };
+            responses: {
+                /** @description Received */
+                202: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Received"];
+                    };
+                };
+                /** @description BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PAYLOAD_TOO_LARGE */
+                413: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description UNSUPPORTED_MEDIA_TYPE */
+                415: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description VALIDATION_FAILED, SAMPLE_UPLOAD_INVALID or FORM_EXPIRED */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description RATE_LIMITED, with Retry-After */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/public/proofreading-requests/sample-uploads": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** A presigned upload for the request's sample (PDF or Word, up to 10 MB; no session) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["StartSampleUploadRequest"];
+                };
+            };
+            responses: {
+                /** @description Upload URL and the one-time token the form sends back */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SampleUpload"];
+                    };
+                };
+                /** @description BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PAYLOAD_TOO_LARGE */
+                413: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description UNSUPPORTED_MEDIA_TYPE */
+                415: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description VALIDATION_FAILED, MEDIA_TYPE_NOT_ALLOWED, MEDIA_TOO_LARGE or FORM_EXPIRED */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description RATE_LIMITED, with Retry-After */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -7094,6 +7588,384 @@ export interface paths {
                     content?: never;
                 };
                 /** @description VALIDATION_FAILED, REDIRECT_LOOP, REDIRECT_SHADOWS_LIVE_PAGE or REDIRECT_PATH_INVALID */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/api/reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Every review, the pinned one first */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Reviews */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Review"][];
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED (reviewsEdit or reviewsShow) or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        /** Add a review (hidden unless reviewsShow asks to show it) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["CreateReviewRequest"];
+                };
+            };
+            responses: {
+                /** @description Created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Review"];
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED (reviewsEdit) or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description VALIDATION_FAILED, REVIEW_NEEDS_PERMISSION or REVIEW_WORK_NOT_FOUND */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/reviews/order": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Save the manual order (every review, once) */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["OrderRequest"];
+                };
+            };
+            responses: {
+                /** @description Saved */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED (reviewsShow) or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description ORDER_MISMATCH */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/reviews/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One review */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The review */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Review"];
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED (reviewsEdit or reviewsShow) or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description REVIEW_NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        /** Delete a review (a visible one also needs reviewsShow) */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Deleted */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED (reviewsEdit) or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description REVIEW_NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        /** Save the form; changed words of a visible review hide it unless the actor has reviewsShow */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["UpdateReviewRequest"];
+                };
+            };
+            responses: {
+                /** @description Updated */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Review"];
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED (reviewsEdit) or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description REVIEW_NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description VALIDATION_FAILED */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/api/reviews/{id}/display": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Show, hide, pin or unpin a review */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["ReviewDisplayRequest"];
+                };
+            };
+            responses: {
+                /** @description Updated */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Review"];
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED (reviewsShow) or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description REVIEW_NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description REVIEW_NEEDS_PERMISSION */
                 422: {
                     headers: {
                         [name: string]: unknown;
@@ -11383,6 +12255,316 @@ export interface paths {
         };
         trace?: never;
     };
+    "/api/works": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Every work in its manual order, with covers and review counts */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Works */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Work"][];
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED (worksEdit) or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        /** Add a work on top of the list */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["WorkFields"];
+                };
+            };
+            responses: {
+                /** @description Created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Work"];
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED (worksEdit) or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description VALIDATION_FAILED or MEDIA_* */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/works/order": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Save the manual order (every work, once) */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["OrderRequest"];
+                };
+            };
+            responses: {
+                /** @description Saved */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED (worksEdit) or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description ORDER_MISMATCH */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/works/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One work */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The work */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Work"];
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED (worksEdit) or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description WORK_NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        /** Delete a work; its reviews stay without the book link */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Deleted */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DeleteWorkResult"];
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED (worksEdit) or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description WORK_NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        /** Save the form, or flip the list's switches */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["UpdateWorkRequest"];
+                };
+            };
+            responses: {
+                /** @description Updated */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Work"];
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED (worksEdit) or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description WORK_NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description VALIDATION_FAILED */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -11881,6 +13063,11 @@ export interface components {
             /** @enum {string} */
             action: "read" | "archive";
         };
+        BulkProofreadingRequests: {
+            ids: string[];
+            /** @enum {string} */
+            action: "read" | "archive";
+        };
         BulkResult: {
             updated: number;
             skipped: number;
@@ -11974,6 +13161,10 @@ export interface components {
             language: "ar" | "en";
             briefDate?: string;
         };
+        CreateReviewRequest: {
+            fields: components["schemas"]["ReviewFields"];
+            isVisible?: boolean;
+        };
         CreateRoleRequest: {
             /** Format: uuid */
             copyFromRoleId?: string;
@@ -12038,7 +13229,7 @@ export interface components {
         DeleteReaderDataRequest: {
             items: {
                 /** @enum {string} */
-                kind: "contact_message";
+                kind: "contact_message" | "proofreading_request";
                 /** Format: uuid */
                 id: string;
             }[];
@@ -12048,7 +13239,11 @@ export interface components {
         DeleteReaderDataResult: {
             deleted: {
                 contact_message?: number;
+                proofreading_request?: number;
             };
+        };
+        DeleteWorkResult: {
+            unlinkedReviews: number;
         };
         EditLiveUpdateRequest: {
             text?: string;
@@ -12420,6 +13615,9 @@ export interface components {
             lastSeenAt: string;
             current: boolean;
         };
+        OrderRequest: {
+            ids: string[];
+        };
         Page: {
             /** Format: uuid */
             id: string;
@@ -12537,6 +13735,78 @@ export interface components {
             imageId?: string | null;
             isKey?: boolean;
         };
+        ProofreadingRequest: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            contact: string;
+            /** @enum {string} */
+            contactKind: "email" | "phone" | "other";
+            bookTitle: string;
+            /** @enum {string} */
+            bookLanguage: "ar" | "en";
+            wordCount: number | null;
+            kinds: ("proofreading" | "copy_editing" | "fact_checking" | "editorial_review")[];
+            deadline: string | null;
+            /** @enum {string} */
+            language: "ar" | "en";
+            /** @enum {string} */
+            status: "unread" | "read" | "archived";
+            suspectedSpam: boolean;
+            /** Format: date-time */
+            repliedAt: string | null;
+            /** Format: date-time */
+            statusChangedAt: string;
+            /** Format: date-time */
+            createdAt: string;
+            note: string | null;
+            replyLinks: {
+                email?: string;
+                whatsapp?: string;
+                call?: string;
+            };
+            sample: {
+                /** @enum {string} */
+                state: "attached";
+                fileName: string;
+                bytes: number;
+                mimeType: string;
+            } | {
+                /** @enum {string} */
+                state: "deleted";
+                /** Format: date-time */
+                deletedAt: string;
+            } | {
+                /** @enum {string} */
+                state: "none";
+            };
+        };
+        ProofreadingRequestListItem: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            contact: string;
+            /** @enum {string} */
+            contactKind: "email" | "phone" | "other";
+            bookTitle: string;
+            /** @enum {string} */
+            bookLanguage: "ar" | "en";
+            wordCount: number | null;
+            kinds: ("proofreading" | "copy_editing" | "fact_checking" | "editorial_review")[];
+            deadline: string | null;
+            /** @enum {string} */
+            language: "ar" | "en";
+            /** @enum {string} */
+            status: "unread" | "read" | "archived";
+            suspectedSpam: boolean;
+            /** Format: date-time */
+            repliedAt: string | null;
+            /** Format: date-time */
+            statusChangedAt: string;
+            /** Format: date-time */
+            createdAt: string;
+            hasSample: boolean;
+        };
         PublicBreaking: {
             /** Format: uuid */
             id: string;
@@ -12585,7 +13855,7 @@ export interface components {
         };
         ReaderDataMatch: {
             /** @enum {string} */
-            kind: "contact_message";
+            kind: "contact_message" | "proofreading_request";
             /** Format: uuid */
             id: string;
             summary: string;
@@ -12647,6 +13917,58 @@ export interface components {
             warnings: string[];
             alreadyLikeThis: boolean;
         };
+        Review: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            workId: string | null;
+            workTitle: string | null;
+            reviewerName: {
+                ar: string;
+                en: string;
+            };
+            reviewerRole: {
+                ar: string;
+                en: string;
+            };
+            quote: {
+                ar: string;
+                en: string;
+            };
+            reviewDate: string;
+            hasPermission: boolean;
+            /** Format: date-time */
+            permissionRecordedAt: string | null;
+            isVisible: boolean;
+            isPinned: boolean;
+            position: number;
+            /** @enum {string} */
+            source: "manual" | "link";
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        ReviewDisplayRequest: {
+            isVisible?: boolean;
+            isPinned?: boolean;
+        };
+        ReviewFields: {
+            /** Format: uuid */
+            workId?: string | null;
+            reviewerName: {
+                ar?: string;
+                en?: string;
+            };
+            reviewerRole?: {
+                ar?: string;
+                en?: string;
+            };
+            quote: {
+                ar?: string;
+                en?: string;
+            };
+            reviewDate?: string | null;
+            hasPermission: boolean;
+        };
         RevisionSummary: {
             /** Format: uuid */
             id: string;
@@ -12668,6 +13990,22 @@ export interface components {
             isFixed: boolean;
             memberCount: number;
             permissions: ("draft" | "editOwn" | "editOthers" | "publish" | "breaking" | "delete" | "corrections" | "translate" | "longreads" | "files" | "taxonomy" | "brief" | "live" | "media" | "viewContent" | "shareCards" | "messages" | "questions" | "requests" | "worksEdit" | "reviewsEdit" | "reviewsShow" | "analytics" | "export" | "followers" | "siteIdentity" | "siteAbout" | "siteNav" | "sitePages" | "siteSeo" | "siteSocial" | "siteAi" | "siteIntegrations" | "adsManage" | "adsApprove" | "adsReports" | "adsMoney" | "people")[];
+        };
+        SampleLink: {
+            url: string;
+            /** Format: date-time */
+            expiresAt: string;
+        };
+        SampleUpload: {
+            /** Format: uuid */
+            uploadId: string;
+            uploadUrl: string;
+            headers: {
+                [key: string]: string;
+            };
+            /** Format: date-time */
+            expiresAt: string;
+            uploadToken: string;
         };
         SaveBriefRequest: {
             /** Format: date-time */
@@ -13012,6 +14350,13 @@ export interface components {
             pointBanner?: boolean;
             bannerDurationHours?: 1 | 3 | 6 | 12 | 24;
         };
+        StartSampleUploadRequest: {
+            ticket: string;
+            fileName: string;
+            /** @enum {string} */
+            contentType: "application/pdf" | "application/msword" | "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+            bytes: number;
+        };
         StartUploadData: {
             /** Format: uuid */
             uploadId: string;
@@ -13121,6 +14466,28 @@ export interface components {
             reason?: "taken" | "reserved";
             suggestion?: string;
         };
+        SubmitProofreadingRequest: {
+            name: string;
+            contact: string;
+            bookTitle: string;
+            /** @enum {string} */
+            bookLanguage: "ar" | "en";
+            wordCount?: number | null;
+            kinds: string[];
+            deadline?: string | null;
+            note?: string | null;
+            sample?: {
+                /** Format: uuid */
+                uploadId: string;
+                uploadToken: string;
+            } | null;
+            /** @enum {string} */
+            language: "ar" | "en";
+            /** @default  */
+            ticket: string;
+            /** @default  */
+            website: string;
+        };
         TagAdmin: {
             /** Format: uuid */
             id: string;
@@ -13223,8 +14590,16 @@ export interface components {
             /** @enum {string} */
             dashboardLanguage: "ar" | "en";
         };
+        UpdateProofreadingRequest: {
+            /** @enum {string} */
+            status?: "unread" | "read" | "archived";
+            replied?: boolean;
+        };
         UpdateRedirectRequest: {
             toPath: string;
+        };
+        UpdateReviewRequest: {
+            fields: components["schemas"]["ReviewFields"];
         };
         UpdateRoleRequest: {
             nameAr?: string;
@@ -13273,6 +14648,95 @@ export interface components {
             sourceUrl?: string | null;
             isKey?: boolean;
             isHidden?: boolean;
+        };
+        UpdateWorkRequest: {
+            fields: components["schemas"]["WorkFields"];
+        } | {
+            flags: {
+                isVisible?: boolean;
+                isFeatured?: boolean;
+            };
+        };
+        Work: {
+            /** Format: uuid */
+            id: string;
+            title: {
+                ar: string;
+                en: string;
+            };
+            author: {
+                ar: string;
+                en: string;
+            };
+            publisher: {
+                ar: string;
+                en: string;
+            };
+            genre: {
+                ar: string;
+                en: string;
+            };
+            year: number;
+            /** @enum {string} */
+            bookLanguage: "ar" | "en";
+            pages: number | null;
+            kinds: ("proofreading" | "copy_editing" | "fact_checking" | "editorial_review")[];
+            note: {
+                ar: string;
+                en: string;
+            };
+            /** Format: uuid */
+            coverMediaId: string | null;
+            cover: {
+                /** Format: uuid */
+                id: string;
+                url: string;
+                width: number;
+                height: number;
+                altAr: string | null;
+                altEn: string | null;
+            } | null;
+            coverHue: number;
+            link: string | null;
+            isVisible: boolean;
+            isFeatured: boolean;
+            position: number;
+            linkedReviews: number;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        WorkFields: {
+            title: {
+                ar?: string;
+                en?: string;
+            };
+            author: {
+                ar?: string;
+                en?: string;
+            };
+            publisher?: {
+                ar?: string;
+                en?: string;
+            };
+            genre?: {
+                ar?: string;
+                en?: string;
+            };
+            year: number;
+            /** @enum {string} */
+            bookLanguage: "ar" | "en";
+            pages?: number | null;
+            kinds: string[];
+            note?: {
+                ar?: string;
+                en?: string;
+            };
+            /** Format: uuid */
+            coverMediaId?: string | null;
+            coverHue?: number | null;
+            link?: string | null;
+            isVisible?: boolean;
+            isFeatured?: boolean;
         };
     };
     responses: never;

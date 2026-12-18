@@ -7,6 +7,7 @@ import { loadPublicStoryFiles } from "@/server/composition/public-story-files";
 import { BriefHomeBlock } from "@/features/brief-reader";
 import { StoryFileCard } from "@/features/story-files-public";
 import { CollectionArticleList } from "@/features/taxonomy-pages";
+import { LeadStoryCard } from "./lead-story-card";
 import { TYPE_GROUPS } from "@/shared/collection/collection-params";
 import type { Language } from "@/shared/config/languages";
 import { createI18n } from "@/shared/i18n/create-i18n";
@@ -38,24 +39,15 @@ function BlockSection({ id, title, more, children }: { id: string; title: string
 
 /**
  * Above every block (spec 08 §2.1): the pinned lead story while the pin is in effect, else the newest article
- * (spec 06 §2.12). "Lead story" says it either way, so readers see no "pinned" label.
+ * (spec 06 §2.12). "Lead story" says it either way, so readers see no "pinned" label. Like the prototype's
+ * "lead": a wide image, then headline, subheadline, date and reading time.
  */
 export async function LeadStory({ language }: BlockProps) {
   const { article } = await loadLeadStory(language);
   if (!article) return null;
-  const { t } = createI18n(language);
-  return (
-    <section aria-labelledby="home-lead">
-      <Link href={`/${language}/articles/${article.slug}`} className="flex flex-col gap-2 rounded-xl border border-border bg-card p-6 hover:border-primary">
-        <span id="home-lead" className="text-xs font-semibold text-accent-strong">
-          {t("home.lead")}
-        </span>
-        <span className="font-display text-2xl font-bold leading-snug sm:text-3xl">{article.title}</span>
-      </Link>
-    </section>
-  );
+  const { items } = await loadArticles({ language, ids: [article.articleId], page: 1, pageSize: 1 });
+  return <LeadStoryCard language={language} card={items[0]} fallback={article} />;
 }
-
 /** Today's brief, or the latest one labelled with its date (spec 06 §8.1, F-R04); nothing before the first brief. */
 async function BriefBlock({ language }: BlockProps) {
   const { brief } = await loadHomeBrief(language);

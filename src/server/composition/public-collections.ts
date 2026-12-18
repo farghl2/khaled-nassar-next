@@ -45,13 +45,29 @@ export type ListPublishedArticlesInput = {
   sectionId?: string;
   tagId?: string;
   types?: readonly string[];
+  /** Only these articles, e.g. the home page's lead story. */
+  ids?: readonly string[];
   language: "ar" | "en";
   page: number;
   pageSize: number;
 };
 
+/** A list card's image: the CDN url, its size (to reserve space) and its alt text in the card's language. */
+export type ListedArticleImage = { url: string; width: number; height: number; alt: string | null; dominantColor: string | null };
+
+export type ListedArticle = {
+  id: string;
+  slug: string;
+  title: string;
+  type: string;
+  publishedAt: Date;
+  subheadline: string | null;
+  readingMinutes: number;
+  image: ListedArticleImage | null;
+};
+
 export type PublishedArticlesPage = {
-  items: { id: string; slug: string; title: string; type: string; publishedAt: Date }[];
+  items: ListedArticle[];
   meta: { page: number; pageSize: number; total: number };
 };
 
@@ -67,7 +83,16 @@ export async function loadArticles(input: ListPublishedArticlesInput): Promise<P
   cacheTag(`articles:list:${input.language}`);
   const { items, meta } = await useCases.listPublishedArticles().execute({ ...input, types: input.types?.filter(isArticleType) });
   return {
-    items: items.map((item) => ({ id: item.articleId, slug: item.slug, title: item.title, type: item.type, publishedAt: new Date(item.publishedAt) })),
+    items: items.map((item) => ({
+      id: item.articleId,
+      slug: item.slug,
+      title: item.title,
+      type: item.type,
+      publishedAt: new Date(item.publishedAt),
+      subheadline: item.subheadline,
+      readingMinutes: item.readingMinutes,
+      image: item.featuredImage ? { url: item.featuredImage.url, width: item.featuredImage.width, height: item.featuredImage.height, alt: item.featuredImage.alt, dominantColor: item.featuredImage.dominantColor } : null,
+    })),
     meta,
   };
 }

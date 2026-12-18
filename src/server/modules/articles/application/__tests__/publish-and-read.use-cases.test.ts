@@ -164,7 +164,16 @@ describe("publishing and public reads (spec 03 §4, slice 3)", () => {
       expect((await list.execute({ language: "ar" })).items.map((card) => card.articleId)).toEqual(["p3", "p2"]);
     });
 
+    it("ListPublishedArticles: only the given ids when asked, for the home page's lead story", async () => {
+      const list = new ListPublishedArticles(articles, summaries);
+      const picked = await list.execute({ language: "ar", ids: ["p1"], page: 1, pageSize: 1 });
+      expect(picked.items.map((card) => card.articleId)).toEqual(["p1"]);
+      expect(picked.items[0]).toMatchObject({ featuredImage: { mediaId: "m-ready" } });
+      expect((await list.execute({ language: "ar", ids: ["missing"] })).items).toEqual([]);
+    });
+
     it.each([
+      [{ ids: Array.from({ length: 51 }, (_, i) => `id-${i}`) }, "ids"],
       [{ page: 0 }, "page"],
       [{ pageSize: 201 }, "pageSize"],
       [{ sectionId: "x" }, "sectionId"],

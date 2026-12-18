@@ -13,7 +13,7 @@ type WorksFilter = { kind?: WorkKind; bookLanguage?: Language };
  * visible review refreshes the `works` tag at once.
  */
 
-export async function loadPublicWorks(language: Language, filter: WorksFilter = {}) {
+export async function loadPublicWorks(language: Language, filter?: WorksFilter) {
   "use cache";
   cacheLife("max");
   cacheTag(CACHE_TAGS.works);

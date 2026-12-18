@@ -9,8 +9,7 @@ import { runSearch } from "@/server/composition/search-page";
 import { QueryView } from "@/shared/collection/query-view";
 import { isLanguage, type Language } from "@/shared/config/languages";
 import { createI18n } from "@/shared/i18n/create-i18n";
-import { searchEventTerm } from "@/shared/lib/analytics";
-import { ReaderEventOnShow } from "@/shared/lib/reader-event";
+import { READER_EVENT_ON_SHOW_ATTRIBUTE, readerEventAttribute, searchEventTerm } from "@/shared/lib/analytics";
 
 type Props = { params: Promise<{ language: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> };
 
@@ -73,7 +72,7 @@ async function SearchOutcomeView({ language, query }: { language: Language; quer
   return (
     <>
       {/* site_search (T-GA-02): once, for the first page of results. */}
-      {query.page === 1 ? <ReaderEventOnShow event={{ name: "site_search", params: { term: searchEventTerm(result.term), results_count: result.total } }} /> : null}
+      {query.page === 1 ? <span hidden {...{ [READER_EVENT_ON_SHOW_ATTRIBUTE]: readerEventAttribute({ name: "site_search", params: { term: searchEventTerm(result.term), results_count: result.total } }) }} /> : null}
       <SearchOutcomeBody language={language} query={query} found={outcome} />
     </>
   );

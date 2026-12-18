@@ -9787,7 +9787,7 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            data: components["schemas"]["SlugCheck"];
+                            data: components["schemas"]["SectionSlugCheck"];
                         };
                     };
                 };
@@ -14123,6 +14123,11 @@ export interface components {
             createdAt: string;
             /** Format: date-time */
             updatedAt: string;
+        };
+        SectionSlugCheck: {
+            available: boolean;
+            /** @enum {string} */
+            reason?: "invalid" | "taken" | "reserved";
         };
         SendContactMessageRequest: {
             /** @enum {string} */

@@ -43,7 +43,7 @@ export const slugCheckQueryContract = z.object({
 
 export const slugCheckContract = z
   .object({ available: z.boolean(), reason: z.enum(["invalid", "taken", "reserved"]).optional() })
-  .meta({ id: "SlugCheck" });
+  .meta({ id: "SectionSlugCheck" });
 
 export const sectionResponseContract = z.object({ data: sectionAdminContract });
 export const sectionsListResponseContract = z.object({ data: z.array(sectionAdminContract) });

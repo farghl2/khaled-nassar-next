@@ -78,5 +78,15 @@ test.describe("readers: search page", () => {
     // The box keeps the term, and the header's search link points here.
     await expect(page.getByRole("searchbox")).toHaveValue("zzqxwv");
     await expect(page.getByRole("banner").getByRole("link", { name: "دوّر" })).toHaveAttribute("href", "/ar/search");
+
+    // Filters are chips (links) that keep the term; only the chosen one is marked, and a new term keeps it.
+    const period = page.getByRole("navigation", { name: "الفترة" });
+    await expect(period.getByRole("link", { name: "أي وقت" })).toHaveAttribute("aria-current", "true");
+    await period.getByRole("link", { name: "آخر أسبوع" }).click();
+    await expect(page).toHaveURL(/q=zzqxwv.*period=week/);
+    await expect(page.getByRole("navigation", { name: "الفترة" }).getByRole("link", { name: "آخر أسبوع" })).toHaveAttribute("aria-current", "true");
+    await page.getByRole("searchbox").fill("zzqxwz");
+    await page.getByRole("searchbox").press("Enter");
+    await expect(page).toHaveURL(/q=zzqxwz.*period=week/);
   });
 });

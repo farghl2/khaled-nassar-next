@@ -154,4 +154,12 @@ export const API_ENDPOINTS = {
     detail: (id: string) => `/redirects/${id}`,
   },
   siteStatus: "/site-status",
+  /** Spec 09: the shared inbox, contact messages and reader data (owner). */
+  inbox: { counts: "/inbox/counts" },
+  contactMessages: {
+    list: "/contact-messages",
+    detail: (id: string) => `/contact-messages/${id}`,
+    bulk: "/contact-messages/bulk",
+  },
+  readerData: { find: "/reader-data", delete: "/reader-data/delete" },
 } as const;

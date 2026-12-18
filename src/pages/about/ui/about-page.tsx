@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { AboutBio, AboutExperience, AboutHero, AboutSection, OpinionStatement } from "@/features/about-page";
+import { ContactForm } from "@/features/contact-form";
 import { CollectionArticleList, CollectionEmpty, JsonLd, LoadMoreLink } from "@/features/taxonomy-pages";
 import { loadAboutPage, loadArticleCards } from "@/server/composition/public-about";
 import { loadArticles } from "@/server/composition/public-collections";
@@ -55,7 +56,14 @@ export async function AboutPage({ params, searchParams }: Props) {
               </QueryView>
             </AboutSection>
           );
-        // Works, reviews and request are spec 10's slots; the contact form is spec 09's.
+        // Spec 09 §2.10: the contact form is the About page's "contact" section.
+        if (key === "contact")
+          return (
+            <div key={key} id="contact">
+              <ContactForm language={language} labels={t("contact", { returnObjects: true })} />
+            </div>
+          );
+        // Works, reviews and request are spec 10's slots.
         return null;
       })}
       <OpinionStatement text={page.opinionStatement} note={t("about.statementNote")} />

@@ -10,7 +10,9 @@ export type ErrorKind =
   | "unavailable"
   | "unauthenticated"
   | "locked"
-  | "rate_limited";
+  | "rate_limited"
+  | "unsupported_media_type"
+  | "payload_too_large";
 
 export abstract class ApplicationError extends Error {
   abstract readonly kind: ErrorKind;
@@ -84,5 +86,23 @@ export class RateLimitedError extends ApplicationError {
 
   constructor(readonly retryAfterSeconds: number) {
     super("RATE_LIMITED", "Too many attempts. Wait a little and try again.");
+  }
+}
+
+/** A public write that isn't JSON (spec 09 §3.6 check 2): a cross-site HTML form can't send JSON without a preflight. */
+export class UnsupportedMediaTypeError extends ApplicationError {
+  readonly kind = "unsupported_media_type";
+
+  constructor() {
+    super("UNSUPPORTED_MEDIA_TYPE", "Send the form as JSON");
+  }
+}
+
+/** A request body over the size a form ever needs (spec 09 §3.6 check 2). */
+export class PayloadTooLargeError extends ApplicationError {
+  readonly kind = "payload_too_large";
+
+  constructor() {
+    super("PAYLOAD_TOO_LARGE", "The form is too large");
   }
 }

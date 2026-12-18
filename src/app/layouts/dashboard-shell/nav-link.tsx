@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useTranslation } from "react-i18next";
 import type { DashboardNavItem } from "@/features/current-actor";
+import { InboxBadge } from "@/features/inbox";
 import { cn } from "@/shared/utils/cn";
 
 /** A sidebar or "More" link: 44 px tall, the current page in the brand's soft colour. */
@@ -22,6 +23,7 @@ export function NavLink({ item, active, onNavigate }: { item: DashboardNavItem; 
     >
       <Icon className="size-4.5 shrink-0" aria-hidden />
       <span className="truncate">{t(item.labelKey)}</span>
+      {item.badge === "inbox" ? <InboxBadge /> : null}
     </Link>
   );
 }

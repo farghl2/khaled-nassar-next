@@ -353,6 +353,41 @@ import {
 } from "@/server/modules/site-settings";
 import { ListPublishedCorrections } from "@/server/modules/articles";
 import { ListPublicImageCredits } from "@/server/modules/media";
+import {
+  BulkUpdateContactMessages,
+  ContactMessagesCounter,
+  ContactMessagesReaderData,
+  DeleteContactMessage,
+  DeleteReaderData,
+  FindReaderData,
+  GetContactMessage,
+  GetInboxCounts,
+  ListContactMessages,
+  PurgeExpiredReaderData,
+  SendContactMessage,
+  UpdateContactMessage,
+  type StaffAlerts,
+} from "@/server/modules/readers";
+import { PrismaContactMessageRepository } from "@/server/modules/readers/infrastructure/prisma-contact-message-repository";
+import { HmacKeyedSigner } from "@/server/platform/crypto/keyed-signer";
+import { PublicFormGuard } from "@/server/platform/public-forms";
+import {
+  IndexSearchDocument,
+  PostgresSearchIndex,
+  PrismaSearchQueryLog,
+  PurgeOldSearchQueries,
+  RecordSearch,
+  ReindexSearch,
+  SearchContent,
+  SyncSearchIndex,
+  type SearchableContentSource,
+  type SearchHitImages,
+  type SearchSectionNames,
+  type StoryFileSuggestions,
+} from "@/server/modules/search";
+import { ArticlesForSearch } from "@/server/modules/articles";
+import { StoryFilesForSearch } from "@/server/modules/story-files";
+import { PrismaStoryFileChangeFeed } from "@/server/modules/story-files/infrastructure/prisma-story-file-change-feed";
 
 /**
  * Builds use cases with their real adapters (manual dependency injection, ADR 012).
@@ -784,6 +819,48 @@ const siteDeployment = (): SiteDeployment => {
   return { indexable: (env.VERCEL_ENV === undefined || env.VERCEL_ENV === "production") && env.SITE_INDEXING !== "off" };
 };
 
+// ─── Spec 09 · Readers and search ───────────────────────────────────────────────────
+const contactMessageRepo = () => new PrismaContactMessageRepository(database());
+/** No email provider yet (spec 09 §2.3): the dashboard badge is the alert. */
+const staffAlerts: StaffAlerts = { newContactMessage: async () => undefined };
+/** Tickets and reader IP keys use their own keys, derived from AUTH_ENCRYPTION_KEY: no new secret (spec 09 §2.0). */
+const publicFormGuard = (): PublicFormGuard =>
+  new PublicFormGuard(
+    new PostgresRateLimiter(database(), clock),
+    new HmacKeyedSigner(deriveAuthKey(serverEnv().AUTH_ENCRYPTION_KEY, "public-form-ticket")),
+    new HmacKeyedSigner(deriveAuthKey(serverEnv().AUTH_ENCRYPTION_KEY, "reader-ip-hashing")),
+    clock,
+  );
+/** Every kind of reader data "Find and delete reader data" searches; spec 10 and phase 2 add theirs. */
+const readerDataProviders = () => [new ContactMessagesReaderData(contactMessageRepo())];
+/** Every inbox tab's unread count; phase 2 adds questions, spec 10 proofreading requests. */
+const inboxCounters = () => [new ContactMessagesCounter(contactMessageRepo())];
+
+const searchIndex = () => new PostgresSearchIndex(database());
+const articleSearchSource = (): SearchableContentSource => {
+  const articles = new ArticlesForSearch(database());
+  return { kind: "article", changedSince: (since, limit) => articles.changedSince(since, limit), get: (id, language) => articles.get(id, language), listPublic: (language, after, limit) => articles.listPublic(language, after, limit) };
+};
+const storyFilesForSearch = () => new StoryFilesForSearch(storyFileRepo(), storyFileReader(), keyQuestionRepo(), new PrismaStoryFileChangeFeed(database()));
+const storyFileSearchSource = (): SearchableContentSource => {
+  const files = storyFilesForSearch();
+  return { kind: "story_file", changedSince: (since, limit) => files.changedSince(since, limit), get: (id, language) => files.get(id, language), listPublic: (language, after, limit) => files.listPublic(language, after, limit) };
+};
+const searchSources = () => [articleSearchSource(), storyFileSearchSource()];
+const searchIndexer = () => new IndexSearchDocument(searchSources(), searchIndex(), ids);
+const searchSectionNames: SearchSectionNames = {
+  names: async (language) => new Map((await useCases.listPublicSections().execute({ language })).map((section) => [section.id, language === "ar" ? section.nameAr : section.nameEn])),
+};
+const searchHitImages: SearchHitImages = {
+  forIds: async (mediaIds, language) => {
+    if (mediaIds.length === 0) return new Map();
+    const summaries = await articleMediaSummaries().summaries(mediaIds);
+    return new Map([...summaries].map(([id, media]) => [id, { url: media.url, width: media.width, height: media.height, alt: language === "ar" ? media.altAr : media.altEn }]));
+  },
+};
+const storyFileSuggestions: StoryFileSuggestions = { active: (language, limit) => storyFilesForSearch().activeForSuggestions(language, limit) };
+const searchQueryLog = () => new PrismaSearchQueryLog(database());
+
 export const useCases = {
   checkHealth: (): CheckHealth => new CheckHealth(new PrismaDatabaseHealth(database()), clock, serverEnv().APP_VERSION),
   signIn: (): SignIn =>
@@ -1044,6 +1121,24 @@ export const useCases = {
   getHomeLayout: (): GetHomeLayout => new GetHomeLayout(settingsRepo()),
   getSharingDefaults: (): GetSharingDefaults => new GetSharingDefaults(settingsRepo()),
   getDefaultLanguage: (): GetDefaultLanguage => new GetDefaultLanguage(new GetSiteIdentity(settingsRepo())),
+  // Spec 09 · Readers (phase 1)
+  publicFormGuard,
+  sendContactMessage: (): SendContactMessage => new SendContactMessage(publicFormGuard(), contactMessageRepo(), staffAlerts, clock, ids),
+  getInboxCounts: (): GetInboxCounts => new GetInboxCounts(inboxCounters()),
+  listContactMessages: (): ListContactMessages => new ListContactMessages(contactMessageRepo()),
+  getContactMessage: (): GetContactMessage => new GetContactMessage(contactMessageRepo()),
+  updateContactMessage: (): UpdateContactMessage => new UpdateContactMessage(contactMessageRepo(), audit(), txRunner(), clock),
+  bulkUpdateContactMessages: (): BulkUpdateContactMessages => new BulkUpdateContactMessages(contactMessageRepo(), audit(), txRunner(), clock),
+  deleteContactMessage: (): DeleteContactMessage => new DeleteContactMessage(contactMessageRepo(), audit(), txRunner()),
+  findReaderData: (): FindReaderData => new FindReaderData(readerDataProviders()),
+  deleteReaderData: (): DeleteReaderData => new DeleteReaderData(readerDataProviders(), contactMessageRepo(), audit(), txRunner(), clock),
+  purgeExpiredReaderData: (): PurgeExpiredReaderData => new PurgeExpiredReaderData(contactMessageRepo(), audit(), clock),
+  // Spec 09 · Search (ADR 010)
+  searchContent: (): SearchContent => new SearchContent(searchIndex(), searchSectionNames, searchHitImages, clock),
+  recordSearch: (): RecordSearch => new RecordSearch(searchQueryLog(), ids, clock),
+  storyFileSuggestions: (): StoryFileSuggestions => storyFileSuggestions,
+  syncSearchIndex: (): SyncSearchIndex => new SyncSearchIndex(searchSources(), searchIndex(), searchIndexer(), clock),
+  reindexSearch: (): ReindexSearch => new ReindexSearch(searchSources(), searchIndex(), searchIndexer()),
 };
 
 /**
@@ -1060,6 +1155,11 @@ export const nightlyJobs = {
   // Spec 06 §2.7 B: the same safety sweep for scheduled briefs.
   publishDueBriefs: () => useCases.publishDueBriefs().execute(),
   cleanPreviewLinks: () => previewLinkRepo().deleteExpiredBefore(new Date(clock.now().getTime() - 7 * 24 * 60 * 60 * 1000)),
+  // Spec 09 §7: reader data retention and the 13-month search log.
+  purgeReaderData: async () => ({ ...(await useCases.purgeExpiredReaderData().execute()), ...(await new PurgeOldSearchQueries(searchQueryLog(), clock).execute()) }),
+  // Spec 09 §2.12: the sync's safety run, then the check that repairs gaps (500 items a night).
+  syncSearchIndex: () => useCases.syncSearchIndex().execute(),
+  checkSearchIndex: () => useCases.reindexSearch().execute({ mode: "check", limit: 500 }),
 };
 
 /** GET /api/cron/publish-due, called every minute by an external cron (spec 03 §2.3). */
@@ -1067,6 +1167,8 @@ export const publishDueJobs = {
   publishDueArticles: () => useCases.publishDueArticles().execute(),
   // Spec 06 §2.7 B: readers already see a due brief (§2.7 A); this records it and tells search engines.
   publishDueBriefs: () => useCases.publishDueBriefs().execute(),
+  // Spec 09 §2.12 B: search picks up what changed in the last minute (after the publishes above).
+  syncSearchIndex: () => useCases.syncSearchIndex().execute(),
 };
 
 export const cronSecret = (): string | undefined => serverEnv().CRON_SECRET;

@@ -18,6 +18,8 @@ const STATUS_BY_KIND: Record<ErrorKind, number> = {
   unauthenticated: 401,
   locked: 423,
   rate_limited: 429,
+  unsupported_media_type: 415,
+  payload_too_large: 413,
 };
 
 const READ_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);

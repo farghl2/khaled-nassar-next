@@ -42,3 +42,5 @@ export {
   type PublicStoryFileView,
   type PublicTimelineEntry,
 } from "./application/public.use-cases";
+// Spec 09: the read adapter site search uses, and its change feed.
+export { StoryFilesForSearch, type StoryFileChangeFeed, type StoryFileForSearch } from "./application/story-files-for-search";

@@ -104,4 +104,17 @@ export const queryKeys = {
   slugs: {
     check: (kind: string, slug: string, excludeId?: string) => ["slugs", kind, slug, excludeId ?? null] as const,
   },
+  inbox: {
+    all: ["inbox"] as const,
+    counts: () => [...queryKeys.inbox.all, "counts"] as const,
+  },
+  contactMessages: {
+    all: ["contact-messages"] as const,
+    list: (filters: Record<string, unknown>) => [...queryKeys.contactMessages.all, "list", filters] as const,
+    detail: (id: string) => [...queryKeys.contactMessages.all, "detail", id] as const,
+  },
+  readerData: {
+    all: ["reader-data"] as const,
+    find: (q: string, requestId: string) => [...queryKeys.readerData.all, "find", q, requestId] as const,
+  },
 } as const;

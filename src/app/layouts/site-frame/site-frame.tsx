@@ -44,6 +44,7 @@ export function SiteFrame({ frame, breakingOnHome = true, children }: { frame: S
           menu: t("site.frame.menu"),
           closeMenu: t("site.frame.closeMenu"),
           languageSwitch: t("site.frame.languageSwitch"),
+          search: t("search.title"),
           reading: {
             group: t("readingPreferences.label"),
             dark: t("readingPreferences.dark"),

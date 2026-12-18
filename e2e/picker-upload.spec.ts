@@ -11,11 +11,20 @@ import { pool, signIn, staff } from "./support/staff";
  */
 async function expectAccessible(page: Page) {
   // The new image fades in (motion writes opacity inline): axe must read the final colours, not a frame mid-fade.
-  await page.waitForFunction(() =>
-    [...document.querySelectorAll<HTMLElement>("[style*='opacity']")].every((element) => {
-      const opacity = Number(element.style.opacity);
-      return opacity === 0 || opacity === 1;
-    }),
+  // 0 is also the fade's first frame, so wait until every faded element is fully shown or hidden, and nothing
+  // changed since the previous poll (200 ms apart).
+  await page.waitForFunction(
+    () => {
+      const faded = [...document.querySelectorAll<HTMLElement>("[style*='opacity']")];
+      const snapshot = faded.map((element) => element.style.opacity).join("|");
+      const state = window as unknown as { __opacitySnapshot?: string };
+      const steady = state.__opacitySnapshot === snapshot;
+      state.__opacitySnapshot = snapshot;
+      const settled = faded.every((element) => Number(element.style.opacity) === 1 || !element.checkVisibility({ opacityProperty: true, visibilityProperty: true }));
+      return steady && settled;
+    },
+    undefined,
+    { polling: 200 },
   );
   const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).exclude("[data-sonner-toast]").analyze();
   expect(results.violations).toEqual([]);

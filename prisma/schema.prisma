@@ -1055,3 +1055,126 @@ model LiveUpdate {
   @@index([liveCoverageId, postedAt(sort: Desc), id(sort: Desc)])
   @@map("live_update")
 }
+
+// ─── Area 6 · Readers and audience (spec 05-specs/09-readers.md, phase 1) ───────────
+// Reader questions, email subscribers and push subscriptions come with phase 2; proofreading requests with spec 10.
+
+enum ContactMessageType {
+  general
+  tip
+  data_deletion
+
+  @@map("message_type")
+}
+
+enum InboxStatus {
+  unread
+  read
+  archived
+
+  @@map("inbox_status")
+}
+
+enum ContactKind {
+  email
+  phone
+  other
+
+  @@map("contact_kind")
+}
+
+/// A message from the contact form (R-PAGE-04). Personal data: the nightly purge deletes it (spec 09 §3.7).
+model ContactMessage {
+  id              String             @id @db.Uuid
+  type            ContactMessageType
+  name            String
+  /// An email lowercased, a phone as +digits, or the text as typed (spec 09 §3.1).
+  contact         String
+  contactKind     ContactKind        @map("contact_kind")
+  message         String
+  /// The page language the reader wrote from.
+  language        Language
+  status          InboxStatus        @default(unread)
+  isSuspectedSpam Boolean            @default(false) @map("is_suspected_spam")
+  repliedAt       DateTime?          @map("replied_at") @db.Timestamptz
+  /// The retention clock: moves on every status change.
+  statusChangedAt DateTime           @map("status_changed_at") @db.Timestamptz
+  /// Name, contact and message lowercased, for the inbox search (trigram index).
+  searchText      String             @map("search_text")
+  createdAt       DateTime           @default(now()) @map("created_at") @db.Timestamptz
+
+  @@index([isSuspectedSpam, status, createdAt(sort: Desc)])
+  @@index([statusChangedAt])
+  @@index([contact])
+  /// Inbox search and "Find reader data" by name. Declared here so Prisma keeps it.
+  @@index([searchText(ops: raw("gin_trgm_ops"))], type: Gin, map: "contact_message_search_text_trgm_idx")
+  @@map("contact_message")
+}
+
+// ─── Site search (spec 09 §2.2, ADR 010) and Area 10's search log ──────────────────
+
+enum SearchKind {
+  article
+  story_file
+  brief
+
+  @@map("search_kind")
+}
+
+/// One published item in one language, as search finds it. Filled by the search sync from the content modules.
+model SearchDocument {
+  id                String       @id @db.Uuid
+  kind              SearchKind
+  /// The article or story file id (no foreign key: another module's table).
+  sourceId          String       @map("source_id") @db.Uuid
+  language          Language
+  /// As written, for display.
+  title             String
+  summary           String       @default("")
+  sectionId         String?      @map("section_id") @db.Uuid
+  articleType       ArticleType? @map("article_type")
+  tagNames          String       @default("") @map("tag_names")
+  publishedAt       DateTime     @map("published_at") @db.Timestamptz
+  path              String
+  imageMediaId      String?      @map("image_media_id") @db.Uuid
+  /// The title after normalizeForSearch, for "close matches" (trigram).
+  normalizedTitle   String       @map("normalized_title")
+  /// Weighted text: title and tags A, summary B, body C. Written with raw SQL by the search engine adapter.
+  document          Unsupported("tsvector")?
+  normalizerVersion Int          @map("normalizer_version")
+  /// When the source last changed, so the nightly check can find stale documents.
+  sourceUpdatedAt   DateTime     @map("source_updated_at") @db.Timestamptz
+  createdAt         DateTime     @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt         DateTime     @default(now()) @map("updated_at") @db.Timestamptz
+
+  @@unique([kind, sourceId, language])
+  @@index([document], type: Gin)
+  @@index([language, publishedAt(sort: Desc)])
+  @@index([normalizerVersion])
+  /// Close matches by title. Declared here so Prisma keeps it.
+  @@index([normalizedTitle(ops: raw("gin_trgm_ops"))], type: Gin, map: "search_document_normalized_title_trgm_idx")
+  @@map("search_document")
+}
+
+/// How far the search sync has read each source (spec 09 §2.12).
+model SearchSyncState {
+  source    SearchKind @id
+  watermark DateTime   @db.Timestamptz
+  lastRunAt DateTime   @map("last_run_at") @db.Timestamptz
+
+  @@map("search_sync_state")
+}
+
+/// One reader search (A-STATS-11): the normalised term only, never who searched; deleted after 13 months.
+model SearchQuery {
+  id           String   @id @db.Uuid
+  term         String
+  language     Language
+  resultsCount Int      @map("results_count")
+  /// Kept to the minute.
+  searchedAt   DateTime @map("searched_at") @db.Timestamptz
+
+  @@index([searchedAt])
+  @@index([language, term])
+  @@map("search_query")
+}

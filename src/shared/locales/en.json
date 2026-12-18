@@ -550,8 +550,8 @@
       "noResultsDescription": "Try clearing your search or changing the filters."
     },
     "picker": {
-      "title": "Choose from media library",
-      "subtitle": "Select an existing ready file."
+      "title": "Add an image",
+      "subtitle": "Upload one from your device, or pick a ready one from the library."
     },
     "messages": {
       "updated": "Media details saved",
@@ -572,6 +572,26 @@
     },
     "pagination": {
       "summary": "Page {{page}} of {{totalPages}} ({{total}} files)"
+    },
+    "quickUpload": {
+      "modeLabel": "Image source",
+      "modeUpload": "Upload a new image",
+      "modeLibrary": "From the library",
+      "title": "Drop the image here or click to choose it",
+      "dropNow": "Drop it here",
+      "hint": "JPG, PNG, WebP or AVIF, up to 15 MB. Best at 1200 px wide or more.",
+      "notImage": "That isn't an image. Choose a JPG, PNG, WebP or AVIF file.",
+      "tooBig": "The image is larger than 15 MB. Make it smaller and upload it again.",
+      "detailsHint": "Before uploading: add the image's credit and a short description for people who can't see it.",
+      "uploadAndUse": "Upload and use the image",
+      "chooseAnother": "Choose another image",
+      "uploading": "Uploading the image… {{percent}}%",
+      "processing": "Uploaded. Preparing it for the site…",
+      "processingHint": "This takes a few seconds. Keep this window open.",
+      "ready": "The image is ready",
+      "failed": "We couldn't upload the image.",
+      "retry": "Try again",
+      "preview": "Preview of the chosen image"
     }
   },
   "errors": {
@@ -980,7 +1000,7 @@
       }
     },
     "featured": {
-      "choose": "Choose from the library",
+      "choose": "Upload or choose an image",
       "change": "Change image",
       "chosen": "Image chosen",
       "remove": "Remove image",
@@ -1374,7 +1394,7 @@
       "credit": "Credit: {{credit}}",
       "remove": "Remove image",
       "change": "Change image",
-      "choose": "Choose from the library"
+      "choose": "Upload or choose an image"
     },
     "readiness": {
       "slug": "Address",
@@ -1604,7 +1624,7 @@
         "stay": "Stay"
       },
       "media": {
-        "choose": "Choose from the library",
+        "choose": "Upload or choose an image",
         "change": "Change",
         "remove": "Remove"
       }

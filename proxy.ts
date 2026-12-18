@@ -5,6 +5,7 @@ import { publishDueOnVisit, resolveArticlePath } from "@/server/composition/arti
 import { isRedirectCandidate, lookupRedirect } from "@/server/composition/redirect-lookup";
 import { lookupDefaultLanguage } from "@/server/composition/default-language-lookup";
 import { lookupSiteIndexing } from "@/server/composition/site-indexing-lookup";
+import { countCrawlerVisit, decideCrawler } from "@/server/composition/crawler-visits";
 
 const ARTICLE_PATH = /^\/(ar|en)\/articles\/([a-z0-9-]{1,120})$/;
 
@@ -21,6 +22,8 @@ const SESSION_COOKIE = "kn_session";
  * 5. Public visits also run the scheduled-publishing backup after the response (spec 03 §2.3).
  * 6. While the site is hidden from search, or on a preview, public pages carry `X-Robots-Tag: noindex`
  *    (spec 08 §3.7), whatever robots tag a page sets itself.
+ * 7. AI crawlers (spec 11 §2.4, F-S08): a visit by a catalog bot is counted after the response; a bot the
+ *    crawler policy refuses gets 403 (counted as refused). Readers and Googlebot are never refused.
  */
 export async function proxy(request: NextRequest, event: NextFetchEvent) {
   const { pathname, search } = request.nextUrl;
@@ -34,6 +37,12 @@ export async function proxy(request: NextRequest, event: NextFetchEvent) {
       return NextResponse.redirect(signInUrl);
     }
     return NextResponse.next();
+  }
+
+  const crawler = await decideCrawler(request.headers.get("user-agent"));
+  if (crawler) event.waitUntil(countCrawlerVisit(crawler, request.headers, pathname));
+  if (crawler?.refused) {
+    return new NextResponse("Refused by this site's crawler policy (see /robots.txt).", { status: 403, headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" } });
   }
 
   event.waitUntil(publishDueOnVisit());

@@ -5,6 +5,7 @@ import { loadSharingDefaults } from "@/server/composition/public-site-frame";
 import { publicEnv } from "@/shared/config/env";
 import type { Language } from "@/shared/config/languages";
 import { createI18n } from "@/shared/i18n/create-i18n";
+import { PageAnalytics } from "@/shared/lib/page-analytics";
 
 type Props = { language: Language; brief: PublicBriefPageView; comesOutAt: string | null; recent: readonly BriefArchiveEntry[] };
 
@@ -17,6 +18,7 @@ export async function BriefArticle({ language, brief, comesOutAt, recent }: Prop
   return (
     <>
       <JsonLd data={data} />
+      <PageAnalytics params={{ content_id: `brief:${language}:${brief.briefDate}`, content_type: "brief", publish_date: brief.briefDate }} />
       <BriefPageView brief={brief} language={language} comesOutAt={comesOutAt} whatsappChannel={sharing.whatsappChannel[language]} recent={recent} />
     </>
   );

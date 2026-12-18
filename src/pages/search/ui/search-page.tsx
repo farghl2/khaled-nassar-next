@@ -9,6 +9,8 @@ import { runSearch } from "@/server/composition/search-page";
 import { QueryView } from "@/shared/collection/query-view";
 import { isLanguage, type Language } from "@/shared/config/languages";
 import { createI18n } from "@/shared/i18n/create-i18n";
+import { searchEventTerm } from "@/shared/lib/analytics";
+import { ReaderEventOnShow } from "@/shared/lib/reader-event";
 
 type Props = { params: Promise<{ language: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> };
 
@@ -68,6 +70,20 @@ async function SearchOutcomeView({ language, query }: { language: Language; quer
     );
 
   const { result, suggestions } = outcome;
+  return (
+    <>
+      {/* site_search (T-GA-02): once, for the first page of results. */}
+      {query.page === 1 ? <ReaderEventOnShow event={{ name: "site_search", params: { term: searchEventTerm(result.term), results_count: result.total } }} /> : null}
+      <SearchOutcomeBody language={language} query={query} found={outcome} />
+    </>
+  );
+}
+
+type SearchFound = Extract<Awaited<ReturnType<typeof runSearch>>, { kind: "results" }>;
+
+function SearchOutcomeBody({ language, query, found }: { language: Language; query: SearchPageQuery; found: SearchFound }) {
+  const { t } = createI18n(language);
+  const { result, suggestions } = found;
   if (result.total > 0)
     return (
       <section aria-labelledby="search-count" className="flex flex-col gap-4">

@@ -91,7 +91,8 @@
       "latest": "Latest",
       "activeFiles": "Active story files",
       "opinion": "Opinion and analysis",
-      "sections": "Sections"
+      "sections": "Sections",
+      "mostRead": "Most read"
     }
   },
   "dashboard": {
@@ -2423,7 +2424,7 @@
         "searchConsole": "Search Console",
         "dimensions": "Custom dimensions",
         "needsFull": "Your Search Console access is restricted. “Submit again” needs Full access.",
-        "missingDimensions": "These dimensions are missing in GA4 (Admin → Custom definitions):"
+        "missingDimensions": "These dimensions are missing in GA4. Create each one in Admin → Custom definitions → Create custom dimension, scope Event, with this exact name:"
       },
       "codes": {
         "ok": "Working",

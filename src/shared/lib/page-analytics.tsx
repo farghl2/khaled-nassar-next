@@ -1,7 +1,7 @@
 "use client";
 
 import { useLayoutEffect } from "react";
-import { setPageAnalytics, type PageAnalytics as Params } from "@/shared/lib/analytics";
+import { setPageAnalytics, type PageAnalytics as Params } from "./analytics";
 
 /**
  * The frame's analytics slot (T-GA-01): a content page renders this with its parameters (content id, type,

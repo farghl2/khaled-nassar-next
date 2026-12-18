@@ -69,8 +69,60 @@ export function pageViewEvent(input: { location: string; title: string; language
   return { page_location: input.location, page_title: input.title, site_language: input.language, ...input.page };
 }
 
-/** The reader events of T-GA-02 the site sends so far (spec 06 §8.3). */
-export type ReaderEvent = { name: "brief_item_click"; params: { brief_date: string; item_position: number } };
+/**
+ * The reader events of T-GA-02 the site sends (spec 06 §8.3, spec 11 §3.6): the one definition the site and
+ * the dashboard share. Parameter names here are the GA4 custom dimensions of GA_CUSTOM_DIMENSIONS.
+ */
+export type ShareChannel = "whatsapp" | "x" | "copy" | "sheet";
+export type ReaderEvent =
+  | { name: "brief_item_click"; params: { brief_date: string; item_position: number } }
+  | { name: "scroll_depth"; params: { percent: 25 | 50 | 75 | 100; content_id: string } }
+  | { name: "share_click"; params: { channel: ShareChannel; content_id: string } }
+  | { name: "whatsapp_join_click"; params: { placement: "brief" | "footer" | "article"; content_id?: string } }
+  | { name: "language_switch"; params: { from: "ar" | "en"; to: "ar" | "en"; had_translation?: boolean } }
+  | { name: "site_search"; params: { term: string; results_count: number } };
+
+/** The GA4 `content_id` of an article (T-GA-01): `a_` and its id. */
+export const articleContentId = (articleId: string) => `a_${articleId}`;
+
+/** `publish_date` (T-GA-01): the Kuwait calendar day of an instant, YYYY-MM-DD (Kuwait is UTC+3 all year). */
+export function kuwaitDateOf(instant: string): string {
+  return new Date(Date.parse(instant) + 3 * 60 * 60 * 1000).toISOString().slice(0, 10);
+}
+
+/** The scroll marks of `scroll_depth`. */
+export const SCROLL_MARKS = [25, 50, 75, 100] as const;
+
+/** The marks a reader has reached when `fraction` (0–1) of the article body is above the screen's bottom. */
+export function reachedMarks(fraction: number): (typeof SCROLL_MARKS)[number][] {
+  return SCROLL_MARKS.filter((mark) => fraction * 100 >= mark);
+}
+
+/** A term for `site_search`: trimmed, lower case, at most 60 characters. Never more than the reader typed. */
+export function searchEventTerm(term: string): string {
+  return term.trim().toLowerCase().replace(/\s+/g, " ").slice(0, 60);
+}
+
+/** Tabs count an article once per 30 minutes (T-DATA-01, spec 11 §2.3): reloads aren't new views. */
+const VIEW_AGAIN_AFTER_MS = 30 * 60 * 1000;
+const viewKey = (articleId: string, language: string) => `kn_view:${language}:${articleId}`;
+
+/**
+ * Sends the platform view counter's beacon (T-DATA-01): no cookie, no reader data, not from a staff device,
+ * once per article per tab every 30 minutes. Returns whether it was sent.
+ */
+export function countArticleView(articleId: string, language: "ar" | "en", now = Date.now()): boolean {
+  if (typeof window === "undefined" || isStaffDevice()) return false;
+  try {
+    const last = Number(window.sessionStorage.getItem(viewKey(articleId, language)));
+    if (last && now - last < VIEW_AGAIN_AFTER_MS) return false;
+    window.sessionStorage.setItem(viewKey(articleId, language), String(now));
+  } catch {
+    // Storage blocked: count this view anyway.
+  }
+  void fetch("/api/public/views", { method: "POST", keepalive: true, credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ articleId, language }) }).catch(() => undefined);
+  return true;
+}
 
 /**
  * Sends one reader event to GA. Does nothing when the tag isn't on the page (no Measurement ID, a staff

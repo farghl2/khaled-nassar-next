@@ -1,4 +1,4 @@
-import { CONSENT_DEFAULT, clearStaffDevice, consentUpdate, gtagScriptUrl, isStaffDevice, markStaffDevice, pageViewEvent, sendReaderEvent, setPageAnalytics, shouldLoadAnalytics, takePageAnalytics } from "../analytics";
+import { CONSENT_DEFAULT, articleContentId, clearStaffDevice, consentUpdate, countArticleView, gtagScriptUrl, isStaffDevice, kuwaitDateOf, markStaffDevice, pageViewEvent, reachedMarks, searchEventTerm, sendReaderEvent, setPageAnalytics, shouldLoadAnalytics, takePageAnalytics } from "../analytics";
 
 /** Unit tests run in node: a window with a localStorage is enough here. */
 function fakeWindow() {
@@ -60,5 +60,46 @@ describe("reader events (T-GA-02, spec 06 §8.3)", () => {
   it("does nothing without the tag", () => {
     vi.stubGlobal("window", {});
     expect(() => sendReaderEvent({ name: "brief_item_click", params: { brief_date: "2026-12-02", item_position: 1 } })).not.toThrow();
+  });
+});
+
+describe("spec 11 tracking helpers (T-GA-02, T-DATA-01)", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  function browser(staff = false) {
+    const session = new Map<string, string>();
+    const fetch = vi.fn(async () => new Response(null, { status: 204 }));
+    vi.stubGlobal("window", {
+      localStorage: { getItem: () => (staff ? "1" : null), setItem: () => undefined, removeItem: () => undefined },
+      sessionStorage: { getItem: (key: string) => session.get(key) ?? null, setItem: (key: string, value: string) => void session.set(key, value) },
+    });
+    vi.stubGlobal("fetch", fetch);
+    return fetch;
+  }
+
+  it("counts an article view once per tab every 30 minutes", () => {
+    const fetch = browser();
+    expect(countArticleView("a1", "ar", 1_000)).toBe(true);
+    expect(countArticleView("a1", "ar", 1_000 + 29 * 60_000)).toBe(false);
+    expect(countArticleView("a1", "en", 2_000)).toBe(true);
+    expect(countArticleView("a1", "ar", 1_000 + 31 * 60_000)).toBe(true);
+    expect(fetch).toHaveBeenCalledTimes(3);
+    expect(fetch).toHaveBeenCalledWith("/api/public/views", expect.objectContaining({ method: "POST", keepalive: true, body: JSON.stringify({ articleId: "a1", language: "ar" }) }));
+  });
+
+  it("never counts on a staff device", () => {
+    const fetch = browser(true);
+    expect(countArticleView("a1", "ar")).toBe(false);
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it("reaches scroll marks and shortens search terms", () => {
+    expect(reachedMarks(0.2)).toEqual([]);
+    expect(reachedMarks(0.5)).toEqual([25, 50]);
+    expect(reachedMarks(1.2)).toEqual([25, 50, 75, 100]);
+    expect(searchEventTerm("  Media   LAW  ")).toBe("media law");
+    expect(searchEventTerm("x".repeat(80))).toHaveLength(60);
+    expect(articleContentId("123")).toBe("a_123");
+    expect(kuwaitDateOf("2026-12-18T21:30:00.000Z")).toBe("2026-12-19");
   });
 });

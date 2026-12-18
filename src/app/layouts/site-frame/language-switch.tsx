@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { Language } from "@/shared/config/languages";
 import { languageCookie, pathInLanguage } from "@/shared/routing/language-choice";
+import { sendReaderEvent } from "@/shared/lib/analytics";
 
 type Props = { to: Language; text: string };
 
@@ -22,6 +23,8 @@ export function LanguageLink({ to, text, href = `/${to}` }: Props & { href?: str
       hrefLang={to}
       onClick={() => {
         document.cookie = languageCookie(to);
+        // language_switch (T-GA-02): whether the page has a translation isn't known here, so it isn't sent.
+        sendReaderEvent({ name: "language_switch", params: { from: to === "ar" ? "en" : "ar", to } });
       }}
       className="flex min-h-11 shrink-0 items-center rounded-[10px] border px-2.5 text-sm font-bold hover:bg-muted"
     >

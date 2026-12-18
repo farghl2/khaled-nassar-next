@@ -138,7 +138,7 @@ describe("TestGoogleConnection", () => {
     const result = await k.test.execute(integrationsOnly);
     expect(result).toMatchObject({
       ga4: "ok",
-      customDimensions: { code: "ok", missing: ["content_type", "section", "story_file", "publish_date", "has_translation"] },
+      customDimensions: { code: "ok", missing: ["content_type", "section", "story_file", "publish_date", "has_translation", "percent", "channel", "placement", "brief_date", "item_position", "from", "to"] },
       searchConsole: { code: "ok", permissionLevel: "siteRestrictedUser", canSubmitSitemaps: false },
       passed: true,
       testedAt: "2026-12-12T10:00:00.000Z",

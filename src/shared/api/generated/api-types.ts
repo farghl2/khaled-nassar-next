@@ -6758,6 +6758,72 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/public/views": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Count one article view for the platform counter (no session, no cookie, no reader data). Always 204 */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["RecordArticleViewRequest"];
+                };
+            };
+            responses: {
+                /** @description Received (counted, or skipped for bots, staff and unknown ids) */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PAYLOAD_TOO_LARGE */
+                413: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description UNSUPPORTED_MEDIA_TYPE */
+                415: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description VALIDATION_FAILED */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/reader-data": {
         parameters: {
             query?: never;
@@ -12595,6 +12661,12 @@ export interface components {
         Received: {
             /** @enum {boolean} */
             received: true;
+        };
+        RecordArticleViewRequest: {
+            /** Format: uuid */
+            articleId: string;
+            /** @enum {string} */
+            language: "ar" | "en";
         };
         Redirect: {
             /** Format: uuid */

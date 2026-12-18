@@ -2,7 +2,7 @@ import { PermissionDeniedError } from "@/server/platform/errors/application-erro
 import { AI_CRAWLERS } from "@/shared/vocabulary/ai-crawlers";
 import { AI_CRAWLERS_DEFAULTS } from "../../domain/groups/ai-crawlers";
 import { SEO_DEFAULTS } from "../../domain/groups/seo";
-import { AI_CRAWLER_CHECK, AiCrawlerPolicy, CheckAiCrawlerAccess, GetAiCrawlerCheck, readProbeAnswer } from "../ai-crawlers.use-cases";
+import { AI_CRAWLER_CHECK, AiCrawlerPolicy, CheckAiCrawlerAccess, GetAiCrawlerCheck, GetAiCrawlerPolicy, readProbeAnswer } from "../ai-crawlers.use-cases";
 import type { CrawlerProbe, CrawlerProbeAnswer } from "../ports/site-settings-ports";
 import { GetRobotsTxt } from "../seo.use-cases";
 import { InMemorySiteStatus } from "./fakes/in-memory-site-settings";
@@ -44,6 +44,17 @@ describe("robots.txt from the AI crawler policy (A-SET-03)", () => {
     k.settings.rows.set("seo", { key: "seo", value: { ...SEO_DEFAULTS, hideFromSearch: true }, version: 1, updatedAt: new Date(), updatedBy: "u-owner" });
     const robots = new GetRobotsTxt(k.settings, new AiCrawlerPolicy(k.settings), { indexable: true }, SITE);
     expect(await robots.execute()).toBe("User-agent: *\nDisallow: /\n");
+  });
+});
+
+describe("GetAiCrawlerPolicy (spec 11 §2.4)", () => {
+  it("gives the defaults before a save and the saved policy after", async () => {
+    const k = checkKit();
+    const policy = new GetAiCrawlerPolicy(k.settings);
+    expect(await policy.execute()).toEqual(AI_CRAWLERS_DEFAULTS);
+    const saved = { ...AI_CRAWLERS_DEFAULTS, bots: { ...AI_CRAWLERS_DEFAULTS.bots, GPTBot: true }, extraRules: [{ userAgent: "Bytespider", allow: false }] };
+    await k.save.execute(owner, { key: "ai_crawlers", value: saved, version: 0 });
+    expect(await policy.execute()).toMatchObject({ bots: { GPTBot: true }, extraRules: [{ userAgent: "Bytespider", allow: false }] });
   });
 });
 

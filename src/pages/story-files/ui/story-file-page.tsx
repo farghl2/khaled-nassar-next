@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound, permanentRedirect, redirect } from "next/navigation";
 import { ChevronDown, Rss } from "lucide-react";
 import { loadPublicStoryFile, loadStoryFileArticles } from "@/server/composition/public-story-files";
+import { PageAnalytics } from "@/shared/lib/page-analytics";
 import { ArticleCardList } from "@/features/article-cards";
 import { KeyQuestions, keyQuestionsJsonLd, storyFileJsonLd, StoryTimeline, WhereThingsStand } from "@/features/story-files-public";
 import { JsonLd } from "@/features/taxonomy-pages";
@@ -49,6 +50,7 @@ async function StoryFileContent({ params, searchParams }: Props) {
     <>
       <JsonLd data={storyFileJsonLd({ siteUrl: publicEnv.NEXT_PUBLIC_SITE_URL, language, file, breadcrumbs: [{ name: t("collection.home"), path: `/${language}` }, { name: t("site.storyFiles.title"), path: `/${language}/files` }, { name: file.name, path }] })} />
       {faq ? <JsonLd data={faq} /> : null}
+      <PageAnalytics params={{ content_id: `f_${file.id}`, content_type: "story_file", story_file: file.slug }} />
       <header className="flex flex-col gap-3">
         <Link href={`/${language}/files`} className="inline-flex min-h-11 w-fit items-center text-sm font-semibold text-primary">{t("site.storyFiles.title")}</Link>
         <h1 className="font-display text-3xl font-bold leading-tight sm:text-4xl">{file.name}</h1>

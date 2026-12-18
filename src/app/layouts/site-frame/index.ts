@@ -1,3 +1,3 @@
 export { FrameHead } from "./frame-head";
 export { SiteFrame } from "./site-frame";
-export { PageAnalytics } from "./page-analytics";
+export { PageAnalytics } from "@/shared/lib/page-analytics";

@@ -91,7 +91,8 @@
       "latest": "آخر الأخبار",
       "activeFiles": "ملفات مفتوحة",
       "opinion": "رأي وتحليل",
-      "sections": "الأقسام"
+      "sections": "الأقسام",
+      "mostRead": "الأكثر قراءة"
     }
   },
   "dashboard": {
@@ -2439,7 +2440,7 @@
         "searchConsole": "Search Console",
         "dimensions": "الأبعاد المخصصة",
         "needsFull": "صلاحيتك في Search Console محدودة. «أرسل الخرائط مرة ثانية» يحتاج صلاحية Full.",
-        "missingDimensions": "هالأبعاد ناقصة في GA4 (الإدارة ← التعريفات المخصصة):"
+        "missingDimensions": "هالأبعاد ناقصة في GA4. سوّ كل وحدة من الإدارة ← التعريفات المخصصة ← إنشاء بُعد مخصص، النطاق «حدث»، وبنفس الاسم بالضبط:"
       },
       "codes": {
         "ok": "شغّال",

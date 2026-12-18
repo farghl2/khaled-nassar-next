@@ -16,7 +16,7 @@ async function Preview({ language, token }: Params) {
   return (
     <>
       <p className="bg-warning-soft px-4 py-2 text-center text-sm font-semibold text-warning">{t("article.preview.ribbon")}</p>
-      <ArticleView view={view} url="" />
+      <ArticleView view={view} url="" preview />
     </>
   );
 }

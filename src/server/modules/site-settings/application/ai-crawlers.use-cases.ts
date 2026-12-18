@@ -2,7 +2,7 @@ import type { ClockPort } from "@/server/platform/clock/clock.port";
 import { requirePermission, type Actor } from "@/server/platform/permissions/actor";
 import { AI_CRAWLERS, type CrawlerCheckResult } from "@/shared/vocabulary/ai-crawlers";
 import { robotsAllows, type CrawlerRule } from "@/shared/vocabulary/robots-txt";
-import { aiCrawlersGroup, crawlerRules } from "../domain/groups/ai-crawlers";
+import { aiCrawlersGroup, crawlerRules, type AiCrawlersValue } from "../domain/groups/ai-crawlers";
 import type { SettingsRepository, SiteStatusStore } from "../domain/repositories";
 import { normaliseValue } from "../domain/settings-value";
 import type { CrawlerPolicy, CrawlerProbe, CrawlerProbeAnswer } from "./ports/site-settings-ports";
@@ -22,6 +22,18 @@ export class AiCrawlerPolicy implements CrawlerPolicy {
 
   async rules(): Promise<CrawlerRule[]> {
     return crawlerRules(normaliseValue(aiCrawlersGroup, (await this.settings.find(aiCrawlersGroup.key))?.value));
+  }
+}
+
+/**
+ * The saved policy as analytics needs it (spec 11 §2.4, §2.5): which bots are refused in proxy.ts, the
+ * extra rules, and the AI assistant sites for grouping traffic sources. Defaults when never saved.
+ */
+export class GetAiCrawlerPolicy {
+  constructor(private readonly settings: SettingsRepository) {}
+
+  async execute(): Promise<AiCrawlersValue> {
+    return normaliseValue(aiCrawlersGroup, (await this.settings.find(aiCrawlersGroup.key))?.value);
   }
 }
 

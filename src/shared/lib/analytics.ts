@@ -137,6 +137,31 @@ export function countArticleView(articleId: string, language: "ar" | "en", now =
 }
 
 /**
+ * Reader events on server-rendered markup, without client code on the page (the public script budget):
+ * `data-reader-event` on a link or button is sent when it's clicked; `data-reader-event-on-show` on any
+ * element is sent with the page view. The GA tag does both, so nothing runs when GA isn't on the page.
+ */
+export const READER_EVENT_ATTRIBUTE = "data-reader-event";
+export const READER_EVENT_ON_SHOW_ATTRIBUTE = "data-reader-event-on-show";
+const READER_EVENT_NAMES: readonly ReaderEvent["name"][] = ["brief_item_click", "scroll_depth", "share_click", "whatsapp_join_click", "language_switch", "site_search"];
+
+/** The attribute value for a reader event. */
+export const readerEventAttribute = (event: ReaderEvent): string => JSON.stringify(event);
+
+/** Reads an attribute value back; anything that isn't one of our events is ignored. */
+export function parseReaderEvent(text: string | null | undefined): ReaderEvent | null {
+  if (!text) return null;
+  try {
+    const value = JSON.parse(text) as { name?: unknown; params?: unknown };
+    if (typeof value.name !== "string" || !READER_EVENT_NAMES.includes(value.name as ReaderEvent["name"])) return null;
+    if (typeof value.params !== "object" || value.params === null) return null;
+    return value as ReaderEvent;
+  } catch {
+    return null;
+  }
+}
+
+/**
  * Sends one reader event to GA. Does nothing when the tag isn't on the page (no Measurement ID, a staff
  * device, or before the tag loaded): `gtag` exists only after AnalyticsTag set it up.
  */

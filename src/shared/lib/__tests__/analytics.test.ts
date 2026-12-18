@@ -1,4 +1,4 @@
-import { CONSENT_DEFAULT, articleContentId, clearStaffDevice, consentUpdate, countArticleView, gtagScriptUrl, isStaffDevice, kuwaitDateOf, languageSwitchEvent, markStaffDevice, pageViewEvent, reachedMarks, searchEventTerm, sendReaderEvent, setPageAnalytics, shouldLoadAnalytics, takePageAnalytics } from "../analytics";
+import { CONSENT_DEFAULT, articleContentId, clearStaffDevice, consentUpdate, countArticleView, gtagScriptUrl, isStaffDevice, kuwaitDateOf, languageSwitchEvent, markStaffDevice, parseReaderEvent, readerEventAttribute, pageViewEvent, reachedMarks, searchEventTerm, sendReaderEvent, setPageAnalytics, shouldLoadAnalytics, takePageAnalytics } from "../analytics";
 
 /** Unit tests run in node: a window with a localStorage is enough here. */
 function fakeWindow() {
@@ -110,5 +110,14 @@ describe("spec 11 tracking helpers (T-GA-02, T-DATA-01)", () => {
     expect(languageSwitchEvent("ar", "en")).toEqual({ name: "language_switch", params: { from: "ar", to: "en" } });
     expect(languageSwitchEvent("en", "ar", "false")).toEqual({ name: "language_switch", params: { from: "en", to: "ar", had_translation: false } });
     expect(languageSwitchEvent("en", "ar", "true")).toEqual({ name: "language_switch", params: { from: "en", to: "ar", had_translation: true } });
+  });
+
+  it("round-trips reader events through the markup attribute and ignores anything else", () => {
+    const event = { name: "whatsapp_join_click", params: { placement: "brief" } } as const;
+    expect(parseReaderEvent(readerEventAttribute(event))).toEqual(event);
+    expect(parseReaderEvent(null)).toBeNull();
+    expect(parseReaderEvent("{not json")).toBeNull();
+    expect(parseReaderEvent(JSON.stringify({ name: "purchase", params: {} }))).toBeNull();
+    expect(parseReaderEvent(JSON.stringify({ name: "share_click" }))).toBeNull();
   });
 });

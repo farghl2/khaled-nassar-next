@@ -2,7 +2,19 @@
 
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
-import { CONSENT_DEFAULT, consentUpdate, gtagScriptUrl, isStaffDevice, languageSwitchEvent, pageViewEvent, shouldLoadAnalytics, takePageAnalytics } from "@/shared/lib/analytics";
+import {
+  CONSENT_DEFAULT,
+  consentUpdate,
+  gtagScriptUrl,
+  isStaffDevice,
+  languageSwitchEvent,
+  pageViewEvent,
+  parseReaderEvent,
+  READER_EVENT_ATTRIBUTE,
+  READER_EVENT_ON_SHOW_ATTRIBUTE,
+  shouldLoadAnalytics,
+  takePageAnalytics,
+} from "@/shared/lib/analytics";
 import { CONSENT_EVENT, readConsent, type ConsentChoice } from "@/shared/lib/consent";
 
 type Gtag = (...args: unknown[]) => void;
@@ -68,6 +80,13 @@ export function AnalyticsTag({ measurementId, language }: { measurementId: strin
 
     const onConsent = (event: Event) => gtag("consent", "update", consentUpdate((event as CustomEvent<ConsentChoice>).detail));
     window.addEventListener(CONSENT_EVENT, onConsent);
+    // Server-rendered links carry their reader event in an attribute (see READER_EVENT_ATTRIBUTE).
+    const onClick = (event: MouseEvent) => {
+      const marked = event.target instanceof Element ? event.target.closest(`[${READER_EVENT_ATTRIBUTE}]`) : null;
+      const readerEvent = parseReaderEvent(marked?.getAttribute(READER_EVENT_ATTRIBUTE));
+      if (readerEvent) gtag("event", readerEvent.name, readerEvent.params);
+    };
+    document.addEventListener("click", onClick, { capture: true });
     const cancel = afterContent(() => {
       if (document.querySelector("script[data-gtag]")) return;
       const script = document.createElement("script");
@@ -78,6 +97,7 @@ export function AnalyticsTag({ measurementId, language }: { measurementId: strin
     });
     return () => {
       window.removeEventListener(CONSENT_EVENT, onConsent);
+      document.removeEventListener("click", onClick, { capture: true });
       cancel();
     };
   }, [measurementId]);
@@ -92,6 +112,10 @@ export function AnalyticsTag({ measurementId, language }: { measurementId: strin
       gtag("event", "page_view", pageViewEvent({ location: window.location.href, title: document.title, language, page }));
       const switched = languageSwitchEvent(rememberLanguage(language), language, page.has_translation);
       if (switched) gtag("event", switched.name, switched.params);
+      for (const element of document.querySelectorAll(`[${READER_EVENT_ON_SHOW_ATTRIBUTE}]`)) {
+        const shown = parseReaderEvent(element.getAttribute(READER_EVENT_ON_SHOW_ATTRIBUTE));
+        if (shown) gtag("event", shown.name, shown.params);
+      }
     }, 0);
     return () => window.clearTimeout(timer);
   }, [measurementId, pathname, language]);

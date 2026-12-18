@@ -7,6 +7,7 @@ import type { Ga4Request } from "../ports/report-ports";
 import { GetBriefReport, GetPublishingActivity } from "../publishing.use-cases";
 import { GetAiTraffic, GetCrawlerActivity, GetRealtime, GetSearchReport } from "../search-realtime-ai.use-cases";
 import { GetAudience, GetSources, GetTraffic } from "../traffic-audience.use-cases";
+import { articleIdOf } from "../report-kit";
 import { actor, article, reportKit, row } from "./fakes/report-fakes";
 
 const analyst = actor(["analytics"]);
@@ -16,6 +17,14 @@ const B = "0193f000-0000-7000-8000-00000000000b";
 const key = (request: Ga4Request) => request.dimensions.join(",");
 // 28d ending yesterday: 2026-11-20 … 2026-12-17; previous: 2026-10-23 … 2026-11-19.
 const isNow = (request: Ga4Request) => request.period.from === "2026-11-20";
+
+describe("articleIdOf", () => {
+  it("reads only article ids GA can hold for real articles", () => {
+    expect(articleIdOf(`a_${A}`)).toBe(A);
+    expect(articleIdOf("a_e2e-0")).toBeNull();
+    expect(articleIdOf(`f_${A}`)).toBeNull();
+  });
+});
 
 describe("GetOverview (A-STATS-01)", () => {
   function overviewKit() {

@@ -62,7 +62,9 @@ export function sumBy<T>(items: readonly T[], key: (item: T) => string, value: (
 export const byBucket = <T extends { bucket: string }>(rows: T[]) => rows.sort((a, b) => a.bucket.localeCompare(b.bucket));
 
 /** The article id of a `content_id` (`a_{id}`), or null for other pages. */
-export const articleIdOf = (contentId: string) => (contentId.startsWith("a_") ? contentId.slice(2) : null);
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+/** The article id in a GA `content_id` ("a_<uuid>"); anything else GA holds (old or mistyped values) is no article. */
+export const articleIdOf = (contentId: string) => (contentId.startsWith("a_") && UUID.test(contentId.slice(2)) ? contentId.slice(2) : null);
 
 /** Reads GA4 through the cache: the raw rows are kept, so edits to the source groups apply to old answers. */
 export function readGa4(deps: ReportDeps, report: string, request: ReportRequest | null, requests: Ga4Request[], ttlMs?: number) {

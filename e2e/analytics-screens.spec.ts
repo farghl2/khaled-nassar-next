@@ -82,7 +82,9 @@ test.describe("analytics screens", () => {
     // The report itself says whether Google answered; on failure the message shows the sources it returned.
     const overview = page.waitForResponse((response) => response.url().includes("/api/analytics/overview"), { timeout: 60_000 });
     await page.goto("/dashboard/analytics?range=7d");
-    const report = (await (await overview).json()) as { data: { sources: { kind: string; status: string }[] } };
+    const answer = await overview;
+    expect(answer.status(), await answer.text()).toBe(200);
+    const report = (await answer.json()) as { data: { sources: { kind: string; status: string }[] } };
     expect(report.data.sources.find((source) => source.kind === "ga4"), JSON.stringify(report.data.sources)).toMatchObject({ status: "ok" });
     await waitForHydration(page);
     await expect(page.getByText("Google Analytics مو مربوط")).toHaveCount(0);

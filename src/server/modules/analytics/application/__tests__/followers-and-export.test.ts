@@ -62,6 +62,12 @@ describe("follower counts (A-STATS-12)", () => {
     await k.save.execute(editor, { recordedOn: "2026-12-17", counts: { youtube: 3 } });
     expect((await k.list.execute(actor(["analytics"]), q)).data?.reminderDue).toBe(false);
   });
+
+  it("shows a count typed in today in the history, so it can be corrected", async () => {
+    const k = kit();
+    await k.save.execute(editor, { recordedOn: "2026-12-18", counts: { x: 70 } });
+    expect((await k.list.execute(actor(["analytics"]), q)).data?.rows.map((r) => r.recordedOn)).toEqual(["2026-12-18"]);
+  });
 });
 
 describe("CSV export (spec 11 §2.9)", () => {

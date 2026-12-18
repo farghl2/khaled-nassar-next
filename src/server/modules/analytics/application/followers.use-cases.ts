@@ -89,7 +89,10 @@ export class ListFollowerCounts {
     requirePermission(actor, "analytics");
     const now = this.clock.now();
     const request = resolveReportRequest(query, now);
-    const [rows, latest, newest] = await Promise.all([this.counts.inPeriod(request.period), this.counts.latestOnOrBefore(kuwaitDay(now)), this.counts.newestDay()]);
+    // Fixed ranges end yesterday (GA's data lags); counts are typed in, so the history also shows today's,
+    // which the journalist may need to correct right away.
+    const history = query.range === "custom" ? request.period : { from: request.period.from, to: kuwaitDay(now) };
+    const [rows, latest, newest] = await Promise.all([this.counts.inPeriod(history), this.counts.latestOnOrBefore(kuwaitDay(now)), this.counts.newestDay()]);
     return {
       data: {
         rows: rows.sort((a, b) => b.recordedOn.localeCompare(a.recordedOn) || FOLLOWER_PLATFORMS.indexOf(a.platform) - FOLLOWER_PLATFORMS.indexOf(b.platform)),

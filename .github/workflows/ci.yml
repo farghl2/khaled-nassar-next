@@ -124,6 +124,10 @@ jobs:
         with: { node-version: 22, cache: pnpm }
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
+      - name: TEMP chunk contents (remove before merge)
+        run: |
+          for f in 2-i7pxy95eswt 0s2g44pr1ucdf 3oj62tbjpzizm; do echo "=== $f"; head -c 2500 .next/static/chunks/$f.js 2>/dev/null; echo; done
+          ls -S .next/static/chunks | head -40
       - run: pnpm db:deploy
       - run: pnpm test:perf
       - uses: actions/upload-artifact@v4

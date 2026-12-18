@@ -17,7 +17,7 @@ const COMPOSITION = join(ROOT, "src", "server", "composition");
  * Loaders that need no cache of their own: the sitemap index only combines cached loaders, and the story
  * files' and briefs' sitemap entries (specs 05, 06) are read by a sitemap request, never by a page view.
  */
-const COMBINES_CACHED_LOADERS = new Set(["loadSitemapIndex", "loadStoryFileSitemapEntries", "loadBriefSitemapEntries"]);
+const COMBINES_CACHED_LOADERS = new Set(["loadSitemapIndex", "loadStoryFileSitemapEntries", "loadBriefSitemapEntries", "loadLiveSitemapEntries"]);
 
 type Loader = { file: string; name: string; body: string };
 

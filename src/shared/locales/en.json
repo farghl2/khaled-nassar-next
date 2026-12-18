@@ -118,7 +118,8 @@
       "sections": "Sections",
       "tags": "Tags",
       "files": "Story files",
-      "breaking": "Breaking banner"
+      "breaking": "Breaking banner",
+      "live": "Live coverage"
     },
     "noAccess": {
       "title": "You don't have access to this",
@@ -2821,6 +2822,136 @@
       "BREAKING_DURATION_INVALID": "The time must end after now and at most 72 hours from its start.",
       "BREAKING_TARGET_INVALID": "The article must be breaking news published in the same language.",
       "generic": "We couldn't change the banner. Try again."
+    }
+  },
+  "live": {
+    "status": {
+      "live": "Happening now",
+      "ended": "Coverage ended"
+    },
+    "what": "What happened?",
+    "lastUpdated": "Last updated: {{time}}",
+    "all": "All",
+    "keyOnly": "Key only",
+    "filter": "Show",
+    "newUpdates": "{{n}} new updates",
+    "offline": "You're offline. We'll keep updating once you're back.",
+    "more": "See more",
+    "noKey": "No key updates yet",
+    "key": "Key",
+    "edited": "Updated",
+    "photo": "Photo",
+    "onlyAr": "This coverage is only in Arabic",
+    "onlyEn": "This coverage is only in English",
+    "openOther": "Open the coverage",
+    "fromArticle": "The story:"
+  },
+  "liveEditor": {
+    "languages": {
+      "ar": "Arabic",
+      "en": "English"
+    },
+    "makeLive": "Make it live coverage",
+    "save": "Save",
+    "cancel": "Cancel",
+    "list": {
+      "title": "Live coverage",
+      "start": "Start live coverage",
+      "filter": "Status",
+      "statuses": {
+        "all": "All",
+        "live": "Happening now",
+        "ended": "Ended"
+      },
+      "loadError": "We couldn't load the coverages. Try again.",
+      "retry": "Try again",
+      "empty": "No live coverage",
+      "meta_one": "1 update · started {{started}}",
+      "meta_other": "{{count}} updates · started {{started}}"
+    },
+    "start": {
+      "title": "Start live coverage",
+      "language": "Language",
+      "titleLabel": "Title",
+      "titleTooShort": "The title needs at least 5 characters",
+      "slugLabel": "English address",
+      "slugHint": "It looks like /{{language}}/live/address",
+      "slugInvalid": "Lowercase English letters, numbers and dashes only",
+      "slugTaken": "This address is taken. Try {{suggestion}}",
+      "useSuggestion": "Use {{suggestion}}",
+      "summaryLabel": "Pinned summary",
+      "summaryTooShort": "The summary needs at least 10 characters",
+      "fromArticle": "From the story: {{title}}",
+      "unlinkArticle": "Unlink",
+      "pointBanner": "Point the breaking banner here",
+      "pointBannerHint": "An active banner will link here; otherwise a new one starts",
+      "bannerDuration": "Banner duration",
+      "starting": "Starting…",
+      "submit": "Start coverage"
+    },
+    "composer": {
+      "title": "New update",
+      "textLabel": "Update text",
+      "placeholder": "What's happening now?",
+      "key": "Key update",
+      "sending": "Sending…",
+      "waiting_one": "1 update waiting to send",
+      "waiting_other": "{{count}} updates waiting to send",
+      "post": "Post update",
+      "photoPreview": "The chosen photo",
+      "removePhoto": "Remove photo",
+      "camera": "Camera",
+      "gallery": "Gallery"
+    },
+    "summary": {
+      "title": "Pinned summary",
+      "edit": "Edit",
+      "formTitle": "Edit title and summary"
+    },
+    "update": {
+      "actions": "Update options",
+      "edit": "Edit",
+      "delete": "Delete",
+      "deleteConfirm": "Delete this update? It disappears from the page.",
+      "deleteYes": "Yes, delete",
+      "deleteNo": "No",
+      "formTitle": "Edit update",
+      "textRequired": "Write the update text"
+    },
+    "end": {
+      "title": "End coverage",
+      "body": "The page stays published but no more updates can be added.",
+      "hideBanner": "Also hide the breaking banner",
+      "confirm": "End this coverage?",
+      "yes": "Yes, end it",
+      "no": "No",
+      "submit": "End coverage"
+    },
+    "console": {
+      "title": "Live coverage",
+      "loadError": "We couldn't load the coverage. Try again.",
+      "ended": "Coverage ended. Nothing can be added or changed.",
+      "updates_one": "1 update",
+      "updates_other": "{{count}} updates",
+      "noUpdates": "No updates yet",
+      "back": "Back to the coverage",
+      "openPublic": "Open the page"
+    },
+    "toasts": {
+      "started": "Coverage started and is public",
+      "saved": "Saved",
+      "ended": "Coverage ended",
+      "deleted": "Update deleted"
+    },
+    "errors": {
+      "LIVE_NOT_FOUND": "This coverage doesn't exist",
+      "LIVE_UPDATE_NOT_FOUND": "This update doesn't exist",
+      "LIVE_ENDED": "The coverage has ended and can't be changed",
+      "LIVE_SLUG_TAKEN": "This address is taken",
+      "MEDIA_NOT_FOUND": "The photo doesn't exist",
+      "MEDIA_TYPE_NOT_ALLOWED": "It must be a photo",
+      "PERMISSION_DENIED": "You don't have permission for this",
+      "generic": "Something went wrong. Try again."
     }
   }
 }

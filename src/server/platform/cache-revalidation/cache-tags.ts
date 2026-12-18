@@ -31,4 +31,10 @@ export const CACHE_TAGS = {
   briefs: (language: string) => `briefs:${language}`,
   /** The home page's lead story in a language: pinning and removing refresh it (spec 06 §2.12). */
   homePin: (language: string) => `home-pin:${language}`,
+  /** One live coverage page: its summary and updates (spec 06 §7). */
+  live: (id: string) => `live:${id}`,
+  /** A live page looked up by slug, including "no such coverage" answers. */
+  liveSlug: (slug: string) => `live-slug:${slug}`,
+  /** The live coverages of a language, for the sitemap. */
+  lives: (language: string) => `lives:${language}`,
 } as const;

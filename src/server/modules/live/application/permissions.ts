@@ -11,3 +11,6 @@ export const MANAGE_BREAKING: Permission = "breaking";
  * banner and the publish screens say so first (spec 06 §2.5). The banner itself is public anyway.
  */
 export const READ_CURRENT_BREAKING: readonly Permission[] = ["breaking", "publish"];
+
+/** Starting and running live coverage (spec 06 §5 "Live"). Pointing or hiding the banner also needs `breaking`. */
+export const MANAGE_LIVE: Permission = "live";

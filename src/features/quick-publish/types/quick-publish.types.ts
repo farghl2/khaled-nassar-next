@@ -34,4 +34,6 @@ export interface QuickPublishSlots {
   renderReplaceNotice?: (props: { language: QuickLanguage }) => ReactNode;
   /** Spec 06's banner controls (time left, duration, Hide now) on the done screen. */
   renderBannerControls?: (props: { articleId: string; language: QuickLanguage }) => ReactNode;
+  /** Spec 06 phase 2: "Make it live coverage" on the done screen (shown with `live`). */
+  renderLiveCoverageLink?: (props: { articleId: string; language: QuickLanguage }) => ReactNode;
 }

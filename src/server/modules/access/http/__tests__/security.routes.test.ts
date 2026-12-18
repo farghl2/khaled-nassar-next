@@ -53,6 +53,9 @@ const ALLOWLISTED_PATHS = new Set([
   "/api/cron/publish-due",
   // Spec 06 §5: the breaking banner readers see, no session, CDN-cached (live/http/__tests__/breaking.routes.test.ts).
   "/api/public/breaking",
+  // Spec 06 §5: the live page's polling and "See more", no session, CDN-cached (live/http/live.routes.ts).
+  "/api/public/live/[slug]",
+  "/api/public/live/[slug]/updates",
 ]);
 
 function createWorld() {

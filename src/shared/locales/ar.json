@@ -118,7 +118,8 @@
       "sections": "الأقسام",
       "tags": "الوسوم",
       "files": "الملفات",
-      "breaking": "بانر العاجل"
+      "breaking": "بانر العاجل",
+      "live": "التغطية الحية"
     },
     "noAccess": {
       "title": "ما عندك صلاحية لهذا القسم",
@@ -2873,6 +2874,148 @@
       "BREAKING_DURATION_INVALID": "المدة لازم تنتهي بعد الحين وما تزيد عن 72 ساعة من بدايته.",
       "BREAKING_TARGET_INVALID": "الخبر لازم يكون عاجل ومنشور بنفس اللغة.",
       "generic": "ما قدرنا نغيّر البانر. جرّب مرة ثانية."
+    }
+  },
+  "live": {
+    "status": {
+      "live": "قاعد يصير الحين",
+      "ended": "خلصت التغطية"
+    },
+    "what": "شنو صار؟",
+    "lastUpdated": "آخر تحديث: {{time}}",
+    "all": "الكل",
+    "keyOnly": "المهم بس",
+    "filter": "اعرض",
+    "newUpdates": "{{n}} تحديثات جديدة",
+    "offline": "انقطع النت. بنكمل التحديث أول ما يرجع",
+    "more": "شوف أكثر",
+    "noKey": "ما فيه تحديثات مهمة للحين",
+    "key": "مهم",
+    "edited": "تحدّث",
+    "photo": "الصورة",
+    "onlyAr": "هالتغطية موجودة بالعربي بس",
+    "onlyEn": "هالتغطية موجودة بالإنجليزي بس",
+    "openOther": "افتح التغطية",
+    "fromArticle": "الخبر:"
+  },
+  "liveEditor": {
+    "languages": {
+      "ar": "العربي",
+      "en": "الإنجليزي"
+    },
+    "makeLive": "خلّها تغطية حية",
+    "save": "احفظ",
+    "cancel": "إلغاء",
+    "list": {
+      "title": "التغطية الحية",
+      "start": "ابدأ تغطية حية",
+      "filter": "الحالة",
+      "statuses": {
+        "all": "الكل",
+        "live": "قاعد يصير الحين",
+        "ended": "خلصت"
+      },
+      "loadError": "ما قدرنا نجيب التغطيات. جرّب مرة ثانية.",
+      "retry": "جرّب مرة ثانية",
+      "empty": "ما فيه تغطية حية",
+      "meta_zero": "ما فيه تحديثات · بدأت {{started}}",
+      "meta_one": "تحديث واحد · بدأت {{started}}",
+      "meta_two": "تحديثين · بدأت {{started}}",
+      "meta_few": "{{count}} تحديثات · بدأت {{started}}",
+      "meta_many": "{{count}} تحديث · بدأت {{started}}",
+      "meta_other": "{{count}} تحديث · بدأت {{started}}"
+    },
+    "start": {
+      "title": "ابدأ تغطية حية",
+      "language": "اللغة",
+      "titleLabel": "العنوان",
+      "titleTooShort": "العنوان لازم يكون 5 حروف على الأقل",
+      "slugLabel": "الرابط بالإنجليزي",
+      "slugHint": "يطلع كذا: /{{language}}/live/الرابط",
+      "slugInvalid": "حروف إنجليزية صغيرة وأرقام وشرطات بس",
+      "slugTaken": "الرابط مستخدم. جرّب {{suggestion}}",
+      "useSuggestion": "استخدم {{suggestion}}",
+      "summaryLabel": "الملخص المثبّت",
+      "summaryTooShort": "الملخص لازم يكون 10 حروف على الأقل",
+      "fromArticle": "من الخبر: {{title}}",
+      "unlinkArticle": "شيل الربط",
+      "pointBanner": "حط بانر العاجل على هالتغطية",
+      "pointBannerHint": "إذا فيه بانر شغال يصير يودّي هني، وإلا يبدأ واحد جديد",
+      "bannerDuration": "مدة البانر",
+      "starting": "قاعد يبدأ…",
+      "submit": "ابدأ التغطية"
+    },
+    "composer": {
+      "title": "تحديث جديد",
+      "textLabel": "نص التحديث",
+      "placeholder": "شنو صار الحين؟",
+      "key": "تحديث مهم",
+      "sending": "قاعد يرسل…",
+      "waiting_zero": "ما فيه شي ينتظر",
+      "waiting_one": "تحديث ينتظر الإرسال",
+      "waiting_two": "تحديثين ينتظرون الإرسال",
+      "waiting_few": "{{count}} تحديثات تنتظر الإرسال",
+      "waiting_many": "{{count}} تحديث ينتظر الإرسال",
+      "waiting_other": "{{count}} تحديث ينتظر الإرسال",
+      "post": "انشر التحديث",
+      "photoPreview": "الصورة اللي اخترتها",
+      "removePhoto": "شيل الصورة",
+      "camera": "الكاميرا",
+      "gallery": "من الصور"
+    },
+    "summary": {
+      "title": "الملخص المثبّت",
+      "edit": "عدّل",
+      "formTitle": "عدّل العنوان والملخص"
+    },
+    "update": {
+      "actions": "خيارات التحديث",
+      "edit": "عدّل",
+      "delete": "احذف",
+      "deleteConfirm": "أكيد تبي تحذف هالتحديث؟ يختفي من الصفحة.",
+      "deleteYes": "إيه، احذفه",
+      "deleteNo": "لا",
+      "formTitle": "عدّل التحديث",
+      "textRequired": "اكتب نص التحديث"
+    },
+    "end": {
+      "title": "أنهِ التغطية",
+      "body": "الصفحة تبقى منشورة بس ما تقدر تضيف تحديثات بعدها.",
+      "hideBanner": "أخفِ بانر العاجل بعد",
+      "confirm": "أكيد تبي تنهي التغطية؟",
+      "yes": "إيه، أنهِها",
+      "no": "لا",
+      "submit": "أنهِ التغطية"
+    },
+    "console": {
+      "title": "التغطية الحية",
+      "loadError": "ما قدرنا نجيب التغطية. جرّب مرة ثانية.",
+      "ended": "خلصت التغطية. ما تقدر تضيف أو تعدّل.",
+      "updates_zero": "التحديثات",
+      "updates_one": "تحديث واحد",
+      "updates_two": "تحديثين",
+      "updates_few": "{{count}} تحديثات",
+      "updates_many": "{{count}} تحديث",
+      "updates_other": "{{count}} تحديث",
+      "noUpdates": "ما فيه تحديثات للحين",
+      "back": "ارجع للتغطية",
+      "openPublic": "افتح الصفحة"
+    },
+    "toasts": {
+      "started": "بدأت التغطية وصارت منشورة",
+      "saved": "انحفظ",
+      "ended": "خلصت التغطية",
+      "deleted": "انحذف التحديث"
+    },
+    "errors": {
+      "LIVE_NOT_FOUND": "هالتغطية مو موجودة",
+      "LIVE_UPDATE_NOT_FOUND": "هالتحديث مو موجود",
+      "LIVE_ENDED": "التغطية خلصت، ما تقدر تغيّر فيها",
+      "LIVE_SLUG_TAKEN": "الرابط مستخدم",
+      "MEDIA_NOT_FOUND": "الصورة مو موجودة",
+      "MEDIA_TYPE_NOT_ALLOWED": "لازم تكون صورة",
+      "PERMISSION_DENIED": "ما عندك صلاحية لهالشي",
+      "generic": "صار خطأ. جرّب مرة ثانية."
     }
   }
 }

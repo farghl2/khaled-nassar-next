@@ -13,7 +13,7 @@ import { QuickDone } from "./quick-done";
 const slugify = (value: string) => value.toLowerCase().replace(/[\s_]+/g, "-").replace(/[^a-z0-9-]/g, "").replace(/-+/g, "-").replace(/^-+/, "").slice(0, 80);
 
 /** One phone screen to publish breaking news in under a minute (A-QUICK-01, F-J04, prototype wording). */
-export function QuickPublishView({ uploadImage, renderChecklist, renderReplaceNotice, renderBannerControls }: QuickPublishSlots) {
+export function QuickPublishView({ uploadImage, renderChecklist, renderReplaceNotice, renderBannerControls, renderLiveCoverageLink }: QuickPublishSlots) {
   const { t, i18n } = useTranslation();
   const { data: sections = [] } = useSectionOptions();
   const { state, submit, reset } = useQuickPublish(uploadImage);
@@ -24,7 +24,7 @@ export function QuickPublishView({ uploadImage, renderChecklist, renderReplaceNo
   const ready = form.headline.trim().length > 5 && form.slug.replace(/-+$/, "").length >= 2 && Boolean(sectionId);
   const set = (patch: Partial<typeof form>) => setForm((current) => ({ ...current, ...patch }));
 
-  if (state.step === "done") return <QuickDone articleId={state.articleId} language={state.language} share={state.share} bannerControls={renderBannerControls?.({ articleId: state.articleId, language: state.language })} onAnother={() => (reset(), setForm({ ...form, headline: "", twoLines: "", slug: "" }), setImage(null))} />;
+  if (state.step === "done") return <QuickDone articleId={state.articleId} language={state.language} share={state.share} bannerControls={renderBannerControls?.({ articleId: state.articleId, language: state.language })} liveCoverageLink={renderLiveCoverageLink?.({ articleId: state.articleId, language: state.language })} onAnother={() => (reset(), setForm({ ...form, headline: "", twoLines: "", slug: "" }), setImage(null))} />;
   const chip = (active: boolean) => ({ type: "button" as const, className: "min-h-11", variant: active ? ("default" as const) : ("outline" as const), "aria-pressed": active });
 
   return (

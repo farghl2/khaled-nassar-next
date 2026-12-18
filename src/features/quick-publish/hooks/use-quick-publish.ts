@@ -4,9 +4,12 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { isAxiosError } from "axios";
 import { queryKeys } from "@/shared/api/query-keys";
-import { outbox } from "../lib/outbox";
+import { createOutbox } from "@/shared/lib/outbox";
 import { quickPublishService } from "../services/quick-publish.service";
 import type { QueuedPost, QuickPublishRequest, QuickPublishSlots, ShareText } from "../types/quick-publish.types";
+
+/** Kept under its first name, so posts queued before the move are still sent. */
+const outbox = createOutbox<QueuedPost>("kn-quick-publish");
 
 export type QuickState =
   | { step: "form" }

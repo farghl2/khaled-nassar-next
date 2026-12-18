@@ -2,6 +2,7 @@
 // Importing it also registers its routes in the OpenAPI document.
 import "./http/lead-story.openapi";
 import "./http/breaking.openapi";
+import "./http/live.openapi";
 
 export {
   createGetLeadStoryPinsHandler,
@@ -44,3 +45,23 @@ export { ShowBreaking } from "./application/show-breaking.use-case";
 export { StartBreakingFromArticle } from "./application/start-breaking-from-article.use-case";
 export { PrismaBreakingAlertRepository } from "./infrastructure/prisma-breaking-alert-repository";
 export { PrismaLiveCoverageLookup } from "./infrastructure/prisma-live-coverage-lookup";
+
+export {
+  createDeleteLiveUpdateHandler,
+  createEditLiveUpdateHandler,
+  createEndLiveHandler,
+  createGetLiveHandler,
+  createListLiveHandler,
+  createPostLiveUpdateHandler,
+  createPublicLiveHandler,
+  createPublicLiveUpdatesHandler,
+  createStartLiveHandler,
+  createUpdateLiveHandler,
+} from "./http/live.routes";
+export { NoLiveNotifications, type LiveIndexNow, type LiveMedia, type LiveNotifications } from "./application/ports/live-ports";
+export { EndLiveCoverage, StartLiveCoverage, UpdateLiveCoverage } from "./application/live-coverage.use-cases";
+export { DeleteLiveUpdate, EditLiveUpdate, PostLiveUpdate } from "./application/live-updates.use-cases";
+export { GetLiveCoverage, GetPublicLiveCoverage, LIVE_PAGE_SIZE, ListLiveCoverages, ListLiveSitemapEntries, type PublicLiveView } from "./application/live-reads.use-cases";
+export type { LiveUpdateView } from "./application/live-views";
+export { PrismaLiveCoverageRepository } from "./infrastructure/prisma-live-coverage-repository";
+export { PrismaLiveMediaLabels } from "./infrastructure/prisma-live-media-labels";

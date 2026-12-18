@@ -14,6 +14,7 @@ export { useDeleteMedia, useMedia, usePrivateMediaLink, useUpdateMedia } from ".
 export { useMediaList, useMediaUrlFilters } from "./hooks/use-media-list";
 export { detectMediaKind, useUploadMedia, type UploadPhase, type UploadQueueItem } from "./hooks/use-upload-media";
 export { createMediaDetailsSchema, mediaDetailsBaseSchema, type MediaDetailsFormValues } from "./schemas/media-details.schema";
+export { uploadPhoneImage } from "./lib/upload-phone-image";
 export { mediaService } from "./services/media.service";
 export type {
   CompleteUploadInput,

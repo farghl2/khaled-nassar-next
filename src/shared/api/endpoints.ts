@@ -115,6 +115,14 @@ export const API_ENDPOINTS = {
     hide: (id: string) => `/breaking/${id}/hide`,
     articleOptions: "/breaking/article-options",
   },
+  /** Live coverage (spec 06 §5 "Live"). */
+  live: {
+    list: "/live",
+    detail: (id: string) => `/live/${id}`,
+    end: (id: string) => `/live/${id}/end`,
+    updates: (id: string) => `/live/${id}/updates`,
+    update: (id: string, updateId: string) => `/live/${id}/updates/${updateId}`,
+  },
   settings: {
     list: "/settings",
     /** Group keys are snake_case as stored and kebab-case in URLs (`ai_crawlers` → `/settings/ai-crawlers`). */

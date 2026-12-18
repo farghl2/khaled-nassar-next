@@ -119,7 +119,9 @@
       "tags": "Tags",
       "files": "Story files",
       "breaking": "Breaking banner",
-      "live": "Live coverage"
+      "live": "Live coverage",
+      "inbox": "Inbox",
+      "readerData": "Reader data"
     },
     "noAccess": {
       "title": "You don't have access to this",
@@ -131,7 +133,8 @@
         "overview": "Overview",
         "content": "Content",
         "people": "Team and access",
-        "site": "Site"
+        "site": "Site",
+        "audience": "Audience"
       },
       "viewSite": "View site",
       "more": "More",
@@ -2519,7 +2522,8 @@
     "sections": {
       "bio": "Bio",
       "experience": "Experience and awards",
-      "articles": "Articles"
+      "articles": "Articles",
+      "contact": "Contact"
     },
     "experience": "Experience",
     "awards": "Awards",
@@ -2953,5 +2957,157 @@
       "PERMISSION_DENIED": "You don't have permission for this",
       "generic": "Something went wrong. Try again."
     }
+  },
+  "contact": {
+    "title": "Get in touch",
+    "name": "Name",
+    "contact": "How to reach you",
+    "contactHint": "Email or phone number",
+    "type": "Message type",
+    "types": {
+      "general": "General",
+      "tip": "A tip or a source",
+      "data_deletion": "Delete my data"
+    },
+    "message": "Message",
+    "send": "Send",
+    "sending": "Sending…",
+    "required": "Please fill in every field",
+    "tooShort": "Too short, add a little more",
+    "sent": "Message received",
+    "sendAnother": "Send another",
+    "failed": "Couldn't send. Try again.",
+    "rateLimited": "You've sent a lot of messages. Try again in a while.",
+    "noScript": "This form needs JavaScript. You can reach me by the email or WhatsApp shown above."
+  },
+  "search": {
+    "title": "Search",
+    "placeholder": "Search the news…",
+    "submit": "Search",
+    "hint": "Spelling doesn't need to be exact: search understands Arabic letter forms.",
+    "tooShort": "Type at least 2 letters",
+    "rateLimited": "Too many searches. Wait a minute and try again.",
+    "error": "Something went wrong, try again",
+    "retry": "Try again",
+    "count_one": "{{count}} result",
+    "count_other": "{{count}} results",
+    "closeMatches": "No exact match. Did you mean:",
+    "nothing": "Nothing found",
+    "tryFiles": "Try the active story files:",
+    "loadMore": "Load more",
+    "kinds": {
+      "story_file": "Story file"
+    },
+    "filters": {
+      "label": "Search filters",
+      "section": "Section",
+      "allSections": "All sections",
+      "type": "Type",
+      "allTypes": "All types",
+      "period": "Period"
+    },
+    "periods": {
+      "any": "Any time",
+      "week": "Past week",
+      "month": "Past month",
+      "year": "Past year"
+    }
+  },
+  "inbox": {
+    "title": "Inbox",
+    "tabs": {
+      "messages": "Messages"
+    },
+    "unread_one": "{{count}} unread",
+    "unread_other": "{{count}} unread"
+  },
+  "contactMessages": {
+    "title": "Message",
+    "segments": {
+      "unread": "Unread",
+      "read": "Read",
+      "archived": "Archived",
+      "spam": "Spam"
+    },
+    "types": {
+      "general": "General",
+      "tip": "Tip or source",
+      "data_deletion": "Data deletion"
+    },
+    "replied": "Replied",
+    "retry": "Try again",
+    "cancel": "Cancel",
+    "list": {
+      "segmentsLabel": "Message status",
+      "search": "Search messages",
+      "typeLabel": "Message type",
+      "allTypes": "All",
+      "loadError": "Couldn't load the messages.",
+      "empty": "No messages yet",
+      "noResults": "No messages match these filters",
+      "clearFilters": "Clear filters",
+      "bulkLabel": "Actions on the selected messages",
+      "selected_one": "{{count}} selected",
+      "selected_other": "{{count}} selected",
+      "select": "Select the message from {{name}}",
+      "pagination": "Pages",
+      "previous": "Previous",
+      "next": "Next",
+      "pageOf": "Page {{page}} of {{pages}}"
+    },
+    "actions": {
+      "markRead": "Mark read",
+      "markUnread": "Mark unread",
+      "markReplied": "Mark as replied",
+      "notReplied": "Not replied",
+      "archive": "Archive",
+      "restore": "Restore"
+    },
+    "reply": {
+      "email": "Email",
+      "whatsapp": "WhatsApp",
+      "call": "Call",
+      "none": "This contact isn't an email or a phone number: reply yourself."
+    },
+    "deletion": {
+      "title": "Data deletion request",
+      "text": "Find this reader's data and delete it, then mark the request done.",
+      "find": "Find this reader's data",
+      "done": "Mark done"
+    },
+    "danger": {
+      "title": "Delete message",
+      "text": "Deleting is permanent.",
+      "delete": "Delete",
+      "confirmText": "Are you sure? The message is deleted for good.",
+      "confirm": "Yes, delete it"
+    },
+    "toasts": {
+      "bulk_one": "{{count}} message changed",
+      "bulk_other": "{{count}} messages changed",
+      "deleted": "Message deleted"
+    },
+    "errors": {
+      "transition": "The message can't move to that status.",
+      "notFound": "This message doesn't exist; it may have been deleted."
+    }
+  },
+  "readerData": {
+    "title": "Reader data",
+    "intro": "Search by email, phone or name for everything stored about a reader, and delete it on request.",
+    "search": "Email, phone or name",
+    "find": "Find",
+    "fromRequest": "From a data deletion request. Deleting marks the request done.",
+    "noMatches": "No data found for this",
+    "kinds": {
+      "contact_message": "Contact messages"
+    },
+    "deleteSelected_one": "Delete selected ({{count}})",
+    "deleteSelected_other": "Delete selected ({{count}})",
+    "confirmText": "This deletes the data for good. It can't be undone.",
+    "confirm_one": "Yes, delete {{count}} item",
+    "confirm_other": "Yes, delete {{count}} items",
+    "deleted_one": "{{count}} deleted",
+    "deleted_other": "{{count}} deleted"
   }
 }

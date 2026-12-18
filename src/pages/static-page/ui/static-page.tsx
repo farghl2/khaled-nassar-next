@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 import { OpinionStatement } from "@/features/about-page";
+import { ContactForm } from "@/features/contact-form";
 import { ConsentControls, CreditsList, PageBody, pageDate } from "@/features/static-pages";
 import { JsonLd } from "@/features/taxonomy-pages";
 import { loadRedirect } from "@/server/composition/public-collections";
@@ -67,7 +68,8 @@ export async function StaticPage({ params }: Props) {
       <PageBody blocks={page.body} />
       {page.kind === "privacy" ? <ConsentControls labels={t("staticPages.consent", { returnObjects: true })} /> : null}
       {page.kind === "credits" ? <CreditsList credits={credits} labels={t("staticPages.credits", { returnObjects: true })} /> : null}
-      {/* The contact form is spec 09's; it goes under the contact page's text. */}
+      {/* Spec 09 §2.10: the contact form under the contact page's text. */}
+      {page.kind === "contact" ? <ContactForm language={language} labels={t("contact", { returnObjects: true })} /> : null}
       <OpinionStatement text={frame.footer.statement} />
     </main>
   );

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { PayloadTooLargeError, UnsupportedMediaTypeError } from "@/server/platform/errors/application-errors";
-import { hasStaffSessionCookie, readPublicJson } from "../public-request";
+import { clientIpFromHeaders, hasStaffSessionCookie, readPublicJson } from "../public-request";
 
 const post = (body: string, type = "application/json") => new Request("https://site.test/api/public/x", { method: "POST", headers: { "Content-Type": type }, body });
 
@@ -27,5 +27,13 @@ describe("public request helpers (spec 09 §3.6 check 2)", () => {
     expect(hasStaffSessionCookie("a=1; kn_session=abc")).toBe(true);
     expect(hasStaffSessionCookie("kn_sessionx=1")).toBe(false);
     expect(hasStaffSessionCookie(null)).toBe(false);
+  });
+});
+
+describe("clientIpFromHeaders", () => {
+  it("takes the first forwarded address, then x-real-ip, else null", () => {
+    expect(clientIpFromHeaders(new Headers({ "x-forwarded-for": "203.0.113.7, 10.0.0.1" }))).toBe("203.0.113.7");
+    expect(clientIpFromHeaders(new Headers({ "x-real-ip": "198.51.100.2" }))).toBe("198.51.100.2");
+    expect(clientIpFromHeaders(new Headers())).toBeNull();
   });
 });

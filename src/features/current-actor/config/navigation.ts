@@ -1,8 +1,8 @@
-import { FolderOpen, Radio, Settings, Siren, Sunrise, FolderTree, Images, LayoutDashboard, ListChecks, Newspaper, Shield, Tags, Upload, UserCog, Users, Zap, type LucideIcon } from "lucide-react";
+import { DatabaseZap, FolderOpen, Inbox, Radio, Settings, Siren, Sunrise, FolderTree, Images, LayoutDashboard, ListChecks, Newspaper, Shield, Tags, Upload, UserCog, Users, Zap, type LucideIcon } from "lucide-react";
 import type { CurrentActorDto } from "@/shared/contracts/auth.contract";
 import { PERMISSIONS, type Permission } from "@/shared/vocabulary/permissions";
 
-export type DashboardNavGroup = "overview" | "content" | "people" | "site";
+export type DashboardNavGroup = "overview" | "content" | "audience" | "people" | "site";
 
 export type DashboardNavItem = {
   key: string;
@@ -23,7 +23,9 @@ export type DashboardNavItem = {
     | "dashboard.nav.team"
     | "dashboard.nav.roles"
     | "dashboard.nav.settings"
-    | "dashboard.nav.account";
+    | "dashboard.nav.account"
+    | "dashboard.nav.inbox"
+    | "dashboard.nav.readerData";
   icon: LucideIcon;
   /** Sidebar group; items without one (My account) live in the account menu instead. */
   group?: DashboardNavGroup;
@@ -35,9 +37,11 @@ export type DashboardNavItem = {
   anyPermission?: readonly Permission[];
   /** Only the owner (super admin) sees it, e.g. the publishing checklist questions. */
   ownerOnly?: boolean;
+  /** A live count beside the label (spec 09 §8: the inbox's unread messages). */
+  badge?: "inbox";
 };
 
-export const DASHBOARD_NAV_GROUPS: readonly DashboardNavGroup[] = ["overview", "content", "people", "site"];
+export const DASHBOARD_NAV_GROUPS: readonly DashboardNavGroup[] = ["overview", "content", "audience", "people", "site"];
 
 /** One list for the sidebar, the phone's bottom bar and "More". New modules add their entries here. */
 export const DASHBOARD_NAV_ITEMS: readonly DashboardNavItem[] = [
@@ -73,6 +77,9 @@ export const DASHBOARD_NAV_ITEMS: readonly DashboardNavItem[] = [
   { key: "sections", href: "/dashboard/sections", labelKey: "dashboard.nav.sections", icon: FolderTree, group: "content", anyPermission: ["taxonomy"] },
   { key: "tags", href: "/dashboard/tags", labelKey: "dashboard.nav.tags", icon: Tags, group: "content", anyPermission: ["taxonomy"] },
   { key: "checklist", href: "/dashboard/articles/checklist", labelKey: "dashboard.nav.checklist", icon: ListChecks, group: "content", ownerOnly: true },
+  // Spec 09 §8: the shared inbox (messages now; reader questions and proofreading requests later) and reader data (owner).
+  { key: "inbox", href: "/dashboard/inbox", labelKey: "dashboard.nav.inbox", icon: Inbox, group: "audience", anyPermission: ["messages", "questions", "requests"], badge: "inbox" },
+  { key: "readerData", href: "/dashboard/readers/data", labelKey: "dashboard.nav.readerData", icon: DatabaseZap, group: "audience", ownerOnly: true },
   { key: "team", href: "/dashboard/team", labelKey: "dashboard.nav.team", icon: Users, group: "people", anyPermission: ["people"] },
   { key: "roles", href: "/dashboard/roles", labelKey: "dashboard.nav.roles", icon: Shield, group: "people", anyPermission: ["people"] },
   // "brief" opens Settings for its one screen, the daily brief's usual time (spec 06 §2.11).

@@ -42,3 +42,21 @@ describe("dashboard navigation: Settings", () => {
     expect(activeNavItem("/dashboard/settings")?.key).toBe("settings");
   });
 });
+
+describe("dashboard navigation: Audience (spec 09 §8)", () => {
+  it("shows the inbox to staff with any inbox permission, with its badge, current on every message page", () => {
+    const keys = (permissions: string[]) => filterNavByPermissions({ isOwner: false, permissions: permissions as never }).map((item) => item.key);
+    expect(keys(["messages"])).toContain("inbox");
+    expect(keys(["questions"])).toContain("inbox");
+    expect(keys(["publish"])).not.toContain("inbox");
+    const inbox = filterNavByPermissions({ isOwner: false, permissions: ["messages"] }).find((item) => item.key === "inbox");
+    expect(inbox).toMatchObject({ href: "/dashboard/inbox", labelKey: "dashboard.nav.inbox", group: "audience", badge: "inbox" });
+    expect(activeNavItem("/dashboard/inbox/messages/11111111-1111-4111-8111-111111111111")?.key).toBe("inbox");
+  });
+
+  it("shows reader data to the owner only", () => {
+    expect(filterNavByPermissions({ isOwner: true, permissions: [] }).map((item) => item.key)).toContain("readerData");
+    expect(filterNavByPermissions({ isOwner: false, permissions: ["messages", "people"] as never }).map((item) => item.key)).not.toContain("readerData");
+    expect(activeNavItem("/dashboard/readers/data")?.key).toBe("readerData");
+  });
+});

@@ -4426,6 +4426,292 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/contact-messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Contact messages, newest first; filter by status, type, spam; search name, contact and message */
+        get: {
+            parameters: {
+                query?: {
+                    status?: "unread" | "read" | "archived";
+                    type?: "general" | "tip" | "data_deletion";
+                    spam?: "true" | "false";
+                    q?: string;
+                    page?: number;
+                    pageSize?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Messages; meta has page, pageSize, total and unread */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ContactMessageListItem"][];
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED (messages) or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description VALIDATION_FAILED */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/contact-messages/bulk": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Mark several messages read, or archive them; the ones that can't move are skipped */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["BulkContactMessagesRequest"];
+                };
+            };
+            responses: {
+                /** @description How many moved and how many were skipped */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["BulkResult"];
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED (messages) or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description VALIDATION_FAILED */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/contact-messages/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One contact message with its reply links */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The message */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ContactMessage"];
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED (messages) or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description CONTACT_MESSAGE_NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        /** Delete a contact message */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Deleted */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED (messages) or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description CONTACT_MESSAGE_NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        /** Mark read or unread, replied, archived or restored */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["UpdateContactMessageRequest"];
+                };
+            };
+            responses: {
+                /** @description Updated */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ContactMessage"];
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED (messages) or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description CONTACT_MESSAGE_NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description INBOX_TRANSITION_NOT_ALLOWED */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description VALIDATION_FAILED */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        trace?: never;
+    };
     "/api/health": {
         parameters: {
             query?: never;
@@ -4464,6 +4750,49 @@ export interface paths {
                             data: components["schemas"]["HealthReport"];
                         };
                     };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/inbox/counts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Unread counts of the inbox tabs the signed-in staff member may open */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Counts; tabs the actor can't open are left out */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["InboxCounts"];
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
                 };
             };
         };
@@ -6181,6 +6510,133 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/public/contact-messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Send a contact message (no session). Answers 202 the same way whether it was saved or dropped as spam */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["SendContactMessageRequest"];
+                };
+            };
+            responses: {
+                /** @description Received */
+                202: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Received"];
+                    };
+                };
+                /** @description BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PAYLOAD_TOO_LARGE */
+                413: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description UNSUPPORTED_MEDIA_TYPE */
+                415: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description VALIDATION_FAILED or FORM_EXPIRED */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description RATE_LIMITED, with Retry-After */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/public/forms/ticket": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A signed ticket for a public form (no session); the form sends it back with the submission */
+        get: {
+            parameters: {
+                query: {
+                    form: "contact";
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Ticket, good for 2 hours */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["FormTicket"];
+                    };
+                };
+                /** @description VALIDATION_FAILED */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description RATE_LIMITED, with Retry-After */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/public/live/{slug}": {
         parameters: {
             query?: never;
@@ -6296,6 +6752,127 @@ export interface paths {
         };
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/reader-data": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Find a reader's data by email, phone or name (owner only) */
+        get: {
+            parameters: {
+                query: {
+                    q: string;
+                    requestId?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Matches of every kind */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ReaderDataMatch"][];
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description OWNER_ONLY or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description VALIDATION_FAILED */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/reader-data/delete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Delete the chosen reader data for good and mark the request done (owner only) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["DeleteReaderDataRequest"];
+                };
+            };
+            responses: {
+                /** @description Counts per kind */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DeleteReaderDataResult"];
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description OWNER_ONLY or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description VALIDATION_FAILED */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -11299,6 +11876,15 @@ export interface components {
         BriefSettings: {
             usualTime: string;
         };
+        BulkContactMessagesRequest: {
+            ids: string[];
+            /** @enum {string} */
+            action: "read" | "archive";
+        };
+        BulkResult: {
+            updated: number;
+            skipped: number;
+        };
         ChangeBreakingRequest: {
             durationHours?: 1 | 3 | 6 | 12 | 24;
             /** Format: date-time */
@@ -11333,6 +11919,55 @@ export interface components {
             credit?: string | null;
             sourceUrl?: string | null;
             license?: string | null;
+        };
+        ContactMessage: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            type: "general" | "tip" | "data_deletion";
+            name: string;
+            contact: string;
+            /** @enum {string} */
+            contactKind: "email" | "phone" | "other";
+            /** @enum {string} */
+            language: "ar" | "en";
+            /** @enum {string} */
+            status: "unread" | "read" | "archived";
+            suspectedSpam: boolean;
+            /** Format: date-time */
+            repliedAt: string | null;
+            /** Format: date-time */
+            statusChangedAt: string;
+            /** Format: date-time */
+            createdAt: string;
+            message: string;
+            replyLinks: {
+                email?: string;
+                whatsapp?: string;
+                call?: string;
+            };
+        };
+        ContactMessageListItem: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            type: "general" | "tip" | "data_deletion";
+            name: string;
+            contact: string;
+            /** @enum {string} */
+            contactKind: "email" | "phone" | "other";
+            /** @enum {string} */
+            language: "ar" | "en";
+            /** @enum {string} */
+            status: "unread" | "read" | "archived";
+            suspectedSpam: boolean;
+            /** Format: date-time */
+            repliedAt: string | null;
+            /** Format: date-time */
+            statusChangedAt: string;
+            /** Format: date-time */
+            createdAt: string;
+            preview: string;
         };
         CreateBriefRequest: {
             /** @enum {string} */
@@ -11400,6 +12035,21 @@ export interface components {
             /** @enum {string} */
             dashboardLanguage: "ar" | "en";
         };
+        DeleteReaderDataRequest: {
+            items: {
+                /** @enum {string} */
+                kind: "contact_message";
+                /** Format: uuid */
+                id: string;
+            }[];
+            /** Format: uuid */
+            requestId?: string;
+        };
+        DeleteReaderDataResult: {
+            deleted: {
+                contact_message?: number;
+            };
+        };
         EditLiveUpdateRequest: {
             text?: string;
             /** Format: uuid */
@@ -11412,6 +12062,11 @@ export interface components {
         };
         EndLiveRequest: {
             hideBanner?: boolean;
+        };
+        FormTicket: {
+            ticket: string;
+            /** Format: date-time */
+            expiresAt: string;
         };
         GoogleConnection: {
             /** @enum {string} */
@@ -11497,6 +12152,11 @@ export interface components {
                 ar: string;
                 en: string;
             };
+        };
+        InboxCounts: {
+            messages?: number;
+            questions?: number;
+            requests?: number;
         };
         InlineRun: {
             text: string;
@@ -11923,6 +12583,19 @@ export interface components {
             }[];
             confirmRisky?: boolean;
         };
+        ReaderDataMatch: {
+            /** @enum {string} */
+            kind: "contact_message";
+            /** Format: uuid */
+            id: string;
+            summary: string;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        Received: {
+            /** @enum {boolean} */
+            received: true;
+        };
         Redirect: {
             /** Format: uuid */
             id: string;
@@ -12040,6 +12713,19 @@ export interface components {
             createdAt: string;
             /** Format: date-time */
             updatedAt: string;
+        };
+        SendContactMessageRequest: {
+            /** @enum {string} */
+            type: "general" | "tip" | "data_deletion";
+            name: string;
+            contact: string;
+            message: string;
+            /** @enum {string} */
+            language: "ar" | "en";
+            /** @default  */
+            ticket: string;
+            /** @default  */
+            website: string;
         };
         SeoSettings: {
             titleTemplate: {
@@ -12506,6 +13192,11 @@ export interface components {
         TwoFactorVerifyRequest: {
             code?: string;
             backupCode?: string;
+        };
+        UpdateContactMessageRequest: {
+            /** @enum {string} */
+            status?: "unread" | "read" | "archived";
+            replied?: boolean;
         };
         UpdateKeyQuestionRequest: {
             questionAr?: string | null;

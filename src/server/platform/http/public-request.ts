@@ -25,8 +25,13 @@ export async function readPublicJson(request: Request, limitBytes = PUBLIC_BODY_
 
 /** The reader's IP as the host reports it; used only to make a hashed rate-limit key, never stored. */
 export function clientIpOf(request: Request): string | null {
-  const forwardedFor = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
-  return forwardedFor || request.headers.get("x-real-ip") || null;
+  return clientIpFromHeaders(request.headers);
+}
+
+/** The same, from request headers alone (server components get headers, not the request). */
+export function clientIpFromHeaders(headers: Pick<Headers, "get">): string | null {
+  const forwardedFor = headers.get("x-forwarded-for")?.split(",")[0]?.trim();
+  return forwardedFor || headers.get("x-real-ip") || null;
 }
 
 /** Staff browsers send the session cookie on public pages too (Path=/); its value is never read here. */

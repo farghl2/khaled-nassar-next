@@ -27,6 +27,7 @@ export type SearchOutcome =
 const SUGGESTIONS = 5;
 
 /**
+ * Not a `public-*.ts` loader on purpose: those are all "use cache", and search must never be cached.
  * The search page's one call (spec 09 §4, §3.6): 60 searches a minute per hashed IP, then SearchContent,
  * then the search log for the first page. Never cached: results depend on the term and the log on the
  * reader. There is no public search API (ADR 001); the page calls this on the server.

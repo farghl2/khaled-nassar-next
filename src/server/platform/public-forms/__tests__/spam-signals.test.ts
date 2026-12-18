@@ -9,7 +9,8 @@ describe("spam signals (spec 09 §3.6 check 10)", () => {
   });
 
   it("lets 3 links through and flags the 4th", () => {
-    const three = `${words} https://a.example/1 https://a.example/2 https://a.example/3`;
+    // Enough text that the "mostly links" rule doesn't apply: this checks the count alone.
+    const three = `${words} ${words} https://a.example/1 https://a.example/2 https://a.example/3`;
     expect(looksLikeSpam(three, "ar")).toBe(false);
     expect(looksLikeSpam(`${three} https://a.example/4`, "ar")).toBe(true);
   });

@@ -4,7 +4,7 @@ import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { SearchForm, searchHref, SearchLoadMore, searchPageQuery, SearchResults, type SearchPageQuery, type SearchSectionOption } from "@/features/site-search";
 import { loadPublicSections } from "@/server/composition/public-collections";
-import { runSearch } from "@/server/composition/public-search";
+import { runSearch } from "@/server/composition/search-page";
 import { QueryView } from "@/shared/collection/query-view";
 import { isLanguage, type Language } from "@/shared/config/languages";
 import { createI18n } from "@/shared/i18n/create-i18n";

@@ -90,7 +90,7 @@ export function MessagesView() {
           <Input type="search" value={filters.raw.q} onChange={(event) => filters.setSearch(event.target.value)} placeholder={t("contactMessages.list.search")} aria-label={t("contactMessages.list.search")} className="min-h-11 ps-9" />
         </div>
         <div className="flex flex-wrap gap-2" role="group" aria-label={t("contactMessages.list.typeLabel")}>
-          {["", ...CONTACT_MESSAGE_TYPES].map((type) => (
+          {(["", ...CONTACT_MESSAGE_TYPES] as const).map((type) => (
             <button
               key={type || "all"}
               type="button"

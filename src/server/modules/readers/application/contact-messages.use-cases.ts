@@ -113,7 +113,8 @@ export class BulkUpdateContactMessages {
     const now = this.clock.now();
     return this.tx.run(async () => {
       const found = await this.messages.findByIds(ids);
-      const movable = found.filter((message) => message.status !== target && canMoveInbox(message.status, target));
+      // "Mark read" is for unread items only: it never restores an archived one (that is the item's own Restore).
+      const movable = found.filter((message) => (input.action === "read" ? message.status === "unread" : canMoveInbox(message.status, target)));
       for (const message of movable) {
         message.moveTo(target, now);
         await this.messages.save(message);

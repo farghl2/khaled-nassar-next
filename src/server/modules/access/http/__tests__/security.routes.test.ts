@@ -56,6 +56,9 @@ const ALLOWLISTED_PATHS = new Set([
   // Spec 06 §5: the live page's polling and "See more", no session, CDN-cached (live/http/live.routes.ts).
   "/api/public/live/[slug]",
   "/api/public/live/[slug]/updates",
+  // Spec 09 §3.6: the contact form, no session; protected by the form ticket, rate limits and the Origin check.
+  "/api/public/forms/ticket",
+  "/api/public/contact-messages",
 ]);
 
 function createWorld() {

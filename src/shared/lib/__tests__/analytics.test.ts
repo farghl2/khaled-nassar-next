@@ -1,4 +1,5 @@
-import { CONSENT_DEFAULT, articleContentId, clearStaffDevice, consentUpdate, countArticleView, gtagScriptUrl, isStaffDevice, kuwaitDateOf, languageSwitchEvent, markStaffDevice, parseReaderEvent, readerEventAttribute, pageViewEvent, reachedMarks, searchEventTerm, sendReaderEvent, setPageAnalytics, shouldLoadAnalytics, takePageAnalytics } from "../analytics";
+import { CONSENT_DEFAULT, clearStaffDevice, consentUpdate, gtagScriptUrl, isStaffDevice, markStaffDevice, pageViewEvent, sendReaderEvent, shouldLoadAnalytics, takePageAnalytics } from "../analytics";
+import { articleContentId, countArticleView, kuwaitDateOf, languageSwitchEvent, parseReaderEvent, reachedMarks, readerEventAttribute, searchEventTerm } from "../reader-events";
 
 /** Unit tests run in node: a window with a localStorage is enough here. */
 function fakeWindow() {
@@ -30,8 +31,9 @@ describe("analytics on the public site (T-GA-01, spec 08 §2.16, §8.3)", () => 
     expect(consentUpdate("denied")).toEqual({ analytics_storage: "denied" });
   });
 
-  it("builds the page view with the page's parameters once", () => {
-    setPageAnalytics({ content_id: "a_1842", content_type: "analysis" });
+  it("builds the page view with the parameters the page rendered", () => {
+    const rendered = { getAttribute: () => JSON.stringify({ content_id: "a_1842", content_type: "analysis" }) };
+    vi.stubGlobal("document", { querySelector: (selector: string) => (selector === "[data-page-analytics]" ? rendered : null) });
     expect(pageViewEvent({ location: "https://example.com/ar/articles/x", title: "X", language: "ar", page: takePageAnalytics() })).toEqual({
       page_location: "https://example.com/ar/articles/x",
       page_title: "X",
@@ -39,6 +41,9 @@ describe("analytics on the public site (T-GA-01, spec 08 §2.16, §8.3)", () => 
       content_id: "a_1842",
       content_type: "analysis",
     });
+    vi.stubGlobal("document", { querySelector: () => null });
+    expect(takePageAnalytics()).toEqual({});
+    vi.stubGlobal("document", { querySelector: () => ({ getAttribute: () => "{broken" }) });
     expect(takePageAnalytics()).toEqual({});
   });
 

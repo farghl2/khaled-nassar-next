@@ -9,7 +9,7 @@ import { runSearch } from "@/server/composition/search-page";
 import { QueryView } from "@/shared/collection/query-view";
 import { isLanguage, type Language } from "@/shared/config/languages";
 import { createI18n } from "@/shared/i18n/create-i18n";
-import { READER_EVENT_ON_SHOW_ATTRIBUTE, readerEventAttribute, searchEventTerm } from "@/shared/lib/analytics";
+import { READER_EVENT_ON_SHOW_ATTRIBUTE, readerEventAttribute, searchEventTerm } from "@/shared/lib/reader-events";
 
 type Props = { params: Promise<{ language: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> };
 

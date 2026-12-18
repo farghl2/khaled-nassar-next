@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect } from "react";
-import { articleContentId, countArticleView, reachedMarks, sendReaderEvent, SCROLL_MARKS } from "@/shared/lib/analytics";
+import { sendReaderEvent } from "@/shared/lib/analytics";
+import { articleContentId, countArticleView, reachedMarks, SCROLL_MARKS } from "@/shared/lib/reader-events";
 
 /**
  * After the article has loaded: one platform view (T-DATA-01) and `scroll_depth` at 25, 50, 75 and 100% of

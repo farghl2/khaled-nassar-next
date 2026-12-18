@@ -5,7 +5,7 @@ import { liveJsonLd, LiveUpdatesFeed, type LiveFeedLabels } from "@/features/liv
 import { JsonLd } from "@/features/taxonomy-pages";
 import { loadPublicLive } from "@/server/composition/public-live";
 import { loadPublisherProfile } from "@/server/composition/public-seo";
-import { kuwaitDateOf } from "@/shared/lib/analytics";
+import { kuwaitDateOf } from "@/shared/lib/reader-events";
 import { PageAnalytics } from "@/shared/lib/page-analytics";
 import { publicEnv } from "@/shared/config/env";
 import { isLanguage, type Language } from "@/shared/config/languages";

@@ -4,7 +4,7 @@ import { createI18n } from "@/shared/i18n/create-i18n";
 import type { Language } from "@/shared/config/languages";
 import { ARTICLE_TYPE_LABELS } from "@/shared/vocabulary/article-types";
 import type { PublishedArticleView } from "@/shared/contracts/public-articles.contract";
-import { articleContentId } from "@/shared/lib/analytics";
+import { articleContentId } from "@/shared/lib/reader-events";
 import { formatDate, formatDateTime } from "../lib/format";
 import { ArticleBody } from "./article-body";
 import { ArticleFigure } from "./article-figure";

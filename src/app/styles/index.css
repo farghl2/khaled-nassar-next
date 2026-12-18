@@ -39,6 +39,12 @@
   --destructive-soft: #fbe7ea;
   --breaking: #b3122e;
   --radius: 0.75rem;
+  /* Spec 11 §8: chart series, from the brand colours and neutral steps; each passes 3:1 against the card. */
+  --chart-1: #0e6b5c;
+  --chart-2: #9a6a22;
+  --chart-3: #4b6b8a;
+  --chart-4: #b3122e;
+  --chart-5: #6b7780;
 }
 
 [data-theme="dark"] {
@@ -69,6 +75,11 @@
   --destructive: #ff6b80;
   --destructive-foreground: #2a0a10;
   --destructive-soft: #3a1a21;
+  --chart-1: #4fbfa8;
+  --chart-2: #e2b064;
+  --chart-3: #8fb4d9;
+  --chart-4: #ff6b80;
+  --chart-5: #9aabb4;
 }
 
 @theme inline {
@@ -97,6 +108,11 @@
   --color-warning: var(--warning);
   --color-warning-soft: var(--warning-soft);
   --color-destructive: var(--destructive);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
   --color-destructive-foreground: var(--destructive-foreground);
   --color-destructive-soft: var(--destructive-soft);
   --color-breaking: var(--breaking);

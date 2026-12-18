@@ -4,6 +4,1282 @@
  */
 
 export interface paths {
+    "/api/analytics/actions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A-STATS-13: reader actions and the reading funnel */
+        get: {
+            parameters: {
+                query?: {
+                    range?: "today" | "7d" | "28d" | "90d" | "12m" | "custom";
+                    from?: string;
+                    to?: string;
+                    compare?: "previous" | "lastYear" | "none";
+                    language?: "all" | "ar" | "en";
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The report; Google trouble shows in `sources` */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ReaderActionsReport"];
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED (analytics) */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description ANALYTICS_RANGE_INVALID (fields from, to) */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/analytics/ai-traffic": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A-STATS-16: readers sent by AI assistants */
+        get: {
+            parameters: {
+                query?: {
+                    range?: "today" | "7d" | "28d" | "90d" | "12m" | "custom";
+                    from?: string;
+                    to?: string;
+                    compare?: "previous" | "lastYear" | "none";
+                    language?: "all" | "ar" | "en";
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The report; Google trouble shows in `sources` */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AiTrafficReport"];
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED (analytics) */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description ANALYTICS_RANGE_INVALID (fields from, to) */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/analytics/audience": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A-STATS-04: countries, devices, new vs returning, reading hours */
+        get: {
+            parameters: {
+                query?: {
+                    range?: "today" | "7d" | "28d" | "90d" | "12m" | "custom";
+                    from?: string;
+                    to?: string;
+                    compare?: "previous" | "lastYear" | "none";
+                    language?: "all" | "ar" | "en";
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The report; Google trouble shows in `sources` */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AudienceReport"];
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED (analytics) */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description ANALYTICS_RANGE_INVALID (fields from, to) */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/analytics/brief": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A-STATS-09: daily brief views and item clicks */
+        get: {
+            parameters: {
+                query?: {
+                    range?: "today" | "7d" | "28d" | "90d" | "12m" | "custom";
+                    from?: string;
+                    to?: string;
+                    compare?: "previous" | "lastYear" | "none";
+                    language?: "all" | "ar" | "en";
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The report; Google trouble shows in `sources` */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["BriefReport"];
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED (analytics) */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description ANALYTICS_RANGE_INVALID (fields from, to) */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/analytics/compare": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A-STATS-08: sections, types and story files */
+        get: {
+            parameters: {
+                query?: {
+                    range?: "today" | "7d" | "28d" | "90d" | "12m" | "custom";
+                    from?: string;
+                    to?: string;
+                    compare?: "previous" | "lastYear" | "none";
+                    language?: "all" | "ar" | "en";
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The report; Google trouble shows in `sources` */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CompareReport"];
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED (analytics) */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description ANALYTICS_RANGE_INVALID (fields from, to) */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/analytics/content": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A-STATS-06: every article published in the period with its numbers (25 a page) */
+        get: {
+            parameters: {
+                query?: {
+                    range?: "today" | "7d" | "28d" | "90d" | "12m" | "custom";
+                    from?: string;
+                    to?: string;
+                    compare?: "previous" | "lastYear" | "none";
+                    language?: "all" | "ar" | "en";
+                    section?: string;
+                    type?: string;
+                    storyFile?: string;
+                    sort?: "publishedAt" | "views" | "users" | "engagementSeconds" | "reached75" | "shares" | "platformViews";
+                    direction?: "asc" | "desc";
+                    page?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description One page; meta.pagination */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ContentReport"];
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED (analytics) */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description ANALYTICS_RANGE_INVALID (fields from, to) */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/analytics/content/{articleId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A-STATS-07: one article's report against the median of recent articles */
+        get: {
+            parameters: {
+                query?: {
+                    range?: "today" | "7d" | "28d" | "90d" | "12m" | "custom";
+                    from?: string;
+                    to?: string;
+                    compare?: "previous" | "lastYear" | "none";
+                    language?: "all" | "ar" | "en";
+                };
+                header?: never;
+                path: {
+                    articleId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The article's report */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ArticleReport"];
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED (analytics) */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description ARTICLE_NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description ANALYTICS_RANGE_INVALID (fields from, to) */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/analytics/crawlers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A-STATS-17: AI crawler visits counted by the site */
+        get: {
+            parameters: {
+                query?: {
+                    range?: "today" | "7d" | "28d" | "90d" | "12m" | "custom";
+                    from?: string;
+                    to?: string;
+                    compare?: "previous" | "lastYear" | "none";
+                    language?: "all" | "ar" | "en";
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The report; Google trouble shows in `sources` */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CrawlerReport"];
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED (analytics) */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description ANALYTICS_RANGE_INVALID (fields from, to) */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/analytics/export/{report}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A report's table as CSV (UTF-8 with BOM), header row in the dashboard language */
+        get: {
+            parameters: {
+                query?: {
+                    range?: "today" | "7d" | "28d" | "90d" | "12m" | "custom";
+                    from?: string;
+                    to?: string;
+                    compare?: "previous" | "lastYear" | "none";
+                    language?: "all" | "ar" | "en";
+                    section?: string;
+                    type?: string;
+                    storyFile?: string;
+                    sort?: "publishedAt" | "views" | "users" | "engagementSeconds" | "reached75" | "shares" | "platformViews";
+                    direction?: "asc" | "desc";
+                    page?: number;
+                };
+                header?: never;
+                path: {
+                    report: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The CSV file */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/csv": string;
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED (export) */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description ANALYTICS_REPORT_NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description ANALYTICS_RANGE_INVALID (fields from, to) */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/analytics/followers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A-STATS-12: follower counts typed in by hand */
+        get: {
+            parameters: {
+                query?: {
+                    range?: "today" | "7d" | "28d" | "90d" | "12m" | "custom";
+                    from?: string;
+                    to?: string;
+                    compare?: "previous" | "lastYear" | "none";
+                    language?: "all" | "ar" | "en";
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The report; Google trouble shows in `sources` */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["FollowerReport"];
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED (analytics) */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description ANALYTICS_RANGE_INVALID (fields from, to) */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        /** Save a day's follower counts; empty platforms are skipped, a saved day is replaced */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["SaveFollowerCountsRequest"];
+                };
+            };
+            responses: {
+                /** @description The saved rows */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["FollowerCount"][];
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED (followers) or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description FOLLOWER_ENTRY_INVALID */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/analytics/followers/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One follower count, to correct it */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The row */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["FollowerCount"];
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED (followers) */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description FOLLOWER_COUNT_NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        /** Delete one follower count */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Deleted */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED (followers) or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description FOLLOWER_COUNT_NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        /** Correct one follower count */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["UpdateFollowerCountRequest"];
+                };
+            };
+            responses: {
+                /** @description The row */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["FollowerCount"];
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED (followers) or BAD_ORIGIN */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description FOLLOWER_COUNT_NOT_FOUND */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description FOLLOWER_ENTRY_INVALID */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/api/analytics/home-card": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The dashboard home's analytics card and follower reminder */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Last 7 days; Google waited on for 5 s at most */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AnalyticsHomeCard"];
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED (analytics | followers) */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/analytics/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A-STATS-01: KPIs, summary line, trend, top articles and sources */
+        get: {
+            parameters: {
+                query?: {
+                    range?: "today" | "7d" | "28d" | "90d" | "12m" | "custom";
+                    from?: string;
+                    to?: string;
+                    compare?: "previous" | "lastYear" | "none";
+                    language?: "all" | "ar" | "en";
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The report; Google trouble shows in `sources` */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["OverviewReport"];
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED (analytics) */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description ANALYTICS_RANGE_INVALID (fields from, to) */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/analytics/publishing": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A-STATS-14: the platform's publishing numbers */
+        get: {
+            parameters: {
+                query?: {
+                    range?: "today" | "7d" | "28d" | "90d" | "12m" | "custom";
+                    from?: string;
+                    to?: string;
+                    compare?: "previous" | "lastYear" | "none";
+                    language?: "all" | "ar" | "en";
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The report; Google trouble shows in `sources` */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PublishingReport"];
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED (analytics) */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description ANALYTICS_RANGE_INVALID (fields from, to) */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/analytics/realtime": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A-STATS-10: readers in the last 30 minutes (cached one minute) */
+        get: {
+            parameters: {
+                query?: {
+                    language?: "all" | "ar" | "en";
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Real-time numbers */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RealtimeReport"];
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED (analytics) */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/analytics/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A-STATS-11: site search and Google Search Console */
+        get: {
+            parameters: {
+                query?: {
+                    range?: "today" | "7d" | "28d" | "90d" | "12m" | "custom";
+                    from?: string;
+                    to?: string;
+                    compare?: "previous" | "lastYear" | "none";
+                    language?: "all" | "ar" | "en";
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The report; Google trouble shows in `sources` */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SearchReport"];
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED (analytics) */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description ANALYTICS_RANGE_INVALID (fields from, to) */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/analytics/sources": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A-STATS-03: source groups, WhatsApp campaigns, referrers */
+        get: {
+            parameters: {
+                query?: {
+                    range?: "today" | "7d" | "28d" | "90d" | "12m" | "custom";
+                    from?: string;
+                    to?: string;
+                    compare?: "previous" | "lastYear" | "none";
+                    language?: "all" | "ar" | "en";
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The report; Google trouble shows in `sources` */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SourcesReport"];
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED (analytics) */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description ANALYTICS_RANGE_INVALID (fields from, to) */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/analytics/traffic": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A-STATS-02: users and views over time with publishing markers */
+        get: {
+            parameters: {
+                query?: {
+                    range?: "today" | "7d" | "28d" | "90d" | "12m" | "custom";
+                    from?: string;
+                    to?: string;
+                    compare?: "previous" | "lastYear" | "none";
+                    language?: "all" | "ar" | "en";
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The report; Google trouble shows in `sources` */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["TrafficReport"];
+                    };
+                };
+                /** @description UNAUTHENTICATED */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PERMISSION_DENIED (analytics) */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description ANALYTICS_RANGE_INVALID (fields from, to) */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/articles": {
         parameters: {
             query?: never;
@@ -11585,6 +12861,51 @@ export interface components {
             }[];
             aiAssistantReferrers: string[];
         };
+        AiTrafficReport: {
+            data: {
+                assistants: {
+                    /** @enum {string} */
+                    assistant: "chatgpt" | "perplexity" | "gemini" | "copilot" | "claude" | "other_ai";
+                    users: number;
+                }[];
+                overTime: {
+                    bucket: string;
+                    /** @enum {string} */
+                    assistant: "chatgpt" | "perplexity" | "gemini" | "copilot" | "claude" | "other_ai";
+                    users: number;
+                }[];
+                aiUsers: number;
+                share: number;
+                landingPages: {
+                    path: string;
+                    users: number;
+                }[];
+            } | null;
+            sources: {
+                /** @enum {string} */
+                kind: "ga4" | "ga4_realtime" | "search_console" | "platform" | "manual";
+                /** @enum {string} */
+                status: "ok" | "stale" | "not_connected" | "failing" | "waiting_for_dimension";
+                asOf: string | null;
+                missingDimensions?: string[];
+            }[];
+        };
+        AnalyticsHomeCard: {
+            data: {
+                users: number | null;
+                views: number | null;
+                weeklyReturning: number | null;
+                followerReminderDue: boolean | null;
+            } | null;
+            sources: {
+                /** @enum {string} */
+                kind: "ga4" | "ga4_realtime" | "search_console" | "platform" | "manual";
+                /** @enum {string} */
+                status: "ok" | "stale" | "not_connected" | "failing" | "waiting_for_dimension";
+                asOf: string | null;
+                missingDimensions?: string[];
+            }[];
+        };
         AnswerReadiness: {
             passed: number;
             total: number;
@@ -11727,6 +13048,66 @@ export interface components {
             /** Format: date-time */
             updatedAt: string;
         };
+        ArticleReport: {
+            data: {
+                article: {
+                    articleId: string;
+                    translations: {
+                        /** @enum {string} */
+                        language: "ar" | "en";
+                        title: string;
+                        slug: string;
+                        firstPublishedAt: string;
+                    }[];
+                };
+                views: number | null;
+                users: number | null;
+                engagementSeconds: number | null;
+                siteEngagementSeconds: number | null;
+                platformViews: {
+                    /** @enum {string} */
+                    language: "ar" | "en";
+                    views: number;
+                }[];
+                curve: {
+                    hour: number;
+                    views: number;
+                    median: number | null;
+                }[] | null;
+                daily: {
+                    bucket: string;
+                    views: number;
+                }[];
+                sources: {
+                    /** @enum {string} */
+                    group: "whatsapp" | "snapchat" | "instagram" | "x" | "google_search" | "google_news" | "direct" | "ai_assistants" | "other";
+                    users: number;
+                }[];
+                scroll: {
+                    percent: number;
+                    readers: number;
+                }[];
+                shares: {
+                    channel: string;
+                    count: number;
+                }[];
+                languages: {
+                    /** @enum {string} */
+                    language: "ar" | "en";
+                    views: number;
+                    users: number;
+                    engagementSeconds: number;
+                }[];
+            } | null;
+            sources: {
+                /** @enum {string} */
+                kind: "ga4" | "ga4_realtime" | "search_console" | "platform" | "manual";
+                /** @enum {string} */
+                status: "ok" | "stale" | "not_connected" | "failing" | "waiting_for_dimension";
+                asOf: string | null;
+                missingDimensions?: string[];
+            }[];
+        };
         ArticleRequirement: {
             code: string;
             field: string;
@@ -11770,6 +13151,53 @@ export interface components {
         };
         /** @enum {string|null} */
         ArticleType: "news" | "breaking" | "analysis" | "opinion" | "interview" | "report" | "investigation" | "explainer" | null;
+        AudienceReport: {
+            data: {
+                countries: {
+                    key: string;
+                    users: number;
+                }[];
+                kuwaitCities: {
+                    key: string;
+                    users: number;
+                }[];
+                devices: {
+                    key: string;
+                    users: number;
+                }[];
+                operatingSystems: {
+                    key: string;
+                    users: number;
+                }[];
+                newVsReturning: {
+                    bucket: string;
+                    new: number;
+                    returning: number;
+                }[];
+                siteLanguages: {
+                    /** @enum {string} */
+                    language: "ar" | "en";
+                    users: number;
+                }[];
+                browserLanguages: {
+                    key: string;
+                    users: number;
+                }[];
+                heatmap: {
+                    day: number;
+                    hour: number;
+                    users: number;
+                }[];
+            } | null;
+            sources: {
+                /** @enum {string} */
+                kind: "ga4" | "ga4_realtime" | "search_console" | "platform" | "manual";
+                /** @enum {string} */
+                status: "ok" | "stale" | "not_connected" | "failing" | "waiting_for_dimension";
+                asOf: string | null;
+                missingDimensions?: string[];
+            }[];
+        };
         BodyBlock: {
             /** @enum {string} */
             type: "paragraph";
@@ -11939,6 +13367,31 @@ export interface components {
             /** Format: date-time */
             updatedAt: string;
         };
+        BriefReport: {
+            data: {
+                briefs: {
+                    /** @enum {string} */
+                    language: "ar" | "en";
+                    briefDate: string;
+                    views: number | null;
+                    items: number;
+                }[];
+                itemClicks: {
+                    briefDate: string;
+                    position: number;
+                    headline: string | null;
+                    clicks: number;
+                }[];
+            } | null;
+            sources: {
+                /** @enum {string} */
+                kind: "ga4" | "ga4_realtime" | "search_console" | "platform" | "manual";
+                /** @enum {string} */
+                status: "ok" | "stale" | "not_connected" | "failing" | "waiting_for_dimension";
+                asOf: string | null;
+                missingDimensions?: string[];
+            }[];
+        };
         BriefSettings: {
             usualTime: string;
         };
@@ -11976,6 +13429,36 @@ export interface components {
             inBreakingChecklist: boolean;
             isActive: boolean;
             position: number;
+        };
+        CompareReport: {
+            data: {
+                sections: {
+                    key: string;
+                    label: string;
+                    views: number;
+                    articles: number;
+                }[];
+                types: {
+                    key: string;
+                    label: string;
+                    views: number;
+                    articles: number;
+                }[];
+                storyFiles: {
+                    key: string;
+                    label: string;
+                    views: number;
+                    articles: number;
+                }[];
+            } | null;
+            sources: {
+                /** @enum {string} */
+                kind: "ga4" | "ga4_realtime" | "search_console" | "platform" | "manual";
+                /** @enum {string} */
+                status: "ok" | "stale" | "not_connected" | "failing" | "waiting_for_dimension";
+                asOf: string | null;
+                missingDimensions?: string[];
+            }[];
         };
         CompleteUploadRequest: {
             altAr?: string | null;
@@ -12034,6 +13517,87 @@ export interface components {
             /** Format: date-time */
             createdAt: string;
             preview: string;
+        };
+        ContentReport: {
+            data: {
+                rows: {
+                    articleId: string;
+                    /** @enum {string} */
+                    language: "ar" | "en";
+                    title: string;
+                    section: string | null;
+                    type: string | null;
+                    storyFile: string | null;
+                    publishedAt: string;
+                    views: number | null;
+                    users: number | null;
+                    engagementSeconds: number | null;
+                    reached75: number | null;
+                    shares: number | null;
+                    whatsappJoins: number | null;
+                    platformViews: number;
+                }[];
+                total: number;
+                page: number;
+                pageSize: number;
+                filters: {
+                    sections: {
+                        slug: string;
+                        name: string;
+                    }[];
+                    types: string[];
+                    storyFiles: {
+                        slug: string;
+                        name: string;
+                    }[];
+                };
+            } | null;
+            sources: {
+                /** @enum {string} */
+                kind: "ga4" | "ga4_realtime" | "search_console" | "platform" | "manual";
+                /** @enum {string} */
+                status: "ok" | "stale" | "not_connected" | "failing" | "waiting_for_dimension";
+                asOf: string | null;
+                missingDimensions?: string[];
+            }[];
+        };
+        CrawlerReport: {
+            data: {
+                perDay: {
+                    day: string;
+                    /** @enum {string} */
+                    group: "answer" | "training" | "other";
+                    visits: number;
+                }[];
+                bots: {
+                    bot: string;
+                    /** @enum {string} */
+                    group: "answer" | "training" | "other";
+                    visits: number;
+                    verified: number;
+                    refused: number;
+                }[];
+                paths: {
+                    path: string;
+                    visits: number;
+                }[];
+                unvisited: {
+                    articleId: string;
+                    /** @enum {string} */
+                    language: "ar" | "en";
+                    title: string;
+                    path: string;
+                    firstPublishedAt: string;
+                }[];
+            } | null;
+            sources: {
+                /** @enum {string} */
+                kind: "ga4" | "ga4_realtime" | "search_console" | "platform" | "manual";
+                /** @enum {string} */
+                status: "ok" | "stale" | "not_connected" | "failing" | "waiting_for_dimension";
+                asOf: string | null;
+                missingDimensions?: string[];
+            }[];
         };
         CreateBriefRequest: {
             /** @enum {string} */
@@ -12128,6 +13692,35 @@ export interface components {
         };
         EndLiveRequest: {
             hideBanner?: boolean;
+        };
+        FollowerCount: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            platform: "whatsapp_ar" | "whatsapp_en" | "x" | "instagram" | "snapchat" | "youtube";
+            recordedOn: string;
+            followers: number;
+            recordedBy: string | null;
+        };
+        FollowerReport: {
+            data: {
+                rows: components["schemas"]["FollowerCount"][];
+                latest: {
+                    /** @enum {string} */
+                    platform: "whatsapp_ar" | "whatsapp_en" | "x" | "instagram" | "snapchat" | "youtube";
+                    recordedOn: string;
+                    followers: number;
+                }[];
+                reminderDue: boolean;
+            } | null;
+            sources: {
+                /** @enum {string} */
+                kind: "ga4" | "ga4_realtime" | "search_console" | "platform" | "manual";
+                /** @enum {string} */
+                status: "ok" | "stale" | "not_connected" | "failing" | "waiting_for_dimension";
+                asOf: string | null;
+                missingDimensions?: string[];
+            }[];
         };
         FormTicket: {
             ticket: string;
@@ -12486,6 +14079,94 @@ export interface components {
             lastSeenAt: string;
             current: boolean;
         };
+        OverviewReport: {
+            data: {
+                summary: {
+                    /** @enum {string} */
+                    kind: "flat";
+                } | {
+                    /** @enum {string} */
+                    kind: "up" | "down";
+                    /** @enum {string} */
+                    metric: "views" | "users";
+                    change: number;
+                    /** @enum {string|null} */
+                    topGroup: "whatsapp" | "snapchat" | "instagram" | "x" | "google_search" | "google_news" | "direct" | "ai_assistants" | "other" | null;
+                } | null;
+                users: {
+                    value: number;
+                    previous: number | null;
+                    change: number | "new" | null;
+                    trend: number[];
+                } | null;
+                views: {
+                    value: number;
+                    previous: number | null;
+                    change: number | "new" | null;
+                    trend: number[];
+                } | null;
+                engagementSeconds: {
+                    value: number;
+                    previous: number | null;
+                    change: number | "new" | null;
+                    trend: number[];
+                } | null;
+                weeklyReturning: {
+                    value: number;
+                    previous: number | null;
+                    change: number | "new" | null;
+                    trend: number[];
+                } | null;
+                whatsappFollowers: {
+                    value: number;
+                    previous: number | null;
+                    change: number | "new" | null;
+                    trend: number[];
+                } | null;
+                articlesPublished: {
+                    value: number;
+                    previous: number | null;
+                    change: number | "new" | null;
+                    trend: number[];
+                };
+                platformViews: {
+                    value: number;
+                    previous: number | null;
+                    change: number | "new" | null;
+                    trend: number[];
+                };
+                usersOverTime: {
+                    bucket: string;
+                    users: number;
+                    views: number;
+                }[];
+                topArticles: {
+                    articleId: string;
+                    /** @enum {string} */
+                    language: "ar" | "en";
+                    title: string;
+                    views: number;
+                }[];
+                topSources: {
+                    /** @enum {string} */
+                    group: "whatsapp" | "snapchat" | "instagram" | "x" | "google_search" | "google_news" | "direct" | "ai_assistants" | "other";
+                    users: number;
+                }[];
+                languages: {
+                    /** @enum {string} */
+                    language: "ar" | "en";
+                    views: number;
+                }[];
+            } | null;
+            sources: {
+                /** @enum {string} */
+                kind: "ga4" | "ga4_realtime" | "search_console" | "platform" | "manual";
+                /** @enum {string} */
+                status: "ok" | "stale" | "not_connected" | "failing" | "waiting_for_dimension";
+                asOf: string | null;
+                missingDimensions?: string[];
+            }[];
+        };
         Page: {
             /** Format: uuid */
             id: string;
@@ -12649,6 +14330,66 @@ export interface components {
             }[];
             confirmRisky?: boolean;
         };
+        PublishingReport: {
+            data: {
+                /** @enum {string} */
+                bucketSize: "day" | "week" | "month";
+                perBucket: {
+                    bucket: string;
+                    type: string;
+                    /** @enum {string} */
+                    language: "ar" | "en";
+                    count: number;
+                }[];
+                briefDays: {
+                    /** @enum {string} */
+                    language: "ar" | "en";
+                    published: number;
+                    days: number;
+                }[];
+                translationHours: number | null;
+                corrections: {
+                    month: string;
+                    count: number;
+                }[];
+            } | null;
+            sources: {
+                /** @enum {string} */
+                kind: "ga4" | "ga4_realtime" | "search_console" | "platform" | "manual";
+                /** @enum {string} */
+                status: "ok" | "stale" | "not_connected" | "failing" | "waiting_for_dimension";
+                asOf: string | null;
+                missingDimensions?: string[];
+            }[];
+        };
+        ReaderActionsReport: {
+            data: {
+                totals: {
+                    /** @enum {string} */
+                    event: "whatsapp_join_click" | "share_click";
+                    count: number;
+                    previous: number | null;
+                }[];
+                overTime: {
+                    bucket: string;
+                    whatsappJoins: number;
+                    shares: number;
+                }[];
+                funnel: {
+                    viewed: number;
+                    reached75: number;
+                    acted: number;
+                };
+            } | null;
+            sources: {
+                /** @enum {string} */
+                kind: "ga4" | "ga4_realtime" | "search_console" | "platform" | "manual";
+                /** @enum {string} */
+                status: "ok" | "stale" | "not_connected" | "failing" | "waiting_for_dimension";
+                asOf: string | null;
+                missingDimensions?: string[];
+            }[];
+        };
         ReaderDataMatch: {
             /** @enum {string} */
             kind: "contact_message";
@@ -12657,6 +14398,40 @@ export interface components {
             summary: string;
             /** Format: date-time */
             createdAt: string;
+        };
+        RealtimeReport: {
+            data: {
+                activeUsers: number;
+                perMinute: {
+                    minutesAgo: number;
+                    users: number;
+                }[];
+                pages: {
+                    title: string;
+                    views: number;
+                }[];
+                countries: {
+                    key: string;
+                    users: number;
+                }[];
+                devices: {
+                    key: string;
+                    users: number;
+                }[];
+                todaySources: {
+                    /** @enum {string} */
+                    group: "whatsapp" | "snapchat" | "instagram" | "x" | "google_search" | "google_news" | "direct" | "ai_assistants" | "other";
+                    users: number;
+                }[] | null;
+            } | null;
+            sources: {
+                /** @enum {string} */
+                kind: "ga4" | "ga4_realtime" | "search_console" | "platform" | "manual";
+                /** @enum {string} */
+                status: "ok" | "stale" | "not_connected" | "failing" | "waiting_for_dimension";
+                asOf: string | null;
+                missingDimensions?: string[];
+            }[];
         };
         Received: {
             /** @enum {boolean} */
@@ -12748,6 +14523,17 @@ export interface components {
             /** Format: uuid */
             audioMediaId?: string | null;
         };
+        SaveFollowerCountsRequest: {
+            recordedOn: string;
+            counts: {
+                whatsapp_ar?: number | null;
+                whatsapp_en?: number | null;
+                x?: number | null;
+                instagram?: number | null;
+                snapchat?: number | null;
+                youtube?: number | null;
+            };
+        };
         SaveGoogleKeyRequest: {
             key: string;
         };
@@ -12770,6 +14556,45 @@ export interface components {
                 answer: boolean;
             }[];
             confirmRisky?: boolean;
+        };
+        SearchReport: {
+            data: {
+                site: {
+                    top: {
+                        term: string;
+                        searches: number;
+                    }[];
+                    noResults: {
+                        term: string;
+                        searches: number;
+                    }[];
+                };
+                google: {
+                    queries: {
+                        query: string;
+                        /** @enum {string|null} */
+                        language: "ar" | "en" | null;
+                        clicks: number;
+                        impressions: number;
+                        ctr: number;
+                        position: number;
+                    }[];
+                    lowCtr: {
+                        page: string;
+                        impressions: number;
+                        ctr: number;
+                    }[];
+                    averageCtr: number;
+                } | null;
+            } | null;
+            sources: {
+                /** @enum {string} */
+                kind: "ga4" | "ga4_realtime" | "search_console" | "platform" | "manual";
+                /** @enum {string} */
+                status: "ok" | "stale" | "not_connected" | "failing" | "waiting_for_dimension";
+                asOf: string | null;
+                missingDimensions?: string[];
+            }[];
         };
         SectionAdmin: {
             /** Format: uuid */
@@ -13011,6 +14836,39 @@ export interface components {
             };
             whatsappTemplate: string;
         };
+        SourcesReport: {
+            data: {
+                groups: {
+                    /** @enum {string} */
+                    group: "whatsapp" | "snapchat" | "instagram" | "x" | "google_search" | "google_news" | "direct" | "ai_assistants" | "other";
+                    users: number;
+                    sessions: number;
+                }[];
+                overTime: {
+                    bucket: string;
+                    /** @enum {string} */
+                    group: "whatsapp" | "snapchat" | "instagram" | "x" | "google_search" | "google_news" | "direct" | "ai_assistants" | "other";
+                    users: number;
+                }[];
+                campaigns: {
+                    campaign: string;
+                    clicks: number;
+                    views: number;
+                }[];
+                referrers: {
+                    source: string;
+                    users: number;
+                }[];
+            } | null;
+            sources: {
+                /** @enum {string} */
+                kind: "ga4" | "ga4_realtime" | "search_console" | "platform" | "manual";
+                /** @enum {string} */
+                status: "ok" | "stale" | "not_connected" | "failing" | "waiting_for_dimension";
+                asOf: string | null;
+                missingDimensions?: string[];
+            }[];
+        };
         StaffActivityEntry: {
             /** Format: uuid */
             id: string;
@@ -13251,6 +15109,38 @@ export interface components {
             /** Format: uuid */
             articleId: string | null;
         };
+        TrafficReport: {
+            data: {
+                /** @enum {string} */
+                granularity: "hour" | "day" | "week" | "month";
+                series: {
+                    bucket: string;
+                    users: number;
+                    views: number;
+                }[] | null;
+                previous: {
+                    bucket: string;
+                    users: number;
+                    views: number;
+                }[] | null;
+                markers: {
+                    /** @enum {string} */
+                    kind: "article" | "breaking" | "brief";
+                    at: string;
+                    title: string;
+                    path: string;
+                    views: number | null;
+                }[];
+            } | null;
+            sources: {
+                /** @enum {string} */
+                kind: "ga4" | "ga4_realtime" | "search_console" | "platform" | "manual";
+                /** @enum {string} */
+                status: "ok" | "stale" | "not_connected" | "failing" | "waiting_for_dimension";
+                asOf: string | null;
+                missingDimensions?: string[];
+            }[];
+        };
         /** @enum {string} */
         TranslationStatus: "draft" | "ready_for_review" | "rejected" | "scheduled" | "published" | "unpublished";
         TwoFactorConfirmRequest: {
@@ -13269,6 +15159,9 @@ export interface components {
             /** @enum {string} */
             status?: "unread" | "read" | "archived";
             replied?: boolean;
+        };
+        UpdateFollowerCountRequest: {
+            followers: number;
         };
         UpdateKeyQuestionRequest: {
             questionAr?: string | null;

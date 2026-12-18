@@ -108,9 +108,7 @@ export interface CrawlerProbe {
 }
 
 /** The service account as the Google adapters sign with it (never leaves the server). */
-export type GoogleCredentials = { clientEmail: string; privateKey: string; projectId: string };
-
-export type GoogleApiCode = "ok" | "no_access" | "not_found" | "api_disabled" | "key_invalid" | "unavailable";
+export type { GoogleApiCode, GoogleCredentials } from "@/server/platform/google/google-client";
 
 /**
  * The Google REST calls the site makes (spec 08 §4): each signs in with the service account and maps

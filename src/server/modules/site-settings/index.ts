@@ -65,6 +65,7 @@ export {
   GoogleConnectionCheck,
   GoogleKeyVault,
   GoogleSearchConsole,
+  RecordGoogleSync,
   SaveGoogleKey,
   TestGoogleConnection,
   type GoogleConnectionView,

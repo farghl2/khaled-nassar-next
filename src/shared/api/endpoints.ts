@@ -162,4 +162,14 @@ export const API_ENDPOINTS = {
     bulk: "/contact-messages/bulk",
   },
   readerData: { find: "/reader-data", delete: "/reader-data/delete" },
+  /** Spec 11: analytics reports, follower counts and CSV export. */
+  analytics: {
+    report: (report: string) => `/analytics/${report}`,
+    article: (articleId: string) => `/analytics/content/${articleId}`,
+    realtime: "/analytics/realtime",
+    homeCard: "/analytics/home-card",
+    export: (report: string) => `/analytics/export/${report}`,
+    followers: "/analytics/followers",
+    follower: (id: string) => `/analytics/followers/${id}`,
+  },
 } as const;

@@ -32,6 +32,19 @@ export class PrismaArticleViewCounter implements ArticleViewCounter {
       GROUP BY "article_id" ORDER BY "views" DESC, "article_id" LIMIT ${limit}`;
     return rows.map((row) => ({ articleId: row.article_id, views: Number(row.views) }));
   }
+
+  async total(language: AnalyticsLanguage | null, fromDay: string, toDay: string): Promise<number> {
+    const result = await this.prisma.articleViewDaily.aggregate({
+      where: { ...(language ? { language } : {}), day: { gte: asDate(fromDay), lte: asDate(toDay) } },
+      _sum: { views: true },
+    });
+    return result._sum.views ?? 0;
+  }
+
+  async perLanguage(articleId: string, fromDay: string, toDay: string): Promise<{ language: AnalyticsLanguage; views: number }[]> {
+    const rows = await this.prisma.articleViewDaily.groupBy({ by: ["language"], where: { articleId, day: { gte: asDate(fromDay), lte: asDate(toDay) } }, _sum: { views: true } });
+    return rows.map((row) => ({ language: row.language, views: row._sum.views ?? 0 }));
+  }
 }
 
 /** crawler_visit_daily (A-STATS-17): one atomic `+1` per visit. */

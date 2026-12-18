@@ -117,4 +117,12 @@ export const queryKeys = {
     all: ["reader-data"] as const,
     find: (q: string, requestId: string) => [...queryKeys.readerData.all, "find", q, requestId] as const,
   },
+  analytics: {
+    all: ["analytics"] as const,
+    report: (report: string, query: Record<string, unknown>) => [...queryKeys.analytics.all, report, query] as const,
+    article: (articleId: string, query: Record<string, unknown>) => [...queryKeys.analytics.all, "article", articleId, query] as const,
+    realtime: (language: string) => [...queryKeys.analytics.all, "realtime", language] as const,
+    homeCard: () => [...queryKeys.analytics.all, "home-card"] as const,
+    followers: (query: Record<string, unknown>) => [...queryKeys.analytics.all, "followers", query] as const,
+  },
 } as const;

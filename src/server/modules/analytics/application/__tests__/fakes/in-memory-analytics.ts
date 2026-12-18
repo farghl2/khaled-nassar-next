@@ -43,6 +43,18 @@ export class InMemoryArticleViewCounter implements ArticleViewCounter {
     }
     return [...totals].map(([articleId, views]) => ({ articleId, views })).sort((a, b) => b.views - a.views || a.articleId.localeCompare(b.articleId)).slice(0, limit);
   }
+
+  async total(language: AnalyticsLanguage | null, fromDay: string, toDay: string): Promise<number> {
+    return this.entries()
+      .filter((row) => (language === null || row.language === language) && row.day >= fromDay && row.day <= toDay)
+      .reduce((sum, row) => sum + row.views, 0);
+  }
+
+  async perLanguage(articleId: string, fromDay: string, toDay: string) {
+    const totals = new Map<AnalyticsLanguage, number>();
+    for (const row of this.entries()) if (row.articleId === articleId && row.day >= fromDay && row.day <= toDay) totals.set(row.language, (totals.get(row.language) ?? 0) + row.views);
+    return [...totals].map(([language, views]) => ({ language, views }));
+  }
 }
 
 export class InMemoryPublishedArticles implements PublishedArticles {

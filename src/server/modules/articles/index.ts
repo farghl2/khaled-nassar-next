@@ -57,3 +57,5 @@ export { GetPreview } from "./application/get-preview.use-case";
 export { PublishDueArticles } from "./application/publish-due-articles.use-case";
 export { createCardLineHandler, createQuickPublishHandler, createSectionOptionsHandler, createShareCardHandler, createShareTextHandler } from "./http/article-distribution.routes";
 export { createArticleFeedHandler, createArticleSitemapHandler, createIndexNowKeyHandler, createNewsSitemapHandler } from "./http/article-feeds.routes";
+// Spec 09: the read adapter site search uses (read-only).
+export { ArticlesForSearch, type ArticleForSearch } from "./infrastructure/prisma-articles-for-search";

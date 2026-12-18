@@ -10,6 +10,8 @@ import { pool, signIn, staff } from "./support/staff";
  * real ready media row, so the editor saves an image the API accepts.
  */
 async function expectAccessible(page: Page) {
+  // The new image fades in (shared/lib/motion): axe must read the final colours, not a frame mid-fade.
+  await page.waitForFunction(() => document.getAnimations().every((animation) => animation.playState !== "running"));
   const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).exclude("[data-sonner-toast]").analyze();
   expect(results.violations).toEqual([]);
 }

@@ -13,6 +13,7 @@ export const RESERVED_PAGE_SLUGS: readonly string[] = [
   "dashboard",
   "feed",
   "files",
+  "live",
   "long-reads",
   "no-longer-available",
   "opinion",

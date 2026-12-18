@@ -120,12 +120,13 @@ export class EndLiveCoverage {
     const now = this.clock.now();
     coverage.end(now);
     await this.tx.run(async () => {
+      // The banner pointing here is checked first: without `breaking` nothing changes, not even the coverage.
+      const active = input.hideBanner === false ? null : await this.alerts.findActive(coverage.props.language, now, { lock: true });
+      const alert = active?.props.liveCoverageId === coverage.id ? active : null;
+      if (alert) requirePermission(actor, MANAGE_BREAKING);
       await this.coverages.save(coverage);
       await this.audit.record({ actorId: actor.id, action: "live_ended", entityType: "live_coverage", entityId: coverage.id, details: coverageDetails(coverage) });
-      if (input.hideBanner === false) return;
-      const alert = await this.alerts.findActive(coverage.props.language, now, { lock: true });
-      if (!alert || alert.props.liveCoverageId !== coverage.id) return;
-      requirePermission(actor, MANAGE_BREAKING);
+      if (!alert) return;
       alert.hide(now);
       await this.alerts.save(alert);
       await this.audit.record({ actorId: actor.id, action: "breaking_hidden", entityType: "breaking_alert", entityId: alert.id, details: { ...alertDetails(alert), source: "live_end" } });

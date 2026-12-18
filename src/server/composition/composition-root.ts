@@ -326,6 +326,7 @@ import {
   GoogleConnectionCheck,
   GoogleKeyVault,
   GoogleSearchConsole,
+  RecordGoogleSync,
   SaveGoogleKey,
   TestGoogleConnection,
 } from "@/server/modules/site-settings/application/google.use-cases";
@@ -434,9 +435,40 @@ import {
   RecordArticleView,
   RecordCrawlerVisit,
   RefreshCrawlerIpRanges,
+  CachedGoogleRead,
+  DeleteFollowerCount,
+  GetFollowerCount,
+  ExportReportCsv,
+  FetchGa4Reports,
+  FetchSearchConsoleReports,
+  GetAiTraffic,
+  GetAnalyticsHomeCard,
+  GetArticleReport,
+  GetAudience,
+  GetBriefReport,
+  GetCompare,
+  GetContentTable,
+  GetCrawlerActivity,
+  GetOverview,
+  GetPublishingActivity,
+  GetReaderActions,
+  GetRealtime,
+  GetSearchReport,
+  GetSources,
+  GetTraffic,
+  ListFollowerCounts,
+  PrismaAnalyticsContent,
+  PrismaCrawlerReports,
+  PrismaFollowerCounts,
+  SaveFollowerCounts,
+  UpdateFollowerCount,
   type AiCrawlerPolicySource,
   type CrawlerPolicyView,
+  type GoogleAccess,
+  type ReportDeps,
+  type ReportUseCases,
 } from "@/server/modules/analytics";
+import { GoogleClient } from "@/server/platform/google/google-client";
 import { ArticlesForAnalytics } from "@/server/modules/articles";
 import { GetAiCrawlerPolicy } from "@/server/modules/site-settings";
 import { createRememberedValue } from "./remembered-value";
@@ -954,6 +986,46 @@ const reportCache = () => new PrismaReportCache(database());
 const rememberedCrawlerPolicy = createRememberedValue<CrawlerPolicyView>(() => new GetAiCrawlerPolicy(settingsRepo()).execute(), { ttlMs: 5 * 60_000, fallback: { bots: {}, extraRules: [] } });
 const analyticsCrawlerPolicy: AiCrawlerPolicySource = { policy: rememberedCrawlerPolicy };
 
+// Spec 11 · Analytics (phase 1 screens): every Google read goes through report_cache (T-GA-03).
+const googleClient = () => new GoogleClient(serverEnv().GOOGLE_API_BASE_URL ? googleHostsAt(serverEnv().GOOGLE_API_BASE_URL!) : GOOGLE_HOSTS);
+const googleAccess = (): GoogleAccess => ({
+  credentials: async () => {
+    const found = await getGoogleCredentials().execute();
+    return found ? { credentials: found.credentials, propertyId: found.ids.propertyId, searchConsoleSite: found.ids.searchConsoleSite } : null;
+  },
+  recordSync: (at) => new RecordGoogleSync(siteStatusStore()).execute(at),
+});
+const followerCounts = () => new PrismaFollowerCounts(database(), () => ids.newId());
+const reportDeps = (): ReportDeps => ({
+  clock,
+  google: new CachedGoogleRead(googleAccess(), reportCache(), clock),
+  ga4: new FetchGa4Reports(googleClient()),
+  searchConsole: new FetchSearchConsoleReports(googleClient()),
+  content: new PrismaAnalyticsContent(database()),
+  views: articleViewCounter(),
+  followers: followerCounts(),
+  crawlers: new PrismaCrawlerReports(database()),
+  referrers: { list: async () => (await new GetAiCrawlerPolicy(settingsRepo()).execute()).aiAssistantReferrers },
+});
+const reportUseCases = (): ReportUseCases => {
+  const deps = reportDeps();
+  return {
+    overview: new GetOverview(deps),
+    traffic: new GetTraffic(deps),
+    sources: new GetSources(deps),
+    audience: new GetAudience(deps),
+    content: new GetContentTable(deps),
+    article: new GetArticleReport(deps),
+    compare: new GetCompare(deps),
+    brief: new GetBriefReport(deps),
+    actions: new GetReaderActions(deps),
+    publishing: new GetPublishingActivity(deps),
+    search: new GetSearchReport(deps),
+    aiTraffic: new GetAiTraffic(deps),
+    crawlers: new GetCrawlerActivity(deps),
+  };
+};
+
 export const useCases = {
   checkHealth: (): CheckHealth => new CheckHealth(new PrismaDatabaseHealth(database()), clock, serverEnv().APP_VERSION),
   signIn: (): SignIn =>
@@ -1264,6 +1336,30 @@ export const useCases = {
   listMostRead: (): ListMostRead => new ListMostRead(articleViewCounter(), clock),
   decideCrawlerAccess: (): DecideCrawlerAccess => new DecideCrawlerAccess(analyticsCrawlerPolicy),
   recordCrawlerVisit: (): RecordCrawlerVisit => new RecordCrawlerVisit(crawlerVisits(), reportCache(), clock),
+  getOverview: (): GetOverview => reportUseCases().overview,
+  getTraffic: (): GetTraffic => reportUseCases().traffic,
+  getSources: (): GetSources => reportUseCases().sources,
+  getAudience: (): GetAudience => reportUseCases().audience,
+  getContentTable: (): GetContentTable => reportUseCases().content,
+  getArticleReport: (): GetArticleReport => reportUseCases().article,
+  getCompare: (): GetCompare => reportUseCases().compare,
+  getBriefReport: (): GetBriefReport => reportUseCases().brief,
+  getReaderActions: (): GetReaderActions => reportUseCases().actions,
+  getPublishingActivity: (): GetPublishingActivity => reportUseCases().publishing,
+  getSearchReport: (): GetSearchReport => reportUseCases().search,
+  getAiTraffic: (): GetAiTraffic => reportUseCases().aiTraffic,
+  getCrawlerActivity: (): GetCrawlerActivity => reportUseCases().crawlers,
+  getRealtime: (): GetRealtime => new GetRealtime(reportDeps()),
+  getAnalyticsHomeCard: (): GetAnalyticsHomeCard => {
+    const deps = reportDeps();
+    return new GetAnalyticsHomeCard(new GetOverview(deps), deps);
+  },
+  exportReportCsv: (): ExportReportCsv => new ExportReportCsv(reportUseCases()),
+  listFollowerCounts: (): ListFollowerCounts => new ListFollowerCounts(followerCounts(), clock),
+  saveFollowerCounts: (): SaveFollowerCounts => new SaveFollowerCounts(followerCounts(), audit(), clock),
+  updateFollowerCount: (): UpdateFollowerCount => new UpdateFollowerCount(followerCounts(), audit()),
+  getFollowerCount: (): GetFollowerCount => new GetFollowerCount(followerCounts()),
+  deleteFollowerCount: (): DeleteFollowerCount => new DeleteFollowerCount(followerCounts(), audit()),
 };
 
 /**

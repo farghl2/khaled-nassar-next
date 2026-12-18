@@ -59,4 +59,12 @@ describe("dashboard navigation: Audience (spec 09 §8)", () => {
     expect(filterNavByPermissions({ isOwner: false, permissions: ["messages", "people"] as never }).map((item) => item.key)).not.toContain("readerData");
     expect(activeNavItem("/dashboard/readers/data")?.key).toBe("readerData");
   });
+
+  it("shows Analytics to staff with analytics, in its own group, current on every report tab (spec 11 §2.7)", () => {
+    const analytics = filterNavByPermissions({ isOwner: false, permissions: ["analytics"] as never }).find((item) => item.key === "analytics");
+    expect(analytics).toMatchObject({ href: "/dashboard/analytics", group: "analytics" });
+    expect(filterNavByPermissions({ isOwner: false, permissions: ["followers", "export"] as never }).map((item) => item.key)).not.toContain("analytics");
+    expect(activeNavItem("/dashboard/analytics/content/abc")?.key).toBe("analytics");
+    expect(activeNavItem("/dashboard/analytics/followers/new")?.key).toBe("analytics");
+  });
 });

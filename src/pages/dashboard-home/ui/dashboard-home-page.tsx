@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { AnalyticsHomeCard } from "@/features/analytics-reports";
 import { filterNavByPermissions, useCurrentActor } from "@/features/current-actor";
 import { SystemHealthCard } from "@/features/system-health";
 import { PageHeader } from "@/shared/components/common/page-header";
@@ -13,10 +14,13 @@ export function DashboardHomePage() {
   const { t } = useTranslation();
   const { data: actor } = useCurrentActor();
   const shortcuts = filterNavByPermissions(actor).filter((item) => item.key !== "home" && item.group);
+  const seesAnalytics = Boolean(actor && (actor.isOwner || actor.permissions.some((permission) => permission === "analytics" || permission === "followers")));
 
   return (
     <>
       <PageHeader title={t("dashboard.title")} />
+
+      <AnalyticsHomeCard canSee={seesAnalytics} />
 
       {shortcuts.length > 0 ? (
         <section aria-labelledby="shortcuts-title" className="flex flex-col gap-3">

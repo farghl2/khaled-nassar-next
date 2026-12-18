@@ -136,7 +136,8 @@
         "content": "Content",
         "people": "Team and access",
         "site": "Site",
-        "audience": "Audience"
+        "audience": "Audience",
+        "analytics": "Analytics"
       },
       "viewSite": "View site",
       "more": "More",
@@ -3113,6 +3114,355 @@
     "confirm_other": "Yes, delete {{count}} items",
     "deleted_one": "{{count}} deleted",
     "deleted_other": "{{count}} deleted"
+  },
+  "analytics": {
+    "title": "Analytics",
+    "tabsLabel": "Analytics reports",
+    "later": "later",
+    "tabs": {
+      "overview": "Overview",
+      "traffic": "Traffic and sources",
+      "audience": "Audience",
+      "content": "Content",
+      "compare": "Compare",
+      "actions": "Reader actions",
+      "publishing": "Publishing and brief",
+      "search": "Search",
+      "realtime": "Real time",
+      "ai": "AI",
+      "followers": "Followers"
+    },
+    "toolbar": {
+      "range": "Period",
+      "compare": "Compare with",
+      "language": "Language",
+      "from": "From",
+      "to": "To",
+      "partial": "Today's numbers are partial until the day ends."
+    },
+    "ranges": {
+      "today": "Today",
+      "7d": "7 days",
+      "28d": "28 days",
+      "90d": "90 days",
+      "12m": "12 months",
+      "custom": "Custom"
+    },
+    "compare": {
+      "previous": "Previous period",
+      "lastYear": "Same period last year",
+      "none": "No comparison"
+    },
+    "languages": {
+      "all": "Both",
+      "ar": "Arabic",
+      "en": "English"
+    },
+    "sources": {
+      "ga4": "Google Analytics",
+      "ga4_realtime": "Google Analytics · real time",
+      "search_console": "Search Console",
+      "platform": "Site",
+      "manual": "Typed in"
+    },
+    "groups": {
+      "whatsapp": "WhatsApp",
+      "snapchat": "Snapchat",
+      "instagram": "Instagram",
+      "x": "X",
+      "google_search": "Google Search",
+      "google_news": "Google News",
+      "direct": "Direct",
+      "ai_assistants": "AI assistants",
+      "other": "Other"
+    },
+    "assistants": {
+      "chatgpt": "ChatGPT",
+      "perplexity": "Perplexity",
+      "gemini": "Gemini",
+      "copilot": "Copilot",
+      "claude": "Claude",
+      "other_ai": "Other"
+    },
+    "days": {
+      "0": "Sunday",
+      "1": "Monday",
+      "2": "Tuesday",
+      "3": "Wednesday",
+      "4": "Thursday",
+      "5": "Friday",
+      "6": "Saturday"
+    },
+    "card": {
+      "asOf": "Updated {{time}}",
+      "csv": "Download the numbers as CSV",
+      "empty": "No numbers for this period.",
+      "showChart": "Show the chart",
+      "showTable": "Show the table"
+    },
+    "kpi": {
+      "users": "Readers",
+      "views": "Views",
+      "engagement": "Average reading time",
+      "weeklyReturning": "Weekly returning readers",
+      "whatsappFollowers": "WhatsApp followers",
+      "articlesPublished": "Articles published",
+      "platformViews": "Site counter views",
+      "platformViewsNote": "the site's own counter, including readers who declined tracking",
+      "addCounts": "Add follower counts on the Followers page",
+      "main": "Main measure",
+      "new": "New",
+      "up": "Up {{change}}",
+      "down": "Down {{change}}",
+      "flat": "About the same"
+    },
+    "summary": {
+      "flat": "Numbers are about the same as the previous period.",
+      "up": "{{metric}} rose {{change}}.",
+      "down": "{{metric}} fell {{change}}.",
+      "upFrom": "{{metric}} rose {{change}}, most of it from {{source}}.",
+      "downFrom": "{{metric}} fell {{change}}, most of it from {{source}}.",
+      "metric": {
+        "views": "Views",
+        "users": "Readers"
+      }
+    },
+    "notice": {
+      "notConnected": "Google Analytics isn't connected, so only the site's own numbers show.",
+      "failing": "Google didn't answer this time. Try again shortly.",
+      "stale": "Google didn't answer; these are the last numbers it sent ({{time}}).",
+      "dimensions": "Custom dimensions missing in Google Analytics:",
+      "openSettings": "Open Google settings"
+    },
+    "overview": {
+      "usersOverTime": "Readers and views",
+      "topArticles": "Most read articles",
+      "topSources": "Top sources",
+      "languages": "By language"
+    },
+    "traffic": {
+      "title": "Traffic",
+      "previousUsers": "Previous period's readers",
+      "published": "Published in this period",
+      "marker": {
+        "article": "Article",
+        "breaking": "Breaking",
+        "brief": "Brief"
+      }
+    },
+    "sourcesReport": {
+      "groups": "Sources",
+      "overTime": "Sources over time",
+      "campaigns": "WhatsApp campaigns",
+      "referrers": "Sites that link here"
+    },
+    "audience": {
+      "countries": "Countries",
+      "kuwaitCities": "Areas of Kuwait",
+      "devices": "Devices",
+      "systems": "Operating systems",
+      "browserLanguages": "Browser language",
+      "newVsReturning": "New and returning readers",
+      "new": "New",
+      "returning": "Returning",
+      "heatmap": "When readers read (Kuwait time)",
+      "heatCell": "{{day}} at {{hour}}: {{users}} readers"
+    },
+    "content": {
+      "title": "Articles ({{total}})",
+      "caption": "Articles of the period",
+      "all": "All",
+      "sortBy": "Sort by {{column}}",
+      "pages": "Table pages",
+      "previous": "Previous",
+      "next": "Next",
+      "pageOf": "Page {{page}} of {{pages}}"
+    },
+    "article": {
+      "title": "Article report",
+      "notFound": "We couldn't find this article published.",
+      "backToContent": "Back to content",
+      "siteAverage": "Site average {{time}}",
+      "first72": "First 72 hours",
+      "thisArticle": "This article",
+      "median": "Median of recent articles",
+      "hour": "Hour",
+      "scroll": "How far readers got",
+      "depth": "Depth",
+      "readers": "Readers",
+      "shares": "Shares",
+      "channel": "Channel",
+      "addVersion": "Add it",
+      "noVersion": {
+        "ar": "This article has no Arabic version.",
+        "en": "This article has no English version."
+      }
+    },
+    "compareReport": {
+      "measure": "Compare by",
+      "total": "Total",
+      "perArticle": "Per article",
+      "sections": "Sections",
+      "types": "Article types",
+      "storyFiles": "Story files",
+      "articles": "{{number}} articles"
+    },
+    "actions": {
+      "whatsapp_join_click": "WhatsApp join clicks",
+      "share_click": "Shares",
+      "overTime": "Actions over time",
+      "funnel": "From reading to acting",
+      "viewed": "Opened an article",
+      "reached75": "Read 75%",
+      "acted": "Shared or joined",
+      "laterTitle": "Coming actions",
+      "later": {
+        "newsletter": "Newsletter",
+        "questions": "Reader questions",
+        "corrections": "Correction requests",
+        "proofreading": "Proofreading requests"
+      }
+    },
+    "publishing": {
+      "briefDays": "{{language}} brief days",
+      "daysOf": "{{published}} of {{days}}",
+      "translationTime": "Average translation time",
+      "hours": "{{hours}} hours",
+      "byType": "Published by type",
+      "corrections": "Corrections per month"
+    },
+    "brief": {
+      "views": "Brief views",
+      "itemClicks": "Clicks on brief items",
+      "item": "Item"
+    },
+    "searchReport": {
+      "site": "Search on the site",
+      "google": "Search on Google",
+      "topTerms": "Top search terms",
+      "noResults": "Searches with no results",
+      "action": "Action",
+      "startDraft": "Start a draft",
+      "queries": "Google search queries",
+      "lowCtr": "Pages seen often but rarely clicked (average {{average}})"
+    },
+    "realtime": {
+      "active": "Readers now (last 30 minutes)",
+      "updated": "Updated {{time}}",
+      "perMinute": "Per minute",
+      "minute": "Minute",
+      "minutesAgo": "{{minutes}} min ago",
+      "pages": "Open pages",
+      "todaySources": "Today's sources"
+    },
+    "ai": {
+      "users": "Readers from AI",
+      "share": "Share of readers",
+      "assistants": "Assistants",
+      "assistant": "Assistant",
+      "overTime": "Over time",
+      "landingPages": "Pages they landed on",
+      "listNote": "The assistant list is edited in the AI settings, and applies to past reports too."
+    },
+    "crawlers": {
+      "title": "AI crawlers",
+      "perDay": "Visits per day",
+      "bots": "Crawlers",
+      "bot": "Crawler",
+      "group": "Kind",
+      "visits": "Visits",
+      "refused": "Refused",
+      "verified": "Verified",
+      "paths": "Most visited pages",
+      "unvisited": "Articles no crawler visited",
+      "groups": {
+        "answer": "Answers",
+        "training": "Training",
+        "other": "Other"
+      }
+    },
+    "table": {
+      "date": "Date",
+      "title": "Title",
+      "source": "Source",
+      "language": "Language",
+      "kind": "Kind",
+      "publishedAt": "Published",
+      "sessions": "Sessions",
+      "campaign": "Campaign",
+      "clicks": "Clicks",
+      "site": "Site",
+      "country": "Country",
+      "city": "Area",
+      "device": "Device",
+      "system": "System",
+      "name": "Name",
+      "section": "Section",
+      "type": "Type",
+      "storyFile": "Story file",
+      "reached75": "Read 75%",
+      "shares": "Shares",
+      "articles": "Articles",
+      "month": "Month",
+      "count": "Count",
+      "term": "Term",
+      "searches": "Searches",
+      "impressions": "Impressions",
+      "ctr": "Click rate",
+      "position": "Position",
+      "page": "Page"
+    },
+    "home": {
+      "title": "Last 7 days",
+      "open": "All analytics",
+      "unavailable": "Google's numbers aren't available right now."
+    }
+  },
+  "followers": {
+    "newTitle": "Record follower counts",
+    "editTitle": "Correct a follower count",
+    "add": "Record today's counts",
+    "history": "Follower counts",
+    "asOf": "on {{day}}",
+    "actions": "Edit",
+    "edit": "Correct this count",
+    "reminder": "No follower counts recorded for a week.",
+    "dayHint": "Kuwait date, as YYYY-MM-DD",
+    "save": "Save",
+    "saving": "Saving…",
+    "saved": "Counts saved",
+    "updated": "Count corrected",
+    "deleted": "Count deleted",
+    "correctTitle": "{{platform}} · {{day}}",
+    "delete": "Delete this count",
+    "deleteConfirm": "Delete this count?",
+    "deleteYes": "Yes, delete",
+    "cancel": "No",
+    "cards": {
+      "day": "Day",
+      "counts": "Counts"
+    },
+    "fields": {
+      "recordedOn": "Day",
+      "platform": "Platform",
+      "followers": "Followers"
+    },
+    "platforms": {
+      "whatsapp_ar": "Arabic WhatsApp channel",
+      "whatsapp_en": "English WhatsApp channel",
+      "x": "X",
+      "instagram": "Instagram",
+      "snapchat": "Snapchat",
+      "youtube": "YouTube"
+    },
+    "errors": {
+      "number": "Type a whole number.",
+      "day": "Pick a valid day, not in the future.",
+      "empty": "Type at least one platform's count.",
+      "invalid": "A count isn't valid; check it.",
+      "notFound": "This count doesn't exist.",
+      "generic": "We couldn't save. Try again."
+    }
   },
   "works": {
     "title": "Works I proofread",

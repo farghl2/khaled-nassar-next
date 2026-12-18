@@ -1,4 +1,4 @@
-import { DatabaseZap, FolderOpen, Inbox, Radio, Settings, Siren, Sunrise, FolderTree, Images, LayoutDashboard, ListChecks, Newspaper, Shield, Tags, Upload, UserCog, Users, Zap, type LucideIcon } from "lucide-react";
+import { BookOpenCheck, DatabaseZap, FolderOpen, Inbox, Radio, Settings, Siren, Sunrise, FolderTree, Images, LayoutDashboard, ListChecks, Newspaper, Shield, Tags, Upload, UserCog, Users, Zap, type LucideIcon } from "lucide-react";
 import type { CurrentActorDto } from "@/shared/contracts/auth.contract";
 import { PERMISSIONS, type Permission } from "@/shared/vocabulary/permissions";
 
@@ -17,6 +17,7 @@ export type DashboardNavItem = {
     | "dashboard.nav.sections"
     | "dashboard.nav.tags"
     | "dashboard.nav.files"
+    | "dashboard.nav.works"
     | "dashboard.nav.brief"
     | "dashboard.nav.media"
     | "dashboard.nav.upload"
@@ -74,6 +75,8 @@ export const DASHBOARD_NAV_ITEMS: readonly DashboardNavItem[] = [
   { key: "media", href: "/dashboard/media", labelKey: "dashboard.nav.media", icon: Images, group: "content", inBottomBar: true, anyPermission: ["media"] },
   { key: "upload", href: "/dashboard/media/new", labelKey: "dashboard.nav.upload", icon: Upload, group: "content", anyPermission: ["media"] },
   { key: "files", href: "/dashboard/files", labelKey: "dashboard.nav.files", icon: FolderOpen, group: "content", anyPermission: ["files"] },
+  // Spec 10 §8: proofread works and reviews, one screen with two tabs.
+  { key: "works", href: "/dashboard/works", labelKey: "dashboard.nav.works", icon: BookOpenCheck, group: "content", anyPermission: ["worksEdit", "reviewsEdit", "reviewsShow"] },
   { key: "sections", href: "/dashboard/sections", labelKey: "dashboard.nav.sections", icon: FolderTree, group: "content", anyPermission: ["taxonomy"] },
   { key: "tags", href: "/dashboard/tags", labelKey: "dashboard.nav.tags", icon: Tags, group: "content", anyPermission: ["taxonomy"] },
   { key: "checklist", href: "/dashboard/articles/checklist", labelKey: "dashboard.nav.checklist", icon: ListChecks, group: "content", ownerOnly: true },

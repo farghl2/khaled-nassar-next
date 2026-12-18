@@ -37,7 +37,8 @@ export class InMemoryFileStorage implements FileStorage {
 
   async presignGet(input: PresignGetInput): Promise<string> {
     if (this.failWith) throw this.failWith;
-    return `https://storage.test/${input.bucket}/${input.key}?get=1&expires=${input.expiresInSeconds}`;
+    const name = input.downloadFileName ? `&download=${encodeURIComponent(input.downloadFileName)}` : "";
+    return `https://storage.test/${input.bucket}/${input.key}?get=1&expires=${input.expiresInSeconds}${name}`;
   }
 
   async head(bucket: MediaBucket, key: string): Promise<ObjectHead | null> {

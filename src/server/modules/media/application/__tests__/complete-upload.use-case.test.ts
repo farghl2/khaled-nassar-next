@@ -118,6 +118,13 @@ describe("CompleteUpload", () => {
     expect(jobs.jobs[0]?.payload).toEqual({ mediaId: upload.id });
   });
 
+  it("never completes a reader's upload from the library", async () => {
+    const { useCase, uploadRepo } = setup();
+    const upload = MediaUpload.start({ id: "reader-1", kind: "document", bucket: "private", objectKey: "originals/reader-1/a.pdf", declaredMimeType: "application/pdf", declaredBytes: 4, startedBy: null, publicTokenHash: "ab", now: new Date("2026-11-30T10:00:00.000Z") });
+    await uploadRepo.save(upload);
+    await expect(useCase.execute(makeActor({ isOwner: true }), upload.id, {})).rejects.toThrow(UploadNotFoundError);
+  });
+
   it("throws UploadNotFoundError when upload does not exist", async () => {
     const { useCase } = setup();
     await expect(useCase.execute(makeActor(), "missing-id", { credit: "Reuters" })).rejects.toThrow(UploadNotFoundError);

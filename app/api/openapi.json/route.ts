@@ -10,6 +10,7 @@ import "@/server/modules/redirects";
 import "@/server/modules/site-settings";
 import "@/server/modules/readers";
 import "@/server/modules/analytics";
+import "@/server/modules/works";
 import { buildOpenApiDocument } from "@/server/platform/openapi/openapi-registry";
 
 /** The API contract, generated from the registered routes (ADR 002). */

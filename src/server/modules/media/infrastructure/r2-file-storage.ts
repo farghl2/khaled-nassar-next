@@ -89,6 +89,7 @@ export class R2FileStorage implements FileStorage {
     const command = new GetObjectCommand({
       Bucket: this.bucketName(input.bucket, config),
       Key: input.key,
+      ...(input.downloadFileName ? { ResponseContentDisposition: `attachment; filename*=UTF-8''${encodeURIComponent(input.downloadFileName)}` } : {}),
     });
     return getSignedUrl(client, command, { expiresIn: input.expiresInSeconds });
   }

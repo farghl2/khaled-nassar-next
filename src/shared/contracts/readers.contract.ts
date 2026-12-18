@@ -70,7 +70,7 @@ export const inboxCountsContract = z
   .object({ messages: z.number().int().optional(), questions: z.number().int().optional(), requests: z.number().int().optional() })
   .meta({ id: "InboxCounts" });
 
-export const READER_DATA_KINDS = ["contact_message"] as const;
+export const READER_DATA_KINDS = ["contact_message", "proofreading_request"] as const;
 
 export const findReaderDataQueryContract = z.object({ q: z.string().trim().min(3).max(200), requestId: z.uuid().optional() });
 
@@ -82,7 +82,7 @@ export const deleteReaderDataRequestContract = z
   .object({ items: z.array(z.object({ kind: z.enum(READER_DATA_KINDS), id: z.uuid() })).min(1).max(200), requestId: z.uuid().optional() })
   .meta({ id: "DeleteReaderDataRequest" });
 
-export const deleteReaderDataResultContract = z.object({ deleted: z.object({ contact_message: z.number().int().optional() }) }).meta({ id: "DeleteReaderDataResult" });
+export const deleteReaderDataResultContract = z.object({ deleted: z.object({ contact_message: z.number().int().optional(), proofreading_request: z.number().int().optional() }) }).meta({ id: "DeleteReaderDataResult" });
 
 export type ContactMessageType = (typeof CONTACT_MESSAGE_TYPES)[number];
 export type InboxStatusDto = (typeof INBOX_STATUSES)[number];

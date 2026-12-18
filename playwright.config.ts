@@ -27,6 +27,9 @@ export default defineConfig({
   use: {
     baseURL: `http://localhost:${port}`,
     trace: "on-first-retry",
+    // Axe judges settled colours: a fading-in element (the breaking bar another spec just published) blends
+    // with the page and fails contrast for its 250 ms. The site turns its animations off for reduced motion.
+    contextOptions: { reducedMotion: "reduce" },
     // Consent already answered, so the fixed consent bar never covers what a test clicks. e2e/site-frame.spec.ts
     // starts without it to test the bar itself.
     storageState: { cookies: [], origins: [{ origin: `http://localhost:${port}`, localStorage: [{ name: "kn-consent", value: "denied" }] }] },

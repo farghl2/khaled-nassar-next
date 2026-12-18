@@ -172,4 +172,13 @@ export const API_ENDPOINTS = {
     followers: "/analytics/followers",
     follower: (id: string) => `/analytics/followers/${id}`,
   },
+  /** Spec 10: works, reviews and the inbox's proofreading requests. */
+  works: { list: "/works", detail: (id: string) => `/works/${id}`, order: "/works/order" },
+  reviews: { list: "/reviews", detail: (id: string) => `/reviews/${id}`, display: (id: string) => `/reviews/${id}/display`, order: "/reviews/order" },
+  proofreadingRequests: {
+    list: "/proofreading-requests",
+    detail: (id: string) => `/proofreading-requests/${id}`,
+    bulk: "/proofreading-requests/bulk",
+    sampleLink: (id: string) => `/proofreading-requests/${id}/sample-link`,
+  },
 } as const;

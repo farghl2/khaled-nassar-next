@@ -10,7 +10,9 @@ export interface MediaUploadProps {
   declaredMimeType: string;
   declaredBytes: number;
   expiresAt: Date;
-  startedBy: string;
+  /** Null for a reader's upload from a public form, which carries `publicTokenHash` instead (spec 10 §2.1). */
+  startedBy: string | null;
+  publicTokenHash?: string | null;
   createdAt: Date;
 }
 
@@ -25,7 +27,8 @@ export class MediaUpload {
     objectKey: string;
     declaredMimeType: string;
     declaredBytes: number;
-    startedBy: string;
+    startedBy: string | null;
+    publicTokenHash?: string | null;
     now: Date;
   }): MediaUpload {
     return new MediaUpload({

@@ -61,6 +61,9 @@ const ALLOWLISTED_PATHS = new Set([
   "/api/public/contact-messages",
   // Spec 11 §2.3: the article view beacon, no session; Origin check, size limit and a per-IP rate limit; always 204.
   "/api/public/views",
+  // Spec 10 §5: the proofreading request form and its sample upload, guarded like the contact form.
+  "/api/public/proofreading-requests",
+  "/api/public/proofreading-requests/sample-uploads",
 ]);
 
 function createWorld() {

@@ -38,7 +38,8 @@ export interface MediaProps {
   sourceUrl: string | null;
   license: string | null;
   processingError: string | null;
-  uploadedBy: string;
+  /** Null only for a file a reader sent with a public form (spec 10 §2.1). */
+  uploadedBy: string | null;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -62,7 +63,7 @@ export class Media {
     originalFileName: string;
     mimeType: string;
     bytes: number;
-    uploadedBy: string;
+    uploadedBy: string | null;
     details: MediaDetailsInput;
     now: Date;
   }): Media {

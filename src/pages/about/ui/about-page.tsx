@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AboutBio, AboutExperience, AboutHero, AboutSection, OpinionStatement } from "@/features/about-page";
 import { ContactForm } from "@/features/contact-form";
+import { RequestCta, ReviewCards, WorksGrid, worksLabels } from "@/features/works-public";
 import { CollectionArticleList, CollectionEmpty, JsonLd, LoadMoreLink } from "@/features/taxonomy-pages";
 import { loadAboutPage, loadArticleCards } from "@/server/composition/public-about";
+import { loadAboutWorks, loadPublicReviews } from "@/server/composition/public-works";
 import { loadArticles } from "@/server/composition/public-collections";
 import { loadPublisherProfile } from "@/server/composition/public-seo";
 import { COLLECTION_PAGE_SIZE, collectionParams } from "@/shared/collection/collection-params";
@@ -11,6 +14,7 @@ import { QueryView } from "@/shared/collection/query-view";
 import type { AboutPageView } from "@/shared/contracts/about-page.contract";
 import { isLanguage, type Language } from "@/shared/config/languages";
 import { createI18n } from "@/shared/i18n/create-i18n";
+import { ABOUT_REVIEWS_LIMIT } from "@/shared/vocabulary/works";
 
 type Props = { params: Promise<{ language: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> };
 
@@ -63,7 +67,15 @@ export async function AboutPage({ params, searchParams }: Props) {
               <ContactForm language={language} labels={t("contact", { returnObjects: true })} />
             </div>
           );
-        // Works, reviews and request are spec 10's slots.
+        // Spec 10 §2.4: up to 6 works and 6 reviews; each section is left out while it has nothing to show.
+        if (key === "works") return <AboutWorks key={key} language={language} />;
+        if (key === "reviews") return <AboutReviews key={key} language={language} />;
+        if (key === "request")
+          return (
+            <section key={key} id="request" aria-label={t("works.request")}>
+              <RequestCta language={language} labels={worksLabels(language).request} framed />
+            </section>
+          );
         return null;
       })}
       <OpinionStatement text={page.opinionStatement} note={t("about.statementNote")} />
@@ -94,6 +106,32 @@ async function AboutArticles({ language, about, page }: { language: Language; ab
       ) : null}
       <LoadMoreLink language={language} basePath={`/${language}/about`} page={page} group="all" shown={all.items.length} total={all.meta.total} />
     </>
+  );
+}
+
+/** Featured works first (else the first shown), with "All works (n)" to the works page. */
+async function AboutWorks({ language }: { language: Language }) {
+  const { t } = createI18n(language);
+  const { works, total } = await loadAboutWorks(language);
+  if (works.length === 0) return null;
+  return (
+    <AboutSection id="works" title={t("works.title")}>
+      <WorksGrid works={works} language={language} labels={worksLabels(language).card} />
+      <Link href={`/${language}/works`} className="inline-flex min-h-11 w-fit items-center font-semibold text-primary">
+        {t("works.allWorks", { count: total })}
+      </Link>
+    </AboutSection>
+  );
+}
+
+async function AboutReviews({ language }: { language: Language }) {
+  const { t } = createI18n(language);
+  const reviews = await loadPublicReviews(language, ABOUT_REVIEWS_LIMIT);
+  if (reviews.length === 0) return null;
+  return (
+    <AboutSection id="reviews" title={t("works.reviews.title")}>
+      <ReviewCards reviews={reviews} language={language} labels={worksLabels(language).reviews} />
+    </AboutSection>
   );
 }
 

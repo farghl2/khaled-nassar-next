@@ -14,6 +14,7 @@ function toDomain(row: MediaUploadRow): MediaUpload {
     declaredBytes: Number(row.declaredBytes),
     expiresAt: row.expiresAt,
     startedBy: row.startedBy,
+    publicTokenHash: row.publicTokenHash,
     createdAt: row.createdAt,
   });
 }
@@ -34,6 +35,7 @@ export class PrismaMediaUploadRepository implements MediaUploadRepository {
         declaredBytes: BigInt(p.declaredBytes),
         expiresAt: p.expiresAt,
         startedBy: p.startedBy,
+        publicTokenHash: p.publicTokenHash ?? null,
         createdAt: p.createdAt,
       },
       update: {

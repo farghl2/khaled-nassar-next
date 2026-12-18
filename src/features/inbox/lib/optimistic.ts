@@ -1,10 +1,13 @@
-import type { ContactMessageDto, ContactMessageListItemDto, UpdateContactMessageRequestDto } from "@/shared/contracts/readers.contract";
+import type { InboxStatusDto, UpdateContactMessageRequestDto } from "@/shared/contracts/readers.contract";
+
+/** Anything in the inbox: contact messages and proofreading requests move the same way (spec 09 §3.5). */
+type InboxItem = { status: InboxStatusDto; statusChangedAt: string; repliedAt: string | null };
 
 /**
  * What the server will answer for a status or "replied" change, shown at once (Rule 4, optimistic). Mirrors
  * UpdateContactMessage: "replied" also marks an unread message read; then the status moves.
  */
-export function applyMessageChange<T extends ContactMessageDto | ContactMessageListItemDto>(message: T, change: UpdateContactMessageRequestDto, now: Date = new Date()): T {
+export function applyMessageChange<T extends InboxItem>(message: T, change: UpdateContactMessageRequestDto, now: Date = new Date()): T {
   const at = now.toISOString();
   let status = message.status;
   let statusChangedAt = message.statusChangedAt;

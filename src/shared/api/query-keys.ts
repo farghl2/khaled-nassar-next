@@ -113,6 +113,21 @@ export const queryKeys = {
     list: (filters: Record<string, unknown>) => [...queryKeys.contactMessages.all, "list", filters] as const,
     detail: (id: string) => [...queryKeys.contactMessages.all, "detail", id] as const,
   },
+  works: {
+    all: ["works"] as const,
+    list: () => [...queryKeys.works.all, "list"] as const,
+    detail: (id: string) => [...queryKeys.works.all, "detail", id] as const,
+  },
+  reviews: {
+    all: ["reviews"] as const,
+    list: () => [...queryKeys.reviews.all, "list"] as const,
+    detail: (id: string) => [...queryKeys.reviews.all, "detail", id] as const,
+  },
+  proofreadingRequests: {
+    all: ["proofreading-requests"] as const,
+    list: (filters: Record<string, unknown>) => [...queryKeys.proofreadingRequests.all, "list", filters] as const,
+    detail: (id: string) => [...queryKeys.proofreadingRequests.all, "detail", id] as const,
+  },
   readerData: {
     all: ["reader-data"] as const,
     find: (q: string, requestId: string) => [...queryKeys.readerData.all, "find", q, requestId] as const,

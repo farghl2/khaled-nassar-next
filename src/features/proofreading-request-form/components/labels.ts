@@ -17,6 +17,7 @@ export type RequestFormLabels = {
   note: string;
   optional: string;
   sample: string;
+  sampleChoose: string;
   sampleHint: string;
   sampleUploading: string;
   sampleReady: string;

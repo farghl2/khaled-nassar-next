@@ -1,3 +1,5 @@
+import { sampleContentType } from "./sample-file";
+
 /**
  * The request form's calls (spec 10 §2.1, §2.2): plain `fetch` and one XHR for upload progress, no zod or
  * axios in the reader's browser. The ticket is fetched once, on first focus; it also lets the sample upload.
@@ -82,7 +84,7 @@ export function createRequestClient(fetchImpl: Fetch = (input, init) => fetch(in
 
     async upload(file: File, onProgress: (share: number) => void): Promise<UploadOutcome> {
       try {
-        const response = await withTicket(UPLOAD_URL, { fileName: file.name, contentType: file.type, bytes: file.size });
+        const response = await withTicket(UPLOAD_URL, { fileName: file.name, contentType: sampleContentType(file) ?? file.type, bytes: file.size });
         if (response.status === 429) return { kind: "rate_limited" };
         if (!response.ok) {
           const { code } = await errorOf(response);

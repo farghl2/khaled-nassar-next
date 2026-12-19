@@ -73,6 +73,11 @@ test.describe("works and reviews", () => {
     await page.getByLabel("الاسم", { exact: true }).fill(READER);
     await page.getByLabel("طريقة التواصل").fill("reader@example.com");
     await page.getByLabel("عنوان الكتاب").fill("E2E رواية للتدقيق");
+    // A file that isn't PDF or Word is cleared at once, with a message naming it; nothing is uploaded.
+    const sample = page.locator("#request-sample");
+    await sample.setInputFiles({ name: "notes.txt", mimeType: "text/plain", buffer: Buffer.from("hello") });
+    await expect(page.getByRole("alert").filter({ hasText: "«notes.txt» مو ملف PDF ولا Word" })).toBeVisible();
+    await expect(page.locator("#request-sample")).toHaveJSProperty("value", "");
     // A ticket younger than 3 seconds is treated as a bot (§3.6).
     await page.waitForTimeout(3_200);
     await page.getByRole("button", { name: "أرسل الطلب" }).click();
